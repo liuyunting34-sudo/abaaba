@@ -62,6 +62,8 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
           appServerReady: chat.transport.ready,
           experimentalDynamicTools: true,
           activeTurnId: store.state.activeTurnId,
+          persistenceHealthy: !store.persistenceError,
+          persistenceError: store.persistenceError?.message ?? null,
         });
       }
       if (request.method === "GET" && url.pathname === "/api/snapshot") {

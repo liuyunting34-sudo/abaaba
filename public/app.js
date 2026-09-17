@@ -9,6 +9,7 @@ const errorView = document.querySelector("#error");
 
 let events = [];
 let attachmentIds = [];
+let pendingSubmission = null;
 
 function escapeText(value) {
   const node = document.createElement("span");
@@ -117,15 +118,29 @@ composer.addEventListener("submit", async (event) => {
   send.disabled = true;
   message.disabled = true;
   try {
+    const draft = { text: message.value, attachmentIds: [...attachmentIds] };
+    const fingerprint = JSON.stringify(draft);
+    if (!pendingSubmission || pendingSubmission.fingerprint !== fingerprint) {
+      pendingSubmission = {
+        fingerprint,
+        clientMessageId: crypto.randomUUID(),
+        ...draft,
+      };
+    }
     const response = await fetch("/api/messages", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: message.value, attachmentIds, clientMessageId: crypto.randomUUID() }),
+      body: JSON.stringify({
+        text: pendingSubmission.text,
+        attachmentIds: pendingSubmission.attachmentIds,
+        clientMessageId: pendingSubmission.clientMessageId,
+      }),
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
     message.value = "";
     attachmentIds = [];
+    pendingSubmission = null;
     attachmentsView.replaceChildren();
     attachmentsView.hidden = true;
   } catch (error) {

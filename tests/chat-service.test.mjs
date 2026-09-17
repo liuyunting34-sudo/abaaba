@@ -48,6 +48,15 @@ function waitForEvent(emitter, predicate, timeoutMs = 2_000) {
   });
 }
 
+async function waitFor(predicate, timeoutMs = 2_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (predicate()) return;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error("timed out waiting for state transition");
+}
+
 test("client message ids are idempotent and streamed events persist", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "nightg-chat-test-"));
   try {
@@ -78,6 +87,7 @@ test("client message ids are idempotent and streamed events persist", async () =
       params: { threadId: "thread-1", turn: { id: "turn-1", status: "completed" } },
     });
     await completedEvent;
+    await waitFor(() => store.state.activeTurnId === null);
     assert.equal(store.events.filter((event) => event.type === "user.message").length, 1);
     assert.equal(store.events.find((event) => event.type === "assistant.delta").delta, "hi");
     assert.equal(store.state.activeTurnId, null);

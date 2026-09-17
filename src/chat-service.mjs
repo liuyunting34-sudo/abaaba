@@ -47,7 +47,15 @@ function approvalSummary(message) {
 }
 
 export class ChatService extends EventEmitter {
-  constructor({ store, attachmentStore, workspaceDir, model = "gpt-5.5", effort = "low", transportFactory } = {}) {
+  constructor({
+    store,
+    attachmentStore,
+    workspaceDir,
+    model = "gpt-5.5",
+    effort = "low",
+    transportFactory,
+    faultInjector = null,
+  } = {}) {
     super();
     this.store = store;
     this.attachmentStore = attachmentStore;
@@ -55,6 +63,7 @@ export class ChatService extends EventEmitter {
     this.model = model;
     this.effort = effort;
     this.transportFactory = transportFactory ?? ((options) => new AppServerTransport(options));
+    this.faultInjector = faultInjector;
     this.transport = null;
     this.pendingApprovals = new Map();
     this.deltaOrdinals = new Map();
@@ -86,20 +95,22 @@ export class ChatService extends EventEmitter {
       try {
         await this.transport.request("thread/resume", { threadId });
         const read = await this.transport.request("thread/read", { threadId, includeTurns: true });
-        if (this.store.state.activeTurnId) {
-          const active = read?.thread?.turns?.find((turn) => turn.id === this.store.state.activeTurnId);
-          if (!active || active.status !== "inProgress") {
-            await this.store.updateState({ activeTurnId: null });
-          } else {
+        const turns = read?.thread?.turns ?? [];
+        await this.#reconcileDeliveries(threadId, turns);
+        const activeTurnId = this.store.state.activeTurnId;
+        if (activeTurnId) {
+          const active = turns.find((turn) => turn.id === activeTurnId);
+          if (!active) {
             await this.#record({
-              id: `recovery:${threadId}:${active.id}`,
+              id: `recovery-missing:${threadId}:${activeTurnId}`,
               type: "error",
               threadId,
-              turnId: active.id,
-              message: "The previous backend stopped while this turn was active. The turn was not resubmitted.",
-              recoverable: true,
+              turnId: activeTurnId,
+              message: "The persisted active turn was not present in thread/read. Sending remains fail-closed.",
+              recoverable: false,
             });
-            await this.store.updateState({ activeTurnId: null });
+          } else if (active.status !== "inProgress") {
+            await this.#commitTerminalTurn(threadId, active);
           }
         }
       } catch (error) {
@@ -143,27 +154,71 @@ export class ChatService extends EventEmitter {
     text = String(text).trim();
     if (!text && !attachmentIds.length) throw new Error("message is empty");
     const previous = this.store.findByClientMessageId(clientMessageId);
-    if (previous) return { duplicate: true, event: previous };
+    if (previous) {
+      const previousAttachmentIds = (previous.attachments ?? []).map((entry) => entry.id);
+      if (
+        previous.text !== text ||
+        JSON.stringify(previousAttachmentIds) !== JSON.stringify(attachmentIds)
+      ) {
+        throw new Error("clientMessageId was already used for a different payload");
+      }
+    }
+    let delivery = this.store.deliveryFor(clientMessageId);
+    if (delivery?.state === "bound" || delivery?.state === "completed") {
+      return {
+        duplicate: true,
+        event: previous,
+        deliveryState: delivery.state,
+        turnId: delivery.turnId,
+      };
+    }
+    if (delivery?.state === "starting" || delivery?.state === "uncertain") {
+      delivery = await this.#reconcileOneDelivery(clientMessageId);
+      if (delivery?.state === "bound" || delivery?.state === "completed") {
+        return {
+          duplicate: true,
+          event: previous,
+          deliveryState: delivery.state,
+          turnId: delivery.turnId,
+        };
+      }
+      throw new Error(
+        `delivery state for ${clientMessageId} is uncertain; restart/reconciliation did not find a matching turn`,
+      );
+    }
     if (this.store.state.activeTurnId) throw new Error("a turn is already active");
 
     const attachments = this.attachmentStore.getMany(attachmentIds);
     if (attachments.length !== attachmentIds.length) throw new Error("one or more attachments do not exist");
     const threadId = await this.#ensureThread();
-    const userEvent = {
-      id: `user:${clientMessageId}`,
-      type: "user.message",
-      clientMessageId,
-      threadId,
-      text,
-      attachments: attachments.map(({ id, name, mimeType, size }) => ({ id, name, mimeType, size })),
-    };
-    await this.#record(userEvent);
+    if (!previous) {
+      const userEvent = {
+        id: `user:${clientMessageId}`,
+        type: "user.message",
+        clientMessageId,
+        threadId,
+        text,
+        attachments: attachments.map(({ id, name, mimeType, size }) => ({ id, name, mimeType, size })),
+      };
+      await this.#record(userEvent);
+      await this.#recordDelivery(clientMessageId, "recorded", { threadId });
+    }
 
     const input = [];
     if (text) input.push({ type: "text", text, text_elements: [] });
     input.push(...attachments.map((entry) => this.attachmentStore.toUserInput(entry)));
+
+    const attempt = this.store.events.filter(
+      (event) =>
+        event.type === "message.delivery" &&
+        event.clientMessageId === clientMessageId &&
+        event.state === "starting",
+    ).length + 1;
+    await this.#recordDelivery(clientMessageId, "starting", { threadId, attempt });
+
+    let started;
     try {
-      const started = await this.transport.request("turn/start", {
+      started = await this.transport.request("turn/start", {
         threadId,
         clientUserMessageId: clientMessageId,
         cwd: this.workspaceDir,
@@ -172,21 +227,146 @@ export class ChatService extends EventEmitter {
         approvalPolicy: "untrusted",
         input,
       });
-      const turnId = turnIdOf(started);
-      if (!turnId) throw new Error("turn/start returned no turn id");
-      await this.store.updateState({ activeTurnId: turnId });
-      await this.#record({ id: `turn:${turnId}:accepted`, type: "turn.accepted", threadId, turnId });
-      return { duplicate: false, threadId, turnId, clientMessageId };
     } catch (error) {
+      const state = error?.name === "RpcError" ? "failed" : "uncertain";
+      await this.#recordDelivery(clientMessageId, state, {
+        threadId,
+        attempt,
+        error: error.message,
+      });
       await this.#record({
-        id: `turn-start-error:${clientMessageId}`,
+        id: `turn-start-error:${clientMessageId}:${attempt}`,
         type: "error",
         threadId,
         message: error.message,
-        recoverable: true,
+        recoverable: state === "failed",
       });
       throw error;
     }
+
+    const turnId = turnIdOf(started);
+    if (!turnId) {
+      const error = new Error("turn/start returned no turn id");
+      await this.#recordDelivery(clientMessageId, "uncertain", {
+        threadId,
+        attempt,
+        error: error.message,
+      });
+      throw error;
+    }
+    await this.#injectFault("afterTurnStartAccepted", { clientMessageId, threadId, turnId });
+    await this.#recordDelivery(clientMessageId, "bound", { threadId, turnId, attempt });
+    await this.store.updateState({ activeTurnId: turnId, activeClientMessageId: clientMessageId });
+    await this.#record({
+      id: `turn:${turnId}:accepted`,
+      type: "turn.accepted",
+      threadId,
+      turnId,
+      clientMessageId,
+    });
+    return { duplicate: false, threadId, turnId, clientMessageId, deliveryState: "bound" };
+  }
+
+  async #recordDelivery(clientMessageId, state, details = {}) {
+    const suffix = [state, details.turnId, details.attempt].filter((value) => value !== undefined).join(":");
+    await this.#record({
+      id: `delivery:${clientMessageId}:${suffix}`,
+      type: "message.delivery",
+      clientMessageId,
+      state,
+      ...details,
+    });
+    return this.store.deliveryFor(clientMessageId);
+  }
+
+  #findTurnByClientId(turns, clientMessageId) {
+    return turns.find((turn) =>
+      turn.items?.some(
+        (item) => item.type === "userMessage" && item.clientId === clientMessageId,
+      ),
+    );
+  }
+
+  async #reconcileOneDelivery(clientMessageId) {
+    const threadId = this.store.state.currentThreadId;
+    if (!threadId) return this.store.deliveryFor(clientMessageId);
+    const read = await this.transport.request("thread/read", { threadId, includeTurns: true });
+    const turn = this.#findTurnByClientId(read?.thread?.turns ?? [], clientMessageId);
+    if (turn) await this.#commitTurnBinding(threadId, clientMessageId, turn);
+    return this.store.deliveryFor(clientMessageId);
+  }
+
+  async #reconcileDeliveries(threadId, turns) {
+    const clientIds = new Set(
+      this.store.events
+        .filter((event) => event.type === "user.message")
+        .map((event) => event.clientMessageId),
+    );
+    for (const clientMessageId of clientIds) {
+      const delivery = this.store.deliveryFor(clientMessageId);
+      if (delivery?.state === "completed" || delivery?.state === "failed") continue;
+      const turn = this.#findTurnByClientId(turns, clientMessageId);
+      if (turn) await this.#commitTurnBinding(threadId, clientMessageId, turn);
+    }
+  }
+
+  async #commitTurnBinding(threadId, clientMessageId, turn) {
+    const delivery = this.store.deliveryFor(clientMessageId);
+    if (delivery?.state !== "bound" && delivery?.state !== "completed") {
+      await this.#recordDelivery(clientMessageId, "bound", {
+        threadId,
+        turnId: turn.id,
+        recovered: true,
+      });
+    }
+    if (turn.status === "inProgress") {
+      if (this.store.state.activeTurnId && this.store.state.activeTurnId !== turn.id) {
+        throw new Error(
+          `reconciliation found turn ${turn.id}, but ${this.store.state.activeTurnId} is already active`,
+        );
+      }
+      if (this.store.state.activeTurnId !== turn.id) {
+        await this.store.updateState({
+          activeTurnId: turn.id,
+          activeClientMessageId: clientMessageId,
+        });
+      }
+      return;
+    }
+    await this.#commitTerminalTurn(threadId, turn, clientMessageId);
+  }
+
+  async #commitTerminalTurn(threadId, turn, explicitClientMessageId = null) {
+    const turnId = turn.id;
+    await this.#record({
+      id: `turn:${threadId}:${turnId}:completed`,
+      type: "turn.completed",
+      threadId,
+      turnId,
+      status: turn.status ?? "completed",
+      error: turn.error ?? null,
+    });
+    const clientMessageId =
+      explicitClientMessageId ??
+      this.store.deliveryForTurn(turnId)?.clientMessageId ??
+      (this.store.state.activeTurnId === turnId
+        ? this.store.state.activeClientMessageId
+        : null);
+    if (clientMessageId) {
+      await this.#recordDelivery(clientMessageId, "completed", {
+        threadId,
+        turnId,
+        status: turn.status ?? "completed",
+      });
+    }
+    await this.#injectFault("afterTerminalCommitted", { threadId, turnId, clientMessageId });
+    if (this.store.state.activeTurnId === turnId) {
+      await this.store.updateState({ activeTurnId: null, activeClientMessageId: null });
+    }
+  }
+
+  async #injectFault(name, context) {
+    if (this.faultInjector) await this.faultInjector(name, context);
   }
 
   async #handleNotification(message) {
@@ -225,15 +405,7 @@ export class ChatService extends EventEmitter {
     }
 
     if (method === "turn/completed") {
-      if (this.store.state.activeTurnId === turnId) await this.store.updateState({ activeTurnId: null });
-      await this.#record({
-        id: `turn:${threadId}:${turnId}:completed`,
-        type: "turn.completed",
-        threadId,
-        turnId,
-        status: params.turn?.status ?? "completed",
-        error: params.turn?.error ?? null,
-      });
+      await this.#commitTerminalTurn(threadId, params.turn ?? { id: turnId, status: "completed" });
       return;
     }
 
@@ -345,12 +517,43 @@ export class ChatService extends EventEmitter {
   }
 
   async close() {
+    if (this.closing) return;
     this.closing = true;
-    this.transport?.close();
-    await this.sendChain.catch(() => {});
-    while (this.pendingTasks.size) {
-      await Promise.allSettled([...this.pendingTasks]);
+    const activeTurnId = this.store.state.activeTurnId;
+    try {
+      if (activeTurnId && this.transport?.ready) {
+        const interruptRequest = this.transport.request("turn/interrupt", {
+          threadId: this.store.state.currentThreadId,
+          turnId: activeTurnId,
+        });
+        const interrupted = await Promise.race([
+          interruptRequest.then(() => true),
+          new Promise((resolve) => setTimeout(() => resolve(false), 2_000)),
+        ]).catch(() => false);
+        if (interrupted) {
+          await this.#commitTerminalTurn(this.store.state.currentThreadId, {
+            id: activeTurnId,
+            status: "interrupted",
+            error: { message: "Interrupted by local service shutdown" },
+          });
+        } else {
+          await this.#record({
+            id: `shutdown-interrupt-uncertain:${activeTurnId}`,
+            type: "error",
+            threadId: this.store.state.currentThreadId,
+            turnId: activeTurnId,
+            message: "Shutdown could not confirm turn interruption; active state is preserved for restart reconciliation.",
+            recoverable: true,
+          });
+        }
+      }
+    } finally {
+      this.transport?.close();
+      await this.sendChain.catch(() => {});
+      while (this.pendingTasks.size) {
+        await Promise.allSettled([...this.pendingTasks]);
+      }
+      await this.store.flush();
     }
-    await this.store.flush();
   }
 }

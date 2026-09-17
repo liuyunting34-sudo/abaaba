@@ -11,6 +11,14 @@ export class RpcError extends Error {
   }
 }
 
+export class AppServerClosedError extends Error {
+  constructor() {
+    super("app-server transport closed by the client");
+    this.name = "AppServerClosedError";
+    this.deliveryUncertain = true;
+  }
+}
+
 export class AppServerTransport extends EventEmitter {
   constructor({ cwd, command = "codex", requestTimeoutMs = 120_000 } = {}) {
     super();
@@ -159,6 +167,13 @@ export class AppServerTransport extends EventEmitter {
   close() {
     if (!this.child) return;
     this.closing = true;
+    const error = new AppServerClosedError();
+    this.exitError = error;
+    for (const { reject, timer } of this.pending.values()) {
+      clearTimeout(timer);
+      reject(error);
+    }
+    this.pending.clear();
     this.child.stdin.end();
     this.child.kill();
     this.child = null;
