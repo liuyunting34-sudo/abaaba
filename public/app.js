@@ -6,10 +6,26 @@ const send = document.querySelector("#send");
 const file = document.querySelector("#file");
 const attachmentsView = document.querySelector("#attachments");
 const errorView = document.querySelector("#error");
+const linesView = document.querySelector("#lines");
+const handoff = document.querySelector("#handoff");
+const fork = document.querySelector("#fork");
+const archiveBranch = document.querySelector("#archive-branch");
+const loadOlder = document.querySelector("#load-older");
+const openArchives = document.querySelector("#open-archives");
+const archivesDialog = document.querySelector("#archives-dialog");
+const archiveSearch = document.querySelector("#archive-search");
+const archiveQuery = document.querySelector("#archive-query");
+const archiveList = document.querySelector("#archive-list");
+const archiveDetail = document.querySelector("#archive-detail");
+const moreArchives = document.querySelector("#more-archives");
 
 let events = [];
 let attachmentIds = [];
 let pendingSubmission = null;
+let lines = [];
+let currentLineId = "main";
+let nextBefore = null;
+let archiveCursor = null;
 
 function escapeText(value) {
   const node = document.createElement("span");
@@ -17,7 +33,9 @@ function escapeText(value) {
   return node.innerHTML;
 }
 
-function render() {
+function render({ preserveScroll = false } = {}) {
+  const previousHeight = timeline.scrollHeight;
+  const previousTop = timeline.scrollTop;
   const parts = [];
   const assistant = new Map();
   for (const event of events) {
@@ -47,18 +65,60 @@ function render() {
   timeline.innerHTML = parts
     .map((part) => (typeof part === "string" ? part : `<article class="bubble assistant">${escapeText(part.text)}</article>`))
     .join("");
-  timeline.scrollTop = timeline.scrollHeight;
+  timeline.scrollTop = preserveScroll
+    ? timeline.scrollHeight - previousHeight + previousTop
+    : timeline.scrollHeight;
 }
 
-async function loadSnapshot() {
-  const response = await fetch("/api/snapshot");
+async function loadSnapshot({ older = false } = {}) {
+  const before = older && nextBefore ? `&before=${encodeURIComponent(nextBefore)}` : "";
+  const response = await fetch(`/api/snapshot?lineId=${encodeURIComponent(currentLineId)}&limit=250${before}`);
   if (!response.ok) throw new Error("无法读取本地时间线");
-  const liveEvents = events;
-  events = (await response.json()).events;
+  const liveEvents = older ? [] : events;
+  const snapshot = await response.json();
+  currentLineId = snapshot.state.currentLineId ?? currentLineId;
+  events = older ? [...snapshot.events, ...events] : snapshot.events;
+  nextBefore = snapshot.nextBefore;
+  loadOlder.hidden = !nextBefore;
   for (const event of liveEvents) {
     if (!events.some((existing) => existing.id === event.id)) events.push(event);
   }
-  render();
+  render({ preserveScroll: older });
+}
+
+loadOlder.addEventListener("click", async () => {
+  loadOlder.disabled = true;
+  try {
+    await loadSnapshot({ older: true });
+  } catch (error) {
+    errorView.textContent = error.message;
+  } finally {
+    loadOlder.disabled = false;
+  }
+});
+
+async function loadLines() {
+  const response = await fetch("/api/lines");
+  if (!response.ok) throw new Error("无法读取线路状态");
+  const result = await response.json();
+  lines = result.lines;
+  currentLineId = result.currentLineId ?? "main";
+  linesView.replaceChildren(
+    ...lines
+      .filter((line) => line.status === "active")
+      .map((line) => {
+        const option = document.createElement("option");
+        option.value = line.id;
+        option.textContent = line.kind === "main" ? "主线" : line.name;
+        option.selected = line.id === currentLineId;
+        return option;
+      }),
+  );
+  const current = lines.find((line) => line.id === currentLineId);
+  handoff.hidden = current?.kind !== "main";
+  fork.hidden = current?.kind !== "main";
+  archiveBranch.hidden = current?.kind !== "branch";
+  document.body.dataset.lineKind = current?.kind ?? "main";
 }
 
 function connectEvents() {
@@ -69,6 +129,7 @@ function connectEvents() {
   });
   source.addEventListener("timeline", (entry) => {
     const event = JSON.parse(entry.data);
+    if ((event.lineId ?? "main") !== currentLineId) return;
     if (!events.some((existing) => existing.id === event.id)) events.push(event);
     render();
   });
@@ -109,6 +170,165 @@ file.addEventListener("change", async () => {
     errorView.textContent = error.message;
   } finally {
     file.value = "";
+  }
+});
+
+linesView.addEventListener("change", async () => {
+  errorView.textContent = "";
+  try {
+    const response = await fetch(`/api/lines/${encodeURIComponent(linesView.value)}/switch`, {
+      method: "POST",
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    currentLineId = result.id;
+    events = [];
+    nextBefore = null;
+    await loadLines();
+    await loadSnapshot();
+  } catch (error) {
+    errorView.textContent = error.message;
+    await loadLines();
+  }
+});
+
+handoff.addEventListener("click", async () => {
+  errorView.textContent = "";
+  handoff.disabled = true;
+  try {
+    const response = await fetch("/api/handoff", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ maxRounds: 20 }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    await loadLines();
+    await loadSnapshot();
+  } catch (error) {
+    errorView.textContent = error.message;
+  } finally {
+    handoff.disabled = false;
+  }
+});
+
+fork.addEventListener("click", async () => {
+  errorView.textContent = "";
+  const name = window.prompt("测试分支名称", "模型测试");
+  if (name === null) return;
+  const model = window.prompt("模型名称（留空使用当前默认模型）", "");
+  if (model === null) return;
+  fork.disabled = true;
+  try {
+    const payload = { name };
+    if (model.trim()) payload.model = model.trim();
+    const response = await fetch("/api/branches", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    await loadLines();
+  } catch (error) {
+    errorView.textContent = error.message;
+  } finally {
+    fork.disabled = false;
+  }
+});
+
+archiveBranch.addEventListener("click", async () => {
+  if (!window.confirm("归档这个测试分支？内容会保留，但不会并入主线。")) return;
+  errorView.textContent = "";
+  try {
+    const response = await fetch(`/api/branches/${encodeURIComponent(currentLineId)}/archive`, {
+      method: "POST",
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    currentLineId = "main";
+    events = [];
+    nextBefore = null;
+    await loadLines();
+    await loadSnapshot();
+  } catch (error) {
+    errorView.textContent = error.message;
+  }
+});
+
+function archiveTitle(archive) {
+  const kind = archive.archiveKind === "branch" ? `测试分支 · ${archive.name ?? "未命名"}` : "主线 task";
+  return `${kind} · ${new Date(archive.at).toLocaleString()}`;
+}
+
+async function loadArchives({ append = false } = {}) {
+  const cursor = append && archiveCursor !== null ? `&cursor=${archiveCursor}` : "";
+  const response = await fetch(`/api/archives?limit=30&query=${encodeURIComponent(archiveQuery.value)}${cursor}`);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  if (!append) archiveList.replaceChildren();
+  for (const archive of result.archives) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = archiveTitle(archive);
+    button.addEventListener("click", () => showArchive(archive.archiveId));
+    archiveList.append(button);
+  }
+  if (!archiveList.children.length) archiveList.textContent = "没有匹配的档案。";
+  archiveCursor = result.nextCursor;
+  moreArchives.hidden = archiveCursor === null;
+}
+
+async function showArchive(archiveId) {
+  const response = await fetch(`/api/archives/${encodeURIComponent(archiveId)}`);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  const fragments = [];
+  const assistant = new Map();
+  for (const event of result.events) {
+    if (event.type === "user.message") {
+      fragments.push(`青翎：${event.text ?? ""}`);
+    } else if (event.type === "assistant.delta") {
+      const key = event.itemId ?? event.turnId;
+      if (!assistant.has(key)) {
+        const holder = { text: "" };
+        assistant.set(key, holder);
+        fragments.push(holder);
+      }
+      assistant.get(key).text += event.delta ?? "";
+    }
+  }
+  archiveDetail.textContent = fragments
+    .map((entry) => typeof entry === "string" ? entry : `NightG：${entry.text}`)
+    .join("\n\n") || "这份档案没有可读对话正文。";
+}
+
+openArchives.addEventListener("click", async () => {
+  errorView.textContent = "";
+  archiveQuery.value = "";
+  archiveDetail.textContent = "选择一份档案查看。";
+  archivesDialog.showModal();
+  try {
+    await loadArchives();
+  } catch (error) {
+    archiveDetail.textContent = error.message;
+  }
+});
+
+archiveSearch.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  try {
+    await loadArchives();
+  } catch (error) {
+    archiveDetail.textContent = error.message;
+  }
+});
+
+moreArchives.addEventListener("click", async () => {
+  try {
+    await loadArchives({ append: true });
+  } catch (error) {
+    archiveDetail.textContent = error.message;
   }
 });
 
@@ -170,4 +390,5 @@ timeline.addEventListener("click", async (event) => {
 });
 
 connectEvents();
+await loadLines();
 await loadSnapshot();

@@ -9,7 +9,7 @@ import { ChatService } from "./chat-service.mjs";
 const sourceDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(sourceDir, "..");
 const publicDir = path.join(rootDir, "public");
-const runtimeDir = path.resolve(process.env.NIGHTG_RUNTIME_DIR ?? path.join(rootDir, "runtime", "stage2"));
+const runtimeDir = path.resolve(process.env.NIGHTG_RUNTIME_DIR ?? path.join(rootDir, "runtime", "stage3"));
 const workspaceDir = path.resolve(process.env.NIGHTG_WORKSPACE_DIR ?? path.join(rootDir, "fixtures", "stage2"));
 const port = Number(process.env.PORT ?? 4317);
 const host = process.env.HOST ?? "127.0.0.1";
@@ -62,12 +62,49 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
           appServerReady: chat.transport.ready,
           experimentalDynamicTools: true,
           activeTurnId: store.state.activeTurnId,
+          currentLineId: store.state.currentLineId,
+          transition: store.state.transition?.phase ?? null,
           persistenceHealthy: !store.persistenceError,
           persistenceError: store.persistenceError?.message ?? null,
         });
       }
       if (request.method === "GET" && url.pathname === "/api/snapshot") {
-        return sendJson(response, 200, store.snapshot());
+        return sendJson(response, 200, chat.snapshot({
+          lineId: url.searchParams.get("lineId") ?? undefined,
+          before: url.searchParams.has("before") ? Number(url.searchParams.get("before")) : Infinity,
+          limit: url.searchParams.has("limit") ? Number(url.searchParams.get("limit")) : 250,
+        }));
+      }
+      if (request.method === "GET" && url.pathname === "/api/lines") {
+        return sendJson(response, 200, { lines: chat.lines(), currentLineId: store.state.currentLineId });
+      }
+      if (request.method === "POST" && url.pathname === "/api/handoff") {
+        return sendJson(response, 200, await chat.manualHandoff(await readJson(request)));
+      }
+      if (request.method === "POST" && url.pathname === "/api/branches") {
+        return sendJson(response, 201, await chat.createBranch(await readJson(request)));
+      }
+      const switchMatch = url.pathname.match(/^\/api\/lines\/([^/]+)\/switch$/);
+      if (request.method === "POST" && switchMatch) {
+        return sendJson(response, 200, await chat.switchLine(decodeURIComponent(switchMatch[1])));
+      }
+      const archiveBranchMatch = url.pathname.match(/^\/api\/branches\/([^/]+)\/archive$/);
+      if (request.method === "POST" && archiveBranchMatch) {
+        return sendJson(response, 200, await chat.archiveBranch(decodeURIComponent(archiveBranchMatch[1])));
+      }
+      if (request.method === "GET" && url.pathname === "/api/archives") {
+        return sendJson(response, 200, chat.archives({
+          query: url.searchParams.get("query") ?? "",
+          cursor: url.searchParams.get("cursor") ?? 0,
+          limit: url.searchParams.get("limit") ?? 30,
+        }));
+      }
+      const archiveMatch = url.pathname.match(/^\/api\/archives\/([^/]+)$/);
+      if (request.method === "GET" && archiveMatch) {
+        const archive = chat.archive(decodeURIComponent(archiveMatch[1]));
+        return archive
+          ? sendJson(response, 200, archive)
+          : sendJson(response, 404, { error: "archive not found" });
       }
       if (request.method === "GET" && url.pathname === "/api/events") {
         response.writeHead(200, {
@@ -127,7 +164,7 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const app = await createApplication();
   app.server.listen(port, host, () => {
-    process.stdout.write(`NightG Stage 2 chat: http://${host}:${port}\n`);
+    process.stdout.write(`NightG Stage 3 chat: http://${host}:${port}\n`);
   });
   const stop = async () => {
     await app.close();

@@ -32,3 +32,28 @@ test("attachments stay in the isolated root and map to protocol inputs", async (
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("a failed index commit does not leave an in-memory attachment reference", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-attachment-failure-test-"));
+  try {
+    const store = await new AttachmentStore(root).init();
+    let attemptedId;
+    store.flushIndex = async function failIndexCommit() {
+      attemptedId = [...this.items.keys()].at(-1);
+      throw new Error("synthetic index failure");
+    };
+
+    await assert.rejects(
+      store.save({
+        name: "not-durable.txt",
+        mimeType: "text/plain",
+        dataBase64: Buffer.from("not durable").toString("base64"),
+      }),
+      /synthetic index failure/,
+    );
+    assert.ok(attemptedId);
+    assert.equal(store.get(attemptedId), null);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

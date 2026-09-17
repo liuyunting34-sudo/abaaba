@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
@@ -47,7 +47,15 @@ export class AttachmentStore {
       createdAt: new Date().toISOString(),
     };
     this.items.set(id, entry);
-    await writeFile(this.indexPath, `${JSON.stringify([...this.items.values()], null, 2)}\n`, "utf8");
+    try {
+      await this.flushIndex();
+    } catch (error) {
+      // Do not advertise an attachment that was never durably indexed. The
+      // payload file may remain as an unreferenced recovery artifact, but it
+      // cannot leak into message or handoff history through this store.
+      this.items.delete(id);
+      throw error;
+    }
     return entry;
   }
 
@@ -55,9 +63,19 @@ export class AttachmentStore {
     return ids.map((id) => this.items.get(id)).filter(Boolean);
   }
 
+  get(id) {
+    return this.items.get(id) ?? null;
+  }
+
   toUserInput(entry) {
     if (entry.mimeType.startsWith("image/")) return { type: "localImage", path: entry.path };
     if (entry.mimeType.startsWith("audio/")) return { type: "localAudio", path: entry.path };
     return { type: "mention", name: entry.name, path: entry.path };
+  }
+
+  async flushIndex() {
+    const temporary = `${this.indexPath}.${process.pid}.${randomUUID()}.tmp`;
+    await writeFile(temporary, `${JSON.stringify([...this.items.values()], null, 2)}\n`, "utf8");
+    await rename(temporary, this.indexPath);
   }
 }

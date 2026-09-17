@@ -2,6 +2,13 @@ import { EventEmitter } from "node:events";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { AppServerTransport, threadIdOf, turnIdOf } from "./app-server-transport.mjs";
+import {
+  archiveEvents,
+  archiveIndex,
+  buildReplayMessages,
+  canonicalEvents,
+  toInjectedHistory,
+} from "./history-builder.mjs";
 
 const SYNTHETIC_TOOL = {
   type: "function",
@@ -116,7 +123,10 @@ export class ChatService extends EventEmitter {
     const threadId = this.store.state.currentThreadId;
     if (threadId) {
       try {
-        await this.transport.request("thread/resume", { threadId });
+        await this.transport.request("thread/resume", {
+          threadId,
+          ...this.#threadConfiguration(),
+        });
         const read = await this.transport.request("thread/read", { threadId, includeTurns: true });
         const turns = read?.thread?.turns ?? [];
         await this.#reconcileDeliveries(threadId, turns);
@@ -147,23 +157,52 @@ export class ChatService extends EventEmitter {
         throw error;
       }
     }
+    if (this.store.state.transition) await this.#recoverTransition();
     return this;
+  }
+
+  #line(lineId = this.store.state.currentLineId ?? "main") {
+    return this.store.state.lines?.[lineId] ?? null;
+  }
+
+  async #updateLine(lineId, patch, additionalState = {}) {
+    const current = this.#line(lineId);
+    if (!current) throw new Error(`unknown line ${lineId}`);
+    const lines = {
+      ...this.store.state.lines,
+      [lineId]: { ...current, ...patch },
+    };
+    return this.store.updateState({ lines, ...additionalState });
+  }
+
+  #threadConfiguration(line = this.#line()) {
+    const branch = line?.kind === "branch";
+    return {
+      cwd: this.workspaceDir,
+      ephemeral: false,
+      model: line?.model ?? this.model,
+      approvalPolicy: branch ? "never" : "untrusted",
+      sandbox: "read-only",
+      runtimeWorkspaceRoots: [this.workspaceDir],
+    };
   }
 
   async #ensureThread() {
     if (this.store.state.currentThreadId) return this.store.state.currentThreadId;
+    const lineId = this.store.state.currentLineId ?? "main";
     const started = await this.transport.request("thread/start", {
-      cwd: this.workspaceDir,
-      ephemeral: false,
-      model: this.model,
-      approvalPolicy: "untrusted",
-      sandbox: "read-only",
+      ...this.#threadConfiguration(),
       dynamicTools: [SYNTHETIC_TOOL],
+      historyMode: "paginated",
     });
     const threadId = threadIdOf(started);
     if (!threadId) throw new Error("thread/start returned no thread id");
-    await this.store.updateState({ currentThreadId: threadId });
-    await this.#record({ id: `thread:${threadId}:mapped`, type: "thread.mapped", threadId });
+    await this.#updateLine(
+      lineId,
+      { currentThreadId: threadId, taskStartSequence: this.store.nextSequence },
+      { currentThreadId: threadId },
+    );
+    await this.#record({ id: `thread:${threadId}:mapped`, type: "thread.mapped", threadId, lineId });
     return threadId;
   }
 
@@ -209,11 +248,13 @@ export class ChatService extends EventEmitter {
         `delivery state for ${clientMessageId} is uncertain; restart/reconciliation did not find a matching turn`,
       );
     }
+    if (this.store.state.transition) throw new Error("a task transition is in progress");
     if (this.store.state.activeTurnId) throw new Error("a turn is already active");
 
     const attachments = this.attachmentStore.getMany(attachmentIds);
     if (attachments.length !== attachmentIds.length) throw new Error("one or more attachments do not exist");
     const threadId = await this.#ensureThread();
+    const line = this.#line();
     if (!previous) {
       const userEvent = {
         id: `user:${clientMessageId}`,
@@ -245,9 +286,9 @@ export class ChatService extends EventEmitter {
         threadId,
         clientUserMessageId: clientMessageId,
         cwd: this.workspaceDir,
-        model: this.model,
-        effort: this.effort,
-        approvalPolicy: "untrusted",
+        model: line?.model ?? this.model,
+        effort: line?.effort ?? this.effort,
+        approvalPolicy: line?.kind === "branch" ? "never" : "untrusted",
         input,
       });
     } catch (error) {
@@ -407,6 +448,13 @@ export class ChatService extends EventEmitter {
     if (this.store.state.activeTurnId === turnId) {
       await this.store.updateState({ activeTurnId: null, activeClientMessageId: null });
     }
+    await this.#record({
+      id: `checkpoint:${threadId}:${turnId}`,
+      type: "task.checkpoint",
+      threadId,
+      turnId,
+      lastCanonicalSequence: this.store.nextSequence - 1,
+    });
   }
 
   async #injectFault(name, context) {
@@ -481,6 +529,12 @@ export class ChatService extends EventEmitter {
       const { tool, callId, threadId, turnId } = message.params ?? {};
       const eventId = `tool:${threadId}:${turnId}:${callId}`;
       await this.#record({ id: `${eventId}:requested`, type: "tool.requested", threadId, turnId, tool });
+      if (this.#line()?.kind === "branch" && tool !== SYNTHETIC_TOOL.name) {
+        const error = new Error(`tool is not available in a read-only test branch: ${tool}`);
+        await this.#record({ id: `${eventId}:blocked`, type: "tool.failed", threadId, turnId, tool, message: error.message });
+        response.reject(error);
+        return;
+      }
       if (tool !== SYNTHETIC_TOOL.name) {
         const error = new Error(`dynamic tool is not registered: ${tool}`);
         await this.#record({ id: `${eventId}:failed`, type: "tool.failed", threadId, turnId, tool, message: error.message });
@@ -503,6 +557,22 @@ export class ChatService extends EventEmitter {
       "applyPatchApproval",
     ]);
     if (approvalMethods.has(message.method)) {
+      if (this.#line()?.kind === "branch") {
+        const legacy = message.method === "execCommandApproval" || message.method === "applyPatchApproval";
+        response.resolve(
+          legacy
+            ? { decision: { denied: { rejection: "Read-only test branch" } } }
+            : { decision: "decline" },
+        );
+        await this.#record({
+          id: `branch-approval-blocked:${this.transport.sessionId}:${message.id}`,
+          type: "approval.resolved",
+          approvalId: null,
+          decision: "decline",
+          reason: "read-only test branch",
+        });
+        return;
+      }
       const approvalId = `approval:${this.transport.sessionId}:${message.id}`;
       this.pendingApprovals.set(approvalId, { message, response });
       await this.#record({ id: approvalId, type: "approval.requested", approvalId, ...approvalSummary(message) });
@@ -529,9 +599,377 @@ export class ChatService extends EventEmitter {
   }
 
   async #record(event) {
-    const appended = await this.store.append(event);
-    if (appended) this.emit("event", event);
+    const enriched = {
+      lineId: event.lineId ?? this.store.state.currentLineId ?? "main",
+      taskThreadId: event.taskThreadId ?? event.threadId ?? this.store.state.currentThreadId ?? null,
+      ...event,
+    };
+    const appended = await this.store.append(enriched);
+    if (appended) this.emit("event", enriched);
     return appended;
+  }
+
+  async manualHandoff({ maxRounds = 20 } = {}) {
+    await this.sendChain;
+    if (this.store.state.activeTurnId) throw new Error("cannot hand off while a turn is active");
+    if ((this.store.state.currentLineId ?? "main") !== "main") {
+      throw new Error("main handoff is only available on the main line");
+    }
+    if (this.store.state.transition) return this.#recoverTransition();
+    const sourceThreadId = await this.#ensureThread();
+    const replayMessages = buildReplayMessages(this.store.events, { lineId: "main", maxRounds });
+    if (!replayMessages.length) throw new Error("no completed dialogue is available for handoff");
+    const main = this.#line("main");
+    const canonical = canonicalEvents(this.store.events, "main");
+    const toSequence = canonical.at(-1)?.sequence ?? this.store.nextSequence - 1;
+    const transition = {
+      id: randomUUID(),
+      type: "handoff",
+      phase: "prepared",
+      lineId: "main",
+      sourceThreadId,
+      destinationThreadId: null,
+      archiveId: randomUUID(),
+      fromSequence: main.taskStartSequence ?? 1,
+      toSequence,
+      maxRounds,
+      replaySourceEventIds: replayMessages.flatMap((message) => message.sourceEventIds),
+    };
+    await this.store.updateState({ transition });
+    await this.#record({
+      id: `handoff:${transition.id}:prepared`,
+      type: "handoff.prepared",
+      handoffId: transition.id,
+      threadId: sourceThreadId,
+      replaySourceEventIds: transition.replaySourceEventIds,
+    });
+    return this.#continueHandoff(false);
+  }
+
+  async #recoverTransition() {
+    const transition = this.store.state.transition;
+    if (!transition) return null;
+    if (transition.type !== "handoff") {
+      throw new Error(`unsupported persisted transition ${transition.type}`);
+    }
+    return this.#continueHandoff(true);
+  }
+
+  async #continueHandoff(recovering) {
+    let transition = this.store.state.transition;
+    if (!transition) return null;
+
+    if (transition.phase === "injecting") {
+      if (transition.destinationThreadId) {
+        try {
+          await this.transport.request("thread/archive", {
+            threadId: transition.destinationThreadId,
+          });
+        } catch {
+          // The uncertain destination is never mapped into the logical conversation.
+        }
+        await this.#record({
+          id: `handoff:${transition.id}:destination-abandoned:${transition.destinationThreadId}`,
+          type: "handoff.destination_abandoned",
+          handoffId: transition.id,
+          threadId: transition.destinationThreadId,
+          reason: "history injection outcome was uncertain",
+        });
+      }
+      transition = {
+        ...transition,
+        phase: "prepared",
+        destinationThreadId: null,
+      };
+      await this.store.updateState({ transition });
+    }
+
+    if (transition.phase === "prepared") {
+      const started = await this.transport.request("thread/start", {
+        ...this.#threadConfiguration(this.#line("main")),
+        dynamicTools: [SYNTHETIC_TOOL],
+        historyMode: "paginated",
+      });
+      const destinationThreadId = threadIdOf(started);
+      if (!destinationThreadId) throw new Error("handoff thread/start returned no thread id");
+      transition = { ...transition, phase: "destination_created", destinationThreadId };
+      await this.store.updateState({ transition });
+      await this.#record({
+        id: `handoff:${transition.id}:destination-created`,
+        type: "handoff.destination_created",
+        handoffId: transition.id,
+        threadId: destinationThreadId,
+      });
+    }
+
+    if (transition.phase === "destination_created") {
+      const sourceIds = new Set(transition.replaySourceEventIds);
+      const replayMessages = buildReplayMessages(this.store.events, {
+        lineId: "main",
+        maxRounds: transition.maxRounds,
+      }).filter((message) => message.sourceEventIds.some((id) => sourceIds.has(id)));
+      const items = await toInjectedHistory(replayMessages, this.attachmentStore);
+      transition = { ...transition, phase: "injecting" };
+      await this.store.updateState({ transition });
+      await this.transport.request("thread/inject_items", {
+        threadId: transition.destinationThreadId,
+        items,
+      });
+      await this.#injectFault("afterHandoffHistoryAccepted", {
+        handoffId: transition.id,
+        destinationThreadId: transition.destinationThreadId,
+      });
+      transition = { ...transition, phase: "injected" };
+      await this.store.updateState({ transition });
+    }
+
+    if (transition.phase === "injected") {
+      await this.#updateLine(
+        "main",
+        {
+          currentThreadId: transition.destinationThreadId,
+          taskStartSequence: this.store.nextSequence,
+        },
+        {
+          currentThreadId: transition.destinationThreadId,
+          activeTurnId: null,
+          activeClientMessageId: null,
+          transition: { ...transition, phase: "mapped" },
+        },
+      );
+      transition = this.store.state.transition;
+    }
+
+    if (transition.phase === "mapped" || transition.phase === "archive_pending") {
+      await this.#record({
+        id: `archive:${transition.archiveId}:prepared`,
+        type: "task.archive",
+        archiveId: transition.archiveId,
+        lineId: "main",
+        threadId: transition.sourceThreadId,
+        fromSequence: transition.fromSequence,
+        toSequence: transition.toSequence,
+        status: "pending_remote_archive",
+      });
+      for (const sourceEventId of transition.replaySourceEventIds) {
+        await this.#record({
+          id: `replay:${transition.id}:${sourceEventId}`,
+          type: "context.replay",
+          kind: "context_replay",
+          handoffId: transition.id,
+          sourceEventId,
+          sourceThreadId: transition.sourceThreadId,
+          replayedForThreadId: transition.destinationThreadId,
+          threadId: transition.destinationThreadId,
+        });
+      }
+      await this.#record({
+        id: `handoff:${transition.id}:completed`,
+        type: "handoff.completed",
+        handoffId: transition.id,
+        sourceThreadId: transition.sourceThreadId,
+        destinationThreadId: transition.destinationThreadId,
+        replayCount: transition.replaySourceEventIds.length,
+      });
+      await this.store.updateState({ transition: { ...transition, phase: "archive_pending" } });
+      transition = this.store.state.transition;
+      await this.transport.request("thread/archive", { threadId: transition.sourceThreadId });
+      await this.#record({
+        id: `archive:${transition.archiveId}:completed`,
+        type: "task.archive",
+        archiveId: transition.archiveId,
+        lineId: "main",
+        threadId: transition.sourceThreadId,
+        fromSequence: transition.fromSequence,
+        toSequence: transition.toSequence,
+        status: "archived",
+      });
+      await this.store.updateState({ transition: null });
+    }
+
+    return {
+      handoffId: transition.id,
+      sourceThreadId: transition.sourceThreadId,
+      destinationThreadId: transition.destinationThreadId,
+      recovered: recovering,
+    };
+  }
+
+  async createBranch({ name = "模型测试", model = this.model, effort = this.effort } = {}) {
+    await this.sendChain;
+    if (this.store.state.activeTurnId) throw new Error("cannot fork while a turn is active");
+    if (this.store.state.transition) throw new Error("cannot fork during a task transition");
+    if ((this.store.state.currentLineId ?? "main") !== "main") {
+      throw new Error("test branches must fork from the main line");
+    }
+    const sourceThreadId = await this.#ensureThread();
+    const branchId = `branch:${randomUUID()}`;
+    const forked = await this.transport.request("thread/fork", {
+      threadId: sourceThreadId,
+      cwd: this.workspaceDir,
+      ephemeral: false,
+      model,
+      sandbox: "read-only",
+      approvalPolicy: "never",
+      runtimeWorkspaceRoots: [this.workspaceDir],
+      excludeTurns: true,
+    });
+    const threadId = threadIdOf(forked);
+    if (!threadId) throw new Error("thread/fork returned no thread id");
+    const sandbox = forked?.sandbox;
+    const roots = forked?.runtimeWorkspaceRoots ?? [];
+    const permissionVerified =
+      sandbox?.type === "readOnly" &&
+      sandbox?.networkAccess === false &&
+      roots.length === 1 &&
+      path.resolve(roots[0]) === this.workspaceDir;
+    if (!permissionVerified) {
+      await this.transport.request("thread/archive", { threadId }).catch(() => {});
+      throw new Error("forked branch did not attest the required read-only permission profile");
+    }
+    const line = {
+      id: branchId,
+      kind: "branch",
+      name: String(name).trim().slice(0, 80) || "模型测试",
+      status: "active",
+      currentThreadId: threadId,
+      sourceThreadId,
+      archiveId: randomUUID(),
+      forkSequence: canonicalEvents(this.store.events, "main").at(-1)?.sequence ?? 0,
+      memoryRevisionAtFork: this.store.nextSequence - 1,
+      model,
+      effort,
+      permissions: {
+        sandbox: sandbox.type,
+        networkAccess: sandbox.networkAccess,
+        runtimeWorkspaceRoots: roots,
+        dynamicToolPolicy: "read-only-only",
+        verified: true,
+      },
+    };
+    await this.store.updateState({
+      lines: { ...this.store.state.lines, [branchId]: line },
+    });
+    await this.#record({
+      id: `branch:${branchId}:created`,
+      type: "branch.created",
+      lineId: branchId,
+      threadId,
+      sourceThreadId,
+      forkSequence: line.forkSequence,
+      memoryRevisionAtFork: line.memoryRevisionAtFork,
+      permissionVerified: true,
+    });
+    return structuredClone(line);
+  }
+
+  async switchLine(lineId) {
+    await this.sendChain;
+    if (this.store.state.activeTurnId) throw new Error("cannot switch lines while a turn is active");
+    if (this.store.state.transition) throw new Error("cannot switch lines during a task transition");
+    const line = this.#line(lineId);
+    if (!line || line.status !== "active") throw new Error("line is not available");
+    if (!line.currentThreadId) throw new Error("line has no mapped task");
+    await this.transport.request("thread/resume", {
+      threadId: line.currentThreadId,
+      ...this.#threadConfiguration(line),
+    });
+    await this.store.updateState({
+      currentLineId: lineId,
+      currentThreadId: line.currentThreadId,
+      activeTurnId: null,
+      activeClientMessageId: null,
+    });
+    await this.#record({
+      id: `line-switch:${randomUUID()}`,
+      type: "line.switched",
+      lineId,
+      threadId: line.currentThreadId,
+    });
+    return structuredClone(line);
+  }
+
+  async archiveBranch(lineId) {
+    const line = this.#line(lineId);
+    if (!line || line.kind !== "branch") throw new Error("branch does not exist");
+    if (line.status === "archived") return structuredClone(line);
+    if (this.store.state.activeTurnId) throw new Error("cannot archive while a turn is active");
+    if (this.store.state.currentLineId === lineId) await this.switchLine("main");
+    await this.transport.request("thread/archive", { threadId: line.currentThreadId });
+    const branchEvents = canonicalEvents(this.store.events, lineId);
+    const fromSequence = branchEvents[0]?.sequence ?? this.store.nextSequence;
+    const toSequence = branchEvents.at(-1)?.sequence ?? fromSequence - 1;
+    await this.#record({
+      id: `archive:${line.archiveId}:completed`,
+      type: "task.archive",
+      archiveId: line.archiveId,
+      archiveKind: "branch",
+      name: line.name,
+      lineId,
+      threadId: line.currentThreadId,
+      fromSequence,
+      toSequence,
+      status: "archived",
+    });
+    await this.#updateLine(lineId, { status: "archived", archivedAt: new Date().toISOString() });
+    await this.#record({
+      id: `branch:${lineId}:archived`,
+      type: "branch.archived",
+      lineId,
+      threadId: line.currentThreadId,
+    });
+    return structuredClone(this.#line(lineId));
+  }
+
+  lines() {
+    return Object.values(this.store.state.lines ?? {}).map((line) => structuredClone(line));
+  }
+
+  #eventsForView(lineId = this.store.state.currentLineId ?? "main") {
+    const line = this.#line(lineId);
+    const own = this.store.eventsForLine(lineId);
+    if (line?.kind !== "branch") return own;
+    const inherited = canonicalEvents(this.store.events, "main").filter(
+      (event) => event.sequence <= line.forkSequence,
+    );
+    return [...inherited, ...own].sort((a, b) => a.sequence - b.sequence);
+  }
+
+  snapshot({ lineId = this.store.state.currentLineId ?? "main", before = Infinity, limit = 250 } = {}) {
+    const candidates = this.#eventsForView(lineId).filter((event) => event.sequence < before);
+    const events = candidates.slice(-Math.max(1, Math.min(Number(limit) || 250, 500)));
+    return {
+      state: structuredClone(this.store.state),
+      lines: this.lines(),
+      events: structuredClone(events),
+      nextBefore: events.length && candidates.length > events.length ? events[0].sequence : null,
+      persistence: {
+        healthy: !this.store.persistenceError,
+        error: this.store.persistenceError?.message ?? null,
+      },
+    };
+  }
+
+  archives({ query = "", cursor = 0, limit = 30 } = {}) {
+    const normalized = String(query).trim().toLocaleLowerCase();
+    const all = archiveIndex(this.store.events).filter((archive) => {
+      if (!normalized) return true;
+      return archiveEvents(this.store.events, archive).some((event) =>
+        JSON.stringify(event).toLocaleLowerCase().includes(normalized),
+      );
+    });
+    const start = Math.max(0, Number(cursor) || 0);
+    const page = all.slice(start, start + Math.max(1, Math.min(Number(limit) || 30, 100)));
+    return {
+      archives: structuredClone(page),
+      nextCursor: start + page.length < all.length ? start + page.length : null,
+    };
+  }
+
+  archive(archiveId) {
+    const archive = archiveIndex(this.store.events).find((entry) => entry.archiveId === archiveId);
+    if (!archive) return null;
+    return { archive: structuredClone(archive), events: structuredClone(archiveEvents(this.store.events, archive)) };
   }
 
   async #recordInternalError(error, kind = "adapter.error") {

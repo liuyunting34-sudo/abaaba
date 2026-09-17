@@ -3,13 +3,29 @@ import * as nodeFs from "node:fs/promises";
 import path from "node:path";
 
 const EMPTY_STATE = Object.freeze({
-  schemaVersion: 2,
+  schemaVersion: 3,
   logicalConversationId: null,
+  currentLineId: "main",
   currentThreadId: null,
   activeTurnId: null,
   activeClientMessageId: null,
+  lines: {},
+  transition: null,
   protocol: { experimentalDynamicTools: true },
 });
+
+function initialMainLine(currentThreadId = null) {
+  return {
+    id: "main",
+    kind: "main",
+    name: "主线",
+    status: "active",
+    currentThreadId,
+    taskStartSequence: 1,
+    model: null,
+    effort: null,
+  };
+}
 
 export class PersistenceUnavailableError extends Error {
   constructor(cause) {
@@ -39,7 +55,11 @@ export class TimelineStore {
       const text = await this.fs.readFile(this.eventsPath, "utf8");
       for (const line of text.split(/\r?\n/)) {
         if (!line.trim()) continue;
-        const event = JSON.parse(line);
+        const parsed = JSON.parse(line);
+        const event = {
+          sequence: parsed.sequence ?? this.events.length + 1,
+          ...parsed,
+        };
         if (!event?.id || this.eventIds.has(event.id)) continue;
         this.eventIds.add(event.id);
         this.events.push(event);
@@ -58,6 +78,13 @@ export class TimelineStore {
     }
     if (!this.state.logicalConversationId) {
       await this.updateState({ logicalConversationId: randomUUID() });
+    }
+    if (!this.state.lines?.main) {
+      const main = initialMainLine(this.state.currentThreadId);
+      await this.updateState({
+        currentLineId: this.state.currentLineId ?? "main",
+        lines: { ...(this.state.lines ?? {}), main },
+      });
     }
     return this;
   }
@@ -83,14 +110,18 @@ export class TimelineStore {
       return Promise.reject(new PersistenceUnavailableError(this.persistenceError));
     }
 
-    const record = { at: new Date().toISOString(), ...event };
     const pending = this.#enqueueWrite(async () => {
+      const record = {
+        at: new Date().toISOString(),
+        sequence: this.events.length + 1,
+        ...event,
+      };
       await this.fs.appendFile(this.eventsPath, `${JSON.stringify(record)}\n`, "utf8");
       this.eventIds.add(record.id);
       this.events.push(record);
       return true;
-    }).finally(() => this.pendingIds.delete(record.id));
-    this.pendingIds.set(record.id, pending);
+    }).finally(() => this.pendingIds.delete(event.id));
+    this.pendingIds.set(event.id, pending);
     return pending;
   }
 
@@ -131,6 +162,23 @@ export class TimelineStore {
     return this.events.some(
       (event) => event.type === "turn.completed" && event.turnId === turnId,
     );
+  }
+
+  get nextSequence() {
+    return this.events.length + 1;
+  }
+
+  get currentLine() {
+    return this.state.lines?.[this.state.currentLineId] ?? this.state.lines?.main ?? null;
+  }
+
+  eventsForLine(lineId, { includeReplay = false, throughSequence = Infinity } = {}) {
+    return this.events.filter((event) => {
+      const eventLineId = event.lineId ?? "main";
+      if (eventLineId !== lineId || event.sequence > throughSequence) return false;
+      if (!includeReplay && event.kind === "context_replay") return false;
+      return true;
+    });
   }
 
   snapshot() {

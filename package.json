@@ -1,13 +1,14 @@
 {
   "name": "nightg-local-chat",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node src/server.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:smoke": "node tests/stage2-smoke.mjs",
-    "test:attachment-smoke": "node tests/stage2-attachment-smoke.mjs"
+    "test:attachment-smoke": "node tests/stage2-attachment-smoke.mjs",
+    "test:stage3-smoke": "node tests/stage3-smoke.mjs"
   },
   "engines": {
     "node": ">=22"
