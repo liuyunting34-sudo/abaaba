@@ -80,6 +80,10 @@ with the workspace permission profile.
   synthetic fixture thread; it does not inspect remembered content.
 - `probe-protocol-errors.mjs` verifies explicit errors for an unknown method
   and an app-server disconnect without using the logged-in account.
+- `probe-dynamic-tool.mjs` registers one experimental, side-effect-free dynamic
+  tool, returns a fixed marker from the probe backend, and verifies the full
+  `item/started` -> `item/tool/call` -> `item/completed` -> `turn/completed`
+  round trip without invoking Windows shell.
 
 Synthetic persistent tasks are retained only through the desktop-visibility
 check. After that check they are archived, not deleted, so the evidence remains

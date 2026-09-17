@@ -59,8 +59,8 @@ export class AppServerClient {
         continue;
       }
 
-      if (message.id === undefined || message.id === null) {
-        if (typeof message.method === "string") {
+      if (typeof message.method === "string") {
+        if (message.id === undefined || message.id === null) {
           this.notifications.push(message);
           const remaining = [];
           for (const waiter of this.notificationWaiters) {
@@ -75,11 +75,9 @@ export class AppServerClient {
             }
           }
           this.notificationWaiters = remaining;
+          continue;
         }
-        continue;
-      }
 
-      if (typeof message.method === "string" && !this.pending.has(String(message.id))) {
         this.serverRequests.push(message);
         Promise.resolve(
           this.onServerRequest
@@ -99,6 +97,8 @@ export class AppServerClient {
           });
         continue;
       }
+
+      if (message.id === undefined || message.id === null) continue;
       const pending = this.pending.get(String(message.id));
       if (!pending) continue;
       clearTimeout(pending.timer);
