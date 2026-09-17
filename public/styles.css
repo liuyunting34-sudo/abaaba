@@ -1,0 +1,39 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #10151c;
+  color: #eef2f6;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #10151c; }
+button, textarea, input { font: inherit; }
+.shell { width: min(900px, 100%); min-height: 100vh; margin: auto; display: grid; grid-template-rows: auto 1fr auto auto; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid #28313d; }
+h1 { margin: 0; font-size: 20px; }
+.eyebrow { margin: 0 0 3px; color: #93a0af; font-size: 12px; }
+.status { color: #93a0af; font-size: 13px; }
+.status.online { color: #94d1ad; }
+.timeline { padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; min-height: 50vh; }
+.bubble { max-width: 78%; padding: 11px 14px; border-radius: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.user { align-self: flex-end; background: #e8ddc8; color: #281f18; }
+.bubble.assistant { align-self: flex-start; background: #202936; }
+.event { align-self: center; width: min(660px, 96%); padding: 8px 12px; border: 1px solid #354150; border-radius: 10px; color: #b7c1cd; font-size: 13px; }
+.event.error { border-color: #8d4e57; color: #f0aeb8; }
+.approval-actions { margin-top: 8px; display: flex; gap: 8px; }
+.approval-actions button { padding: 5px 10px; }
+.attachments { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 22px 10px; }
+.attachment { padding: 5px 9px; border-radius: 999px; background: #273140; font-size: 12px; }
+.composer { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: end; padding: 14px 20px 20px; border-top: 1px solid #28313d; }
+.composer textarea { resize: vertical; max-height: 180px; padding: 11px; border: 1px solid #3a4656; border-radius: 12px; background: #171e27; color: inherit; }
+.composer button, .file-button { border: 0; border-radius: 10px; padding: 11px 16px; background: #b89558; color: #17120c; cursor: pointer; }
+.file-button { position: relative; overflow: hidden; padding-inline: 14px; }
+.file-button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.error { min-height: 20px; margin: -12px 22px 12px; color: #f0aeb8; font-size: 13px; }
+button:disabled, textarea:disabled { opacity: .55; cursor: wait; }
+
+@media (max-width: 600px) {
+  .timeline { padding: 16px 12px; }
+  .bubble { max-width: 88%; }
+  .composer { padding-inline: 12px; }
+}
