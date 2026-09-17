@@ -25,6 +25,8 @@ class ReliabilityTransport extends EventEmitter {
     this.ready = false;
     this.failNextTurnStart = false;
     this.hangNextTurnStart = false;
+    this.completeBeforeTurnStartReturns = false;
+    this.interruptLeavesInProgress = false;
     this.pendingRejects = new Set();
   }
   async start() { this.ready = true; }
@@ -51,11 +53,19 @@ class ReliabilityTransport extends EventEmitter {
         error: null,
         items: [{ type: "userMessage", id: `user-${id}`, clientId: params.clientUserMessageId, content: params.input }],
       });
+      if (this.completeBeforeTurnStartReturns) {
+        const turn = this.remote.turns.at(-1);
+        turn.status = "completed";
+        this.emit("notification", {
+          method: "turn/completed",
+          params: { threadId: this.remote.threadId, turn: structuredClone(turn) },
+        });
+      }
       return { turn: { id } };
     }
     if (method === "turn/interrupt") {
       const turn = this.remote.turns.find((entry) => entry.id === params.turnId);
-      if (turn) turn.status = "interrupted";
+      if (turn && !this.interruptLeavesInProgress) turn.status = "interrupted";
       return {};
     }
     throw new Error(`unexpected method ${method}`);
@@ -189,6 +199,93 @@ test("terminal event committed before active-state clear is reconciled exactly o
     );
     assert.equal(second.store.deliveryFor("terminal-client").state, "completed");
     await second.chat.close();
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("an interrupt acknowledgement without a terminal turn preserves active state", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-interrupt-uncertain-"));
+  try {
+    const remote = new FakeRemote();
+    const { store, chat, transport } = await makeService(root, remote);
+    const sent = await chat.sendMessage({ text: "still running", clientMessageId: "uncertain-interrupt" });
+    transport.interruptLeavesInProgress = true;
+
+    await chat.close();
+
+    assert.equal(store.hasTerminalEvent(sent.turnId), false);
+    assert.equal(store.state.activeTurnId, sent.turnId);
+    assert.equal(
+      store.events.some(
+        (event) => event.id === `shutdown-interrupt-uncertain:${sent.turnId}` && event.recoverable,
+      ),
+      true,
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a terminal turn confirmed after interrupt is committed once and clears active state", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-interrupt-confirmed-"));
+  try {
+    const remote = new FakeRemote();
+    const { store, chat } = await makeService(root, remote);
+    const sent = await chat.sendMessage({ text: "stop cleanly", clientMessageId: "confirmed-interrupt" });
+
+    await chat.close();
+
+    assert.equal(store.state.activeTurnId, null);
+    assert.equal(store.deliveryFor("confirmed-interrupt").state, "completed");
+    assert.equal(
+      store.events.filter(
+        (event) => event.type === "turn.completed" && event.turnId === sent.turnId,
+      ).length,
+      1,
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a terminal notification that beats local binding converges without restart", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-terminal-before-binding-"));
+  try {
+    const remote = new FakeRemote();
+    let store;
+    const service = await makeService(root, remote, {
+      async faultInjector(name) {
+        if (name === "afterTurnStartAccepted") {
+          await waitFor(() => store.hasTerminalEvent("reliable-turn-1"));
+        }
+      },
+    });
+    store = service.store;
+    service.transport.completeBeforeTurnStartReturns = true;
+
+    const first = await service.chat.sendMessage({
+      text: "finish immediately",
+      clientMessageId: "early-terminal",
+    });
+
+    assert.equal(first.deliveryState, "completed");
+    assert.equal(store.deliveryFor("early-terminal").state, "completed");
+    assert.equal(store.state.activeTurnId, null);
+    assert.equal(
+      store.events.filter(
+        (event) => event.type === "turn.completed" && event.turnId === first.turnId,
+      ).length,
+      1,
+    );
+
+    service.transport.completeBeforeTurnStartReturns = false;
+    const second = await service.chat.sendMessage({
+      text: "next message",
+      clientMessageId: "after-early-terminal",
+    });
+    assert.equal(second.deliveryState, "bound");
+    await service.chat.close();
   } finally {
     await rm(root, { recursive: true, force: true });
   }

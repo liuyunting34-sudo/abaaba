@@ -15,6 +15,23 @@ function digest(value) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 20);
 }
 
+async function settleWithin(promise, timeoutMs) {
+  let timer;
+  try {
+    return await Promise.race([
+      Promise.resolve(promise).then(
+        (value) => ({ status: "fulfilled", value }),
+        (error) => ({ status: "rejected", error }),
+      ),
+      new Promise((resolve) => {
+        timer = setTimeout(() => resolve({ status: "timeout" }), timeoutMs);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function visibleItem(item) {
   if (!item || typeof item !== "object") return { type: "unknown" };
   const result = { type: item.type ?? "unknown", id: item.id ?? null };
@@ -75,7 +92,13 @@ export class ChatService extends EventEmitter {
   async init() {
     this.transport = this.transportFactory({ cwd: this.workspaceDir });
     this.transport.on("notification", (message) => {
-      if (!this.closing) this.#track(this.#handleNotification(message));
+      const notifiedTurnId = message.params?.turnId ?? message.params?.turn?.id ?? null;
+      const closingActiveTerminal =
+        message.method === "turn/completed" &&
+        notifiedTurnId === this.store.state.activeTurnId;
+      if (!this.closing || closingActiveTerminal) {
+        this.#track(this.#handleNotification(message));
+      }
     });
     this.transport.on("serverRequest", (message, response) => {
       if (this.closing) response.reject(new Error("chat service is closing"));
@@ -264,7 +287,14 @@ export class ChatService extends EventEmitter {
       turnId,
       clientMessageId,
     });
-    return { duplicate: false, threadId, turnId, clientMessageId, deliveryState: "bound" };
+    await this.#convergeTerminalAfterBinding(threadId, turnId, clientMessageId);
+    return {
+      duplicate: false,
+      threadId,
+      turnId,
+      clientMessageId,
+      deliveryState: this.store.deliveryFor(clientMessageId)?.state ?? "bound",
+    };
   }
 
   async #recordDelivery(clientMessageId, state, details = {}) {
@@ -331,9 +361,23 @@ export class ChatService extends EventEmitter {
           activeClientMessageId: clientMessageId,
         });
       }
+      await this.#convergeTerminalAfterBinding(threadId, turn.id, clientMessageId);
       return;
     }
     await this.#commitTerminalTurn(threadId, turn, clientMessageId);
+  }
+
+  async #convergeTerminalAfterBinding(threadId, turnId, clientMessageId) {
+    const terminal = this.store.events.find(
+      (event) => event.type === "turn.completed" && event.turnId === turnId,
+    );
+    if (!terminal) return false;
+    await this.#commitTerminalTurn(
+      threadId,
+      { id: turnId, status: terminal.status, error: terminal.error },
+      clientMessageId,
+    );
+    return true;
   }
 
   async #commitTerminalTurn(threadId, turn, explicitClientMessageId = null) {
@@ -522,27 +566,40 @@ export class ChatService extends EventEmitter {
     const activeTurnId = this.store.state.activeTurnId;
     try {
       if (activeTurnId && this.transport?.ready) {
-        const interruptRequest = this.transport.request("turn/interrupt", {
-          threadId: this.store.state.currentThreadId,
+        const threadId = this.store.state.currentThreadId;
+        const interruptResult = await settleWithin(this.transport.request("turn/interrupt", {
+          threadId,
           turnId: activeTurnId,
-        });
-        const interrupted = await Promise.race([
-          interruptRequest.then(() => true),
-          new Promise((resolve) => setTimeout(() => resolve(false), 2_000)),
-        ]).catch(() => false);
-        if (interrupted) {
-          await this.#commitTerminalTurn(this.store.state.currentThreadId, {
+        }), 2_000);
+
+        let terminal = this.store.events.find(
+          (event) => event.type === "turn.completed" && event.turnId === activeTurnId,
+        );
+        if (!terminal && interruptResult.status === "fulfilled") {
+          const readResult = await settleWithin(
+            this.transport.request("thread/read", { threadId, includeTurns: true }),
+            2_000,
+          );
+          if (readResult.status === "fulfilled") {
+            const turn = readResult.value?.thread?.turns?.find((entry) => entry.id === activeTurnId);
+            if (turn && turn.status !== "inProgress") terminal = turn;
+          }
+        }
+
+        if (terminal) {
+          await this.#commitTerminalTurn(threadId, {
             id: activeTurnId,
-            status: "interrupted",
-            error: { message: "Interrupted by local service shutdown" },
+            status: terminal.status,
+            error: terminal.error ?? null,
           });
         } else {
           await this.#record({
             id: `shutdown-interrupt-uncertain:${activeTurnId}`,
             type: "error",
-            threadId: this.store.state.currentThreadId,
+            threadId,
             turnId: activeTurnId,
-            message: "Shutdown could not confirm turn interruption; active state is preserved for restart reconciliation.",
+            message:
+              "Shutdown interrupt was not confirmed by a terminal turn; active state is preserved for restart reconciliation.",
             recoverable: true,
           });
         }
