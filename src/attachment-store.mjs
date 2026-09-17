@@ -1,12 +1,20 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 
-function safeExtension(name) {
-  const extension = path.extname(String(name ?? "")).slice(0, 16);
-  return /^\.[a-z0-9._-]+$/i.test(extension) ? extension : "";
+const DEFAULT_TEXT_CHUNK = 12_000;
+const MAX_TEXT_CHUNK = 40_000;
+
+function isTextReadable(mimeType) {
+  return mimeType.startsWith("text/") || new Set([
+    "application/json",
+    "application/ld+json",
+    "application/xml",
+    "application/javascript",
+    "application/x-javascript",
+  ]).has(mimeType);
 }
 
 export class AttachmentStore {
@@ -33,16 +41,22 @@ export class AttachmentStore {
     if (!bytes.length) throw new Error("attachment is empty");
     if (bytes.length > MAX_ATTACHMENT_BYTES) throw new Error("attachment exceeds 20 MiB");
     const id = randomUUID();
-    const filePath = path.resolve(this.rootDir, `${id}${safeExtension(name)}`);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    const filePath = path.resolve(this.rootDir, `${sha256}.blob`);
     if (!filePath.startsWith(path.resolve(this.rootDir) + path.sep)) {
       throw new Error("invalid attachment path");
     }
-    await writeFile(filePath, bytes, { flag: "wx" });
+    try {
+      await writeFile(filePath, bytes, { flag: "wx" });
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+    }
     const entry = {
       id,
       name: path.basename(name),
       mimeType,
       size: bytes.length,
+      sha256,
       path: filePath,
       createdAt: new Date().toISOString(),
     };
@@ -69,8 +83,37 @@ export class AttachmentStore {
 
   toUserInput(entry) {
     if (entry.mimeType.startsWith("image/")) return { type: "localImage", path: entry.path };
-    if (entry.mimeType.startsWith("audio/")) return { type: "localAudio", path: entry.path };
-    return { type: "mention", name: entry.name, path: entry.path };
+    return { type: "text", text: this.referenceText(entry), text_elements: [] };
+  }
+
+  referenceText(entry) {
+    return `<local_attachment>${JSON.stringify({
+      id: entry.id,
+      name: entry.name,
+      mimeType: entry.mimeType,
+      size: entry.size,
+    })}</local_attachment>`;
+  }
+
+  async readTextChunk(id, { offset = 0, maxChars = DEFAULT_TEXT_CHUNK } = {}) {
+    const entry = this.get(id);
+    if (!entry) throw new Error("attachment does not exist");
+    if (!isTextReadable(entry.mimeType)) {
+      throw new Error(`attachment type is not text-readable yet: ${entry.mimeType}`);
+    }
+    offset = Number.isInteger(offset) && offset >= 0 ? offset : 0;
+    maxChars = Number.isInteger(maxChars)
+      ? Math.min(Math.max(maxChars, 1), MAX_TEXT_CHUNK)
+      : DEFAULT_TEXT_CHUNK;
+    const text = (await readFile(entry.path)).toString("utf8");
+    const content = text.slice(offset, offset + maxChars);
+    const nextOffset = offset + content.length < text.length ? offset + content.length : null;
+    return {
+      attachment: { id: entry.id, name: entry.name, mimeType: entry.mimeType, size: entry.size },
+      offset,
+      nextOffset,
+      content,
+    };
   }
 
   async flushIndex() {

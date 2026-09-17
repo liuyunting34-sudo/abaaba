@@ -17,6 +17,38 @@ const SYNTHETIC_TOOL = {
     "Return a fixed Stage 2 marker. This synthetic tool has no file, network, or external side effects.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
 };
+const READ_LOCAL_ATTACHMENT_TOOL = {
+  type: "function",
+  name: "read_local_attachment",
+  description:
+    "Read a text-based local attachment by its stable attachment id. This tool is read-only and has no network or external side effects.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      attachment_id: { type: "string" },
+      offset: { type: "integer", minimum: 0 },
+      max_chars: { type: "integer", minimum: 1, maximum: 40000 },
+    },
+    required: ["attachment_id"],
+    additionalProperties: false,
+  },
+};
+const DYNAMIC_TOOLS = Object.freeze([SYNTHETIC_TOOL, READ_LOCAL_ATTACHMENT_TOOL]);
+const BRANCH_PERMISSION_PROFILE = ":read-only";
+const BRANCH_DYNAMIC_TOOL_ALLOWLIST = Object.freeze(DYNAMIC_TOOLS.map((tool) => tool.name));
+
+function replaySafeToolOutput(result) {
+  return (result?.contentItems ?? [])
+    .filter((item) => item?.type === "inputText" && typeof item.text === "string")
+    .map((item) => item.text)
+    .join("\n");
+}
+
+function parsedToolArguments(value) {
+  if (value && typeof value === "object") return value;
+  if (typeof value === "string") return JSON.parse(value);
+  return {};
+}
 
 function digest(value) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 20);
@@ -182,8 +214,31 @@ export class ChatService extends EventEmitter {
       ephemeral: false,
       model: line?.model ?? this.model,
       approvalPolicy: branch ? "never" : "untrusted",
-      sandbox: "read-only",
+      ...(branch
+        ? { permissions: BRANCH_PERMISSION_PROFILE }
+        : { sandbox: "read-only" }),
       runtimeWorkspaceRoots: [this.workspaceDir],
+    };
+  }
+
+  #branchAttestation(result) {
+    const sandbox = result?.sandbox;
+    const roots = result?.runtimeWorkspaceRoots ?? [];
+    return {
+      verified:
+        result?.activePermissionProfile?.id === BRANCH_PERMISSION_PROFILE &&
+        result?.approvalPolicy === "never" &&
+        path.resolve(result?.cwd ?? "") === this.workspaceDir &&
+        sandbox?.type === "readOnly" &&
+        sandbox?.networkAccess === false &&
+        roots.length === 1 &&
+        path.resolve(roots[0]) === this.workspaceDir,
+      profileId: result?.activePermissionProfile?.id ?? null,
+      approvalPolicy: result?.approvalPolicy ?? null,
+      cwd: result?.cwd ?? null,
+      sandbox,
+      roots,
+      dynamicToolAllowlist: [...BRANCH_DYNAMIC_TOOL_ALLOWLIST],
     };
   }
 
@@ -192,7 +247,7 @@ export class ChatService extends EventEmitter {
     const lineId = this.store.state.currentLineId ?? "main";
     const started = await this.transport.request("thread/start", {
       ...this.#threadConfiguration(),
-      dynamicTools: [SYNTHETIC_TOOL],
+      dynamicTools: DYNAMIC_TOOLS,
       historyMode: "paginated",
     });
     const threadId = threadIdOf(started);
@@ -526,27 +581,70 @@ export class ChatService extends EventEmitter {
 
   async #handleServerRequest(message, response) {
     if (message.method === "item/tool/call") {
-      const { tool, callId, threadId, turnId } = message.params ?? {};
+      const { tool, callId, threadId, turnId, arguments: toolArguments } = message.params ?? {};
       const eventId = `tool:${threadId}:${turnId}:${callId}`;
-      await this.#record({ id: `${eventId}:requested`, type: "tool.requested", threadId, turnId, tool });
-      if (this.#line()?.kind === "branch" && tool !== SYNTHETIC_TOOL.name) {
+      await this.#record({
+        id: `${eventId}:requested`,
+        type: "tool.requested",
+        threadId,
+        turnId,
+        tool,
+        callId,
+        arguments: toolArguments ?? {},
+      });
+      if (this.#line()?.kind === "branch" && !BRANCH_DYNAMIC_TOOL_ALLOWLIST.includes(tool)) {
         const error = new Error(`tool is not available in a read-only test branch: ${tool}`);
         await this.#record({ id: `${eventId}:blocked`, type: "tool.failed", threadId, turnId, tool, message: error.message });
         response.reject(error);
         return;
       }
-      if (tool !== SYNTHETIC_TOOL.name) {
+      if (!DYNAMIC_TOOLS.some((entry) => entry.name === tool)) {
         const error = new Error(`dynamic tool is not registered: ${tool}`);
         await this.#record({ id: `${eventId}:failed`, type: "tool.failed", threadId, turnId, tool, message: error.message });
         response.reject(error);
         return;
       }
-      const result = {
+      let result;
+      try {
+        if (tool === SYNTHETIC_TOOL.name) {
+          result = {
+            success: true,
+            contentItems: [{ type: "inputText", text: "STAGE2_DYNAMIC_TOOL_RESULT" }],
+          };
+        } else {
+          const args = parsedToolArguments(toolArguments);
+          const chunk = await this.attachmentStore.readTextChunk(args.attachment_id, {
+            offset: args.offset,
+            maxChars: args.max_chars,
+          });
+          result = {
+            success: true,
+            contentItems: [{ type: "inputText", text: JSON.stringify(chunk) }],
+          };
+        }
+      } catch (error) {
+        await this.#record({
+          id: `${eventId}:failed`,
+          type: "tool.failed",
+          threadId,
+          turnId,
+          tool,
+          message: error.message,
+        });
+        response.reject(error);
+        return;
+      }
+      await this.#record({
+        id: `${eventId}:resolved`,
+        type: "tool.resolved",
+        threadId,
+        turnId,
+        tool,
+        callId,
         success: true,
-        contentItems: [{ type: "inputText", text: "STAGE2_DYNAMIC_TOOL_RESULT" }],
-      };
+        replaySafeOutput: replaySafeToolOutput(result),
+      });
       response.resolve(result);
-      await this.#record({ id: `${eventId}:resolved`, type: "tool.resolved", threadId, turnId, tool, success: true });
       return;
     }
 
@@ -687,7 +785,7 @@ export class ChatService extends EventEmitter {
     if (transition.phase === "prepared") {
       const started = await this.transport.request("thread/start", {
         ...this.#threadConfiguration(this.#line("main")),
-        dynamicTools: [SYNTHETIC_TOOL],
+        dynamicTools: DYNAMIC_TOOLS,
         historyMode: "paginated",
       });
       const destinationThreadId = threadIdOf(started);
@@ -809,21 +907,15 @@ export class ChatService extends EventEmitter {
       cwd: this.workspaceDir,
       ephemeral: false,
       model,
-      sandbox: "read-only",
+      permissions: BRANCH_PERMISSION_PROFILE,
       approvalPolicy: "never",
       runtimeWorkspaceRoots: [this.workspaceDir],
       excludeTurns: true,
     });
     const threadId = threadIdOf(forked);
     if (!threadId) throw new Error("thread/fork returned no thread id");
-    const sandbox = forked?.sandbox;
-    const roots = forked?.runtimeWorkspaceRoots ?? [];
-    const permissionVerified =
-      sandbox?.type === "readOnly" &&
-      sandbox?.networkAccess === false &&
-      roots.length === 1 &&
-      path.resolve(roots[0]) === this.workspaceDir;
-    if (!permissionVerified) {
+    const attestation = this.#branchAttestation(forked);
+    if (!attestation.verified) {
       await this.transport.request("thread/archive", { threadId }).catch(() => {});
       throw new Error("forked branch did not attest the required read-only permission profile");
     }
@@ -840,10 +932,13 @@ export class ChatService extends EventEmitter {
       model,
       effort,
       permissions: {
-        sandbox: sandbox.type,
-        networkAccess: sandbox.networkAccess,
-        runtimeWorkspaceRoots: roots,
-        dynamicToolPolicy: "read-only-only",
+        profileId: attestation.profileId,
+        approvalPolicy: attestation.approvalPolicy,
+        cwd: attestation.cwd,
+        sandbox: attestation.sandbox.type,
+        networkAccess: attestation.sandbox.networkAccess,
+        runtimeWorkspaceRoots: attestation.roots,
+        dynamicToolAllowlist: attestation.dynamicToolAllowlist,
         verified: true,
       },
     };
@@ -870,10 +965,13 @@ export class ChatService extends EventEmitter {
     const line = this.#line(lineId);
     if (!line || line.status !== "active") throw new Error("line is not available");
     if (!line.currentThreadId) throw new Error("line has no mapped task");
-    await this.transport.request("thread/resume", {
+    const resumed = await this.transport.request("thread/resume", {
       threadId: line.currentThreadId,
       ...this.#threadConfiguration(line),
     });
+    if (line.kind === "branch" && !this.#branchAttestation(resumed).verified) {
+      throw new Error("resumed branch did not attest the required read-only permission profile");
+    }
     await this.store.updateState({
       currentLineId: lineId,
       currentThreadId: line.currentThreadId,

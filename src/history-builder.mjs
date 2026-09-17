@@ -21,11 +21,23 @@ export function buildReplayMessages(events, { lineId = "main", maxRounds = 20 } 
       .map((event) => event.turnId),
   );
   const deltasByTurn = new Map();
+  const toolRequestsByTurn = new Map();
+  const toolResultsByTurn = new Map();
   for (const event of events) {
-    if (lineOf(event) !== lineId || event.type !== "assistant.delta") continue;
-    const bucket = deltasByTurn.get(event.turnId) ?? [];
-    bucket.push(event);
-    deltasByTurn.set(event.turnId, bucket);
+    if (lineOf(event) !== lineId) continue;
+    if (event.type === "assistant.delta") {
+      const bucket = deltasByTurn.get(event.turnId) ?? [];
+      bucket.push(event);
+      deltasByTurn.set(event.turnId, bucket);
+    } else if (event.type === "tool.requested" && event.callId) {
+      const bucket = toolRequestsByTurn.get(event.turnId) ?? [];
+      bucket.push(event);
+      toolRequestsByTurn.set(event.turnId, bucket);
+    } else if (event.type === "tool.resolved" && event.callId && event.replaySafeOutput !== undefined) {
+      const bucket = toolResultsByTurn.get(event.turnId) ?? new Map();
+      bucket.set(event.callId, event);
+      toolResultsByTurn.set(event.turnId, bucket);
+    }
   }
 
   const rounds = [];
@@ -34,16 +46,41 @@ export function buildReplayMessages(events, { lineId = "main", maxRounds = 20 } 
     const delivery = deliveries.get(event.clientMessageId);
     if (!delivery || !terminalTurns.has(delivery.turnId)) continue;
     const assistantDeltas = deltasByTurn.get(delivery.turnId) ?? [];
+    const toolResults = toolResultsByTurn.get(delivery.turnId) ?? new Map();
+    const toolEntries = (toolRequestsByTurn.get(delivery.turnId) ?? []).flatMap((request) => {
+      const result = toolResults.get(request.callId);
+      if (!result) return [];
+      return [
+        {
+          kind: "function_call",
+          tool: request.tool,
+          callId: request.callId,
+          arguments: request.arguments ?? {},
+          sourceEventIds: [request.id],
+          turnId: delivery.turnId,
+        },
+        {
+          kind: "function_call_output",
+          callId: request.callId,
+          output: result.replaySafeOutput,
+          sourceEventIds: [result.id],
+          turnId: delivery.turnId,
+        },
+      ];
+    });
     rounds.push([
       {
+        kind: "message",
         role: "user",
         text: event.text ?? "",
         attachments: event.attachments ?? [],
         sourceEventIds: [event.id],
         turnId: delivery.turnId,
       },
+      ...toolEntries,
       ...(assistantDeltas.length
         ? [{
+            kind: "message",
             role: "assistant",
             text: assistantDeltas.map((entry) => entry.delta ?? "").join(""),
             attachments: [],
@@ -59,21 +96,36 @@ export function buildReplayMessages(events, { lineId = "main", maxRounds = 20 } 
 async function attachmentContent(attachmentStore, reference) {
   const entry = attachmentStore.get(reference.id);
   if (!entry) return null;
-  const data = (await readFile(entry.path)).toString("base64");
-  const url = `data:${entry.mimeType};base64,${data}`;
   if (entry.mimeType.startsWith("image/")) {
+    const data = (await readFile(entry.path)).toString("base64");
+    const url = `data:${entry.mimeType};base64,${data}`;
     return { type: "input_image", image_url: url, detail: "auto" };
   }
-  return {
-    type: "input_file",
-    file_data: url,
-    filename: entry.name,
-  };
+  return { type: "input_text", text: attachmentStore.referenceText(entry) };
 }
 
 export async function toInjectedHistory(messages, attachmentStore) {
   const items = [];
   for (const message of messages) {
+    if (message.kind === "function_call") {
+      items.push({
+        type: "function_call",
+        name: message.tool,
+        arguments: typeof message.arguments === "string"
+          ? message.arguments
+          : JSON.stringify(message.arguments ?? {}),
+        call_id: message.callId,
+      });
+      continue;
+    }
+    if (message.kind === "function_call_output") {
+      items.push({
+        type: "function_call_output",
+        call_id: message.callId,
+        output: message.output,
+      });
+      continue;
+    }
     if (message.role === "assistant") {
       items.push({
         type: "message",

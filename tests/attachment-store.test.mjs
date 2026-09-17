@@ -24,10 +24,20 @@ test("attachments stay in the isolated root and map to protocol inputs", async (
       dataBase64: Buffer.from("synthetic note").toString("base64"),
     });
     assert.deepEqual(store.toUserInput(document), {
-      type: "mention",
-      name: "note.txt",
-      path: document.path,
+      type: "text",
+      text: store.referenceText(document),
+      text_elements: [],
     });
+    assert.match(store.referenceText(document), /<local_attachment>/);
+    assert.equal((await store.readTextChunk(document.id)).content, "synthetic note");
+
+    const duplicateImage = await store.save({
+      name: "same-image-again.png",
+      mimeType: "image/png",
+      dataBase64: Buffer.from("synthetic image bytes").toString("base64"),
+    });
+    assert.equal(duplicateImage.sha256, image.sha256);
+    assert.equal(duplicateImage.path, image.path);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

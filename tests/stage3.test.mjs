@@ -37,7 +37,18 @@ class Stage3Transport extends EventEmitter {
     if (method === "thread/resume") {
       const thread = this.remote.threads.get(params.threadId);
       if (!thread) throw new Error("thread not found");
-      return { thread: structuredClone(thread) };
+      return {
+        thread: structuredClone(thread),
+        ...(params.permissions
+          ? {
+              activePermissionProfile: { id: params.permissions },
+              approvalPolicy: params.approvalPolicy,
+              cwd: params.cwd,
+              sandbox: { type: "readOnly", networkAccess: false },
+              runtimeWorkspaceRoots: structuredClone(params.runtimeWorkspaceRoots),
+            }
+          : {}),
+      };
     }
     if (method === "thread/read") {
       const thread = this.remote.threads.get(params.threadId);
@@ -64,6 +75,9 @@ class Stage3Transport extends EventEmitter {
       });
       return {
         thread: { id },
+        activePermissionProfile: { id: params.permissions },
+        approvalPolicy: params.approvalPolicy,
+        cwd: params.cwd,
         sandbox: { type: "readOnly", networkAccess: false },
         runtimeWorkspaceRoots: structuredClone(params.runtimeWorkspaceRoots),
       };
@@ -105,6 +119,46 @@ class Stage3Transport extends EventEmitter {
   close() { this.ready = false; }
 }
 
+async function callSyntheticTool(service, { threadId, turnId, callId = "stage3-tool-call" }) {
+  return new Promise((resolve, reject) => {
+    service.transport.emit(
+      "serverRequest",
+      {
+        id: callId,
+        method: "item/tool/call",
+        params: {
+          threadId,
+          turnId,
+          callId,
+          tool: "stage2_fixed_marker",
+          arguments: {},
+        },
+      },
+      { resolve, reject },
+    );
+  });
+}
+
+async function callAttachmentTool(service, { threadId, turnId }, attachmentId) {
+  return new Promise((resolve, reject) => {
+    service.transport.emit(
+      "serverRequest",
+      {
+        id: "stage3-attachment-tool-call",
+        method: "item/tool/call",
+        params: {
+          threadId,
+          turnId,
+          callId: "stage3-attachment-tool-call",
+          tool: "read_local_attachment",
+          arguments: { attachment_id: attachmentId },
+        },
+      },
+      { resolve, reject },
+    );
+  });
+}
+
 async function waitFor(predicate, timeoutMs = 2_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -128,8 +182,9 @@ async function makeService(root, remote, options = {}) {
   return { store, attachmentStore, chat, transport };
 }
 
-async function completeMessage(service, payload, answer = "synthetic answer") {
+async function completeMessage(service, payload, answer = "synthetic answer", beforeComplete = null) {
   const sent = await service.chat.sendMessage(payload);
+  if (beforeComplete) await beforeComplete(sent);
   service.transport.complete(sent.threadId, sent.turnId, answer);
   await waitFor(() => service.store.state.activeTurnId === null);
   await waitFor(() => service.store.deliveryFor(payload.clientMessageId)?.state === "completed");
@@ -157,6 +212,13 @@ test("three manual handoffs preserve canonical history, replay sources, attachme
           clientMessageId: `handoff-client-${index}`,
         },
         `answer ${index}`,
+        index === 0
+          ? async (turn) => {
+              await callSyntheticTool(service, turn);
+              const result = await callAttachmentTool(service, turn, attachment.id);
+              assert.match(result.contentItems[0].text, /stage 3 attachment/);
+            }
+          : null,
       );
       sourceThreadIds.push(sent.threadId);
       const result = await service.chat.manualHandoff({ maxRounds: 20 });
@@ -183,8 +245,28 @@ test("three manual handoffs preserve canonical history, replay sources, attachme
 
     const secondThread = remote.threads.get(sourceThreadIds[1]);
     const firstInjectedUser = secondThread.injectedItems.find((item) => item.role === "user");
-    assert.ok(firstInjectedUser.content.some((part) => part.type === "input_file"));
+    const injectedReference = firstInjectedUser.content.find(
+      (part) => part.type === "input_text" && part.text.includes("<local_attachment>"),
+    );
+    assert.ok(injectedReference);
     assert.equal(firstInjectedUser.content.some((part) => part.type === "input_text"), true);
+    const originalReference = remote.turnStarts[0].input.find(
+      (part) => part.type === "text" && part.text.includes("<local_attachment>"),
+    );
+    assert.ok(originalReference);
+    assert.equal(injectedReference.text, originalReference.text);
+    assert.ok(secondThread.injectedItems.some(
+      (item) => item.type === "function_call" && item.name === "stage2_fixed_marker",
+    ));
+    assert.ok(secondThread.injectedItems.some(
+      (item) => item.type === "function_call_output" && item.output === "STAGE2_DYNAMIC_TOOL_RESULT",
+    ));
+    assert.ok(secondThread.injectedItems.some(
+      (item) => item.type === "function_call" && item.name === "read_local_attachment",
+    ));
+    assert.ok(secondThread.injectedItems.some(
+      (item) => item.type === "function_call_output" && item.output.includes("stage 3 attachment"),
+    ));
     await service.chat.close();
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -235,12 +317,37 @@ test("a read-only model branch switches repeatedly, stays isolated, and archives
     await completeMessage(service, { text: "main before fork", clientMessageId: "main-before" });
     const branch = await service.chat.createBranch({ name: "Astra", model: "synthetic-astra" });
     assert.equal(branch.permissions.verified, true);
+    assert.equal(branch.permissions.profileId, ":read-only");
+    assert.equal(branch.permissions.approvalPolicy, "never");
     assert.equal(branch.permissions.sandbox, "readOnly");
     assert.equal(branch.permissions.networkAccess, false);
+    assert.deepEqual(branch.permissions.dynamicToolAllowlist, [
+      "stage2_fixed_marker",
+      "read_local_attachment",
+    ]);
 
     await service.chat.switchLine(branch.id);
     await completeMessage(service, { text: "branch only", clientMessageId: "branch-message" });
     assert.equal(remote.turnStarts.at(-1).approvalPolicy, "never");
+    let blockedWrite;
+    service.transport.emit(
+      "serverRequest",
+      {
+        id: "branch-write-attempt",
+        method: "item/fileChange/requestApproval",
+        params: {
+          threadId: branch.currentThreadId,
+          turnId: "synthetic-branch-turn",
+          itemId: "synthetic-file-change",
+        },
+      },
+      {
+        resolve(value) { blockedWrite = value; },
+        reject(error) { throw error; },
+      },
+    );
+    await waitFor(() => blockedWrite !== undefined);
+    assert.deepEqual(blockedWrite, { decision: "decline" });
     await service.chat.switchLine("main");
     assert.equal(
       service.chat.snapshot({ lineId: "main" }).events.some(
