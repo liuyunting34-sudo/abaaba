@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.mjs",
+    "start:tailscale": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-tailscale.ps1",
     "test": "node --test tests/*.test.mjs",
     "test:smoke": "node tests/stage2-smoke.mjs",
     "test:attachment-smoke": "node tests/stage2-attachment-smoke.mjs",

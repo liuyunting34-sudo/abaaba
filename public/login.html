@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NightG · 登录</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="login-page">
+    <main class="login-card">
+      <p class="eyebrow">NightG 本地小网页</p>
+      <h1>进入同一条对话</h1>
+      <p>首次在这台设备打开时，输入电脑运行目录中的访问码。访问码不会写进网址。</p>
+      <form id="login-form" class="login-form">
+        <label for="access-token">访问码</label>
+        <input id="access-token" type="password" autocomplete="current-password" required autofocus />
+        <button type="submit">进入</button>
+      </form>
+      <p id="login-error" class="error" role="alert"></p>
+    </main>
+    <script type="module" src="/login.js"></script>
+  </body>
+</html>

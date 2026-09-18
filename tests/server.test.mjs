@@ -12,6 +12,7 @@ class FakeTransport extends EventEmitter {
     this.sessionId = "server-test";
     this.ready = false;
     this.turnCount = 0;
+    this.turnDelayMs = 0;
   }
   async start() { this.ready = true; }
   async request(method, params) {
@@ -20,6 +21,7 @@ class FakeTransport extends EventEmitter {
     if (method === "thread/read") return { thread: { id: params.threadId, turns: [] } };
     if (method === "turn/start") {
       this.turnCount += 1;
+      if (this.turnDelayMs) await new Promise((resolve) => setTimeout(resolve, this.turnDelayMs));
       return { turn: { id: `turn-${this.turnCount}` } };
     }
     throw new Error(`unexpected method ${method}`);
@@ -41,6 +43,23 @@ async function listen(app) {
   return `http://127.0.0.1:${app.server.address().port}`;
 }
 
+async function login(base, token = "stage5-test-access-token-123456") {
+  const response = await fetch(`${base}/api/session`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  assert.equal(response.status, 200);
+  return response.headers.get("set-cookie").split(";", 1)[0];
+}
+
+function authenticatedFetch(base, cookie, pathname, init = {}) {
+  return fetch(`${base}${pathname}`, {
+    ...init,
+    headers: { ...(init.headers ?? {}), cookie },
+  });
+}
+
 test("HTTP slice restores timeline, deduplicates retries, and resolves approvals", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "nightg-server-test-"));
   const workspace = path.join(root, "workspace");
@@ -51,11 +70,13 @@ test("HTTP slice restores timeline, deduplicates retries, and resolves approvals
     first = await createApplication({
       customRuntimeDir: path.join(root, "runtime"),
       customWorkspaceDir: workspace,
+      customAccessToken: "stage5-test-access-token-123456",
       transportFactory: () => (fake = new FakeTransport()),
     });
     const base = await listen(first);
+    const cookie = await login(base);
 
-    const attachmentResponse = await fetch(`${base}/api/attachments`, {
+    const attachmentResponse = await authenticatedFetch(base, cookie, "/api/attachments", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
@@ -72,14 +93,24 @@ test("HTTP slice restores timeline, deduplicates retries, and resolves approvals
       attachmentIds: [attachment.id],
       clientMessageId: "http-message-1",
     };
-    const sent = await fetch(`${base}/api/messages`, {
+    fake.turnDelayMs = 30;
+    const sentRequest = authenticatedFetch(base, cookie, "/api/messages", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
     });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const competingRequest = authenticatedFetch(base, cookie, "/api/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "competing client", clientMessageId: "http-message-2" }),
+    });
+    const [sent, competing] = await Promise.all([sentRequest, competingRequest]);
     assert.equal(sent.status, 202);
+    assert.equal(competing.status, 409);
+    fake.turnDelayMs = 0;
 
-    const duplicate = await fetch(`${base}/api/messages`, {
+    const duplicate = await authenticatedFetch(base, cookie, "/api/messages", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
@@ -108,13 +139,34 @@ test("HTTP slice restores timeline, deduplicates retries, and resolves approvals
       },
     );
     await waitFor(() => first.store.events.some((event) => event.type === "approval.requested"));
-    const approval = await fetch(`${base}/api/approvals/${encodeURIComponent("approval:server-test:99")}`, {
+    const approvalRequest = authenticatedFetch(base, cookie, `/api/approvals/${encodeURIComponent("approval:server-test:99")}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ decision: "accept" }),
     });
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    const duplicateApprovalRequest = authenticatedFetch(
+      base,
+      cookie,
+      `/api/approvals/${encodeURIComponent("approval:server-test:99")}`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ decision: "decline" }),
+      },
+    );
+    const [approval, duplicateApproval] = await Promise.all([
+      approvalRequest,
+      duplicateApprovalRequest,
+    ]);
     assert.equal(approval.status, 200);
     assert.deepEqual(approvalResult, { decision: "accept" });
+    assert.equal(duplicateApproval.status, 200);
+    assert.deepEqual(await duplicateApproval.json(), {
+      approvalId: "approval:server-test:99",
+      decision: "accept",
+      alreadyResolved: true,
+    });
 
     fake.emit("notification", {
       method: "item/agentMessage/delta",
@@ -140,10 +192,12 @@ test("HTTP slice restores timeline, deduplicates retries, and resolves approvals
     second = await createApplication({
       customRuntimeDir: path.join(root, "runtime"),
       customWorkspaceDir: workspace,
+      customAccessToken: "stage5-test-access-token-123456",
       transportFactory: () => new FakeTransport(),
     });
     const restoredBase = await listen(second);
-    const snapshot = await (await fetch(`${restoredBase}/api/snapshot`)).json();
+    const restoredCookie = await login(restoredBase);
+    const snapshot = await (await authenticatedFetch(restoredBase, restoredCookie, "/api/snapshot")).json();
     assert.equal(snapshot.events.filter((event) => event.type === "user.message").length, 1);
     assert.equal(snapshot.events.find((event) => event.type === "assistant.delta").delta, "world");
     assert.ok(snapshot.events.some((event) => event.type === "approval.resolved"));

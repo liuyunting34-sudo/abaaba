@@ -10,6 +10,20 @@ not discarded merely because a technical compaction occurred.
 
 It intentionally does not load NightG's real records.
 
+## Stage 5 access
+
+The web app now requires its own access code. On first start it creates
+`runtime/stage4/access-token.txt`; the browser exchanges that code for an
+HttpOnly, SameSite session cookie, so the code is never placed in the URL.
+
+- Local-only start: `npm start`
+- Tailscale-only start: `npm run start:tailscale`
+
+The server refuses wildcard, ordinary LAN, and public bind addresses. The
+Tailscale launcher binds only to this computer's current Tailscale IPv4
+address. Phone and computer browsers use the same center backend and timeline,
+while each browser keeps its own draft, scroll position, and light/dark theme.
+
 ## Run
 
 Requires the locally authenticated `codex` CLI and Node.js 22 or newer.

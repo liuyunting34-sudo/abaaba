@@ -19,14 +19,77 @@ const archiveList = document.querySelector("#archive-list");
 const archiveDetail = document.querySelector("#archive-detail");
 const moreArchives = document.querySelector("#more-archives");
 const compactionStatus = document.querySelector("#compaction-status");
+const themeButton = document.querySelector("#theme");
+const logoutButton = document.querySelector("#logout");
 
 let events = [];
 let attachmentIds = [];
+let attachmentDrafts = [];
 let pendingSubmission = null;
 let lines = [];
 let currentLineId = "main";
 let nextBefore = null;
 let archiveCursor = null;
+let logicalConversationId = "pending";
+let lastCursor = 0;
+let sharedRefresh = Promise.resolve();
+let sharedActiveTurnId = null;
+let sharedTransition = null;
+
+async function apiFetch(input, init) {
+  const response = await window.fetch(input, init);
+  if (response.status === 401) {
+    location.replace("/login.html");
+    throw new Error("登录已失效，请重新输入访问码");
+  }
+  return response;
+}
+
+function deviceStateKey(lineId = currentLineId) {
+  return `nightg:device:${logicalConversationId}:${lineId}`;
+}
+
+function readDeviceState(lineId = currentLineId) {
+  try {
+    return JSON.parse(localStorage.getItem(deviceStateKey(lineId)) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveDeviceState(lineId = currentLineId) {
+  if (logicalConversationId === "pending") return;
+  localStorage.setItem(deviceStateKey(lineId), JSON.stringify({
+    draft: message.value,
+    attachments: attachmentDrafts,
+    scrollTop: timeline.scrollTop,
+  }));
+}
+
+function renderAttachmentDrafts() {
+  attachmentsView.replaceChildren();
+  for (const entry of attachmentDrafts) {
+    const chip = document.createElement("span");
+    chip.className = "attachment";
+    chip.textContent = `📎 ${entry.name}`;
+    attachmentsView.append(chip);
+  }
+  attachmentsView.hidden = attachmentDrafts.length === 0;
+}
+
+function restoreDeviceState(lineId = currentLineId) {
+  const state = readDeviceState(lineId);
+  message.value = state.draft ?? "";
+  attachmentDrafts = Array.isArray(state.attachments) ? state.attachments : [];
+  attachmentIds = attachmentDrafts.map((entry) => entry.id);
+  renderAttachmentDrafts();
+  requestAnimationFrame(() => {
+    timeline.scrollTop = Number.isFinite(state.scrollTop) ? state.scrollTop : timeline.scrollHeight;
+  });
+}
+
+const savedTheme = localStorage.getItem("nightg:theme");
+document.body.dataset.theme = savedTheme ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 
 function escapeText(value) {
   const node = document.createElement("span");
@@ -37,8 +100,17 @@ function escapeText(value) {
 function render({ preserveScroll = false } = {}) {
   const previousHeight = timeline.scrollHeight;
   const previousTop = timeline.scrollTop;
+  const wasNearBottom = previousHeight - previousTop - timeline.clientHeight < 80;
   const parts = [];
   const assistant = new Map();
+  const resolvedApprovals = new Map(
+    events
+      .filter((event) => event.type === "approval.resolved" && event.approvalId)
+      .map((event) => [event.approvalId, event]),
+  );
+  const requestedApprovalIds = new Set(
+    events.filter((event) => event.type === "approval.requested").map((event) => event.approvalId),
+  );
   for (const event of events) {
     if (event.type === "user.message") {
       const labels = (event.attachments ?? []).map((item) => `\n📎 ${item.name}`).join("");
@@ -56,9 +128,12 @@ function render({ preserveScroll = false } = {}) {
     } else if (event.type === "tool.resolved") {
       parts.push(`<div class="event">工具调用：${escapeText(event.tool)} · 已完成</div>`);
     } else if (event.type === "approval.requested") {
-      parts.push(`<div class="event" data-approval="${escapeText(event.approvalId)}">等待审核：${escapeText(event.command ?? event.method)}<div class="approval-actions"><button data-decision="accept">允许一次</button><button data-decision="decline">拒绝</button></div></div>`);
+      const resolved = resolvedApprovals.get(event.approvalId);
+      parts.push(resolved
+        ? `<div class="event">审核已处理：${escapeText(resolved.decision)}</div>`
+        : `<div class="event" data-approval="${escapeText(event.approvalId)}">等待审核：${escapeText(event.command ?? event.method)}<div class="approval-actions"><button data-decision="accept">允许一次</button><button data-decision="decline">拒绝</button></div></div>`);
     } else if (event.type === "approval.resolved") {
-      parts.push(`<div class="event">审核已处理：${escapeText(event.decision)}</div>`);
+      if (!requestedApprovalIds.has(event.approvalId)) parts.push(`<div class="event">审核已处理：${escapeText(event.decision)}</div>`);
     } else if (event.type === "compaction.started") {
       parts.push(`<div class="event">正在压缩…</div>`);
     } else if (event.type === "compaction.completed") {
@@ -72,7 +147,7 @@ function render({ preserveScroll = false } = {}) {
     .join("");
   timeline.scrollTop = preserveScroll
     ? timeline.scrollHeight - previousHeight + previousTop
-    : timeline.scrollHeight;
+    : wasNearBottom ? timeline.scrollHeight : previousTop;
   const lastStarted = events.findLastIndex((event) => event.type === "compaction.started");
   const lastCompleted = events.findLastIndex((event) => event.type === "compaction.completed");
   compactionStatus.hidden = lastStarted <= lastCompleted;
@@ -80,10 +155,12 @@ function render({ preserveScroll = false } = {}) {
 
 async function loadSnapshot({ older = false } = {}) {
   const before = older && nextBefore ? `&before=${encodeURIComponent(nextBefore)}` : "";
-  const response = await fetch(`/api/snapshot?lineId=${encodeURIComponent(currentLineId)}&limit=250${before}`);
+  const response = await apiFetch(`/api/snapshot?lineId=${encodeURIComponent(currentLineId)}&limit=250${before}`);
   if (!response.ok) throw new Error("无法读取本地时间线");
   const liveEvents = older ? [] : events;
   const snapshot = await response.json();
+  logicalConversationId = snapshot.state.logicalConversationId ?? logicalConversationId;
+  lastCursor = Math.max(lastCursor, snapshot.cursor ?? 0);
   currentLineId = snapshot.state.currentLineId ?? currentLineId;
   events = older ? [...snapshot.events, ...events] : snapshot.events;
   nextBefore = snapshot.nextBefore;
@@ -92,6 +169,7 @@ async function loadSnapshot({ older = false } = {}) {
     if (!events.some((existing) => existing.id === event.id)) events.push(event);
   }
   render({ preserveScroll: older });
+  return snapshot;
 }
 
 loadOlder.addEventListener("click", async () => {
@@ -106,11 +184,16 @@ loadOlder.addEventListener("click", async () => {
 });
 
 async function loadLines() {
-  const response = await fetch("/api/lines");
+  const response = await apiFetch("/api/lines");
   if (!response.ok) throw new Error("无法读取线路状态");
   const result = await response.json();
   lines = result.lines;
-  currentLineId = result.currentLineId ?? "main";
+  sharedActiveTurnId = result.activeTurnId ?? null;
+  sharedTransition = result.transition ?? null;
+  const nextLineId = result.currentLineId ?? "main";
+  const changed = nextLineId !== currentLineId;
+  if (changed) saveDeviceState(currentLineId);
+  currentLineId = nextLineId;
   linesView.replaceChildren(
     ...lines
       .filter((line) => line.status === "active")
@@ -123,20 +206,58 @@ async function loadLines() {
       }),
   );
   const current = lines.find((line) => line.id === currentLineId);
+  const sharedBusy = Boolean(sharedActiveTurnId || sharedTransition);
   handoff.hidden = !current;
+  handoff.disabled = sharedBusy;
+  send.disabled = sharedBusy;
+  linesView.disabled = Boolean(sharedTransition);
+  fork.disabled = sharedBusy;
+  archiveBranch.disabled = sharedBusy;
   fork.hidden = current?.kind !== "main";
   archiveBranch.hidden = current?.kind !== "branch";
   document.body.dataset.lineKind = current?.kind ?? "main";
+  return changed;
 }
 
-function connectEvents() {
-  const source = new EventSource("/api/events");
+function refreshSharedState({ forceSnapshot = false } = {}) {
+  sharedRefresh = sharedRefresh.then(async () => {
+    const changed = await loadLines();
+    if (changed || forceSnapshot) {
+      events = [];
+      nextBefore = null;
+      await loadSnapshot();
+      restoreDeviceState();
+    }
+  }).catch((error) => {
+    errorView.textContent = error.message;
+  });
+  return sharedRefresh;
+}
+
+function connectEvents(after = lastCursor) {
+  const source = new EventSource(`/api/events?after=${encodeURIComponent(after)}`);
   source.addEventListener("ready", () => {
     status.textContent = "已连接";
     status.classList.add("online");
+    refreshSharedState();
   });
   source.addEventListener("timeline", (entry) => {
     const event = JSON.parse(entry.data);
+    lastCursor = Math.max(lastCursor, Number(entry.lastEventId) || event.sequence || 0);
+    if (event.kind === "context_replay") return;
+    if ([
+      "line.switched",
+      "branch.created",
+      "branch.archived",
+      "handoff.prepared",
+      "handoff.completed",
+      "handoff.settled",
+      "turn.accepted",
+      "turn.completed",
+      "task.checkpoint",
+    ].includes(event.type)) {
+      refreshSharedState({ forceSnapshot: event.type === "line.switched" });
+    }
     if ((event.lineId ?? "main") !== currentLineId) return;
     if (!events.some((existing) => existing.id === event.id)) events.push(event);
     render();
@@ -160,7 +281,7 @@ file.addEventListener("change", async () => {
   errorView.textContent = "";
   try {
     for (const entry of file.files) {
-      const response = await fetch("/api/attachments", {
+      const response = await apiFetch("/api/attachments", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name: entry.name, mimeType: entry.type || "application/octet-stream", dataBase64: await fileAsBase64(entry) }),
@@ -168,11 +289,9 @@ file.addEventListener("change", async () => {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       attachmentIds.push(result.id);
-      const chip = document.createElement("span");
-      chip.className = "attachment";
-      chip.textContent = `📎 ${result.name}`;
-      attachmentsView.append(chip);
-      attachmentsView.hidden = false;
+      attachmentDrafts.push({ id: result.id, name: result.name });
+      renderAttachmentDrafts();
+      saveDeviceState();
     }
   } catch (error) {
     errorView.textContent = error.message;
@@ -183,8 +302,9 @@ file.addEventListener("change", async () => {
 
 linesView.addEventListener("change", async () => {
   errorView.textContent = "";
+  saveDeviceState();
   try {
-    const response = await fetch(`/api/lines/${encodeURIComponent(linesView.value)}/switch`, {
+    const response = await apiFetch(`/api/lines/${encodeURIComponent(linesView.value)}/switch`, {
       method: "POST",
     });
     const result = await response.json();
@@ -194,6 +314,7 @@ linesView.addEventListener("change", async () => {
     nextBefore = null;
     await loadLines();
     await loadSnapshot();
+    restoreDeviceState();
   } catch (error) {
     errorView.textContent = error.message;
     await loadLines();
@@ -204,7 +325,7 @@ handoff.addEventListener("click", async () => {
   errorView.textContent = "";
   handoff.disabled = true;
   try {
-    const response = await fetch("/api/handoff", {
+    const response = await apiFetch("/api/handoff", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ maxRounds: 20 }),
@@ -230,7 +351,7 @@ fork.addEventListener("click", async () => {
   try {
     const payload = { name };
     if (model.trim()) payload.model = model.trim();
-    const response = await fetch("/api/branches", {
+    const response = await apiFetch("/api/branches", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
@@ -248,8 +369,9 @@ fork.addEventListener("click", async () => {
 archiveBranch.addEventListener("click", async () => {
   if (!window.confirm("归档这个测试分支？内容会保留，但不会并入主线。")) return;
   errorView.textContent = "";
+  saveDeviceState();
   try {
-    const response = await fetch(`/api/branches/${encodeURIComponent(currentLineId)}/archive`, {
+    const response = await apiFetch(`/api/branches/${encodeURIComponent(currentLineId)}/archive`, {
       method: "POST",
     });
     const result = await response.json();
@@ -259,6 +381,7 @@ archiveBranch.addEventListener("click", async () => {
     nextBefore = null;
     await loadLines();
     await loadSnapshot();
+    restoreDeviceState();
   } catch (error) {
     errorView.textContent = error.message;
   }
@@ -271,7 +394,7 @@ function archiveTitle(archive) {
 
 async function loadArchives({ append = false } = {}) {
   const cursor = append && archiveCursor !== null ? `&cursor=${archiveCursor}` : "";
-  const response = await fetch(`/api/archives?limit=30&query=${encodeURIComponent(archiveQuery.value)}${cursor}`);
+  const response = await apiFetch(`/api/archives?limit=30&query=${encodeURIComponent(archiveQuery.value)}${cursor}`);
   const result = await response.json();
   if (!response.ok) throw new Error(result.error);
   if (!append) archiveList.replaceChildren();
@@ -288,7 +411,7 @@ async function loadArchives({ append = false } = {}) {
 }
 
 async function showArchive(archiveId) {
-  const response = await fetch(`/api/archives/${encodeURIComponent(archiveId)}`);
+  const response = await apiFetch(`/api/archives/${encodeURIComponent(archiveId)}`);
   const result = await response.json();
   if (!response.ok) throw new Error(result.error);
   const fragments = [];
@@ -355,7 +478,7 @@ composer.addEventListener("submit", async (event) => {
         ...draft,
       };
     }
-    const response = await fetch("/api/messages", {
+    const response = await apiFetch("/api/messages", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
@@ -368,13 +491,14 @@ composer.addEventListener("submit", async (event) => {
     if (!response.ok) throw new Error(result.error);
     message.value = "";
     attachmentIds = [];
+    attachmentDrafts = [];
     pendingSubmission = null;
-    attachmentsView.replaceChildren();
-    attachmentsView.hidden = true;
+    renderAttachmentDrafts();
+    saveDeviceState();
   } catch (error) {
     errorView.textContent = error.message;
   } finally {
-    send.disabled = false;
+    send.disabled = Boolean(sharedActiveTurnId || sharedTransition);
     message.disabled = false;
     message.focus();
   }
@@ -385,7 +509,7 @@ timeline.addEventListener("click", async (event) => {
   const container = event.target.closest("[data-approval]");
   if (!decision || !container) return;
   try {
-    const response = await fetch(`/api/approvals/${encodeURIComponent(container.dataset.approval)}`, {
+    const response = await apiFetch(`/api/approvals/${encodeURIComponent(container.dataset.approval)}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ decision }),
@@ -397,6 +521,23 @@ timeline.addEventListener("click", async (event) => {
   }
 });
 
-connectEvents();
+message.addEventListener("input", () => saveDeviceState());
+timeline.addEventListener("scroll", () => saveDeviceState(), { passive: true });
+window.addEventListener("pagehide", () => saveDeviceState());
+
+themeButton.addEventListener("click", () => {
+  const next = document.body.dataset.theme === "light" ? "dark" : "light";
+  document.body.dataset.theme = next;
+  localStorage.setItem("nightg:theme", next);
+});
+
+logoutButton.addEventListener("click", async () => {
+  saveDeviceState();
+  await apiFetch("/api/session", { method: "DELETE" });
+  location.replace("/login.html");
+});
+
 await loadLines();
-await loadSnapshot();
+const initialSnapshot = await loadSnapshot();
+restoreDeviceState();
+connectEvents(initialSnapshot.cursor ?? lastCursor);

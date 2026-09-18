@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { TimelineStore } from "./timeline-store.mjs";
 import { AttachmentStore } from "./attachment-store.mjs";
 import { ChatService } from "./chat-service.mjs";
+import { AccessControl, assertSafeBindHost, sameOrigin } from "./access-control.mjs";
 
 const sourceDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(sourceDir, "..");
@@ -36,8 +37,21 @@ const contentTypes = {
   ".css": "text/css; charset=utf-8",
 };
 
-export async function createApplication({ customRuntimeDir = runtimeDir, customWorkspaceDir = workspaceDir, transportFactory } = {}) {
+export async function createApplication({
+  customRuntimeDir = runtimeDir,
+  customWorkspaceDir = workspaceDir,
+  customAccessToken = process.env.NIGHTG_ACCESS_TOKEN,
+  secureCookie = process.env.NIGHTG_COOKIE_SECURE === "1",
+  accessNow,
+  transportFactory,
+} = {}) {
   const store = await new TimelineStore(customRuntimeDir).init();
+  const accessControl = await AccessControl.create({
+    runtimeDir: customRuntimeDir,
+    token: customAccessToken,
+    secureCookie,
+    now: accessNow,
+  });
   const attachmentStore = await new AttachmentStore(path.join(customRuntimeDir, "attachments")).init();
   const chat = await new ChatService({
     store,
@@ -48,14 +62,51 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
     transportFactory,
   }).init();
   const streams = new Set();
+  function writeTimeline(stream, event) {
+    if (!event?.sequence || event.sequence <= stream.lastSent) return;
+    stream.response.write(`id: ${event.sequence}\nevent: timeline\ndata: ${JSON.stringify(event)}\n\n`);
+    stream.lastSent = event.sequence;
+  }
   chat.on("event", (event) => {
-    const payload = `event: timeline\ndata: ${JSON.stringify(event)}\n\n`;
-    for (const stream of streams) stream.write(payload);
+    for (const stream of streams) {
+      if (stream.ready) writeTimeline(stream, event);
+      else stream.pending.push(event);
+    }
   });
 
   const server = http.createServer(async (request, response) => {
     try {
       const url = new URL(request.url, `http://${request.headers.host ?? "localhost"}`);
+      if (url.pathname === "/api/session") {
+        if (request.method === "GET") {
+          return sendJson(response, 200, { authenticated: accessControl.authenticated(request) });
+        }
+        if (!sameOrigin(request)) return sendJson(response, 403, { error: "origin is not allowed" });
+        if (request.method === "POST") {
+          const body = await readJson(request, 4096);
+          if (!accessControl.validToken(body.token)) {
+            return sendJson(response, 401, { error: "访问码不正确" });
+          }
+          response.setHeader("set-cookie", accessControl.issueCookie());
+          return sendJson(response, 200, { authenticated: true });
+        }
+        if (request.method === "DELETE") {
+          response.setHeader("set-cookie", accessControl.clearCookie());
+          return sendJson(response, 200, { authenticated: false });
+        }
+      }
+
+      const publicAsset = new Set(["/login.html", "/login.js", "/styles.css"]);
+      const authenticated = accessControl.authenticated(request);
+      if (!authenticated && !publicAsset.has(url.pathname)) {
+        if (url.pathname.startsWith("/api/")) return sendJson(response, 401, { error: "authentication required" });
+        response.writeHead(302, { location: "/login.html" });
+        return response.end();
+      }
+      if (authenticated && !sameOrigin(request) && !["GET", "HEAD"].includes(request.method)) {
+        return sendJson(response, 403, { error: "origin is not allowed" });
+      }
+
       if (request.method === "GET" && url.pathname === "/api/health") {
         return sendJson(response, 200, {
           ok: true,
@@ -76,7 +127,18 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
         }));
       }
       if (request.method === "GET" && url.pathname === "/api/lines") {
-        return sendJson(response, 200, { lines: chat.lines(), currentLineId: store.state.currentLineId });
+        return sendJson(response, 200, {
+          lines: chat.lines(),
+          currentLineId: store.state.currentLineId,
+          activeTurnId: store.state.activeTurnId,
+          transition: store.state.transition
+            ? {
+                type: store.state.transition.type,
+                phase: store.state.transition.phase,
+                lineId: store.state.transition.lineId,
+              }
+            : null,
+        });
       }
       if (request.method === "POST" && url.pathname === "/api/handoff") {
         return sendJson(response, 200, await chat.manualHandoff(await readJson(request)));
@@ -112,9 +174,25 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
           "cache-control": "no-cache",
           connection: "keep-alive",
         });
-        response.write("event: ready\ndata: {}\n\n");
-        streams.add(response);
-        request.on("close", () => streams.delete(response));
+        const requestedAfter = Math.max(
+          0,
+          Number(request.headers["last-event-id"] ?? url.searchParams.get("after") ?? 0) || 0,
+        );
+        const stream = { response, lastSent: requestedAfter, ready: false, pending: [] };
+        streams.add(stream);
+        const cutoff = store.events.at(-1)?.sequence ?? 0;
+        for (const event of store.events) {
+          if (event.sequence > requestedAfter && event.sequence <= cutoff) writeTimeline(stream, event);
+        }
+        stream.ready = true;
+        for (const event of stream.pending.sort((a, b) => a.sequence - b.sequence)) writeTimeline(stream, event);
+        stream.pending = [];
+        response.write(`event: ready\ndata: ${JSON.stringify({ cursor: stream.lastSent })}\n\n`);
+        const heartbeat = setInterval(() => response.write(": keep-alive\n\n"), 25_000);
+        request.on("close", () => {
+          clearInterval(heartbeat);
+          streams.delete(stream);
+        });
         return;
       }
       if (request.method === "POST" && url.pathname === "/api/messages") {
@@ -145,7 +223,7 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
       }
       sendJson(response, 404, { error: "not found" });
     } catch (error) {
-      sendJson(response, 400, { error: error.message });
+      sendJson(response, error?.code === "ACTIVE_TURN" ? 409 : 400, { error: error.message });
     }
   });
 
@@ -153,18 +231,24 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
     server,
     chat,
     store,
+    accessControl,
     async close() {
-      for (const stream of streams) stream.end();
+      for (const stream of streams) stream.response.end();
       await chat.close();
-      await new Promise((resolve) => server.close(resolve));
+      const closed = new Promise((resolve) => server.close(resolve));
+      server.closeIdleConnections?.();
+      await closed;
     },
   };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  assertSafeBindHost(host);
   const app = await createApplication();
   app.server.listen(port, host, () => {
-    process.stdout.write(`NightG Stage 4 chat: http://${host}:${port}\n`);
+    process.stdout.write(`NightG Stage 5 chat: http://${host}:${port}\n`);
+    process.stdout.write(`Access token file: ${app.accessControl.tokenPath}\n`);
+    if (app.accessControl.generated) process.stdout.write(`First-use access code: ${app.accessControl.token}\n`);
   });
   const stop = async () => {
     await app.close();

@@ -125,6 +125,7 @@ export class ChatService extends EventEmitter {
     this.deltaOrdinals = new Map();
     this.closing = false;
     this.sendChain = Promise.resolve();
+    this.approvalChain = Promise.resolve();
     this.pendingTasks = new Set();
   }
 
@@ -308,7 +309,11 @@ export class ChatService extends EventEmitter {
       );
     }
     if (this.store.state.transition) throw new Error("a task transition is in progress");
-    if (this.store.state.activeTurnId) throw new Error("a turn is already active");
+    if (this.store.state.activeTurnId) {
+      const error = new Error("a turn is already active; this message was not started");
+      error.code = "ACTIVE_TURN";
+      throw error;
+    }
 
     const attachments = this.attachmentStore.getMany(attachmentIds);
     if (attachments.length !== attachmentIds.length) throw new Error("one or more attachments do not exist");
@@ -756,7 +761,19 @@ export class ChatService extends EventEmitter {
     response.reject(error);
   }
 
-  async resolveApproval(approvalId, decision) {
+  resolveApproval(approvalId, decision) {
+    const operation = this.approvalChain.then(() => this.#resolveApproval(approvalId, decision));
+    this.approvalChain = operation.catch(() => {});
+    return operation;
+  }
+
+  async #resolveApproval(approvalId, decision) {
+    const resolved = this.store.events.findLast(
+      (event) => event.type === "approval.resolved" && event.approvalId === approvalId,
+    );
+    if (resolved) {
+      return { approvalId, decision: resolved.decision, alreadyResolved: true };
+    }
     const pending = this.pendingApprovals.get(approvalId);
     if (!pending) throw new Error("approval is no longer pending");
     if (!new Set(["accept", "decline"]).has(decision)) throw new Error("invalid approval decision");
@@ -767,7 +784,7 @@ export class ChatService extends EventEmitter {
     pending.response.resolve(result);
     this.pendingApprovals.delete(approvalId);
     await this.#record({ id: `${approvalId}:resolved`, type: "approval.resolved", approvalId, decision });
-    return { approvalId, decision };
+    return { approvalId, decision, alreadyResolved: false };
   }
 
   async #record(event) {
@@ -777,7 +794,10 @@ export class ChatService extends EventEmitter {
       ...event,
     };
     const appended = await this.store.append(enriched);
-    if (appended) this.emit("event", enriched);
+    if (appended) {
+      const committed = this.store.events.findLast((entry) => entry.id === enriched.id);
+      if (committed) this.emit("event", structuredClone(committed));
+    }
     return appended;
   }
 
@@ -986,6 +1006,14 @@ export class ChatService extends EventEmitter {
         status: "archived",
       });
       await this.store.updateState({ transition: null });
+      await this.#record({
+        id: `handoff:${transition.id}:settled`,
+        type: "handoff.settled",
+        handoffId: transition.id,
+        lineId: transition.lineId,
+        threadId: transition.destinationThreadId,
+        frontendOnly: true,
+      });
     }
 
     return {
@@ -1144,6 +1172,7 @@ export class ChatService extends EventEmitter {
       state: structuredClone(this.store.state),
       lines: this.lines(),
       events: structuredClone(events),
+      cursor: this.store.events.at(-1)?.sequence ?? 0,
       nextBefore: events.length && candidates.length > events.length ? events[0].sequence : null,
       persistence: {
         healthy: !this.store.persistenceError,
@@ -1247,6 +1276,7 @@ export class ChatService extends EventEmitter {
     } finally {
       this.transport?.close();
       await this.sendChain.catch(() => {});
+      await this.approvalChain.catch(() => {});
       while (this.pendingTasks.size) {
         await Promise.allSettled([...this.pendingTasks]);
       }
