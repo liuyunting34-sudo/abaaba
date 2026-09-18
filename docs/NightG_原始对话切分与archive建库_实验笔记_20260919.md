@@ -640,15 +640,20 @@ Sol / 人工审核至少应看到：
 
 > **标签负责报警，原文负责定案。**
 
-### 15.5 切片结果要有“半成品到正式入库”的状态区别
+### 15.5 不用单线状态表示全部检查结果，改为独立状态槽
 
-后台至少要能区分：
+“检查是否执行完成”与“检查是否通过”不能混在一个 VALIDATED 状态里。后台至少分开记录：
 
-- CANDIDATE：模型 A 已切，尚未复核；
-- VALIDATED：程序硬校验 + 模型 B 检查完成；
-- SEAM_REVIEWED：相邻 block 接缝已处理；
-- SEALED：正式进入 locator；
-- REJECTED：该版本废弃，但保留审计记录。
+- mechanical_status：PENDING | PASS | FAIL
+- review_status：PENDING | PASS | FLAGGED
+- seam_status：NOT_APPLICABLE | PENDING | PASS | FLAGGED
+- lifecycle_status：CANDIDATE | SEALED | REJECTED
+
+门禁：
+
+- 任一机械校验失败：lifecycle_status = REJECTED；
+- review_status 或 seam_status = FLAGGED：保持 CANDIDATE，等待 Sol / 人工裁决；
+- 只有 mechanical_status = PASS、review_status = PASS，且适用的 seam_status = PASS，才允许进入 SEALED。
 
 这些是后台施工状态，不需要递给 NightG。
 
@@ -658,7 +663,8 @@ Sol / 人工审核至少应看到：
 - 不静默覆盖旧版本；
 - 记录重切原因；
 - 记录旧 range / 新 range；
-- 记录模型 / prompt / 规则版本与 source hash。
+- 记录模型 / prompt / 规则版本；
+- 明确记录相关 hash 对象。
 
 只有 SEALED 才能作为稳定 locator 输入。
 
@@ -698,11 +704,11 @@ exact schema 与数量上限仍未锁定，未锁定前不启动全量 backfill�
 
 ---
 
-## 16. 下一步只做两类小规模验证
+## 16. 下一步做三阶段小规模验证
 
 当前不再优先测试 20 万字以上长上下文能力。长上下文测试可以保留为模型能力研究，但不决定正式生产包尺寸。
 
-全量 backfill 前，下一步只做：
+全量 backfill 前，下一步按顺序做：
 
 ### A. 角色互换测试
 
@@ -722,5 +728,116 @@ exact schema 与数量上限仍未锁定，未锁定前不启动全量 backfill�
 - 检查能否正确得到 KEEP_SPLIT / MERGE_ACROSS_BLOCK / NEEDS_REVIEW；
 - 验证 merge 后仍保持稳定 source range 与原文可追溯性。
 
-只有这两类测试通过，才考虑进入全量旧历史 backfill。
+前两类测试通过后，还不能直接进入全量 backfill。
+
+### C. 端到端小样本试跑
+
+用一组真实小样本把完整流水线跑通，并人工核验：
+
+- 标签 schema 能否稳定落盘；
+- 是否允许空标签；
+- 标签与原文锚点是否可追查；
+- 四个独立状态槽是否按实际结果变化；
+- revision 是否可追查；
+- seam artifact 是否可追查；
+- 一个异常 block 重跑时，是否只让相关 seam artifact 失效；
+- SEALED 结果能否生成 locator；
+- locator 展开时是否只向 NightG 提供约定的薄载荷与原文；
+- tags、模型名、boundary_issue、hash、review status 等施工层内容是否被正确隔离。
+
+完成这一阶段并人工核验后，才讨论全量旧历史 backfill。
+
+
+
+---
+
+## 17. 二次审议后的精确定义（commit 5b6ece54319d61e980282c9e901c765ac5ffc9d3）
+
+NightG 二次审议没有改变总体方向，主要补齐状态语义、接缝产物归属、接缝定案权和端到端试跑门槛。
+
+### 17.1 MERGE_ACROSS_BLOCK 不回写两个 block，本身生成独立 seam artifact
+
+若最终语义 slice 横跨 B001 / B002：
+
+- B001、B002 各自保留原候选 revision；
+- 接缝裁决生成独立 seam artifact；
+- seam artifact 至少引用：
+  - 左侧 slice revision ID；
+  - 右侧 slice revision ID；
+  - 最终合并 range；
+  - 裁决证据；
+  - 裁决者；
+  - 当前 artifact 自身版本 / hash。
+- locator 构建时读取 seam artifact，派生最终连续 range；
+- 不在 B001 / B002 各自结果中复制“合并后的 slice”。
+
+如果任一相邻边缘 revision 改变：
+
+- 与该 revision 关联的 seam artifact 自动失效；
+- 只重新裁决相关接缝；
+- 与接缝无关的 block 内部 sealed 区段保持稳定。
+
+原则：
+
+> **block 结果描述各自施工产物，seam artifact 描述两个 block 如何拼回同一条语义连续线。**
+
+### 17.2 接缝模型只有提议权，没有定案权
+
+当前阶段：
+
+模型可以提出：
+
+- KEEP_SPLIT_CANDIDATE
+- MERGE_CANDIDATE
+- NEEDS_REVIEW
+
+程序只负责验证：
+
+- range 是否连续；
+- 覆盖是否完整；
+- revision 引用是否有效；
+- message ID 是否存在。
+
+最终裁决由 Sol / 人工基于接缝前后原文做出：
+
+- KEEP_SPLIT
+- MERGE_ACROSS_BLOCK
+
+未裁决前：
+
+- seam_status 不得为 PASS；
+- 相关边缘 slice 不得进入 SEALED。
+
+未来若实测证明某类接缝可安全自动批准，再另建白名单；当前不预授予模型定案权。
+
+### 17.3 hash 必须写清“到底在哈希什么”
+
+不能再笼统只写 source_hash。至少区分：
+
+1. canonical archive hash
+   - 对象：canonical archive 文件或数据集版本；
+   - 作用：证明本批派生结果对应哪一版真源。
+
+2. block input hash
+   - 对象：本次送入模型的完整 block 输入；
+   - 至少覆盖 core、halo、范围信息与装箱规则版本；
+   - 作用：确认两次运行是否真的吃了同一份输入。
+
+3. artifact hash
+   - 对象：slice revision 或 seam artifact 自身内容；
+   - 作用：确认派生产物版本与完整性。
+
+具体 hash 算法暂时不锁定，但每个 hash 的对象和覆盖范围必须明确。
+
+### 17.4 当前门槛到此为止，不再继续增加原则性长文
+
+在进入下一步实现前，需要的原则性问题已经足够明确。
+
+接下来优先：
+
+1. 角色互换测试；
+2. 跨 block 接缝测试；
+3. 通过前两项后做端到端小样本试跑。
+
+若这三步暴露新问题，再按真实失败样本补规则；不继续为了“理论上可能”无限增加抽象规则。
 
