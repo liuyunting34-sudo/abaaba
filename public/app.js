@@ -1,3 +1,10 @@
+import {
+  preparePendingSubmission,
+  restorePendingSubmission,
+  submissionFingerprint,
+  submissionWasAccepted,
+} from "/outbox.js";
+
 const timeline = document.querySelector("#timeline");
 const status = document.querySelector("#status");
 const composer = document.querySelector("#composer");
@@ -63,6 +70,7 @@ function saveDeviceState(lineId = currentLineId) {
     draft: message.value,
     attachments: attachmentDrafts,
     scrollTop: timeline.scrollTop,
+    pendingSubmission,
   }));
 }
 
@@ -82,10 +90,33 @@ function restoreDeviceState(lineId = currentLineId) {
   message.value = state.draft ?? "";
   attachmentDrafts = Array.isArray(state.attachments) ? state.attachments : [];
   attachmentIds = attachmentDrafts.map((entry) => entry.id);
+  pendingSubmission = restorePendingSubmission(state.pendingSubmission);
   renderAttachmentDrafts();
+  if (pendingSubmission) {
+    errorView.textContent = "上一条消息是否送达尚未确认；恢复连接后会自动核对，也可以保持原文重试。";
+  }
   requestAnimationFrame(() => {
     timeline.scrollTop = Number.isFinite(state.scrollTop) ? state.scrollTop : timeline.scrollHeight;
   });
+}
+
+function reconcilePendingSubmission() {
+  if (!pendingSubmission || !submissionWasAccepted(pendingSubmission, events)) return false;
+  const currentFingerprint = submissionFingerprint({
+    text: message.value,
+    attachmentIds,
+  });
+  const clearVisibleDraft = currentFingerprint === pendingSubmission.fingerprint;
+  pendingSubmission = null;
+  if (clearVisibleDraft) {
+    message.value = "";
+    attachmentIds = [];
+    attachmentDrafts = [];
+    renderAttachmentDrafts();
+  }
+  errorView.textContent = "";
+  saveDeviceState();
+  return true;
 }
 
 const savedTheme = localStorage.getItem("nightg:theme");
@@ -168,6 +199,7 @@ async function loadSnapshot({ older = false } = {}) {
   for (const event of liveEvents) {
     if (!events.some((existing) => existing.id === event.id)) events.push(event);
   }
+  reconcilePendingSubmission();
   render({ preserveScroll: older });
   return snapshot;
 }
@@ -260,6 +292,7 @@ function connectEvents(after = lastCursor) {
     }
     if ((event.lineId ?? "main") !== currentLineId) return;
     if (!events.some((existing) => existing.id === event.id)) events.push(event);
+    reconcilePendingSubmission();
     render();
   });
   source.onerror = () => {
@@ -315,6 +348,7 @@ linesView.addEventListener("change", async () => {
     await loadLines();
     await loadSnapshot();
     restoreDeviceState();
+    reconcilePendingSubmission();
   } catch (error) {
     errorView.textContent = error.message;
     await loadLines();
@@ -382,6 +416,7 @@ archiveBranch.addEventListener("click", async () => {
     await loadLines();
     await loadSnapshot();
     restoreDeviceState();
+    reconcilePendingSubmission();
   } catch (error) {
     errorView.textContent = error.message;
   }
@@ -470,14 +505,12 @@ composer.addEventListener("submit", async (event) => {
   message.disabled = true;
   try {
     const draft = { text: message.value, attachmentIds: [...attachmentIds] };
-    const fingerprint = JSON.stringify(draft);
-    if (!pendingSubmission || pendingSubmission.fingerprint !== fingerprint) {
-      pendingSubmission = {
-        fingerprint,
-        clientMessageId: crypto.randomUUID(),
-        ...draft,
-      };
-    }
+    pendingSubmission = preparePendingSubmission(
+      pendingSubmission,
+      draft,
+      () => crypto.randomUUID(),
+    );
+    saveDeviceState();
     const response = await apiFetch("/api/messages", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -540,4 +573,5 @@ logoutButton.addEventListener("click", async () => {
 await loadLines();
 const initialSnapshot = await loadSnapshot();
 restoreDeviceState();
+reconcilePendingSubmission();
 connectEvents(initialSnapshot.cursor ?? lastCursor);
