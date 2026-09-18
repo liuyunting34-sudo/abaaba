@@ -18,7 +18,6 @@ const archiveQuery = document.querySelector("#archive-query");
 const archiveList = document.querySelector("#archive-list");
 const archiveDetail = document.querySelector("#archive-detail");
 const moreArchives = document.querySelector("#more-archives");
-const autoHandoff = document.querySelector("#auto-handoff");
 const compactionStatus = document.querySelector("#compaction-status");
 
 let events = [];
@@ -64,10 +63,6 @@ function render({ preserveScroll = false } = {}) {
       parts.push(`<div class="event">正在压缩…</div>`);
     } else if (event.type === "compaction.completed") {
       parts.push(`<div class="event">压缩已完成</div>`);
-    } else if (event.type === "handoff.completed" && event.trigger?.type === "first_compaction") {
-      parts.push(`<div class="event">已在回复落盘后自动承接</div>`);
-    } else if (event.type === "auto_handoff.failed") {
-      parts.push(`<div class="event error">自动换框未执行：${escapeText(event.message)}</div>`);
     } else if (event.type === "error") {
       parts.push(`<div class="event error">错误：${escapeText(event.message)}</div>`);
     }
@@ -90,7 +85,6 @@ async function loadSnapshot({ older = false } = {}) {
   const liveEvents = older ? [] : events;
   const snapshot = await response.json();
   currentLineId = snapshot.state.currentLineId ?? currentLineId;
-  autoHandoff.checked = Boolean(snapshot.state.automation?.autoHandoffAfterCompaction);
   events = older ? [...snapshot.events, ...events] : snapshot.events;
   nextBefore = snapshot.nextBefore;
   loadOlder.hidden = !nextBefore;
@@ -134,26 +128,6 @@ async function loadLines() {
   archiveBranch.hidden = current?.kind !== "branch";
   document.body.dataset.lineKind = current?.kind ?? "main";
 }
-
-autoHandoff.addEventListener("change", async () => {
-  errorView.textContent = "";
-  autoHandoff.disabled = true;
-  try {
-    const response = await fetch("/api/automation/auto-handoff", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ enabled: autoHandoff.checked }),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
-    autoHandoff.checked = result.autoHandoffAfterCompaction;
-  } catch (error) {
-    errorView.textContent = error.message;
-    autoHandoff.checked = !autoHandoff.checked;
-  } finally {
-    autoHandoff.disabled = false;
-  }
-});
 
 function connectEvents() {
   const source = new EventSource("/api/events");

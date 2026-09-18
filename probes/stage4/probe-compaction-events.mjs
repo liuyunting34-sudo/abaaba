@@ -17,58 +17,38 @@ function matchingNotifications(threadId) {
 
 try {
   await client.initialize("nightg-stage4-compaction-events", { experimentalApi: true });
-  const listed = await client.request("thread/list", {
+  const started = await client.request("thread/start", {
     cwd: fixtureCwd,
-    limit: 100,
-    sortKey: "updated_at",
+    ephemeral: false,
+    model: "gpt-5.5",
+    approvalPolicy: "never",
+    sandbox: "read-only",
+    runtimeWorkspaceRoots: [fixtureCwd],
+    historyMode: "paginated",
   });
-
-  let target = null;
-  for (const candidate of listed?.data ?? []) {
-    const read = await client.request("thread/read", {
-      threadId: candidate.id,
-      includeTurns: true,
+  createdThreadId = started?.thread?.id;
+  if (!createdThreadId) throw new Error("synthetic thread/start returned no thread id");
+  const filler = "这是用于压缩协议验证的合成文本，不包含真实资料。".repeat(80);
+  const items = [];
+  for (let index = 0; index < 24; index += 1) {
+    items.push({
+      type: "message",
+      role: "user",
+      content: [{ type: "input_text", text: `合成轮次 ${index + 1}：${filler}` }],
     });
-    if ((read?.thread?.turns?.length ?? 0) > 0) {
-      target = read.thread;
-      break;
-    }
-  }
-  if (!target) {
-    const started = await client.request("thread/start", {
-      cwd: fixtureCwd,
-      ephemeral: false,
-      model: "gpt-5.5",
-      approvalPolicy: "never",
-      sandbox: "read-only",
-      runtimeWorkspaceRoots: [fixtureCwd],
-      historyMode: "paginated",
+    items.push({
+      type: "message",
+      role: "assistant",
+      status: "completed",
+      content: [{ type: "output_text", text: `合成回答 ${index + 1}：${filler}`, annotations: [] }],
     });
-    createdThreadId = started?.thread?.id;
-    if (!createdThreadId) throw new Error("synthetic thread/start returned no thread id");
-    const filler = "这是用于压缩协议验证的合成文本，不包含真实资料。".repeat(80);
-    const items = [];
-    for (let index = 0; index < 24; index += 1) {
-      items.push({
-        type: "message",
-        role: "user",
-        content: [{ type: "input_text", text: `合成轮次 ${index + 1}：${filler}` }],
-      });
-      items.push({
-        type: "message",
-        role: "assistant",
-        status: "completed",
-        content: [{ type: "output_text", text: `合成回答 ${index + 1}：${filler}`, annotations: [] }],
-      });
-    }
-    await client.request("thread/inject_items", { threadId: createdThreadId, items });
-    target = { id: createdThreadId };
   }
-  await client.request("thread/resume", { threadId: target.id });
-  await client.request("thread/compact/start", { threadId: target.id });
+  await client.request("thread/inject_items", { threadId: createdThreadId, items });
+  await client.request("thread/resume", { threadId: createdThreadId });
+  await client.request("thread/compact/start", { threadId: createdThreadId });
 
   const deadline = Date.now() + 30_000;
-  let observed = matchingNotifications(target.id);
+  let observed = matchingNotifications(createdThreadId);
   while (
     Date.now() < deadline &&
     !observed.some(
@@ -79,7 +59,7 @@ try {
     )
   ) {
     await new Promise((resolve) => setTimeout(resolve, 100));
-    observed = matchingNotifications(target.id);
+    observed = matchingNotifications(createdThreadId);
   }
 
   process.stdout.write(`${JSON.stringify({

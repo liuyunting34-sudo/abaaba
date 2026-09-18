@@ -125,7 +125,6 @@ export class ChatService extends EventEmitter {
     this.deltaOrdinals = new Map();
     this.closing = false;
     this.sendChain = Promise.resolve();
-    this.automationChain = Promise.resolve();
     this.pendingTasks = new Set();
   }
 
@@ -195,7 +194,6 @@ export class ChatService extends EventEmitter {
       }
     }
     if (this.store.state.transition) await this.#recoverTransition();
-    this.#queuePendingAutoHandoff();
     return this;
   }
 
@@ -516,7 +514,6 @@ export class ChatService extends EventEmitter {
       turnId,
       lastCanonicalSequence: this.store.nextSequence - 1,
     });
-    this.#queuePendingAutoHandoff();
   }
 
   async #injectFault(name, context) {
@@ -557,106 +554,7 @@ export class ChatService extends EventEmitter {
       frontendOnly: true,
     });
 
-    const lineId = this.store.state.currentLineId ?? "main";
-    const line = this.#line(lineId);
-    if (!line || line.currentThreadId !== threadId) return null;
-    if (line.lastCompactionCompletedThreadId === threadId) return null;
-
-    let shouldQueue = false;
-    await this.store.updateState((currentState) => {
-      const currentLine = currentState.lines?.[lineId];
-      if (
-        !currentLine ||
-        currentLine.currentThreadId !== threadId ||
-        currentLine.lastCompactionCompletedThreadId === threadId
-      ) return {};
-      const automation = currentState.automation ?? {};
-      shouldQueue = Boolean(automation.autoHandoffAfterCompaction);
-      return {
-        lines: {
-          ...currentState.lines,
-          [lineId]: {
-            ...currentLine,
-            lastCompactionCompletedThreadId: threadId,
-            ...(shouldQueue ? { lastAutoHandoffSourceThreadId: threadId } : {}),
-          },
-        },
-        ...(shouldQueue
-          ? {
-              automation: {
-                ...automation,
-                pendingAutoHandoff: {
-                  lineId,
-                  sourceThreadId: threadId,
-                  compactionEventId: eventId,
-                  maxRounds: 20,
-                },
-              },
-            }
-          : {}),
-      };
-    });
-    if (shouldQueue) this.#queuePendingAutoHandoff();
     return null;
-  }
-
-  #queuePendingAutoHandoff() {
-    if (this.closing) return;
-    const operation = this.automationChain.then(() => this.#drainPendingAutoHandoff());
-    this.automationChain = operation.catch(async (error) => {
-      if (!this.closing) await this.#recordInternalError(error, "auto-handoff.error");
-    });
-    this.#track(this.automationChain);
-  }
-
-  async #drainPendingAutoHandoff() {
-    const automation = this.store.state.automation ?? {};
-    const pending = automation.pendingAutoHandoff;
-    if (!automation.autoHandoffAfterCompaction || !pending) return null;
-    if (this.store.state.activeTurnId || this.store.state.transition) return null;
-    if (
-      this.store.state.currentLineId !== pending.lineId ||
-      this.store.state.currentThreadId !== pending.sourceThreadId
-    ) {
-      await this.store.updateState((currentState) => ({
-        automation: {
-          ...(currentState.automation ?? {}),
-          pendingAutoHandoff: null,
-        },
-      }));
-      return null;
-    }
-
-    try {
-      return await this.#prepareHandoff({
-        lineId: pending.lineId,
-        maxRounds: pending.maxRounds,
-        trigger: {
-          type: "first_compaction",
-          compactionEventId: pending.compactionEventId,
-        },
-      });
-    } catch (error) {
-      await this.#record({
-        id: `auto-handoff:${pending.compactionEventId}:failed:${digest(error.message)}`,
-        type: "auto_handoff.failed",
-        lineId: pending.lineId,
-        threadId: pending.sourceThreadId,
-        compactionEventId: pending.compactionEventId,
-        message: error.message,
-        recoverable: Boolean(this.store.state.transition),
-        frontendOnly: true,
-      });
-      if (!this.store.state.transition) {
-        await this.store.updateState((currentState) => ({
-          automation: {
-            ...(currentState.automation ?? {}),
-            pendingAutoHandoff: null,
-          },
-        }));
-      }
-      return null;
-    }
   }
 
   async #handleNotification(message) {
@@ -1087,17 +985,7 @@ export class ChatService extends EventEmitter {
         toSequence: transition.toSequence,
         status: "archived",
       });
-      await this.store.updateState((currentState) => {
-        const automation = currentState.automation ?? {};
-        const clearPending =
-          automation.pendingAutoHandoff?.sourceThreadId === transition.sourceThreadId;
-        return {
-          transition: null,
-          ...(clearPending
-            ? { automation: { ...automation, pendingAutoHandoff: null } }
-            : {}),
-        };
-      });
+      await this.store.updateState({ transition: null });
     }
 
     return {
@@ -1237,33 +1125,6 @@ export class ChatService extends EventEmitter {
 
   lines() {
     return Object.values(this.store.state.lines ?? {}).map((line) => structuredClone(line));
-  }
-
-  automation() {
-    const automation = this.store.state.automation ?? {};
-    return {
-      autoHandoffAfterCompaction: Boolean(automation.autoHandoffAfterCompaction),
-      pending: Boolean(automation.pendingAutoHandoff),
-    };
-  }
-
-  async setAutoHandoffAfterCompaction(enabled) {
-    const next = Boolean(enabled);
-    await this.store.updateState((currentState) => ({
-      automation: {
-        ...(currentState.automation ?? {}),
-        autoHandoffAfterCompaction: next,
-        ...(next ? {} : { pendingAutoHandoff: null }),
-      },
-    }));
-    await this.#record({
-      id: `auto-handoff-setting:${randomUUID()}`,
-      type: "auto_handoff.setting",
-      enabled: next,
-      frontendOnly: true,
-    });
-    if (next) this.#queuePendingAutoHandoff();
-    return this.automation();
   }
 
   #eventsForView(lineId = this.store.state.currentLineId ?? "main") {

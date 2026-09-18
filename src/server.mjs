@@ -64,7 +64,6 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
           activeTurnId: store.state.activeTurnId,
           currentLineId: store.state.currentLineId,
           transition: store.state.transition?.phase ?? null,
-          automation: chat.automation(),
           persistenceHealthy: !store.persistenceError,
           persistenceError: store.persistenceError?.message ?? null,
         });
@@ -81,17 +80,6 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
       }
       if (request.method === "POST" && url.pathname === "/api/handoff") {
         return sendJson(response, 200, await chat.manualHandoff(await readJson(request)));
-      }
-      if (request.method === "GET" && url.pathname === "/api/automation") {
-        return sendJson(response, 200, chat.automation());
-      }
-      if (request.method === "POST" && url.pathname === "/api/automation/auto-handoff") {
-        const body = await readJson(request);
-        return sendJson(
-          response,
-          200,
-          await chat.setAutoHandoffAfterCompaction(body.enabled),
-        );
       }
       if (request.method === "POST" && url.pathname === "/api/branches") {
         return sendJson(response, 201, await chat.createBranch(await readJson(request)));

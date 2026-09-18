@@ -152,103 +152,60 @@ async function complete(service, text, clientMessageId) {
   return turn;
 }
 
-test("first real compaction waits for the active turn checkpoint and then hands off once", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-stage4-auto-"));
+test("compaction stays diagnostic and never changes task until a manual handoff", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-stage4-manual-"));
   try {
     const remote = new Stage4Remote();
     const service = await makeService(root, remote);
-    await service.chat.setAutoHandoffAfterCompaction(true);
-    const turn = await send(service, "compaction during this answer", "stage4-auto-1");
+    const turn = await send(service, "compaction is only a visible signal", "stage4-manual-1");
     const sourceThreadId = turn.threadId;
 
     service.transport.compaction(turn.threadId, turn.turnId);
-    await waitFor(() => service.store.state.automation.pendingAutoHandoff !== null);
+    await waitFor(
+      () => service.store.events.some((event) => event.type === "compaction.completed"),
+    );
     assert.equal(service.store.state.currentThreadId, sourceThreadId);
+    assert.equal(service.store.state.transition, null);
+    assert.equal(remote.threads.size, 1);
     assert.equal(service.store.events.some((event) => event.type === "compaction.started"), true);
-    assert.equal(service.store.events.some((event) => event.type === "compaction.completed"), true);
 
     service.transport.complete(turn.threadId, turn.turnId);
-    await waitFor(
-      () => service.store.state.currentThreadId !== sourceThreadId && !service.store.state.transition,
-    );
-    const destinationThreadId = service.store.state.currentThreadId;
-    assert.equal(remote.threads.get(sourceThreadId).archived, true);
-    assert.equal(service.store.state.automation.pendingAutoHandoff, null);
-    assert.equal(
-      service.store.events.filter(
-        (event) => event.type === "handoff.completed" && event.trigger?.type === "first_compaction",
-      ).length,
-      1,
-    );
+    await waitFor(() => service.store.state.activeTurnId === null);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.equal(service.store.state.currentThreadId, sourceThreadId);
+    assert.equal(remote.threads.size, 1);
+
     const checkpoint = service.store.events.find(
       (event) => event.type === "task.checkpoint" && event.threadId === sourceThreadId,
     );
-    const prepared = service.store.events.find(
-      (event) => event.type === "handoff.prepared" && event.threadId === sourceThreadId,
-    );
-    assert.ok(checkpoint.sequence < prepared.sequence);
+    assert.ok(checkpoint);
 
     service.transport.emit("notification", {
       method: "thread/compacted",
       params: { threadId: sourceThreadId, turnId: turn.turnId },
     });
     await new Promise((resolve) => setTimeout(resolve, 30));
-    assert.equal(service.store.state.currentThreadId, destinationThreadId);
-    assert.equal(remote.threads.size, 2);
-    await service.chat.close();
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
-});
-
-test("disabled automation records the first compaction but never uses a later one from that task", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-stage4-disabled-"));
-  try {
-    const remote = new Stage4Remote();
-    const service = await makeService(root, remote);
-    const turn = await complete(service, "manual fallback remains available", "stage4-disabled-1");
-    service.transport.compaction(turn.threadId, turn.turnId);
-    await waitFor(() => service.store.events.some((event) => event.type === "compaction.completed"));
-    assert.equal(service.store.state.currentThreadId, turn.threadId);
-    assert.equal(service.store.state.automation.pendingAutoHandoff, null);
-
-    await service.chat.setAutoHandoffAfterCompaction(true);
-    service.transport.compaction(turn.threadId, "later-compaction", "compact-later");
-    await waitFor(
-      () => service.store.events.filter((event) => event.type === "compaction.completed").length === 2,
+    assert.equal(
+      service.store.events.filter((event) => event.type === "compaction.completed").length,
+      1,
     );
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    assert.equal(service.store.state.currentThreadId, turn.threadId);
-    assert.equal(remote.threads.size, 1);
+
+    const result = await service.chat.manualHandoff({ maxRounds: 20 });
+    assert.notEqual(result.destinationThreadId, sourceThreadId);
+    assert.equal(service.store.state.currentThreadId, result.destinationThreadId);
+    assert.equal(remote.threads.get(sourceThreadId).archived, true);
+    const prepared = service.store.events.find(
+      (event) => event.type === "handoff.prepared" && event.threadId === sourceThreadId,
+    );
+    assert.ok(checkpoint.sequence < prepared.sequence);
+    assert.equal(prepared.trigger.type, "manual");
     await service.chat.close();
   } finally {
     await rm(root, { recursive: true, force: true });
   }
 });
 
-test("turning automation off during compaction wins over a queued completion handler", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-stage4-toggle-race-"));
-  try {
-    const remote = new Stage4Remote();
-    const service = await makeService(root, remote);
-    await service.chat.setAutoHandoffAfterCompaction(true);
-    const turn = await send(service, "disable while compaction settles", "stage4-toggle-race");
-    service.transport.compaction(turn.threadId, turn.turnId);
-    await service.chat.setAutoHandoffAfterCompaction(false);
-    service.transport.complete(turn.threadId, turn.turnId);
-    await waitFor(() => service.store.state.activeTurnId === null);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    assert.equal(service.chat.automation().autoHandoffAfterCompaction, false);
-    assert.equal(service.store.state.automation.pendingAutoHandoff, null);
-    assert.equal(service.store.state.currentThreadId, turn.threadId);
-    assert.equal(remote.threads.size, 1);
-    await service.chat.close();
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
-});
-
-test("a branch compaction hands off inside the branch with read-only attestation", async () => {
+test("branch compactions stay put and a later manual handoff remains inside the read-only branch", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "nightg-stage4-branch-"));
   try {
     const remote = new Stage4Remote();
@@ -256,16 +213,20 @@ test("a branch compaction hands off inside the branch with read-only attestation
     await complete(service, "main context inherited by branch", "stage4-main-before-fork");
     const branch = await service.chat.createBranch({ name: "Stage 4 branch", model: "synthetic" });
     await service.chat.switchLine(branch.id);
-    await service.chat.setAutoHandoffAfterCompaction(true);
     const turn = await send(service, "branch context before compaction", "stage4-branch-message");
     const sourceThreadId = turn.threadId;
     service.transport.compaction(turn.threadId, turn.turnId);
-    await waitFor(() => service.store.state.automation.pendingAutoHandoff !== null);
-    service.transport.complete(turn.threadId, turn.turnId);
-
     await waitFor(
-      () => service.store.state.currentThreadId !== sourceThreadId && !service.store.state.transition,
+      () => service.store.events.some((event) => event.type === "compaction.completed"),
     );
+    service.transport.complete(turn.threadId, turn.turnId);
+    await waitFor(() => service.store.state.activeTurnId === null);
+    assert.equal(service.store.state.currentLineId, branch.id);
+    assert.equal(service.store.state.currentThreadId, sourceThreadId);
+    assert.equal(remote.threads.get(sourceThreadId).archived, false);
+
+    const result = await service.chat.manualHandoff({ maxRounds: 20 });
+    assert.notEqual(result.destinationThreadId, sourceThreadId);
     assert.equal(service.store.state.currentLineId, branch.id);
     assert.equal(service.store.state.lines[branch.id].currentThreadId, service.store.state.currentThreadId);
     assert.equal(remote.threads.get(sourceThreadId).archived, true);

@@ -4,9 +4,9 @@ The repository has completed the Stage 4 implementation for review: one
 continuous browser chat can hand off between Codex tasks, derive searchable
 per-task archives, replay role-bearing recent history without duplicating the
 canonical timeline, create isolated read-only model-test branches, and observe
-real compaction item events. An optional policy can hand off once after the
-first completed compaction in each task, only after the active turn is durably
-checkpointed. The policy is off by default.
+real compaction item events. Compaction is visible diagnostic state only; task
+handoff remains an explicit manual choice so still-readable older context is
+not discarded merely because a technical compaction occurred.
 
 It intentionally does not load NightG's real records.
 
