@@ -1,4 +1,5 @@
 import {
+  createClientMessageId,
   preparePendingSubmission,
   restorePendingSubmission,
   submissionFingerprint,
@@ -508,7 +509,7 @@ composer.addEventListener("submit", async (event) => {
     pendingSubmission = preparePendingSubmission(
       pendingSubmission,
       draft,
-      () => crypto.randomUUID(),
+      () => createClientMessageId(),
     );
     saveDeviceState();
     const response = await apiFetch("/api/messages", {
