@@ -33,9 +33,89 @@ const READ_LOCAL_ATTACHMENT_TOOL = {
     additionalProperties: false,
   },
 };
-const DYNAMIC_TOOLS = Object.freeze([SYNTHETIC_TOOL, READ_LOCAL_ATTACHMENT_TOOL]);
+const LIST_PUBLIC_DIARY_DATES_TOOL = {
+  type: "function",
+  name: "list_public_diary_dates",
+  description:
+    "List dates that have a public diary in one YYYY-MM month. This read-only test-profile tool never exposes private diary content.",
+  inputSchema: {
+    type: "object",
+    properties: { month: { type: "string", pattern: "^\\d{4}-\\d{2}$" } },
+    required: ["month"],
+    additionalProperties: false,
+  },
+};
+const READ_PUBLIC_DIARY_TOOL = {
+  type: "function",
+  name: "read_public_diary",
+  description:
+    "Read one selected public diary from the isolated Stage 6 test profile. This tool cannot read private diary content.",
+  inputSchema: {
+    type: "object",
+    properties: { date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" } },
+    required: ["date"],
+    additionalProperties: false,
+  },
+};
+const SEARCH_LEGACY_HISTORY_TOOL = {
+  type: "function",
+  name: "search_legacy_visible_history",
+  description:
+    "Search the isolated old visible-conversation index and return a bounded candidate list. It is not part of the ordinary human browsing page.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      query: { type: "string", minLength: 2 },
+      limit: { type: "integer", minimum: 1, maximum: 20 },
+    },
+    required: ["query"],
+    additionalProperties: false,
+  },
+};
+const READ_LEGACY_HISTORY_CHUNK_TOOL = {
+  type: "function",
+  name: "read_legacy_visible_history_chunk",
+  description:
+    "Expand one selected candidate from the isolated old visible-conversation index by its stable id.",
+  inputSchema: {
+    type: "object",
+    properties: { id: { type: "string", minLength: 1 } },
+    required: ["id"],
+    additionalProperties: false,
+  },
+};
+const SAVE_DAILY_WRITING_TOOL = {
+  type: "function",
+  name: "save_daily_writing",
+  description:
+    "Save an explicitly chosen public diary text, private text, and/or daily-period finish marker in the isolated Stage 6 fixture overlay. This never writes NightG's real records.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      target_day: { type: "string", enum: ["today", "yesterday"] },
+      public_text: { type: "string", minLength: 1, maxLength: 40000 },
+      private_text: { type: "string", minLength: 1, maxLength: 40000 },
+      finish_daily_period: { type: "boolean" },
+      idempotency_key: { type: "string", minLength: 8, maxLength: 128 },
+    },
+    required: ["target_day", "finish_daily_period", "idempotency_key"],
+    additionalProperties: false,
+  },
+};
+const DYNAMIC_TOOLS = Object.freeze([
+  SYNTHETIC_TOOL,
+  READ_LOCAL_ATTACHMENT_TOOL,
+  LIST_PUBLIC_DIARY_DATES_TOOL,
+  READ_PUBLIC_DIARY_TOOL,
+  SEARCH_LEGACY_HISTORY_TOOL,
+  READ_LEGACY_HISTORY_CHUNK_TOOL,
+  SAVE_DAILY_WRITING_TOOL,
+]);
 const BRANCH_PERMISSION_PROFILE = ":read-only";
-const BRANCH_DYNAMIC_TOOL_ALLOWLIST = Object.freeze(DYNAMIC_TOOLS.map((tool) => tool.name));
+const BRANCH_DYNAMIC_TOOL_ALLOWLIST = Object.freeze([
+  SYNTHETIC_TOOL.name,
+  READ_LOCAL_ATTACHMENT_TOOL.name,
+]);
 
 function replaySafeToolOutput(result) {
   return (result?.contentItems ?? [])
@@ -106,6 +186,7 @@ export class ChatService extends EventEmitter {
   constructor({
     store,
     attachmentStore,
+    libraryStore = null,
     workspaceDir,
     model = "gpt-5.5",
     effort = "low",
@@ -115,6 +196,7 @@ export class ChatService extends EventEmitter {
     super();
     this.store = store;
     this.attachmentStore = attachmentStore;
+    this.libraryStore = libraryStore;
     this.workspaceDir = path.resolve(workspaceDir);
     this.model = model;
     this.effort = effort;
@@ -226,6 +308,15 @@ export class ChatService extends EventEmitter {
     };
   }
 
+  #dynamicTools(line = this.#line()) {
+    const names = line?.kind === "branch"
+      ? new Set(BRANCH_DYNAMIC_TOOL_ALLOWLIST)
+      : this.libraryStore
+        ? new Set(DYNAMIC_TOOLS.map((tool) => tool.name))
+        : new Set([SYNTHETIC_TOOL.name, READ_LOCAL_ATTACHMENT_TOOL.name]);
+    return DYNAMIC_TOOLS.filter((tool) => names.has(tool.name));
+  }
+
   #branchAttestation(result) {
     const sandbox = result?.sandbox;
     const roots = result?.runtimeWorkspaceRoots ?? [];
@@ -252,7 +343,7 @@ export class ChatService extends EventEmitter {
     const lineId = this.store.state.currentLineId ?? "main";
     const started = await this.transport.request("thread/start", {
       ...this.#threadConfiguration(),
-      dynamicTools: DYNAMIC_TOOLS,
+      dynamicTools: this.#dynamicTools(),
       historyMode: "paginated",
     });
     const threadId = threadIdOf(started);
@@ -677,7 +768,7 @@ export class ChatService extends EventEmitter {
         response.reject(error);
         return;
       }
-      if (!DYNAMIC_TOOLS.some((entry) => entry.name === tool)) {
+      if (!this.#dynamicTools().some((entry) => entry.name === tool)) {
         const error = new Error(`dynamic tool is not registered: ${tool}`);
         await this.#record({ id: `${eventId}:failed`, type: "tool.failed", threadId, turnId, tool, message: error.message });
         response.reject(error);
@@ -690,7 +781,7 @@ export class ChatService extends EventEmitter {
             success: true,
             contentItems: [{ type: "inputText", text: "STAGE2_DYNAMIC_TOOL_RESULT" }],
           };
-        } else {
+        } else if (tool === READ_LOCAL_ATTACHMENT_TOOL.name) {
           const args = parsedToolArguments(toolArguments);
           const chunk = await this.attachmentStore.readTextChunk(args.attachment_id, {
             offset: args.offset,
@@ -699,6 +790,27 @@ export class ChatService extends EventEmitter {
           result = {
             success: true,
             contentItems: [{ type: "inputText", text: JSON.stringify(chunk) }],
+          };
+        } else {
+          if (!this.libraryStore) throw new Error("Stage 6 test library is not configured");
+          const args = parsedToolArguments(toolArguments);
+          let value;
+          if (tool === LIST_PUBLIC_DIARY_DATES_TOOL.name) {
+            value = { month: args.month, dates: this.libraryStore.listPublicDiaryDates(args.month) };
+          } else if (tool === READ_PUBLIC_DIARY_TOOL.name) {
+            value = await this.libraryStore.readPublicDiary(args.date);
+            if (!value) throw new Error("public diary does not exist");
+          } else if (tool === SEARCH_LEGACY_HISTORY_TOOL.name) {
+            value = { query: args.query, candidates: this.libraryStore.searchLegacy(args.query, { limit: args.limit }) };
+          } else if (tool === READ_LEGACY_HISTORY_CHUNK_TOOL.name) {
+            value = this.libraryStore.readLegacyChunk(args.id);
+            if (!value) throw new Error("visible-history candidate does not exist");
+          } else if (tool === SAVE_DAILY_WRITING_TOOL.name) {
+            value = await this.libraryStore.saveDailyWriting(args);
+          }
+          result = {
+            success: true,
+            contentItems: [{ type: "inputText", text: JSON.stringify(value) }],
           };
         }
       } catch (error) {
@@ -903,7 +1015,7 @@ export class ChatService extends EventEmitter {
       const line = this.#line(transition.lineId);
       const started = await this.transport.request("thread/start", {
         ...this.#threadConfiguration(line),
-        dynamicTools: DYNAMIC_TOOLS,
+        dynamicTools: this.#dynamicTools(line),
         historyMode: "paginated",
       });
       const destinationThreadId = threadIdOf(started);

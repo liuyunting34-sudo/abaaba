@@ -1,12 +1,20 @@
 # NightG local chat
 
-The repository has completed the Stage 4 implementation for review: one
+The repository is implementing the Stage 6 isolated-data prototype: one
 continuous browser chat can hand off between Codex tasks, derive searchable
 per-task archives, replay role-bearing recent history without duplicating the
 canonical timeline, create isolated read-only model-test branches, and observe
 real compaction item events. Compaction is visible diagnostic state only; task
 handoff remains an explicit manual choice so still-readable older context is
 not discarded merely because a technical compaction occurred.
+
+Stage 6 adds a functional third page backed only by synthetic records: a
+read-only public-diary calendar, small-web task archives, bounded two-step
+search of an isolated old-visible-history index, a fixture-only controlled
+daily-writing adapter, and incremental local backup / empty-directory restore.
+Private fixture text and special calibration material are excluded from the
+calendar and ordinary history search. Read-only model-test branches do not
+receive the new continuity tools.
 
 It intentionally does not load NightG's real records.
 
@@ -47,6 +55,9 @@ Optional environment variables:
 - `NIGHTG_EFFORT` (default `low`)
 - `NIGHTG_RUNTIME_DIR`
 - `NIGHTG_WORKSPACE_DIR`
+- `NIGHTG_LIBRARY_DIR` (defaults to the committed Stage 6 synthetic library;
+  a custom directory is read-only unless a later explicitly reviewed adapter
+  enables writes)
 
 ## Checks
 

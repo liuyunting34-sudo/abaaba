@@ -16,7 +16,8 @@ h1 { margin: 0; font-size: 20px; }
 .status.online { color: #94d1ad; }
 .load-older { justify-self: center; margin-top: 10px; border: 1px solid #3a4656; border-radius: 999px; background: #171e27; color: #b7c1cd; padding: 6px 12px; }
 .stage-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; align-items: center; }
-.stage-controls select, .stage-controls button { min-height: 34px; border: 1px solid #3a4656; border-radius: 9px; background: #171e27; color: inherit; padding: 5px 9px; }
+.stage-controls select, .stage-controls button, .header-link { min-height: 34px; border: 1px solid #3a4656; border-radius: 9px; background: #171e27; color: inherit; padding: 5px 9px; }
+.header-link { display: inline-flex; align-items: center; text-decoration: none; }
 body[data-line-kind="branch"] { background: #121a25; }
 .timeline { padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; min-height: 50vh; }
 .bubble { max-width: 78%; padding: 11px 14px; border-radius: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -63,7 +64,44 @@ body[data-theme="light"] .archive-search button,
 body[data-theme="light"] #more-archives,
 body[data-theme="light"] .archive-list button,
 body[data-theme="light"] .archive-search input { background: #fffaf2; color: #29251f; border-color: #d5cdc0; }
+body[data-theme="light"] .header-link,
+body[data-theme="light"] .calendar-card,
+body[data-theme="light"] .diary-card,
+body[data-theme="light"] .archive-card,
+body[data-theme="light"] .calendar-heading button,
+body[data-theme="light"] .calendar-day,
+body[data-theme="light"] .home-link,
+body[data-theme="light"] #library-theme,
+body[data-theme="light"] #library-archive-search input,
+body[data-theme="light"] #library-archive-search button,
+body[data-theme="light"] #library-more-archives { background: #fffaf2; color: #29251f; border-color: #d5cdc0; }
 body[data-theme="light"][data-line-kind="branch"] { background: #edf1f5; }
+
+.library-page { min-height: 100vh; padding: 18px; }
+.library-shell { width: min(980px, 100%); margin: auto; display: grid; gap: 18px; }
+.library-header { border: 0; padding-inline: 0; justify-content: flex-start; gap: 14px; }
+.library-header > div { flex: 1; }
+.home-link, #library-theme, .calendar-heading button, #library-archive-search button, #library-more-archives { border: 1px solid #3a4656; border-radius: 10px; background: #171e27; color: inherit; padding: 8px 12px; text-decoration: none; }
+.home-link { width: 42px; height: 42px; display: grid; place-items: center; font-size: 24px; }
+.calendar-card, .diary-card, .archive-card { border: 1px solid #28313d; border-radius: 16px; background: #141b24; padding: 18px; }
+.calendar-heading { display: flex; justify-content: center; align-items: center; gap: 18px; }
+.calendar-heading h2, .diary-card h2, .archive-card h2 { margin: 0; font-size: 18px; }
+.weekday-row, .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; }
+.weekday-row { margin-top: 18px; color: #93a0af; text-align: center; font-size: 12px; }
+.calendar-grid { margin-top: 8px; }
+.calendar-day { aspect-ratio: 1; min-height: 42px; border: 1px solid transparent; border-radius: 12px; background: #171e27; color: #697585; position: relative; }
+.calendar-day.blank { background: transparent; }
+.calendar-day.has-diary { color: inherit; border-color: #6c5a3d; cursor: pointer; }
+.calendar-day.has-diary::after { content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #c5a369; left: 50%; bottom: 6px; transform: translateX(-50%); }
+.calendar-day:disabled { opacity: 1; cursor: default; }
+.calendar-legend { margin: 12px 0 0; color: #93a0af; font-size: 12px; }
+.calendar-legend span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #c5a369; margin-right: 5px; }
+.diary-card article { margin-top: 14px; white-space: pre-wrap; line-height: 1.75; }
+.archive-card-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; }
+#library-archive-search { display: flex; gap: 8px; }
+#library-archive-search input { min-width: 0; border: 1px solid #3a4656; border-radius: 9px; background: #171e27; color: inherit; padding: 8px 10px; }
+.library-archive-layout { height: min(460px, 60vh); margin-top: 16px; }
+#library-more-archives { margin-top: 10px; }
 
 .login-page { display: grid; place-items: center; padding: 20px; }
 .login-card { width: min(430px, 100%); padding: 28px; border: 1px solid #354150; border-radius: 18px; background: #171e27; }
@@ -80,4 +118,8 @@ body[data-theme="light"][data-line-kind="branch"] { background: #edf1f5; }
   .bubble { max-width: 88%; }
   .composer { padding-inline: 12px; }
   .archive-layout { grid-template-columns: 1fr; grid-template-rows: minmax(120px, 32%) 1fr; }
+  .library-page { padding: 10px; }
+  .calendar-card, .diary-card, .archive-card { padding: 13px; }
+  .archive-card-heading { align-items: stretch; flex-direction: column; }
+  #library-archive-search input { flex: 1; }
 }

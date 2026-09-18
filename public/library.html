@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NightG · 资料页</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="library-page">
+    <main class="library-shell">
+      <header class="library-header">
+        <a class="home-link" href="/" aria-label="返回聊天页">☾</a>
+        <div>
+          <p class="eyebrow">空白功能原型 · Stage 6</p>
+          <h1>资料页</h1>
+        </div>
+        <button id="library-theme" type="button">明暗</button>
+      </header>
+
+      <section class="calendar-card" aria-labelledby="calendar-title">
+        <div class="calendar-heading">
+          <button id="previous-month" type="button" aria-label="上个月">‹</button>
+          <h2 id="calendar-title"></h2>
+          <button id="next-month" type="button" aria-label="下个月">›</button>
+        </div>
+        <div class="weekday-row" aria-hidden="true">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div id="calendar" class="calendar-grid"></div>
+        <p class="calendar-legend"><span></span> 有公开日记；没有标记的日期不可打开。</p>
+      </section>
+
+      <section class="diary-card" aria-live="polite">
+        <h2 id="diary-title">选择一个有标记的日期</h2>
+        <article id="diary-content">这里仅显示公开日记，不提供新建、修改或删除入口。</article>
+      </section>
+
+      <section class="archive-card" aria-labelledby="archive-title">
+        <div class="archive-card-heading">
+          <div>
+            <p class="eyebrow">只包含小网页时期</p>
+            <h2 id="archive-title">分 task 档案</h2>
+          </div>
+          <form id="library-archive-search">
+            <input id="library-archive-query" type="search" placeholder="按关键词查档案" />
+            <button type="submit">查找</button>
+          </form>
+        </div>
+        <div class="archive-layout library-archive-layout">
+          <div id="library-archive-list" class="archive-list"></div>
+          <article id="library-archive-detail" class="archive-detail">选择一份档案查看。</article>
+        </div>
+        <button id="library-more-archives" type="button" hidden>加载更早档案</button>
+      </section>
+
+      <p id="library-error" class="error" role="alert"></p>
+    </main>
+    <script type="module" src="/library.js"></script>
+  </body>
+</html>

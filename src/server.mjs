@@ -6,12 +6,15 @@ import { TimelineStore } from "./timeline-store.mjs";
 import { AttachmentStore } from "./attachment-store.mjs";
 import { ChatService } from "./chat-service.mjs";
 import { AccessControl, assertSafeBindHost, sameOrigin } from "./access-control.mjs";
+import { LibraryStore } from "./library-store.mjs";
+import { IncrementalBackupService } from "./incremental-backup.mjs";
 
 const sourceDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(sourceDir, "..");
 const publicDir = path.join(rootDir, "public");
 const runtimeDir = path.resolve(process.env.NIGHTG_RUNTIME_DIR ?? path.join(rootDir, "runtime", "stage4"));
 const workspaceDir = path.resolve(process.env.NIGHTG_WORKSPACE_DIR ?? path.join(rootDir, "fixtures", "stage2"));
+const libraryDir = path.resolve(process.env.NIGHTG_LIBRARY_DIR ?? path.join(rootDir, "fixtures", "stage6", "library"));
 const port = Number(process.env.PORT ?? 4317);
 const host = process.env.HOST ?? "127.0.0.1";
 
@@ -40,6 +43,8 @@ const contentTypes = {
 export async function createApplication({
   customRuntimeDir = runtimeDir,
   customWorkspaceDir = workspaceDir,
+  customLibraryDir = libraryDir,
+  customBackupDir,
   customAccessToken = process.env.NIGHTG_ACCESS_TOKEN,
   secureCookie = process.env.NIGHTG_COOKIE_SECURE === "1",
   accessNow,
@@ -53,9 +58,17 @@ export async function createApplication({
     now: accessNow,
   });
   const attachmentStore = await new AttachmentStore(path.join(customRuntimeDir, "attachments")).init();
+  const fixtureLibrary = path.resolve(customLibraryDir) === libraryDir;
+  const libraryStore = await new LibraryStore(customLibraryDir, {
+    writeRootDir: fixtureLibrary ? path.join(customRuntimeDir, "stage6-library-overlay") : null,
+  }).init();
+  const backupService = new IncrementalBackupService(
+    path.resolve(customBackupDir ?? path.join(customRuntimeDir, "backups")),
+  );
   const chat = await new ChatService({
     store,
     attachmentStore,
+    libraryStore,
     workspaceDir: customWorkspaceDir,
     model: process.env.NIGHTG_MODEL ?? "gpt-5.5",
     effort: process.env.NIGHTG_EFFORT ?? "low",
@@ -71,6 +84,9 @@ export async function createApplication({
     for (const stream of streams) {
       if (stream.ready) writeTimeline(stream, event);
       else stream.pending.push(event);
+    }
+    if (event.type === "task.checkpoint" || (event.type === "task.archive" && event.status === "archived")) {
+      backupService.schedule({ store, attachmentStore, libraryStore }).catch(() => {});
     }
   });
 
@@ -139,6 +155,41 @@ export async function createApplication({
               }
             : null,
         });
+      }
+      if (request.method === "GET" && url.pathname === "/api/library/capabilities") {
+        return sendJson(response, 200, libraryStore.capabilities());
+      }
+      if (request.method === "GET" && url.pathname === "/api/library/diaries") {
+        const month = url.searchParams.get("month") ?? "";
+        return sendJson(response, 200, { month, dates: libraryStore.listPublicDiaryDates(month) });
+      }
+      const diaryMatch = url.pathname.match(/^\/api\/library\/diaries\/(\d{4}-\d{2}-\d{2})$/);
+      if (request.method === "GET" && diaryMatch) {
+        const diary = await libraryStore.readPublicDiary(diaryMatch[1]);
+        return diary
+          ? sendJson(response, 200, diary)
+          : sendJson(response, 404, { error: "public diary not found" });
+      }
+      if (request.method === "GET" && url.pathname === "/api/library/history/search") {
+        return sendJson(response, 200, {
+          query: url.searchParams.get("query") ?? "",
+          candidates: libraryStore.searchLegacy(url.searchParams.get("query") ?? "", {
+            limit: url.searchParams.get("limit") ?? 8,
+          }),
+        });
+      }
+      const historyChunkMatch = url.pathname.match(/^\/api\/library\/history\/([^/]+)$/);
+      if (request.method === "GET" && historyChunkMatch) {
+        const chunk = libraryStore.readLegacyChunk(decodeURIComponent(historyChunkMatch[1]));
+        return chunk
+          ? sendJson(response, 200, chunk)
+          : sendJson(response, 404, { error: "visible-history candidate not found" });
+      }
+      if (request.method === "GET" && url.pathname === "/api/backups/status") {
+        return sendJson(response, 200, backupService.status());
+      }
+      if (request.method === "POST" && url.pathname === "/api/backups/run") {
+        return sendJson(response, 200, await backupService.schedule({ store, attachmentStore, libraryStore }));
       }
       if (request.method === "POST" && url.pathname === "/api/handoff") {
         return sendJson(response, 200, await chat.manualHandoff(await readJson(request)));
@@ -234,6 +285,8 @@ export async function createApplication({
     server,
     chat,
     store,
+    libraryStore,
+    backupService,
     accessControl,
     createAdditionalServer() {
       const additional = http.createServer(handleRequest);
@@ -243,6 +296,8 @@ export async function createApplication({
     async close() {
       for (const stream of streams) stream.response.end();
       await chat.close();
+      await backupService.schedule({ store, attachmentStore, libraryStore });
+      await backupService.flush();
       await Promise.all([...servers].map(async (entry) => {
         if (!entry.listening) return;
         const closed = new Promise((resolve) => entry.close(resolve));
@@ -265,7 +320,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       listener.once("error", reject);
       listener.listen(port, bindHost, () => {
         listener.off("error", reject);
-        process.stdout.write(`NightG Stage 5 chat: http://${bindHost}:${port}\n`);
+        process.stdout.write(`NightG Stage 6 prototype: http://${bindHost}:${port}\n`);
         resolve();
       });
     })));
