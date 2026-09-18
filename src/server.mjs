@@ -9,7 +9,7 @@ import { ChatService } from "./chat-service.mjs";
 const sourceDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(sourceDir, "..");
 const publicDir = path.join(rootDir, "public");
-const runtimeDir = path.resolve(process.env.NIGHTG_RUNTIME_DIR ?? path.join(rootDir, "runtime", "stage3"));
+const runtimeDir = path.resolve(process.env.NIGHTG_RUNTIME_DIR ?? path.join(rootDir, "runtime", "stage4"));
 const workspaceDir = path.resolve(process.env.NIGHTG_WORKSPACE_DIR ?? path.join(rootDir, "fixtures", "stage2"));
 const port = Number(process.env.PORT ?? 4317);
 const host = process.env.HOST ?? "127.0.0.1";
@@ -64,6 +64,7 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
           activeTurnId: store.state.activeTurnId,
           currentLineId: store.state.currentLineId,
           transition: store.state.transition?.phase ?? null,
+          automation: chat.automation(),
           persistenceHealthy: !store.persistenceError,
           persistenceError: store.persistenceError?.message ?? null,
         });
@@ -80,6 +81,17 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
       }
       if (request.method === "POST" && url.pathname === "/api/handoff") {
         return sendJson(response, 200, await chat.manualHandoff(await readJson(request)));
+      }
+      if (request.method === "GET" && url.pathname === "/api/automation") {
+        return sendJson(response, 200, chat.automation());
+      }
+      if (request.method === "POST" && url.pathname === "/api/automation/auto-handoff") {
+        const body = await readJson(request);
+        return sendJson(
+          response,
+          200,
+          await chat.setAutoHandoffAfterCompaction(body.enabled),
+        );
       }
       if (request.method === "POST" && url.pathname === "/api/branches") {
         return sendJson(response, 201, await chat.createBranch(await readJson(request)));
@@ -164,7 +176,7 @@ export async function createApplication({ customRuntimeDir = runtimeDir, customW
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const app = await createApplication();
   app.server.listen(port, host, () => {
-    process.stdout.write(`NightG Stage 3 chat: http://${host}:${port}\n`);
+    process.stdout.write(`NightG Stage 4 chat: http://${host}:${port}\n`);
   });
   const stop = async () => {
     await app.close();

@@ -17,6 +17,8 @@ h1 { margin: 0; font-size: 20px; }
 .load-older { justify-self: center; margin-top: 10px; border: 1px solid #3a4656; border-radius: 999px; background: #171e27; color: #b7c1cd; padding: 6px 12px; }
 .stage-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; align-items: center; }
 .stage-controls select, .stage-controls button { min-height: 34px; border: 1px solid #3a4656; border-radius: 9px; background: #171e27; color: inherit; padding: 5px 9px; }
+.automation-toggle { display: inline-flex; align-items: center; gap: 6px; color: #b7c1cd; font-size: 12px; }
+.automation-toggle input { accent-color: #b89558; }
 body[data-line-kind="branch"] { background: #121a25; }
 .timeline { padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; min-height: 50vh; }
 .bubble { max-width: 78%; padding: 11px 14px; border-radius: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }

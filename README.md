@@ -1,9 +1,12 @@
 # NightG local chat
 
-The repository has completed the Stage 3 implementation for review: one
+The repository has completed the Stage 4 implementation for review: one
 continuous browser chat can hand off between Codex tasks, derive searchable
 per-task archives, replay role-bearing recent history without duplicating the
-canonical timeline, and create isolated read-only model-test branches.
+canonical timeline, create isolated read-only model-test branches, and observe
+real compaction item events. An optional policy can hand off once after the
+first completed compaction in each task, only after the active turn is durably
+checkpointed. The policy is off by default.
 
 It intentionally does not load NightG's real records.
 
@@ -16,7 +19,9 @@ npm start
 ```
 
 Open `http://127.0.0.1:4317`. Runtime state is stored under
-`runtime/stage3/` and is excluded from Git.
+`runtime/stage4/` and is excluded from Git. The web app starts its Codex
+app-server with hooks disabled so synthetic compaction tests cannot invoke the
+global NightG continuity hook.
 
 Optional environment variables:
 
@@ -48,3 +53,7 @@ The Stage 3 smoke check performs two short synthetic turns separated by one
 manual task handoff. It verifies that the new task receives the role history
 and attachment structure and can recover one exact marker. A clean pass is the
 stopping condition; do not repeat it merely for extra confidence.
+
+Stage 4's real compaction probe is intentionally not an npm script. It has
+already passed once against a synthetic, directly injected task and archived
+that task. Do not rerun it merely to reconfirm the same protocol behavior.

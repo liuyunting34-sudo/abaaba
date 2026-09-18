@@ -18,6 +18,8 @@ const archiveQuery = document.querySelector("#archive-query");
 const archiveList = document.querySelector("#archive-list");
 const archiveDetail = document.querySelector("#archive-detail");
 const moreArchives = document.querySelector("#more-archives");
+const autoHandoff = document.querySelector("#auto-handoff");
+const compactionStatus = document.querySelector("#compaction-status");
 
 let events = [];
 let attachmentIds = [];
@@ -58,6 +60,14 @@ function render({ preserveScroll = false } = {}) {
       parts.push(`<div class="event" data-approval="${escapeText(event.approvalId)}">等待审核：${escapeText(event.command ?? event.method)}<div class="approval-actions"><button data-decision="accept">允许一次</button><button data-decision="decline">拒绝</button></div></div>`);
     } else if (event.type === "approval.resolved") {
       parts.push(`<div class="event">审核已处理：${escapeText(event.decision)}</div>`);
+    } else if (event.type === "compaction.started") {
+      parts.push(`<div class="event">正在压缩…</div>`);
+    } else if (event.type === "compaction.completed") {
+      parts.push(`<div class="event">压缩已完成</div>`);
+    } else if (event.type === "handoff.completed" && event.trigger?.type === "first_compaction") {
+      parts.push(`<div class="event">已在回复落盘后自动承接</div>`);
+    } else if (event.type === "auto_handoff.failed") {
+      parts.push(`<div class="event error">自动换框未执行：${escapeText(event.message)}</div>`);
     } else if (event.type === "error") {
       parts.push(`<div class="event error">错误：${escapeText(event.message)}</div>`);
     }
@@ -68,6 +78,9 @@ function render({ preserveScroll = false } = {}) {
   timeline.scrollTop = preserveScroll
     ? timeline.scrollHeight - previousHeight + previousTop
     : timeline.scrollHeight;
+  const lastStarted = events.findLastIndex((event) => event.type === "compaction.started");
+  const lastCompleted = events.findLastIndex((event) => event.type === "compaction.completed");
+  compactionStatus.hidden = lastStarted <= lastCompleted;
 }
 
 async function loadSnapshot({ older = false } = {}) {
@@ -77,6 +90,7 @@ async function loadSnapshot({ older = false } = {}) {
   const liveEvents = older ? [] : events;
   const snapshot = await response.json();
   currentLineId = snapshot.state.currentLineId ?? currentLineId;
+  autoHandoff.checked = Boolean(snapshot.state.automation?.autoHandoffAfterCompaction);
   events = older ? [...snapshot.events, ...events] : snapshot.events;
   nextBefore = snapshot.nextBefore;
   loadOlder.hidden = !nextBefore;
@@ -115,11 +129,31 @@ async function loadLines() {
       }),
   );
   const current = lines.find((line) => line.id === currentLineId);
-  handoff.hidden = current?.kind !== "main";
+  handoff.hidden = !current;
   fork.hidden = current?.kind !== "main";
   archiveBranch.hidden = current?.kind !== "branch";
   document.body.dataset.lineKind = current?.kind ?? "main";
 }
+
+autoHandoff.addEventListener("change", async () => {
+  errorView.textContent = "";
+  autoHandoff.disabled = true;
+  try {
+    const response = await fetch("/api/automation/auto-handoff", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ enabled: autoHandoff.checked }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    autoHandoff.checked = result.autoHandoffAfterCompaction;
+  } catch (error) {
+    errorView.textContent = error.message;
+    autoHandoff.checked = !autoHandoff.checked;
+  } finally {
+    autoHandoff.disabled = false;
+  }
+});
 
 function connectEvents() {
   const source = new EventSource("/api/events");

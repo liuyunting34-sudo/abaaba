@@ -125,6 +125,7 @@ export class ChatService extends EventEmitter {
     this.deltaOrdinals = new Map();
     this.closing = false;
     this.sendChain = Promise.resolve();
+    this.automationChain = Promise.resolve();
     this.pendingTasks = new Set();
   }
 
@@ -194,6 +195,7 @@ export class ChatService extends EventEmitter {
       }
     }
     if (this.store.state.transition) await this.#recoverTransition();
+    this.#queuePendingAutoHandoff();
     return this;
   }
 
@@ -514,10 +516,147 @@ export class ChatService extends EventEmitter {
       turnId,
       lastCanonicalSequence: this.store.nextSequence - 1,
     });
+    this.#queuePendingAutoHandoff();
   }
 
   async #injectFault(name, context) {
     if (this.faultInjector) await this.faultInjector(name, context);
+  }
+
+  async #recordCompactionStarted({ threadId, turnId, itemId, protocolSource }) {
+    const identity = itemId ?? turnId ?? digest({ threadId, protocolSource });
+    await this.#record({
+      id: `compaction:${threadId}:${identity}:started`,
+      type: "compaction.started",
+      threadId,
+      turnId,
+      itemId,
+      protocolSource,
+      frontendOnly: true,
+    });
+  }
+
+  async #recordCompactionCompleted({ threadId, turnId, itemId, protocolSource }) {
+    const duplicate = this.store.events.find(
+      (event) =>
+        event.type === "compaction.completed" &&
+        event.threadId === threadId &&
+        event.turnId === turnId,
+    );
+    if (duplicate) return duplicate;
+
+    const identity = itemId ?? turnId ?? digest({ threadId, protocolSource });
+    const eventId = `compaction:${threadId}:${identity}:completed`;
+    await this.#record({
+      id: eventId,
+      type: "compaction.completed",
+      threadId,
+      turnId,
+      itemId,
+      protocolSource,
+      frontendOnly: true,
+    });
+
+    const lineId = this.store.state.currentLineId ?? "main";
+    const line = this.#line(lineId);
+    if (!line || line.currentThreadId !== threadId) return null;
+    if (line.lastCompactionCompletedThreadId === threadId) return null;
+
+    let shouldQueue = false;
+    await this.store.updateState((currentState) => {
+      const currentLine = currentState.lines?.[lineId];
+      if (
+        !currentLine ||
+        currentLine.currentThreadId !== threadId ||
+        currentLine.lastCompactionCompletedThreadId === threadId
+      ) return {};
+      const automation = currentState.automation ?? {};
+      shouldQueue = Boolean(automation.autoHandoffAfterCompaction);
+      return {
+        lines: {
+          ...currentState.lines,
+          [lineId]: {
+            ...currentLine,
+            lastCompactionCompletedThreadId: threadId,
+            ...(shouldQueue ? { lastAutoHandoffSourceThreadId: threadId } : {}),
+          },
+        },
+        ...(shouldQueue
+          ? {
+              automation: {
+                ...automation,
+                pendingAutoHandoff: {
+                  lineId,
+                  sourceThreadId: threadId,
+                  compactionEventId: eventId,
+                  maxRounds: 20,
+                },
+              },
+            }
+          : {}),
+      };
+    });
+    if (shouldQueue) this.#queuePendingAutoHandoff();
+    return null;
+  }
+
+  #queuePendingAutoHandoff() {
+    if (this.closing) return;
+    const operation = this.automationChain.then(() => this.#drainPendingAutoHandoff());
+    this.automationChain = operation.catch(async (error) => {
+      if (!this.closing) await this.#recordInternalError(error, "auto-handoff.error");
+    });
+    this.#track(this.automationChain);
+  }
+
+  async #drainPendingAutoHandoff() {
+    const automation = this.store.state.automation ?? {};
+    const pending = automation.pendingAutoHandoff;
+    if (!automation.autoHandoffAfterCompaction || !pending) return null;
+    if (this.store.state.activeTurnId || this.store.state.transition) return null;
+    if (
+      this.store.state.currentLineId !== pending.lineId ||
+      this.store.state.currentThreadId !== pending.sourceThreadId
+    ) {
+      await this.store.updateState((currentState) => ({
+        automation: {
+          ...(currentState.automation ?? {}),
+          pendingAutoHandoff: null,
+        },
+      }));
+      return null;
+    }
+
+    try {
+      return await this.#prepareHandoff({
+        lineId: pending.lineId,
+        maxRounds: pending.maxRounds,
+        trigger: {
+          type: "first_compaction",
+          compactionEventId: pending.compactionEventId,
+        },
+      });
+    } catch (error) {
+      await this.#record({
+        id: `auto-handoff:${pending.compactionEventId}:failed:${digest(error.message)}`,
+        type: "auto_handoff.failed",
+        lineId: pending.lineId,
+        threadId: pending.sourceThreadId,
+        compactionEventId: pending.compactionEventId,
+        message: error.message,
+        recoverable: Boolean(this.store.state.transition),
+        frontendOnly: true,
+      });
+      if (!this.store.state.transition) {
+        await this.store.updateState((currentState) => ({
+          automation: {
+            ...(currentState.automation ?? {}),
+            pendingAutoHandoff: null,
+          },
+        }));
+      }
+      return null;
+    }
   }
 
   async #handleNotification(message) {
@@ -538,6 +677,39 @@ export class ChatService extends EventEmitter {
         itemId: params.itemId,
         ordinal,
         delta: params.delta ?? "",
+      });
+      return;
+    }
+
+    if (
+      (method === "item/started" || method === "item/completed") &&
+      params.item?.type === "contextCompaction"
+    ) {
+      const phase = method.endsWith("started") ? "started" : "completed";
+      if (phase === "started") {
+        await this.#recordCompactionStarted({
+          threadId,
+          turnId,
+          itemId: params.item.id ?? null,
+          protocolSource: "contextCompaction item",
+        });
+      } else {
+        await this.#recordCompactionCompleted({
+          threadId,
+          turnId,
+          itemId: params.item.id ?? null,
+          protocolSource: "contextCompaction item",
+        });
+      }
+      return;
+    }
+
+    if (method === "thread/compacted") {
+      await this.#recordCompactionCompleted({
+        threadId,
+        turnId,
+        itemId: null,
+        protocolSource: "legacy thread/compacted",
       });
       return;
     }
@@ -712,29 +884,36 @@ export class ChatService extends EventEmitter {
   }
 
   async manualHandoff({ maxRounds = 20 } = {}) {
+    return this.#prepareHandoff({
+      lineId: this.store.state.currentLineId ?? "main",
+      maxRounds,
+      trigger: { type: "manual" },
+    });
+  }
+
+  async #prepareHandoff({ lineId, maxRounds = 20, trigger = { type: "manual" } }) {
     await this.sendChain;
     if (this.store.state.activeTurnId) throw new Error("cannot hand off while a turn is active");
-    if ((this.store.state.currentLineId ?? "main") !== "main") {
-      throw new Error("main handoff is only available on the main line");
-    }
+    if ((this.store.state.currentLineId ?? "main") !== lineId) throw new Error("handoff line is not current");
     if (this.store.state.transition) return this.#recoverTransition();
     const sourceThreadId = await this.#ensureThread();
-    const replayMessages = buildReplayMessages(this.store.events, { lineId: "main", maxRounds });
+    const replayMessages = this.#buildReplayMessages(lineId, maxRounds);
     if (!replayMessages.length) throw new Error("no completed dialogue is available for handoff");
-    const main = this.#line("main");
-    const canonical = canonicalEvents(this.store.events, "main");
+    const line = this.#line(lineId);
+    const canonical = canonicalEvents(this.store.events, lineId);
     const toSequence = canonical.at(-1)?.sequence ?? this.store.nextSequence - 1;
     const transition = {
       id: randomUUID(),
       type: "handoff",
       phase: "prepared",
-      lineId: "main",
+      lineId,
       sourceThreadId,
       destinationThreadId: null,
       archiveId: randomUUID(),
-      fromSequence: main.taskStartSequence ?? 1,
+      fromSequence: line.taskStartSequence ?? 1,
       toSequence,
       maxRounds,
+      trigger,
       replaySourceEventIds: replayMessages.flatMap((message) => message.sourceEventIds),
     };
     await this.store.updateState({ transition });
@@ -743,9 +922,25 @@ export class ChatService extends EventEmitter {
       type: "handoff.prepared",
       handoffId: transition.id,
       threadId: sourceThreadId,
+      trigger: transition.trigger,
       replaySourceEventIds: transition.replaySourceEventIds,
     });
     return this.#continueHandoff(false);
+  }
+
+  #buildReplayMessages(lineId, maxRounds) {
+    const line = this.#line(lineId);
+    if (line?.kind !== "branch") {
+      return buildReplayMessages(this.store.events, { lineId, maxRounds });
+    }
+    const inherited = this.store.eventsForLine("main", {
+      throughSequence: line.memoryRevisionAtFork ?? line.forkSequence,
+    });
+    const own = this.store.eventsForLine(lineId);
+    const normalized = [...inherited, ...own]
+      .sort((a, b) => a.sequence - b.sequence)
+      .map((event) => ({ ...event, lineId }));
+    return buildReplayMessages(normalized, { lineId, maxRounds });
   }
 
   async #recoverTransition() {
@@ -787,13 +982,18 @@ export class ChatService extends EventEmitter {
     }
 
     if (transition.phase === "prepared") {
+      const line = this.#line(transition.lineId);
       const started = await this.transport.request("thread/start", {
-        ...this.#threadConfiguration(this.#line("main")),
+        ...this.#threadConfiguration(line),
         dynamicTools: DYNAMIC_TOOLS,
         historyMode: "paginated",
       });
       const destinationThreadId = threadIdOf(started);
       if (!destinationThreadId) throw new Error("handoff thread/start returned no thread id");
+      if (line?.kind === "branch" && !this.#branchAttestation(started).verified) {
+        await this.transport.request("thread/archive", { threadId: destinationThreadId }).catch(() => {});
+        throw new Error("handoff branch did not attest the required read-only permission profile");
+      }
       transition = { ...transition, phase: "destination_created", destinationThreadId };
       await this.store.updateState({ transition });
       await this.#record({
@@ -806,10 +1006,10 @@ export class ChatService extends EventEmitter {
 
     if (transition.phase === "destination_created") {
       const sourceIds = new Set(transition.replaySourceEventIds);
-      const replayMessages = buildReplayMessages(this.store.events, {
-        lineId: "main",
-        maxRounds: transition.maxRounds,
-      }).filter((message) => message.sourceEventIds.some((id) => sourceIds.has(id)));
+      const replayMessages = this.#buildReplayMessages(
+        transition.lineId,
+        transition.maxRounds,
+      ).filter((message) => message.sourceEventIds.some((id) => sourceIds.has(id)));
       const items = await toInjectedHistory(replayMessages, this.attachmentStore);
       transition = { ...transition, phase: "injecting" };
       await this.store.updateState({ transition });
@@ -827,7 +1027,7 @@ export class ChatService extends EventEmitter {
 
     if (transition.phase === "injected") {
       await this.#updateLine(
-        "main",
+        transition.lineId,
         {
           currentThreadId: transition.destinationThreadId,
           taskStartSequence: this.store.nextSequence,
@@ -847,7 +1047,7 @@ export class ChatService extends EventEmitter {
         id: `archive:${transition.archiveId}:prepared`,
         type: "task.archive",
         archiveId: transition.archiveId,
-        lineId: "main",
+        lineId: transition.lineId,
         threadId: transition.sourceThreadId,
         fromSequence: transition.fromSequence,
         toSequence: transition.toSequence,
@@ -869,6 +1069,7 @@ export class ChatService extends EventEmitter {
         id: `handoff:${transition.id}:completed`,
         type: "handoff.completed",
         handoffId: transition.id,
+        trigger: transition.trigger,
         sourceThreadId: transition.sourceThreadId,
         destinationThreadId: transition.destinationThreadId,
         replayCount: transition.replaySourceEventIds.length,
@@ -880,13 +1081,23 @@ export class ChatService extends EventEmitter {
         id: `archive:${transition.archiveId}:completed`,
         type: "task.archive",
         archiveId: transition.archiveId,
-        lineId: "main",
+        lineId: transition.lineId,
         threadId: transition.sourceThreadId,
         fromSequence: transition.fromSequence,
         toSequence: transition.toSequence,
         status: "archived",
       });
-      await this.store.updateState({ transition: null });
+      await this.store.updateState((currentState) => {
+        const automation = currentState.automation ?? {};
+        const clearPending =
+          automation.pendingAutoHandoff?.sourceThreadId === transition.sourceThreadId;
+        return {
+          transition: null,
+          ...(clearPending
+            ? { automation: { ...automation, pendingAutoHandoff: null } }
+            : {}),
+        };
+      });
     }
 
     return {
@@ -933,6 +1144,7 @@ export class ChatService extends EventEmitter {
       archiveId: randomUUID(),
       forkSequence: canonicalEvents(this.store.events, "main").at(-1)?.sequence ?? 0,
       memoryRevisionAtFork: this.store.nextSequence - 1,
+      taskStartSequence: this.store.nextSequence,
       model,
       effort,
       permissions: {
@@ -1025,6 +1237,33 @@ export class ChatService extends EventEmitter {
 
   lines() {
     return Object.values(this.store.state.lines ?? {}).map((line) => structuredClone(line));
+  }
+
+  automation() {
+    const automation = this.store.state.automation ?? {};
+    return {
+      autoHandoffAfterCompaction: Boolean(automation.autoHandoffAfterCompaction),
+      pending: Boolean(automation.pendingAutoHandoff),
+    };
+  }
+
+  async setAutoHandoffAfterCompaction(enabled) {
+    const next = Boolean(enabled);
+    await this.store.updateState((currentState) => ({
+      automation: {
+        ...(currentState.automation ?? {}),
+        autoHandoffAfterCompaction: next,
+        ...(next ? {} : { pendingAutoHandoff: null }),
+      },
+    }));
+    await this.#record({
+      id: `auto-handoff-setting:${randomUUID()}`,
+      type: "auto_handoff.setting",
+      enabled: next,
+      frontendOnly: true,
+    });
+    if (next) this.#queuePendingAutoHandoff();
+    return this.automation();
   }
 
   #eventsForView(lineId = this.store.state.currentLineId ?? "main") {

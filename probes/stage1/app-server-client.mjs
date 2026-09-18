@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 
 export class AppServerClient {
-  constructor({ cwd, requestTimeoutMs = 20_000, onServerRequest = null } = {}) {
+  constructor({ cwd, requestTimeoutMs = 20_000, onServerRequest = null, disableHooks = true } = {}) {
     this.nextId = 1;
     this.pending = new Map();
     this.buffer = "";
@@ -14,7 +14,9 @@ export class AppServerClient {
     this.exitPromise = new Promise((resolve) => {
       this.resolveExit = resolve;
     });
-    this.child = spawn("codex", ["app-server", "--stdio"], {
+    const args = ["app-server", "--stdio"];
+    if (disableHooks) args.push("--disable", "hooks");
+    this.child = spawn("codex", args, {
       cwd,
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,

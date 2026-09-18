@@ -3,7 +3,7 @@ import * as nodeFs from "node:fs/promises";
 import path from "node:path";
 
 const EMPTY_STATE = Object.freeze({
-  schemaVersion: 3,
+  schemaVersion: 4,
   logicalConversationId: null,
   currentLineId: "main",
   currentThreadId: null,
@@ -11,6 +11,10 @@ const EMPTY_STATE = Object.freeze({
   activeClientMessageId: null,
   lines: {},
   transition: null,
+  automation: {
+    autoHandoffAfterCompaction: false,
+    pendingAutoHandoff: null,
+  },
   protocol: { experimentalDynamicTools: true },
 });
 
@@ -72,6 +76,10 @@ export class TimelineStore {
         ...structuredClone(EMPTY_STATE),
         ...JSON.parse(await this.fs.readFile(this.statePath, "utf8")),
       };
+      this.state.automation = {
+        ...structuredClone(EMPTY_STATE.automation),
+        ...(this.state.automation ?? {}),
+      };
       this.state.schemaVersion = EMPTY_STATE.schemaVersion;
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
@@ -130,7 +138,14 @@ export class TimelineStore {
       return Promise.reject(new PersistenceUnavailableError(this.persistenceError));
     }
     return this.#enqueueWrite(async () => {
-      const nextState = { ...this.state, ...patch, schemaVersion: EMPTY_STATE.schemaVersion };
+      const resolvedPatch = typeof patch === "function"
+        ? patch(structuredClone(this.state))
+        : patch;
+      const nextState = {
+        ...this.state,
+        ...(resolvedPatch ?? {}),
+        schemaVersion: EMPTY_STATE.schemaVersion,
+      };
       const temporary = `${this.statePath}.${process.pid}.${randomUUID()}.tmp`;
       const body = `${JSON.stringify(nextState, null, 2)}\n`;
       await this.fs.writeFile(temporary, body, "utf8");

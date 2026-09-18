@@ -55,6 +55,16 @@ test("HTTP slice restores timeline, deduplicates retries, and resolves approvals
     });
     const base = await listen(first);
 
+    const initialAutomation = await (await fetch(`${base}/api/automation`)).json();
+    assert.equal(initialAutomation.autoHandoffAfterCompaction, false);
+    const enabledAutomation = await fetch(`${base}/api/automation/auto-handoff`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ enabled: true }),
+    });
+    assert.equal(enabledAutomation.status, 200);
+    assert.equal((await enabledAutomation.json()).autoHandoffAfterCompaction, true);
+
     const attachmentResponse = await fetch(`${base}/api/attachments`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -149,6 +159,7 @@ test("HTTP slice restores timeline, deduplicates retries, and resolves approvals
     assert.ok(snapshot.events.some((event) => event.type === "approval.resolved"));
     assert.ok(snapshot.events.some((event) => event.type === "error" && event.willRetry));
     assert.equal(snapshot.state.currentThreadId, "thread-server");
+    assert.equal(snapshot.state.automation.autoHandoffAfterCompaction, true);
   } finally {
     if (first) await first.close();
     if (second) await second.close();

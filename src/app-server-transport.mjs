@@ -19,12 +19,19 @@ export class AppServerClosedError extends Error {
   }
 }
 
+export function appServerArgs({ disableHooks = true } = {}) {
+  const args = ["app-server", "--stdio"];
+  if (disableHooks) args.push("--disable", "hooks");
+  return args;
+}
+
 export class AppServerTransport extends EventEmitter {
-  constructor({ cwd, command = "codex", requestTimeoutMs = 120_000 } = {}) {
+  constructor({ cwd, command = "codex", requestTimeoutMs = 120_000, disableHooks = true } = {}) {
     super();
     this.cwd = cwd;
     this.command = command;
     this.requestTimeoutMs = requestTimeoutMs;
+    this.disableHooks = disableHooks;
     this.sessionId = randomUUID();
     this.nextId = 1;
     this.pending = new Map();
@@ -37,7 +44,7 @@ export class AppServerTransport extends EventEmitter {
 
   async start() {
     if (this.child) return;
-    this.child = spawn(this.command, ["app-server", "--stdio"], {
+    this.child = spawn(this.command, appServerArgs({ disableHooks: this.disableHooks }), {
       cwd: this.cwd,
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,

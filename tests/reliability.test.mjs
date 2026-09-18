@@ -4,7 +4,7 @@ import { EventEmitter } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { AppServerTransport, RpcError } from "../src/app-server-transport.mjs";
+import { AppServerTransport, RpcError, appServerArgs } from "../src/app-server-transport.mjs";
 import { TimelineStore } from "../src/timeline-store.mjs";
 import { AttachmentStore } from "../src/attachment-store.mjs";
 import { ChatService } from "../src/chat-service.mjs";
@@ -329,4 +329,9 @@ test("the real transport rejects pending RPC promises immediately on intentional
   transport.close();
   await assert.rejects(pending, { name: "AppServerClosedError" });
   assert.equal(transport.pending.size, 0);
+});
+
+test("the local web app disables global hooks for its app-server process", () => {
+  assert.deepEqual(appServerArgs(), ["app-server", "--stdio", "--disable", "hooks"]);
+  assert.deepEqual(appServerArgs({ disableHooks: false }), ["app-server", "--stdio"]);
 });
