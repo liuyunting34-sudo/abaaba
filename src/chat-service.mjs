@@ -155,10 +155,14 @@ export class ChatService extends EventEmitter {
     const threadId = this.store.state.currentThreadId;
     if (threadId) {
       try {
-        await this.transport.request("thread/resume", {
+        const line = this.#line();
+        const resumed = await this.transport.request("thread/resume", {
           threadId,
-          ...this.#threadConfiguration(),
+          ...this.#threadConfiguration(line),
         });
+        if (line?.kind === "branch" && !this.#branchAttestation(resumed).verified) {
+          throw new Error("resumed branch did not attest the required read-only permission profile");
+        }
         const read = await this.transport.request("thread/read", { threadId, includeTurns: true });
         const turns = read?.thread?.turns ?? [];
         await this.#reconcileDeliveries(threadId, turns);

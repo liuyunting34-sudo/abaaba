@@ -14,6 +14,7 @@ class Stage3Remote {
     this.nextTurn = 1;
     this.threads = new Map();
     this.turnStarts = [];
+    this.corruptBranchResumeAttestation = false;
   }
 }
 
@@ -41,7 +42,9 @@ class Stage3Transport extends EventEmitter {
         thread: structuredClone(thread),
         ...(params.permissions
           ? {
-              activePermissionProfile: { id: params.permissions },
+              activePermissionProfile: {
+                id: this.remote.corruptBranchResumeAttestation ? ":workspace" : params.permissions,
+              },
               approvalPolicy: params.approvalPolicy,
               cwd: params.cwd,
               sandbox: { type: "readOnly", networkAccess: false },
@@ -168,7 +171,7 @@ async function waitFor(predicate, timeoutMs = 2_000) {
   throw new Error("timed out waiting for stage 3 state");
 }
 
-async function makeService(root, remote, options = {}) {
+async function constructService(root, remote, options = {}) {
   const store = await new TimelineStore(path.join(root, "state")).init();
   const attachmentStore = await new AttachmentStore(path.join(root, "attachments")).init();
   let transport;
@@ -178,8 +181,24 @@ async function makeService(root, remote, options = {}) {
     workspaceDir: path.join(root, "workspace"),
     transportFactory: () => (transport = new Stage3Transport(remote)),
     faultInjector: options.faultInjector,
-  }).init();
+  });
   return { store, attachmentStore, chat, transport };
+}
+
+async function makeService(root, remote, options = {}) {
+  const service = await constructService(root, remote, options);
+  await service.chat.init();
+  service.transport = service.chat.transport;
+  return service;
+}
+
+async function persistCurrentBranch(root, remote) {
+  const service = await makeService(root, remote);
+  await completeMessage(service, { text: "prepare restart branch", clientMessageId: "prepare-restart" });
+  const branch = await service.chat.createBranch({ name: "Restart branch", model: "synthetic-astra" });
+  await service.chat.switchLine(branch.id);
+  await service.chat.close();
+  return branch;
 }
 
 async function completeMessage(service, payload, answer = "synthetic answer", beforeComplete = null) {
@@ -304,6 +323,38 @@ test("an uncertain handoff injection abandons that destination and recovers to a
       ),
     );
     await second.chat.close();
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a current read-only branch re-attests successfully during process restart", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-stage3-branch-restart-ok-"));
+  try {
+    const remote = new Stage3Remote();
+    const branch = await persistCurrentBranch(root, remote);
+    const restarted = await makeService(root, remote);
+    assert.equal(restarted.store.state.currentLineId, branch.id);
+    assert.equal(restarted.store.state.currentThreadId, branch.currentThreadId);
+    await restarted.chat.close();
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a current branch restart fails closed when resume attestation is widened", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-stage3-branch-restart-denied-"));
+  try {
+    const remote = new Stage3Remote();
+    await persistCurrentBranch(root, remote);
+    remote.corruptBranchResumeAttestation = true;
+    const restarted = await constructService(root, remote);
+    await assert.rejects(
+      restarted.chat.init(),
+      /resumed branch did not attest the required read-only permission profile/,
+    );
+    assert.equal(restarted.store.state.currentLineId.startsWith("branch:"), true);
+    await restarted.chat.close();
   } finally {
     await rm(root, { recursive: true, force: true });
   }
