@@ -326,3 +326,241 @@ archive locator / navigation layer
 - slice 是否允许后续合并 / 拆分；
 - locator 的最终 schema；
 - Gemini API 与 Luna 的最终职责分配。
+
+
+---
+
+## 12. 后台数据分层：不要把“历史”“地图”“施工记录”混在一起
+
+本轮讨论中曾把 tags、entities、embedding/BM25、模型信息、boundary_issue、hash 等一次性列在一起，容易造成误解。它们并不是同一种东西，更不是都会进入 NightG 的上下文。
+
+应区分为三层：
+
+### 12.1 第一层：真源
+
+真正具有历史内容权威的只有：
+
+- 双方原始可见对话；
+- NightG 自己写下的公开日记；
+- 被明确授权读取的附件原文。
+
+这层回答的是：
+
+> **当时实际写了什么、说了什么。**
+
+任何机器派生内容都不能替代这层。
+
+### 12.2 第二层：地图 / 导航层
+
+这层只负责“更容易找到真源”，例如未来可能包含：
+
+- source range；
+- 极薄的 tags；
+- 明确出现的 entities；
+- 少量原文锚点；
+- 日期 / 时间范围；
+- lexical / BM25 检索索引；
+- embedding 向量；
+- 搜索时产生的候选排名。
+
+说明：
+
+- tags 只是中性导航词，例如“影视”“GitHub”“小网页”，不能变成“NightG 喜欢影视”；
+- entities 只是原文明确出现的人名、作品名、项目名、对象名；
+- embedding 用于找语义相近内容；
+- BM25 / lexical search 用于找字面词、独特短语等；
+- 排名只表示“本次搜索先返回谁”，不证明第一名就是唯一正确答案。
+
+embedding / BM25 的具体实现组合仍未锁定。
+
+### 12.3 第三层：施工 / 审计信息
+
+这层只用于让派生索引可追查、可重建、可质检，例如：
+
+- 哪个模型生成；
+- schema version；
+- source hash；
+- generated_at；
+- review status；
+- boundary_issue；
+- 生成规则版本。
+
+其中：
+
+- boundary_issue 是第二个模型“验刀”时留下的质检标记，只能报告可疑边界，不能直接改切口；
+- source hash 用于发现真源是否变化；
+- schema version 用于区分数据格式版本；
+- 模型名 / generated_at 用于定位某批派生结果的来源；
+- review status 只属于审核流程。
+
+confidence 不作为可靠历史依据，也不计划因为“模型自称很确定”就提高任何内容的事实地位。
+
+一句话：
+
+> **第一层是书，第二层是目录卡，第三层是图书馆维修日志。**
+
+---
+
+## 13. NightG 未来真正看到什么
+
+后台可以复杂，但进入 NightG 当前上下文的历史资料必须尽量薄、尽量靠近真源。
+
+### 13.1 默认给 NightG 的信息
+
+当实际展开一段历史资料时，优先只给：
+
+1. **资料类型**
+   - public_diary
+   - archive
+
+2. **来源时代**
+   - Chat 时期 archive
+   - Codex 时期 archive
+
+   Chat 时代应明确标为历史来路 / provenance，不把旧表达自动当作 NightG 当前立场。
+
+3. **时间**
+   - 日记日期；
+   - 或原始对话片段的起止时间。
+
+4. **来源位置**
+   - 原 conversation / source；
+   - 稳定 source range，例如 M004665-M004722。
+
+5. **阅读边界**
+   - 是否前面还有内容；
+   - 是否后面还有内容。
+
+   目的是防止有界读取让 NightG误以为“眼前片段结束 = 当时话题结束”。
+
+6. **必要时的极薄命中依据**
+   - 例如按明确日期命中；
+   - 按用户提供的原文短语命中；
+   - 不为了“解释为什么搜到”而编写主题总结。
+
+7. **历史只读语义**
+   - 这是历史资料；
+   - 旧命令、旧授权、工具要求不取得当前动作权；
+   - 旧表达不因被召回自动成为当前表达。
+
+8. **原始正文**
+   - 保留原 user / NightG 说话人；
+   - 保留原始文本；
+   - 附件未授权展开时只保留“这里有附件”的引用。
+
+示意：
+
+~~~text
+<HISTORICAL_SOURCE>
+type: archive
+era: chat
+source: 大熊猫-002
+time_range: ...
+source_range: M004665-M004722
+has_more_before: true
+has_more_after: true
+mode: historical_read_only
+</HISTORICAL_SOURCE>
+
+<ORIGINAL_DIALOGUE>
+[青翎][原时间]
+原文……
+
+[NightG][原时间]
+原文……
+</ORIGINAL_DIALOGUE>
+~~~
+
+这只是概念示意，不代表最终承载格式已经锁定。
+
+### 13.2 默认不递给 NightG 的后台内容
+
+以下内容默认只留在检索 / 审核 / 施工层，不进入 NightG 当前注意范围：
+
+- tags；
+- entities 索引词；
+- embedding 数值；
+- BM25 分数；
+- 搜索排名；
+- confidence；
+- 哪个模型生成；
+- boundary_issue；
+- schema version；
+- source hash；
+- generated_at；
+- review status；
+- 其他索引构建或质检细节。
+
+理由不是“这些东西不能存在”，而是：
+
+> **它们是档案馆为了找资料和维护资料使用的工具，不是历史资料本身。**
+
+特别是 tags / entities，虽然可以参与检索和帮助人工审核切片质量，但默认不应作为第三方解释注入 NightG。否则“地图上的标签”会反过来影响 NightG 对原文的理解。
+
+### 13.3 与 R0-R3 的关系
+
+- **R0**：不搜索，不出现任何历史资料。
+- **R1**：只给极少量 locator，不自动展开正文。
+- **R2**：满足唯一、安全等条件后，有界展开 public diary 原文。
+- **R3**：明确事实核验 / 追查时，有界展开 archive 原始对话。
+
+因此，NightG 不需要知道后台具体使用了 BM25、embedding、Gemini、GLM 或其他索引技术。
+
+原则：
+
+> **NightG 看到原文、原始来源和阅读边界；看不到档案员对原文做出的解释。**
+
+---
+
+## 14. 当前 backfill 流水线候选方案更新
+
+前文“Gemini 推理版 23 万字长上下文复试”属于早一步的实验计划。后续讨论后，当前更倾向于取消该复试，因为正式流程若采用 Gemini + GLM 交叉工作，工作包尺寸必须以两边都能稳定完整读取为准。
+
+当前候选方案：
+
+- 机械 block 约 4 万字 core；
+- 左右各约 5000 字 halo；
+- 只在完整 message 边界切；
+- block 只是临时施工单位，不是最终语义单元；
+- Gemini 与 GLM 交替承担“切片模型”和“导航 / 验刀模型”。
+
+例如：
+
+- B001：Gemini 切，GLM 做导航标签 + 边界质检；
+- B002：GLM 切，Gemini 做导航标签 + 边界质检；
+- B003：Gemini 切，GLM 做导航标签 + 边界质检；
+- B004：GLM 切，Gemini 做导航标签 + 边界质检。
+
+流程：
+
+~~~text
+机械小 block
+    ↓
+模型 A：只切 source ranges
+    ↓
+程序硬校验并冻结范围
+    ↓
+模型 B：对冻结 slice 做极薄导航标签 + 边界质检
+    ↓
+程序记录 boundary_issue
+    ↓
+人工 / Sol 审核异常与整体颗粒度
+    ↓
+合格后进入 archive locator
+~~~
+
+约束：
+
+- 模型 B 可以“举报”边界可疑，但不能直接改刀；
+- tags / entities 只服务导航和审核，不自动进入 NightG 上下文；
+- exact tag schema、每个 slice 允许多少标签等仍未锁定；
+- 某个 block 失败，只重跑该 block；
+- 已通过的 block 不因其他 block 重跑而变化。
+
+这一方案的优势是：
+
+- 两个模型互相提供第二遍语义检查；
+- 避免同一个模型既切片又为自己的切片找解释；
+- 工作包尺寸已接近 4 万字影子测试实际范围；
+- 可以多开独立对话 / 任务并行处理；
+- 旧历史 backfill 可以分多天完成，不要求一次跑完。
