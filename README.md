@@ -20,9 +20,11 @@ HttpOnly, SameSite session cookie, so the code is never placed in the URL.
 - Tailscale-only start: `npm run start:tailscale`
 
 The server refuses wildcard, ordinary LAN, and public bind addresses. The
-Tailscale launcher binds only to this computer's current Tailscale IPv4
-address. Phone and computer browsers use the same center backend and timeline,
-while each browser keeps its own draft, scroll position, and light/dark theme.
+Tailscale launcher binds the same center backend to this computer's current
+Tailscale IPv4 address and an explicit `127.0.0.1` mirror. The phone can use
+Tailscale while the computer avoids sending its own Tailscale address through
+a global VPN/TUN route. Both browsers still share one timeline; each browser
+keeps its own draft, scroll position, and light/dark theme.
 
 ## Run
 

@@ -74,7 +74,7 @@ export async function createApplication({
     }
   });
 
-  const server = http.createServer(async (request, response) => {
+  const handleRequest = async (request, response) => {
     try {
       const url = new URL(request.url, `http://${request.headers.host ?? "localhost"}`);
       if (url.pathname === "/api/session") {
@@ -225,19 +225,30 @@ export async function createApplication({
     } catch (error) {
       sendJson(response, error?.code === "ACTIVE_TURN" ? 409 : 400, { error: error.message });
     }
-  });
+  };
+  const servers = new Set();
+  const server = http.createServer(handleRequest);
+  servers.add(server);
 
   return {
     server,
     chat,
     store,
     accessControl,
+    createAdditionalServer() {
+      const additional = http.createServer(handleRequest);
+      servers.add(additional);
+      return additional;
+    },
     async close() {
       for (const stream of streams) stream.response.end();
       await chat.close();
-      const closed = new Promise((resolve) => server.close(resolve));
-      server.closeIdleConnections?.();
-      await closed;
+      await Promise.all([...servers].map(async (entry) => {
+        if (!entry.listening) return;
+        const closed = new Promise((resolve) => entry.close(resolve));
+        entry.closeIdleConnections?.();
+        await closed;
+      }));
     },
   };
 }
@@ -245,11 +256,25 @@ export async function createApplication({
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   assertSafeBindHost(host);
   const app = await createApplication();
-  app.server.listen(port, host, () => {
-    process.stdout.write(`NightG Stage 5 chat: http://${host}:${port}\n`);
-    process.stdout.write(`Access token file: ${app.accessControl.tokenPath}\n`);
-    if (app.accessControl.generated) process.stdout.write(`First-use access code: ${app.accessControl.token}\n`);
-  });
+  const listeners = [{ server: app.server, host }];
+  if (process.env.NIGHTG_LOOPBACK_MIRROR === "1" && !["127.0.0.1", "localhost", "::1"].includes(host)) {
+    listeners.push({ server: app.createAdditionalServer(), host: "127.0.0.1" });
+  }
+  try {
+    await Promise.all(listeners.map(({ server: listener, host: bindHost }) => new Promise((resolve, reject) => {
+      listener.once("error", reject);
+      listener.listen(port, bindHost, () => {
+        listener.off("error", reject);
+        process.stdout.write(`NightG Stage 5 chat: http://${bindHost}:${port}\n`);
+        resolve();
+      });
+    })));
+  } catch (error) {
+    await app.close();
+    throw error;
+  }
+  process.stdout.write(`Access token file: ${app.accessControl.tokenPath}\n`);
+  if (app.accessControl.generated) process.stdout.write(`First-use access code: ${app.accessControl.token}\n`);
   const stop = async () => {
     await app.close();
     process.exit(0);

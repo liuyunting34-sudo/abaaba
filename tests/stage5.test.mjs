@@ -20,9 +20,13 @@ class IdleTransport extends EventEmitter {
   close() { this.ready = false; }
 }
 
+async function listenServer(server) {
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return `http://127.0.0.1:${server.address().port}`;
+}
+
 async function listen(app) {
-  await new Promise((resolve) => app.server.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${app.server.address().port}`;
+  return listenServer(app.server);
 }
 
 async function login(base) {
@@ -111,6 +115,37 @@ test("the app requires its own login and rejects cross-origin writes", async () 
       body: "{}",
     });
     assert.equal(blocked.status, 403);
+  } finally {
+    if (app) await app.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("explicit Tailscale and loopback listeners share one authenticated backend", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-stage5-dual-listener-"));
+  let app;
+  try {
+    app = await createApplication({
+      customRuntimeDir: path.join(root, "runtime"),
+      customWorkspaceDir: path.join(root, "workspace"),
+      customAccessToken: TOKEN,
+      transportFactory: () => new IdleTransport(),
+    });
+    const firstBase = await listen(app);
+    const secondBase = await listenServer(app.createAdditionalServer());
+    const firstCookie = await login(firstBase);
+    const secondCookie = await login(secondBase);
+
+    await app.store.append({ id: "dual-listener-event", type: "notice", lineId: "main" });
+    const firstSnapshot = await (
+      await fetch(`${firstBase}/api/snapshot`, { headers: { cookie: firstCookie } })
+    ).json();
+    const secondSnapshot = await (
+      await fetch(`${secondBase}/api/snapshot`, { headers: { cookie: secondCookie } })
+    ).json();
+    assert.equal(firstSnapshot.state.logicalConversationId, secondSnapshot.state.logicalConversationId);
+    assert.equal(firstSnapshot.cursor, secondSnapshot.cursor);
+    assert.equal(secondSnapshot.events.at(-1).id, "dual-listener-event");
   } finally {
     if (app) await app.close();
     await rm(root, { recursive: true, force: true });
