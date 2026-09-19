@@ -1359,3 +1359,52 @@ canonical archive
 
 - slicer / seam proposer：Gemini 3.8 Flash + 扩展思考；
 - navigation / boundary reviewer：GLM 5.3 + 极致推理。
+
+
+---
+
+## 23. 正式 backfill 前必须增加“API 预生产试跑”
+
+补充纠正：不能等到真正迁移资料时，才第一次用生产代码 + API 对真实历史做切分。
+
+今天完成的影子测试验证的是：
+
+- 模型行为协议；
+- 角色分工；
+- 接缝逻辑；
+- 端到端数据形态。
+
+但今天的模型调用来自官方网页，而正式 backfill 计划使用 API；同时正式 backfill 还会引入生产代码、任务队列、重试、自动校验、revision / seam artifact 落盘等新的工程变量。
+
+因此在“生产代码实现完成”与“全量旧历史 backfill”之间，必须增加一阶段：
+
+> **API 预生产试跑 / canary backfill**
+
+要求：
+
+- 使用正式准备采用的 API；
+- 使用已冻结的模型型号与推理档位；
+- 使用正式 prompt / schema / validator / seam 逻辑；
+- 使用一批真实 archive，不使用人为构造假数据；
+- 样本应覆盖普通闲聊、频繁岔话、长连续任务、原 conversation 换框、跨 block 连续、附件引用等典型情况；
+- 规模以能暴露系统性问题为目标，不追求一次处理大量历史；
+- 人工抽查正常样本，同时审核全部 FLAGGED / NEEDS_REVIEW / mechanical failure；
+- 验证网页行为与 API 行为没有明显漂移；
+- 验证重试不会导致旧 SEALED 区段漂移；
+- 验证任务中断后可以从 block / seam 级别恢复，而不是整批重跑。
+
+预生产试跑通过后，才允许启动全量旧历史 backfill。
+
+因此正式顺序修正为：
+
+~~~text
+小网页主体稳定
+  -> archive 技术规格 / 生产代码
+  -> 假数据与单元校验
+  -> 少量真实数据 API 预生产试跑
+  -> 修正并冻结生产版本
+  -> 全量旧历史 backfill
+  -> 迁移 / 正式接入 NightG
+~~~
+
+全量 backfill 不应与“迁移当天”绑定；应在正式切换前提前完成并留出复核与修正时间。
