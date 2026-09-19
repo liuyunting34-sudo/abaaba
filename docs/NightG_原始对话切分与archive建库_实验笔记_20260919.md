@@ -1041,3 +1041,119 @@ Sol / 人工
 > **端到端小样本试跑**
 
 该试跑将验证从切片、机械校验、导航标签、review flag、revision、seam artifact、SEALED、locator 到 NightG 薄召回载荷的完整链路。
+
+
+---
+
+## 20. 端到端小样本试跑：阶段 1 结果
+
+已用全新真实样本 E2E_01 完成：
+
+- 机械 block 装箱；
+- Gemini 推理版独立切片；
+- 程序式覆盖检查；
+- GLM 导航标签 + boundary review。
+
+### 20.1 Gemini 切片结果
+
+B001：
+
+- CORE：M001262-M001285
+- 生成 1 个 slice：M001262-M001285
+- left_boundary_open = false
+- right_boundary_open = true
+
+B002：
+
+- CORE：M001286-M001307
+- 生成 4 个 slices：
+  - M001286-M001287
+  - M001288-M001291
+  - M001292-M001301
+  - M001302-M001307
+- left_boundary_open = false
+- right_boundary_open = true
+
+机械覆盖检查：
+
+- 两个 CORE 均完整覆盖；
+- 无遗漏；
+- 无重叠；
+- 无未知 message ID；
+- 无 halo 越界；
+- Gemini candidate 的 start/end 与 GLM reviewer 输入一致。
+
+因此 mechanical_status = PASS。
+
+### 20.2 GLM 第二读结果
+
+B001：
+
+- M001262-M001285
+- tags：命题作文 / 改作文模式
+- boundary_issue = right_may_continue
+
+B002：
+
+- M001286-M001287：boundary_issue = none
+- M001288-M001291：right_may_continue
+- M001292-M001301：left_may_continue
+- M001302-M001307：right_may_continue
+
+标签数量已明显低于上一轮角色互换测试，0-3 tags 的收紧规则有效。
+
+### 20.3 暴露出的重要真实问题：不能用 open / boundary flag 作为“是否做 seam review”的唯一门槛
+
+本样本的预设人工验收答案是：
+
+- B001 / B002 应在最终 locator 层跨 block 合并。
+
+但实际模型信号并不完全对称：
+
+- Gemini：B001 right_boundary_open = true；
+- Gemini：B002 left_boundary_open = false；
+- GLM：B001 末 slice = right_may_continue；
+- GLM：B002 首 slice = none。
+
+也就是说，同一个真实连续接缝可能只被一侧模型识别。
+
+因此正式流程不得规定：
+
+> “只有左右两侧都报 open / continuation 才进入 seam review。”
+
+更稳妥的规则是：
+
+> **每一个相邻机械 block 接缝都必须经过 seam review；open / boundary_issue 只是辅助信号，不是是否检查接缝的门禁。**
+
+这也是机械 block 不应成为最终语义边界的直接工程后果。
+
+### 20.4 B002 内部 FLAGGED 边界的人工观察
+
+M001288-M001291 与 M001292-M001301 的接缝存在真实过渡：
+
+- M001292 开头先纠正上一段“本能照顾”的表述；
+- 同一条 message 随后明确进入“第三个问题”。
+
+由于最小定位单位当前是完整 message，这属于一条 message 同时承担“承上 + 启下”的过渡情况。
+
+当前不直接据 FLAGGED 自动重切。端到端试跑中应保留：
+
+- reviewer flag；
+- Sol / 人工基于原文裁决；
+- 无更优 message-level 切口时允许维持原 range。
+
+### 20.5 当前状态
+
+- mechanical_status：PASS
+- review_status：FLAGGED（等待 Sol / 人工对 flagged 边界裁决）
+- seam_status：PENDING
+- lifecycle_status：CANDIDATE
+
+下一步只剩 E2E_01_B001__B002 的 seam proposal。
+
+完成接缝提议与人工裁决后，再生成：
+
+- seam artifact；
+- final slice / locator；
+- lifecycle SEALED 条件检查；
+- NightG 实际可见的薄召回载荷示例。
