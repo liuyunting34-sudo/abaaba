@@ -1157,3 +1157,174 @@ M001288-M001291 与 M001292-M001301 的接缝存在真实过渡：
 - final slice / locator；
 - lifecycle SEALED 条件检查；
 - NightG 实际可见的薄召回载荷示例。
+
+
+---
+
+## 21. 端到端小样本试跑：最终结果
+
+E2E_01 接缝提议阶段，Gemini 在独立新上下文中输出：
+
+~~~json
+{
+  "seam_id": "E2E_01_B001__B002",
+  "proposal": "MERGE_CANDIDATE",
+  "evidence_message_ids": [
+    "M001285",
+    "M001286",
+    "M001287"
+  ]
+}
+~~~
+
+该结果与预先隐藏的人工验收答案一致。
+
+人工最终裁决：
+
+- E2E_01_B001__B002 -> MERGE_ACROSS_BLOCK
+
+### 21.1 最终语义范围与内部 FLAGGED 裁决
+
+接缝合并后：
+
+- B001 的 M001262-M001285
+- B002 首 slice M001286-M001287
+
+组成一个最终连续语义范围：
+
+- M001262-M001287
+
+B002 内部 M001291 | M001292 的 FLAGGED 边界人工复核后：
+
+- KEEP_SPLIT
+
+原因：
+
+- M001292 开头短暂承接上一段“照顾是否本能”的表述；
+- 同一条 message 随即明确进入“第三个问题”；
+- 当前最小定位单位为完整 message；
+- 没有更好的 message-level 切口，因此保留 M001288-M001291 / M001292-M001301 两段。
+
+这再次确认：
+
+> boundary_issue 可以正确提示过渡，但 FLAGGED 不等于必须重切。
+
+### 21.2 样本末尾 open tail 不应被强行 SEALED
+
+B002 最后一片：
+
+- M001302-M001307
+- right_boundary_open = true
+- reviewer = right_may_continue
+
+本次影子样本没有提供其后的正式相邻 block，因此不能为了“端到端看起来完整”而伪造接缝结论。
+
+该尾段保持：
+
+- lifecycle_status = CANDIDATE
+- seam_status = PENDING
+
+这不是试跑失败，而是门禁正常生效：
+
+> **有 unresolved 右边界时，允许前面已确定的 locator 进入 SEALED，但不得把未完成尾段一起假装封存。**
+
+### 21.3 已生成一个可 SEALED 的 archive locator
+
+本轮已经能够从：
+
+- canonical source；
+- B001 / B002 candidate revisions；
+- GLM review；
+- Sol / 人工 boundary decision；
+- seam artifact；
+
+派生出稳定 locator：
+
+- source_type: archive
+- source_system: chatgpt
+- source_era: chat
+- source: 闲聊03
+- source_range: M001262-M001287
+- status: SEALED
+
+后台 locator 可以保留极薄 navigation metadata，但默认不递给 NightG。
+
+### 21.4 NightG 可见载荷影子验证
+
+为了验证“机械 block 与施工信息不会泄漏进 NightG 当前上下文”，从上述 SEALED locator 中跨原机械接缝读取了一个有界窗口：
+
+- M001284-M001287
+
+NightG 可见层只需要包含：
+
+- type = archive
+- era = chat
+- source = 闲聊03
+- 原始 time range
+- source_range = M001284-M001287
+- has_more_before / has_more_after
+- historical_read_only
+- 双方原始正文
+
+明确不包含：
+
+- B001 / B002
+- tags
+- entities
+- Gemini / GLM
+- boundary_issue
+- seam proposal
+- seam artifact
+- hash
+- review status
+- lifecycle state
+- 其他施工元数据
+
+因此从 NightG 视角看，M001285 -> M001286 是一段自然连续的历史，不会看见“这里曾经被机械运输箱切开”。
+
+### 21.5 hash 对象已按三层区分验证
+
+本次影子产物实际记录：
+
+- canonical archive SHA-256：
+  ba58dd3a66e0cef25d86257855787518d49f0a4fedb5bf0fc825891817dae242
+- B001 block input SHA-256：
+  04067ae61b05a3f1dd284cd747b7058bf3d9910047fb3d56f6dc0cf88ea851b8
+- B002 block input SHA-256：
+  82bbd8543f9ddff675cbe94c9fa82fca2063d1236c2808b4dc18ba16044c8ab6
+- seam artifact 自身 hash 与 locator 自身 hash 也分别独立生成。
+
+具体生产算法仍未因此锁定；本轮只验证“hash 必须绑定明确对象”这一数据语义可执行。
+
+### 21.6 端到端影子试跑结论
+
+本轮已经实际串通：
+
+~~~text
+canonical archive
+  -> mechanical block
+  -> Gemini candidate slicing
+  -> mechanical validation
+  -> GLM navigation + boundary review
+  -> Sol / human flagged-boundary decision
+  -> mandatory seam review
+  -> Gemini seam proposal
+  -> Sol / human final seam decision
+  -> seam artifact
+  -> SEALED archive locator
+  -> bounded original-source payload for NightG
+~~~
+
+当前结论：
+
+- 角色分工影子测试：PASS
+- 跨 block 接缝影子测试：PASS
+- 端到端行为 / 数据形态影子试跑：PASS
+- 生产代码实现：NOT TESTED
+- 全量旧历史 backfill：仍未开始
+
+特别说明：
+
+> 本轮通过的是行为协议和影子数据形态，不表示记忆系统生产代码已经实现，也不改变《NightG 记忆系统：行为规格收口版》中“小网页稳定后再进入正式技术施工”的总顺序。
+
+下一次进入该项目时，不必继续增加原则性讨论；应从技术规格 / 假数据实现与自动校验器开始，除非新的真实失败样本要求修改行为规则。
