@@ -953,3 +953,91 @@ Sol / 人工
 - 下一步进入跨 block 接缝测试；
 - 端到端试跑前先使用收紧后的 0-3 tags 规则。
 
+
+
+---
+
+## 19. 跨 block 接缝影子测试结果
+
+已完成一组正向 MERGE 样本与一组反向 KEEP_SPLIT 样本的完整接缝测试。
+
+### 19.1 SEAM_A：应跨 block 合并
+
+独立切片阶段：
+
+- B001 末 slice：M006175-M006184；
+- B002 首 slice：M006185-M006204；
+- Gemini 对 B001 右边界与 B002 左边界均判断为 open；
+- GLM 第二读分别标记：
+  - B001 末 slice：right_may_continue；
+  - B002 首 slice：left_may_continue。
+
+接缝提议阶段，Gemini 在独立新上下文中输出：
+
+~~~json
+{
+  "seam_id": "SEAM_A_B001__B002",
+  "proposal": "MERGE_CANDIDATE",
+  "evidence_message_ids": [
+    "M006183",
+    "M006184",
+    "M006185",
+    "M006186"
+  ]
+}
+~~~
+
+该结果与人工预先设定的验收答案一致。
+
+人工最终裁决：
+
+- MERGE_ACROSS_BLOCK
+
+最终 locator 应把两侧边缘片段视为同一连续语义范围，但不回写两个 block 的原 candidate revision；通过独立 seam artifact 表达跨 block 连续关系。
+
+### 19.2 SEAM_B：应保持分开
+
+独立切片阶段：
+
+- B001 末 slice：M005284-M005299；
+- B002 首 slice：M005300-M005321；
+- Gemini 对 B001 右边界与 B002 左边界均判断为 closed；
+- GLM 没有报告跨接缝 continuation。B001 末 slice 自身存在 internal_topic_mixture，但这不等于应与 B002 合并。
+
+接缝提议阶段，Gemini 在独立新上下文中输出：
+
+~~~json
+{
+  "seam_id": "SEAM_B_B001__B002",
+  "proposal": "KEEP_SPLIT_CANDIDATE",
+  "evidence_message_ids": [
+    "M005298",
+    "M005299",
+    "M005300",
+    "M005301"
+  ]
+}
+~~~
+
+该结果与人工预先设定的验收答案一致。
+
+人工最终裁决：
+
+- KEEP_SPLIT
+
+### 19.3 当前结论
+
+本轮说明：
+
+- 机械 core 边界不会必然变成最终语义边界；
+- halo + reviewer flag 可以有效提示跨 block 连续性；
+- seam proposal 能区分“应合并”与“应保持分开”；
+- internal_topic_mixture 与跨 block continuation 能保持概念分离；
+- seam 模型只提议，最终裁决仍由 Sol / 人工基于边界原文作出；
+- 跨 block 接缝测试门槛通过。
+
+下一步进入：
+
+> **端到端小样本试跑**
+
+该试跑将验证从切片、机械校验、导航标签、review flag、revision、seam artifact、SEALED、locator 到 NightG 薄召回载荷的完整链路。
