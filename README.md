@@ -1,38 +1,65 @@
 # NightG local chat
 
-The repository is implementing the Stage 6 isolated-data prototype: one
-continuous browser chat can hand off between Codex tasks, derive searchable
-per-task archives, replay role-bearing recent history without duplicating the
-canonical timeline, create isolated read-only model-test branches, and observe
-real compaction item events. Compaction is visible diagnostic state only; task
-handoff remains an explicit manual choice so still-readable older context is
-not discarded merely because a technical compaction occurred.
+This repository is the shared engineering and review workspace for NightG's small-web and custom-memory projects.
 
-Stage 6 adds a functional third page backed only by synthetic records: a
-read-only public-diary calendar, small-web task archives, bounded two-step
-search of an isolated old-visible-history index, a fixture-only controlled
-daily-writing adapter, and incremental local backup / empty-directory restore.
-Private fixture text and special calibration material are excluded from the
-calendar and ordinary history search. Read-only model-test branches do not
-receive the new continuity tools.
+It is **not** the authoritative source for the current product design. The current design and stable end-to-end phase blueprints live in the Project source documents:
 
-It intentionally does not load NightG's real records.
+- `00_README_来源导航.md`
+- `01_小网页_现行方案.md`
+- `02_记忆系统_现行方案.md`
 
-## Stage 5 access
+The repository keeps the discussion, implementation, review, test evidence, stage handoffs, failures, and historical decisions that explain how the project moves.
 
-The web app now requires its own access code. On first start it creates
-`runtime/stage4/access-token.txt`; the browser exchanges that code for an
-HttpOnly, SameSite session cookie, so the code is never placed in the URL.
+## Current coordination
 
-- Local-only start: `npm start`
-- Tailscale-only start: `npm run start:tailscale`
+The stage plan was intentionally revised on 2026-09-20 after further discussion between 青翎 and Sol.
 
-The server refuses wildcard, ordinary LAN, and public bind addresses. The
-Tailscale launcher binds the same center backend to this computer's current
-Tailscale IPv4 address and an explicit `127.0.0.1` mirror. The phone can use
-Tailscale while the computer avoids sending its own Tailscale address through
-a global VPN/TUN route. Both browsers still share one timeline; each browser
-keeps its own draft, scroll position, and light/dark theme.
+Read first:
+
+1. `docs/协作规则_决策来源_任务分配与阶段验收_20260920.md`
+2. `docs/20260920_阶段规划变更与旧Stage6重新审核.md`
+
+Important:
+
+- the old Stage 6 review is historical evidence and has been reopened under the new plan;
+- do **not** continue the old `legacy-visible-history` bounded-chunk patch merely to close the old review;
+- do **not** start the old Stage 7 real-data clone;
+- 栖迟 should first review the 2026-09-20 stage-reclassification document and write technical objections back to the repository;
+- real small-web migration rehearsal now happens only after functional integration and visual / experience polish;
+- desktop NightG custom-memory live pilot and small-web migration rehearsal are different tests with different data lifecycles.
+
+## Working method
+
+The normal collaboration loop is:
+
+```text
+青翎 + Sol discuss
+  -> Sol writes the near-final proposal to the repository
+  -> NightG or 栖迟 reviews directly in the repository
+  -> disagreements are written there in original wording
+  -> Sol responds / revises
+  -> only after the disagreement is closed does implementation continue
+```
+
+During implementation:
+
+- Sol assigns the current stage and acceptance boundary.
+- 栖迟 implements only that boundary.
+- If a blocking issue appears, 栖迟 pauses the affected work and records the issue and evidence in the repository.
+- Sol decides whether it is a current-stage fix, a later parking item, or a design issue requiring renewed review.
+- Avoid opportunistic refactors, repeated verification after a stopping condition is met, and production-grade defenses for extremely unlikely scenarios unless they protect canonical data, permissions, or recoverability.
+
+## Historical documents
+
+Dated files under `docs/` remain valuable as historical evidence.
+
+They are not automatically current instructions. When a later document explicitly marks a change as confirmed, that later decision overrides conflicting older process documents while the older file remains intact for traceability.
+
+## Local prototype
+
+The repository still contains the synthetic prototype and tests from the earlier Stage 1–6 work. These are reusable engineering assets, not a statement that the current redefined stages are already complete.
+
+The runtime remains isolated from NightG's formal records unless a later reviewed stage explicitly authorizes otherwise.
 
 ## Run
 
@@ -42,22 +69,11 @@ Requires the locally authenticated `codex` CLI and Node.js 22 or newer.
 npm start
 ```
 
-Open `http://127.0.0.1:4317`. Runtime state is stored under
-`runtime/stage4/` and is excluded from Git. The web app starts its Codex
-app-server with hooks disabled so synthetic compaction tests cannot invoke the
-global NightG continuity hook.
+Default local URL:
 
-Optional environment variables:
-
-- `PORT` (default `4317`)
-- `HOST` (default `127.0.0.1`)
-- `NIGHTG_MODEL` (default `gpt-5.5` for the isolated prototype)
-- `NIGHTG_EFFORT` (default `low`)
-- `NIGHTG_RUNTIME_DIR`
-- `NIGHTG_WORKSPACE_DIR`
-- `NIGHTG_LIBRARY_DIR` (defaults to the committed Stage 6 synthetic library;
-  a custom directory is read-only unless a later explicitly reviewed adapter
-  enables writes)
+```text
+http://127.0.0.1:4317
+```
 
 ## Checks
 
@@ -68,19 +84,4 @@ npm run test:attachment-smoke
 npm run test:stage3-smoke
 ```
 
-The smoke check performs exactly one synthetic model turn that also calls the
-fixed no-side-effect dynamic tool. It must not be repeated merely for extra
-confidence after a clean pass.
-
-The attachment smoke check performs one separate synthetic local-image turn.
-It exists because protocol-shape tests alone do not prove end-to-end attachment
-acceptance; it also should not be repeated after a clean pass.
-
-The Stage 3 smoke check performs two short synthetic turns separated by one
-manual task handoff. It verifies that the new task receives the role history
-and attachment structure and can recover one exact marker. A clean pass is the
-stopping condition; do not repeat it merely for extra confidence.
-
-Stage 4's real compaction probe is intentionally not an npm script. It has
-already passed once against a synthetic, directly injected task and archived
-that task. Do not rerun it merely to reconfirm the same protocol behavior.
+Do not rerun model-consuming probes merely for extra confidence after their documented stopping condition has already been met, unless new code or a new factual question makes the old evidence insufficient.
