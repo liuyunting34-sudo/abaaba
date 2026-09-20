@@ -7,8 +7,9 @@ It is **not** the authoritative source for the current product design. The curre
 - `00_README_来源导航.md`
 - `01_小网页_现行方案.md`
 - `02_记忆系统_现行方案.md`
+- `03_项目协作与执行规则.md`
 
-The repository keeps the discussion, implementation, review, test evidence, stage handoffs, failures, and historical decisions that explain how the project moves.
+The repository keeps the discussion, implementation, review, test evidence, stage handoffs, failures, and historical decisions that explain how the project moves. Stable collaboration and execution rules live in `03_项目协作与执行规则.md` in Project sources; this repository keeps the dated evidence and current coordination that apply those rules.
 
 ## Current coordination
 
