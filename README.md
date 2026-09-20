@@ -19,7 +19,7 @@ Read first:
 
 1. `docs/协作规则_决策来源_任务分配与阶段验收_20260920.md`
 2. `docs/20260920_阶段规划变更与旧Stage6重新审核.md`
-3. `docs/NightG_记忆系统_完整方案_待NightG审议_20260920.md`（NightG 记忆方案当前确认版，等待 NightG 直接审议）
+3. `docs/NightG_记忆系统_审议收口_20260920.md`（记忆系统本轮审议已完成；内含最终变更入口）
 
 Important:
 
@@ -27,6 +27,7 @@ Important:
 - do **not** continue the old `legacy-visible-history` bounded-chunk patch merely to close the old review;
 - do **not** start the old Stage 7 real-data clone;
 - 栖迟 should first review the 2026-09-20 stage-reclassification document and write technical objections back to the repository;
+- NightG's memory-system design review is closed; the accepted changes should now be reflected in the Project source files before memory implementation proceeds;
 - real small-web migration rehearsal now happens only after functional integration and visual / experience polish;
 - desktop NightG custom-memory live pilot and small-web migration rehearsal are different tests with different data lifecycles.
 
