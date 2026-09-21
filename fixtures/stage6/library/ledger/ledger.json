@@ -1,0 +1,10 @@
+{
+  "currency": "寨币",
+  "openingBalance": 120,
+  "transactions": [
+    { "id": "opening-gift", "type": "income", "amount": 30, "at": "2026-09-01T08:00:00.000Z", "label": "合成开场礼物" }
+  ],
+  "incomeRules": [
+    { "id": "weekly-allowance", "label": "合成周零花钱", "amount": 20, "anchorDate": "2026-09-07", "intervalDays": 7 }
+  ]
+}

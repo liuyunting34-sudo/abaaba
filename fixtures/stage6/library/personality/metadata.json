@@ -1,0 +1,7 @@
+{
+  "currentVersion": "p2",
+  "versions": [
+    { "id": "p1", "file": "history/p1.md", "updatedAt": "2026-08-20T08:00:00.000Z", "source": null },
+    { "id": "p2", "file": "current.md", "updatedAt": "2026-09-18T08:00:00.000Z", "source": "合成自述更新" }
+  ]
+}

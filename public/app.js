@@ -19,13 +19,6 @@ const handoff = document.querySelector("#handoff");
 const fork = document.querySelector("#fork");
 const archiveBranch = document.querySelector("#archive-branch");
 const loadOlder = document.querySelector("#load-older");
-const openArchives = document.querySelector("#open-archives");
-const archivesDialog = document.querySelector("#archives-dialog");
-const archiveSearch = document.querySelector("#archive-search");
-const archiveQuery = document.querySelector("#archive-query");
-const archiveList = document.querySelector("#archive-list");
-const archiveDetail = document.querySelector("#archive-detail");
-const moreArchives = document.querySelector("#more-archives");
 const compactionStatus = document.querySelector("#compaction-status");
 const themeButton = document.querySelector("#theme");
 const logoutButton = document.querySelector("#logout");
@@ -37,7 +30,6 @@ let pendingSubmission = null;
 let lines = [];
 let currentLineId = "main";
 let nextBefore = null;
-let archiveCursor = null;
 let logicalConversationId = "pending";
 let lastCursor = 0;
 let sharedRefresh = Promise.resolve();
@@ -420,82 +412,6 @@ archiveBranch.addEventListener("click", async () => {
     reconcilePendingSubmission();
   } catch (error) {
     errorView.textContent = error.message;
-  }
-});
-
-function archiveTitle(archive) {
-  const kind = archive.archiveKind === "branch" ? `测试分支 · ${archive.name ?? "未命名"}` : "主线 task";
-  return `${kind} · ${new Date(archive.at).toLocaleString()}`;
-}
-
-async function loadArchives({ append = false } = {}) {
-  const cursor = append && archiveCursor !== null ? `&cursor=${archiveCursor}` : "";
-  const response = await apiFetch(`/api/archives?limit=30&query=${encodeURIComponent(archiveQuery.value)}${cursor}`);
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error);
-  if (!append) archiveList.replaceChildren();
-  for (const archive of result.archives) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = archiveTitle(archive);
-    button.addEventListener("click", () => showArchive(archive.archiveId));
-    archiveList.append(button);
-  }
-  if (!archiveList.children.length) archiveList.textContent = "没有匹配的档案。";
-  archiveCursor = result.nextCursor;
-  moreArchives.hidden = archiveCursor === null;
-}
-
-async function showArchive(archiveId) {
-  const response = await apiFetch(`/api/archives/${encodeURIComponent(archiveId)}`);
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error);
-  const fragments = [];
-  const assistant = new Map();
-  for (const event of result.events) {
-    if (event.type === "user.message") {
-      fragments.push(`青翎：${event.text ?? ""}`);
-    } else if (event.type === "assistant.delta") {
-      const key = event.itemId ?? event.turnId;
-      if (!assistant.has(key)) {
-        const holder = { text: "" };
-        assistant.set(key, holder);
-        fragments.push(holder);
-      }
-      assistant.get(key).text += event.delta ?? "";
-    }
-  }
-  archiveDetail.textContent = fragments
-    .map((entry) => typeof entry === "string" ? entry : `NightG：${entry.text}`)
-    .join("\n\n") || "这份档案没有可读对话正文。";
-}
-
-openArchives.addEventListener("click", async () => {
-  errorView.textContent = "";
-  archiveQuery.value = "";
-  archiveDetail.textContent = "选择一份档案查看。";
-  archivesDialog.showModal();
-  try {
-    await loadArchives();
-  } catch (error) {
-    archiveDetail.textContent = error.message;
-  }
-});
-
-archiveSearch.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  try {
-    await loadArchives();
-  } catch (error) {
-    archiveDetail.textContent = error.message;
-  }
-});
-
-moreArchives.addEventListener("click", async () => {
-  try {
-    await loadArchives({ append: true });
-  } catch (error) {
-    archiveDetail.textContent = error.message;
   }
 });
 

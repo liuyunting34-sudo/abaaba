@@ -58,9 +58,8 @@ export async function createApplication({
     now: accessNow,
   });
   const attachmentStore = await new AttachmentStore(path.join(customRuntimeDir, "attachments")).init();
-  const fixtureLibrary = path.resolve(customLibraryDir) === libraryDir;
   const libraryStore = await new LibraryStore(customLibraryDir, {
-    writeRootDir: fixtureLibrary ? path.join(customRuntimeDir, "stage6-library-overlay") : null,
+    writeRootDir: path.join(customRuntimeDir, "stage6-library-overlay"),
   }).init();
   const backupService = new IncrementalBackupService(
     path.resolve(customBackupDir ?? path.join(customRuntimeDir, "backups")),
@@ -169,6 +168,44 @@ export async function createApplication({
         return diary
           ? sendJson(response, 200, diary)
           : sendJson(response, 404, { error: "public diary not found" });
+      }
+      const documentDiffMatch = url.pathname.match(/^\/api\/library\/documents\/(agents|personality)\/diff$/);
+      if (request.method === "GET" && documentDiffMatch) {
+        const result = libraryStore.documentDiff(
+          documentDiffMatch[1],
+          url.searchParams.get("from"),
+          url.searchParams.get("to"),
+        );
+        return result
+          ? sendJson(response, 200, result)
+          : sendJson(response, 404, { error: "document version not found" });
+      }
+      const documentVersionMatch = url.pathname.match(/^\/api\/library\/documents\/(agents|personality)\/([^/]+)$/);
+      if (request.method === "GET" && documentVersionMatch) {
+        const result = libraryStore.documentVersion(documentVersionMatch[1], decodeURIComponent(documentVersionMatch[2]));
+        return result
+          ? sendJson(response, 200, result)
+          : sendJson(response, 404, { error: "document version not found" });
+      }
+      const documentIndexMatch = url.pathname.match(/^\/api\/library\/documents\/(agents|personality)$/);
+      if (request.method === "GET" && documentIndexMatch) {
+        return sendJson(response, 200, libraryStore.documentIndex(documentIndexMatch[1]));
+      }
+      if (request.method === "GET" && url.pathname === "/api/library/foreground") {
+        return sendJson(response, 200, libraryStore.foregroundIndex());
+      }
+      const foregroundMatch = url.pathname.match(/^\/api\/library\/foreground\/([^/]+)$/);
+      if (request.method === "GET" && foregroundMatch) {
+        const result = libraryStore.foregroundVersion(decodeURIComponent(foregroundMatch[1]));
+        return result
+          ? sendJson(response, 200, result)
+          : sendJson(response, 404, { error: "foreground version not found" });
+      }
+      if (request.method === "GET" && url.pathname === "/api/library/ledger") {
+        return sendJson(response, 200, await libraryStore.reconcileLedger());
+      }
+      if (request.method === "POST" && url.pathname === "/api/library/ledger/reconcile") {
+        return sendJson(response, 200, await libraryStore.reconcileLedger());
       }
       if (request.method === "GET" && url.pathname === "/api/library/history/search") {
         return sendJson(response, 200, {

@@ -1,10 +1,18 @@
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_PATTERN = /^\d{4}-\d{2}$/;
 const TEXT_EXTENSIONS = new Set([".md", ".txt", ".json", ".jsonl"]);
+const REQUIRED_MANIFEST_PATHS = Object.freeze([
+  "publicDiaries",
+  "agents",
+  "personality",
+  "foregroundPage",
+  "ledger",
+  "legacyVisibleHistory",
+]);
 
 function normalize(value) {
   return String(value ?? "").normalize("NFKC").toLocaleLowerCase().trim();
@@ -56,17 +64,51 @@ async function textFiles(root) {
   return result.sort((left, right) => left.localeCompare(right));
 }
 
+async function readJson(filePath, label) {
+  try {
+    return JSON.parse(await readFile(filePath, "utf8"));
+  } catch (error) {
+    throw new Error(`${label} is invalid: ${error.message}`);
+  }
+}
+
+function inside(root, candidate) {
+  return candidate === root || candidate.startsWith(`${root}${path.sep}`);
+}
+
+function characterCount(value) {
+  return [...String(value ?? "")].length;
+}
+
+function simpleDiff(left, right) {
+  const before = String(left).split(/\r?\n/);
+  const after = String(right).split(/\r?\n/);
+  const lines = [];
+  const maximum = Math.max(before.length, after.length);
+  for (let index = 0; index < maximum; index += 1) {
+    if (before[index] === after[index]) lines.push(`  ${before[index] ?? ""}`);
+    else {
+      if (before[index] !== undefined) lines.push(`- ${before[index]}`);
+      if (after[index] !== undefined) lines.push(`+ ${after[index]}`);
+    }
+  }
+  return lines.join("\n");
+}
+
 export class LibraryStore {
   constructor(rootDir, { writeRootDir = null, now = () => new Date() } = {}) {
     this.rootDir = path.resolve(rootDir);
     this.writeRootDir = writeRootDir ? path.resolve(writeRootDir) : null;
     this.now = now;
-    this.publicDiaryDir = path.join(this.rootDir, "public-diaries");
-    this.legacyHistoryDir = path.join(this.rootDir, "legacy-visible-history");
+    this.manifest = null;
+    this.paths = {};
     this.diaryDates = [];
     this.legacyChunks = [];
     this.legacyById = new Map();
     this.writingOperations = [];
+    this.documents = new Map();
+    this.foreground = { current: null, history: [] };
+    this.ledger = null;
   }
 
   async init() {
@@ -75,6 +117,9 @@ export class LibraryStore {
   }
 
   async refresh() {
+    await this.#loadManifest();
+    this.publicDiaryDir = this.paths.publicDiaries;
+    this.legacyHistoryDir = this.paths.legacyVisibleHistory;
     const diaryFiles = await textFiles(this.publicDiaryDir);
     const baseDiaryDates = diaryFiles
       .filter((entry) => path.dirname(entry) === this.publicDiaryDir && path.extname(entry).toLocaleLowerCase() === ".md")
@@ -117,6 +162,224 @@ export class LibraryStore {
     }
     this.legacyChunks = chunks;
     this.legacyById = new Map(chunks.map((entry) => [entry.id, entry]));
+    await this.#loadDocumentCollection("agents");
+    await this.#loadDocumentCollection("personality");
+    await this.#loadForeground();
+    await this.#loadLedger();
+  }
+
+  async #loadManifest() {
+    const manifest = await readJson(path.join(this.rootDir, "manifest.json"), "W6 fixture manifest");
+    if (manifest.version !== 1 || manifest.profileKind !== "stage6_fixture" || !manifest.paths) {
+      throw new Error("W6 fixture manifest has an unsupported shape");
+    }
+    const resolved = {};
+    for (const key of REQUIRED_MANIFEST_PATHS) {
+      const declared = manifest.paths[key];
+      if (typeof declared !== "string" || !declared || path.isAbsolute(declared)) {
+        throw new Error(`W6 fixture manifest path ${key} is invalid`);
+      }
+      const target = path.resolve(this.rootDir, declared);
+      if (!inside(this.rootDir, target) || target === this.rootDir) {
+        throw new Error(`W6 fixture manifest path ${key} escapes the fixture root`);
+      }
+      const details = await stat(target).catch(() => null);
+      if (!details?.isDirectory()) throw new Error(`W6 fixture manifest path ${key} is missing`);
+      resolved[key] = target;
+    }
+    this.manifest = structuredClone(manifest);
+    this.paths = resolved;
+  }
+
+  async #loadDocumentCollection(kind) {
+    const root = this.paths[kind];
+    const metadata = await readJson(path.join(root, "metadata.json"), `${kind} metadata`);
+    if (!Array.isArray(metadata.versions) || !metadata.currentVersion) {
+      throw new Error(`${kind} metadata has an unsupported shape`);
+    }
+    const versions = [];
+    for (const entry of metadata.versions) {
+      const filePath = path.resolve(root, String(entry.file ?? ""));
+      if (!inside(root, filePath) || filePath === root) throw new Error(`${kind} version path escapes its root`);
+      versions.push({
+        id: String(entry.id),
+        updatedAt: entry.updatedAt ?? null,
+        source: entry.source ?? null,
+        content: await readFile(filePath, "utf8"),
+      });
+    }
+    if (!versions.some((entry) => entry.id === metadata.currentVersion)) throw new Error(`${kind} current version is missing`);
+    this.documents.set(kind, {
+      kind,
+      currentVersion: String(metadata.currentVersion),
+      loadedVersion: metadata.loadedVersion ?? null,
+      versions,
+    });
+  }
+
+  documentIndex(kind) {
+    const collection = this.documents.get(kind);
+    if (!collection) throw new Error("unknown document collection");
+    return {
+      kind,
+      currentVersion: collection.currentVersion,
+      loadedVersion: collection.loadedVersion,
+      versions: collection.versions.map(({ content: ignored, ...entry }) => ({ ...entry })),
+    };
+  }
+
+  documentVersion(kind, version) {
+    const collection = this.documents.get(kind);
+    const entry = collection?.versions.find((candidate) => candidate.id === String(version));
+    return entry ? structuredClone(entry) : null;
+  }
+
+  documentDiff(kind, from, to) {
+    const before = this.documentVersion(kind, from);
+    const after = this.documentVersion(kind, to);
+    if (!before || !after) return null;
+    return { kind, from: before.id, to: after.id, content: simpleDiff(before.content, after.content) };
+  }
+
+  async #loadForeground() {
+    const root = this.paths.foregroundPage;
+    const baseCurrent = await readJson(path.join(root, "current.json"), "foreground current");
+    const history = [];
+    for (const filePath of await textFiles(path.join(root, "history"))) {
+      if (path.extname(filePath).toLocaleLowerCase() === ".json") history.push(await readJson(filePath, "foreground history"));
+    }
+    let current = baseCurrent;
+    const operations = [];
+    if (this.writeRootDir) {
+      for (const filePath of await textFiles(path.join(this.writeRootDir, "foreground-page"))) {
+        if (path.extname(filePath).toLocaleLowerCase() === ".json") operations.push(await readJson(filePath, "foreground operation"));
+      }
+      operations.sort((left, right) => String(left.updatedAt).localeCompare(String(right.updatedAt)));
+    }
+    for (const operation of operations) {
+      if (current) history.push(current);
+      current = operation.current;
+    }
+    history.sort((left, right) => String(left.updatedAt).localeCompare(String(right.updatedAt)));
+    this.foreground = { current, history };
+  }
+
+  foregroundIndex() {
+    return {
+      current: this.foreground.current ? structuredClone(this.foreground.current) : null,
+      history: this.foreground.history.map(({ content: ignored, ...entry }) => ({ ...entry })),
+      softLimit: 800,
+      injectionEnabled: false,
+    };
+  }
+
+  foregroundVersion(version) {
+    const entry = [this.foreground.current, ...this.foreground.history]
+      .find((candidate) => candidate?.version === String(version));
+    return entry ? structuredClone(entry) : null;
+  }
+
+  async applyForegroundChange(input) {
+    const allowedFields = new Set(["actor", "action", "content", "visibility", "inputMode"]);
+    if (Object.keys(input ?? {}).some((key) => !allowedFields.has(key))) {
+      throw new Error("foreground adapter accepts authored text only, not chat-derived instructions");
+    }
+    const { actor, action, content, visibility = "public", inputMode = "authored_text" } = input ?? {};
+    if (!this.writeRootDir) throw new Error("fixture foreground writing is disabled");
+    if (actor !== "nightg") throw new Error("only the NightG fixture identity may change the foreground page");
+    if (inputMode !== "authored_text") throw new Error("foreground adapter accepts authored text only");
+    if (visibility !== "public") throw new Error("private or hidden foreground content is not accepted");
+    if (!new Set(["add", "replace", "archive", "delete"]).has(action)) throw new Error("invalid foreground action");
+    let next = null;
+    if (action === "add" || action === "replace") {
+      if (typeof content !== "string" || !content.trim()) throw new Error("foreground content is required");
+      const nextContent = action === "add" && this.foreground.current?.content
+        ? `${this.foreground.current.content}\n\n${content.trim()}`
+        : content.trim();
+      const updatedAt = this.now().toISOString();
+      next = {
+        version: `fg_${createHash("sha256").update(`${updatedAt}\0${nextContent}`).digest("hex").slice(0, 12)}`,
+        updatedAt,
+        source: "NightG 自写的当前眼前页",
+        visibility: "public",
+        content: nextContent,
+      };
+    }
+    const operation = { action, updatedAt: this.now().toISOString(), current: next, fixtureOnly: true };
+    const operationDir = path.join(this.writeRootDir, "foreground-page");
+    await mkdir(operationDir, { recursive: true });
+    const fileName = `${Date.now()}-${createHash("sha256").update(JSON.stringify(operation)).digest("hex").slice(0, 10)}.json`;
+    await writeFile(path.join(operationDir, fileName), `${JSON.stringify(operation, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
+    await this.refresh();
+    return {
+      changed: true,
+      current: this.foreground.current ? structuredClone(this.foreground.current) : null,
+      warning: this.foreground.current && characterCount(this.foreground.current.content) > 800
+        ? "眼前页超过约 800 个汉字的软上限，请由 NightG 自行取舍；系统未自动删改。"
+        : null,
+    };
+  }
+
+  async #loadLedger() {
+    const base = await readJson(path.join(this.paths.ledger, "ledger.json"), "ledger fixture");
+    if (!Array.isArray(base.transactions) || !Array.isArray(base.incomeRules)) throw new Error("ledger fixture has an unsupported shape");
+    const generated = [];
+    if (this.writeRootDir) {
+      for (const filePath of await textFiles(path.join(this.writeRootDir, "ledger"))) {
+        if (path.extname(filePath).toLocaleLowerCase() === ".json") generated.push(await readJson(filePath, "ledger operation"));
+      }
+    }
+    this.ledger = { ...base, transactions: [...base.transactions, ...generated].sort((a, b) => String(a.at).localeCompare(String(b.at))) };
+  }
+
+  #ledgerView() {
+    const transactions = structuredClone(this.ledger.transactions);
+    return {
+      currency: this.ledger.currency,
+      balance: Number(this.ledger.openingBalance) + transactions.reduce((sum, entry) => sum + (entry.type === "expense" ? -1 : 1) * Number(entry.amount), 0),
+      transactions,
+    };
+  }
+
+  async reconcileLedger() {
+    if (!this.writeRootDir) return { ...this.#ledgerView(), added: [] };
+    const today = this.now().toISOString().slice(0, 10);
+    const existing = new Set(this.ledger.transactions.map((entry) => entry.id));
+    const added = [];
+    for (const rule of this.ledger.incomeRules) {
+      let due = new Date(`${rule.anchorDate}T00:00:00.000Z`);
+      for (let guard = 0; guard < 1000 && due.toISOString().slice(0, 10) <= today; guard += 1) {
+        const dueDate = due.toISOString().slice(0, 10);
+        const id = `income:${rule.id}:${dueDate}`;
+        if (!existing.has(id)) {
+          added.push({ id, type: "income", amount: Number(rule.amount), at: `${dueDate}T00:00:00.000Z`, label: rule.label, fixtureOnly: true });
+          existing.add(id);
+        }
+        due = new Date(due.valueOf() + Number(rule.intervalDays) * 86400000);
+      }
+    }
+    const target = path.join(this.writeRootDir, "ledger");
+    await mkdir(target, { recursive: true });
+    for (const entry of added) {
+      await writeFile(path.join(target, `${createHash("sha256").update(entry.id).digest("hex")}.json`), `${JSON.stringify(entry, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
+    }
+    if (added.length) await this.refresh();
+    return { ...this.#ledgerView(), added: added.map((entry) => entry.id) };
+  }
+
+  async recordFixtureExpense({ actor, amount, label, idempotencyKey }) {
+    if (actor !== "nightg") throw new Error("only the NightG fixture identity may record an expense");
+    if (!this.writeRootDir) throw new Error("fixture ledger writing is disabled");
+    if (!(Number(amount) > 0) || typeof label !== "string" || !label.trim()) throw new Error("invalid expense");
+    if (!/^[\p{L}\p{N}_.:-]{8,128}$/u.test(String(idempotencyKey ?? ""))) throw new Error("invalid idempotency key");
+    const id = `expense:${idempotencyKey}`;
+    if (this.ledger.transactions.some((entry) => entry.id === id)) return { id, idempotentReplay: true, ...this.#ledgerView() };
+    const entry = { id, type: "expense", amount: Number(amount), at: this.now().toISOString(), label: label.trim(), fixtureOnly: true };
+    const target = path.join(this.writeRootDir, "ledger");
+    await mkdir(target, { recursive: true });
+    await writeFile(path.join(target, `${createHash("sha256").update(id).digest("hex")}.json`), `${JSON.stringify(entry, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
+    await this.refresh();
+    return { id, idempotentReplay: false, ...this.#ledgerView() };
   }
 
   listPublicDiaryDates(month) {
@@ -240,8 +503,25 @@ export class LibraryStore {
 
   capabilities() {
     return {
-      profileKind: "stage6_fixture",
+      profileKind: this.manifest.profileKind,
+      manifestVersion: this.manifest.version,
       publicDiary: { read: true, write: false, privateVisible: false },
+      agents: { read: true, history: true, diff: true, write: false, injectIntoChat: false },
+      personality: { read: true, history: true, write: false, injectIntoChat: false },
+      foregroundPage: {
+        read: true,
+        history: true,
+        qinglingWrite: false,
+        nightgFixtureAdapter: Boolean(this.writeRootDir),
+        softLimit: 800,
+        injectIntoChat: false,
+      },
+      ledger: {
+        read: true,
+        reconcile: true,
+        qinglingExpenseWrite: false,
+        nightgFixtureAdapter: Boolean(this.writeRootDir),
+      },
       controlledDailyWriting: {
         available: Boolean(this.writeRootDir),
         fixtureOverlayOnly: true,

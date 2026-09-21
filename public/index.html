@@ -14,11 +14,11 @@
           <h1>NightG Chat</h1>
         </div>
         <div class="stage-controls">
+          <a class="header-link" href="/home.html">首页</a>
           <select id="lines" aria-label="当前线路"></select>
           <button id="handoff" type="button">手动换框</button>
           <button id="fork" type="button">模型测试分支</button>
           <button id="archive-branch" type="button" hidden>归档分支</button>
-          <button id="open-archives" type="button">档案</button>
           <a class="header-link" href="/library.html">资料页</a>
           <button id="theme" type="button">明暗</button>
           <button id="logout" type="button">退出</button>
@@ -41,21 +41,6 @@
       </form>
       <p id="error" class="error" role="alert"></p>
     </main>
-    <dialog id="archives-dialog" class="archives-dialog">
-      <form method="dialog" class="archives-header">
-        <strong>小网页 task 档案</strong>
-        <button type="submit">关闭</button>
-      </form>
-      <form id="archive-search" class="archive-search">
-        <input id="archive-query" type="search" placeholder="搜索这批档案" />
-        <button type="submit">搜索</button>
-      </form>
-      <div class="archive-layout">
-        <div id="archive-list" class="archive-list"></div>
-        <article id="archive-detail" class="archive-detail">选择一份档案查看。</article>
-      </div>
-      <button id="more-archives" type="button" hidden>加载更早档案</button>
-    </dialog>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

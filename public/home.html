@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NightG · 首页</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="library-page">
+    <main class="library-shell home-shell">
+      <header class="library-header">
+        <div>
+          <p class="eyebrow">空白功能原型 · W6</p>
+          <h1>NightG</h1>
+        </div>
+        <button id="home-theme" type="button">明暗</button>
+      </header>
+      <nav class="home-grid" aria-label="主要页面">
+        <a class="resource-card home-destination" href="/"><strong>聊天</strong><span>回到当前对话与审核。</span></a>
+        <a class="resource-card home-destination" href="/library.html"><strong>功能页</strong><span>查看公开日记、资料、眼前页和小账本。</span></a>
+      </nav>
+    </main>
+    <script type="module">
+      const saved = localStorage.getItem("nightg:theme");
+      document.body.dataset.theme = saved ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      document.querySelector("#home-theme").addEventListener("click", () => {
+        const next = document.body.dataset.theme === "light" ? "dark" : "light";
+        document.body.dataset.theme = next;
+        localStorage.setItem("nightg:theme", next);
+      });
+    </script>
+  </body>
+</html>

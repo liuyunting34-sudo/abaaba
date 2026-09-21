@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "profileKind": "stage6_fixture",
+  "paths": {
+    "publicDiaries": "public-diaries",
+    "agents": "agents",
+    "personality": "personality",
+    "foregroundPage": "foreground-page",
+    "ledger": "ledger",
+    "legacyVisibleHistory": "legacy-visible-history"
+  }
+}

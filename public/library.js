@@ -3,25 +3,21 @@ const calendarTitle = document.querySelector("#calendar-title");
 const diaryTitle = document.querySelector("#diary-title");
 const diaryContent = document.querySelector("#diary-content");
 const errorView = document.querySelector("#library-error");
-const archiveSearch = document.querySelector("#library-archive-search");
-const archiveQuery = document.querySelector("#library-archive-query");
-const archiveList = document.querySelector("#library-archive-list");
-const archiveDetail = document.querySelector("#library-archive-detail");
-const moreArchives = document.querySelector("#library-more-archives");
 let visibleMonth = new Date();
 visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
-let archiveCursor = null;
 
 const savedTheme = localStorage.getItem("nightg:theme");
 document.body.dataset.theme = savedTheme ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 
-async function apiFetch(input, init) {
+async function apiJson(input, init) {
   const response = await window.fetch(input, init);
   if (response.status === 401) {
     location.replace("/login.html");
     throw new Error("登录已失效，请重新输入访问码");
   }
-  return response;
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
 }
 
 function monthKey(date) {
@@ -33,20 +29,14 @@ function dateKey(year, month, day) {
 }
 
 async function loadDiary(date) {
-  errorView.textContent = "";
-  const response = await apiFetch(`/api/library/diaries/${encodeURIComponent(date)}`);
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error);
+  const result = await apiJson(`/api/library/diaries/${encodeURIComponent(date)}`);
   diaryTitle.textContent = `${result.date} · 公开日记`;
   diaryContent.textContent = result.content;
 }
 
 async function renderCalendar() {
-  errorView.textContent = "";
   const month = monthKey(visibleMonth);
-  const response = await apiFetch(`/api/library/diaries?month=${encodeURIComponent(month)}`);
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error);
+  const result = await apiJson(`/api/library/diaries?month=${encodeURIComponent(month)}`);
   const marked = new Set(result.dates);
   calendarTitle.textContent = `${visibleMonth.getFullYear()} 年 ${visibleMonth.getMonth() + 1} 月`;
   calendar.replaceChildren();
@@ -67,81 +57,100 @@ async function renderCalendar() {
     if (marked.has(date)) {
       button.classList.add("has-diary");
       button.setAttribute("aria-label", `${date}，有公开日记`);
-      button.addEventListener("click", () => loadDiary(date).catch((error) => {
-        errorView.textContent = error.message;
-      }));
+      button.addEventListener("click", () => run(() => loadDiary(date)));
     }
     calendar.append(button);
   }
 }
 
-function archiveTitle(entry) {
-  const kind = entry.archiveKind === "branch" ? `测试分支 · ${entry.name ?? "未命名"}` : "主线 task";
-  return `${kind} · ${new Date(entry.at).toLocaleString()}`;
-}
-
-async function showArchive(archiveId) {
-  const response = await apiFetch(`/api/archives/${encodeURIComponent(archiveId)}`);
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error);
-  const fragments = [];
-  const assistant = new Map();
-  for (const event of result.events) {
-    if (event.type === "user.message") fragments.push(`青翎：${event.text ?? ""}`);
-    else if (event.type === "assistant.delta") {
-      const key = event.itemId ?? event.turnId;
-      if (!assistant.has(key)) {
-        const holder = { text: "" };
-        assistant.set(key, holder);
-        fragments.push(holder);
-      }
-      assistant.get(key).text += event.delta ?? "";
+async function loadDocument(kind) {
+  const index = await apiJson(`/api/library/documents/${kind}`);
+  const select = document.querySelector(`#${kind}-version`);
+  const meta = document.querySelector(`#${kind}-meta`);
+  const content = document.querySelector(`#${kind}-content`);
+  select.replaceChildren(...index.versions.map((entry) => {
+    const option = document.createElement("option");
+    option.value = entry.id;
+    option.textContent = `${entry.id} · ${entry.updatedAt ? new Date(entry.updatedAt).toLocaleString() : "时间未知"}`;
+    option.selected = entry.id === index.currentVersion;
+    return option;
+  }));
+  const show = async () => {
+    const entry = await apiJson(`/api/library/documents/${kind}/${encodeURIComponent(select.value)}`);
+    meta.textContent = `修改来源：${entry.source || "未知 / 无可靠记录"}；当前对话实际加载版本：${index.loadedVersion || "未知"}`;
+    content.textContent = entry.content;
+    if (kind === "agents") {
+      const diff = document.querySelector("#agents-diff");
+      const position = index.versions.findIndex((item) => item.id === entry.id);
+      if (position > 0) {
+        const before = index.versions[position - 1].id;
+        const result = await apiJson(`/api/library/documents/agents/diff?from=${encodeURIComponent(before)}&to=${encodeURIComponent(entry.id)}`);
+        diff.textContent = `与相邻版本 ${before} 的差异：\n${result.content}`;
+      } else diff.textContent = "这是最早保存版本，没有更早相邻版本可比较。";
     }
-  }
-  archiveDetail.textContent = fragments
-    .map((entry) => typeof entry === "string" ? entry : `NightG：${entry.text}`)
-    .join("\n\n") || "这份档案没有可读对话正文。";
+  };
+  select.addEventListener("change", () => run(show));
+  await show();
 }
 
-async function loadArchives({ append = false } = {}) {
-  const cursor = append && archiveCursor !== null ? `&cursor=${archiveCursor}` : "";
-  const response = await apiFetch(`/api/archives?limit=30&query=${encodeURIComponent(archiveQuery.value)}${cursor}`);
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error);
-  if (!append) archiveList.replaceChildren();
-  for (const entry of result.archives) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = archiveTitle(entry);
-    button.addEventListener("click", () => showArchive(entry.archiveId).catch((error) => {
-      archiveDetail.textContent = error.message;
-    }));
-    archiveList.append(button);
-  }
-  if (!archiveList.children.length) archiveList.textContent = "还没有小网页 task 档案。";
-  archiveCursor = result.nextCursor;
-  moreArchives.hidden = archiveCursor === null;
+async function loadForeground() {
+  const index = await apiJson("/api/library/foreground");
+  const select = document.querySelector("#foreground-version");
+  const versions = [index.current, ...index.history].filter(Boolean);
+  select.replaceChildren(...versions.map((entry, position) => {
+    const option = document.createElement("option");
+    option.value = entry.version;
+    option.textContent = `${position === 0 ? "当前" : "历史"} · ${entry.version} · ${new Date(entry.updatedAt).toLocaleString()}`;
+    return option;
+  }));
+  const show = async () => {
+    if (!select.value) {
+      document.querySelector("#foreground-meta").textContent = "当前眼前页为空。";
+      document.querySelector("#foreground-content").textContent = "";
+      return;
+    }
+    const entry = await apiJson(`/api/library/foreground/${encodeURIComponent(select.value)}`);
+    document.querySelector("#foreground-meta").textContent = `${entry.source || "来源未知"}；约 ${[...entry.content].length} 字；软上限 ${index.softLimit} 字。`;
+    document.querySelector("#foreground-content").textContent = entry.content;
+  };
+  select.addEventListener("change", () => run(show));
+  await show();
+}
+
+async function loadLedger(reconcile = false) {
+  const result = await apiJson("/api/library/ledger" + (reconcile ? "/reconcile" : ""), reconcile ? { method: "POST" } : undefined);
+  document.querySelector("#ledger-balance").textContent = `当前余额：${result.balance} ${result.currency}`;
+  const list = document.querySelector("#ledger-transactions");
+  list.replaceChildren(...result.transactions.map((entry) => {
+    const item = document.createElement("li");
+    item.textContent = `${entry.at.slice(0, 10)} · ${entry.type === "expense" ? "−" : "+"}${entry.amount} · ${entry.label}`;
+    return item;
+  }));
+  document.querySelector("#ledger-note").textContent = result.added.length
+    ? `这次补入 ${result.added.length} 期已到期收入。`
+    : "没有漏记的到期收入。";
+}
+
+async function run(action) {
+  errorView.textContent = "";
+  try { await action(); } catch (error) { errorView.textContent = error.message; }
 }
 
 document.querySelector("#previous-month").addEventListener("click", () => {
   visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1);
-  renderCalendar().catch((error) => { errorView.textContent = error.message; });
+  run(renderCalendar);
 });
 document.querySelector("#next-month").addEventListener("click", () => {
   visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
-  renderCalendar().catch((error) => { errorView.textContent = error.message; });
+  run(renderCalendar);
 });
 document.querySelector("#library-theme").addEventListener("click", () => {
   const next = document.body.dataset.theme === "light" ? "dark" : "light";
   document.body.dataset.theme = next;
   localStorage.setItem("nightg:theme", next);
 });
-archiveSearch.addEventListener("submit", (event) => {
-  event.preventDefault();
-  loadArchives().catch((error) => { archiveDetail.textContent = error.message; });
-});
-moreArchives.addEventListener("click", () => {
-  loadArchives({ append: true }).catch((error) => { archiveDetail.textContent = error.message; });
-});
+document.querySelector("#reconcile-ledger").addEventListener("click", () => run(() => loadLedger(true)));
 
-await Promise.all([renderCalendar(), loadArchives()]);
+await run(() => Promise.all([
+  renderCalendar(), loadDocument("agents"), loadDocument("personality"), loadForeground(), loadLedger(),
+]));

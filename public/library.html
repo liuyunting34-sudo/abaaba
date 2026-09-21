@@ -3,17 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>NightG · 资料页</title>
+    <title>NightG · 功能页</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body class="library-page">
     <main class="library-shell">
       <header class="library-header">
-        <a class="home-link" href="/" aria-label="返回聊天页">☾</a>
-        <div>
-          <p class="eyebrow">空白功能原型 · Stage 6</p>
-          <h1>资料页</h1>
-        </div>
+        <a class="home-link" href="/home.html" aria-label="返回首页">☾</a>
+        <div><p class="eyebrow">W6 · 合成资料</p><h1>功能页</h1></div>
+        <a class="header-link" href="/">聊天</a>
         <button id="library-theme" type="button">明暗</button>
       </header>
 
@@ -35,22 +33,39 @@
         <article id="diary-content">这里仅显示公开日记，不提供新建、修改或删除入口。</article>
       </section>
 
-      <section class="archive-card" aria-labelledby="archive-title">
-        <div class="archive-card-heading">
-          <div>
-            <p class="eyebrow">只包含小网页时期</p>
-            <h2 id="archive-title">分 task 档案</h2>
+      <section class="resource-grid" aria-label="本地资料">
+        <article class="resource-card">
+          <p class="eyebrow">只读 · 规则资料</p><h2>AGENTS</h2>
+          <p id="agents-meta"></p>
+          <select id="agents-version" aria-label="AGENTS 版本"></select>
+          <pre id="agents-content"></pre>
+          <pre id="agents-diff" class="diff-view"></pre>
+        </article>
+
+        <article class="resource-card">
+          <p class="eyebrow">只读 · 某一时间点的自述</p><h2>人格自述</h2>
+          <p id="personality-meta"></p>
+          <select id="personality-version" aria-label="人格自述版本"></select>
+          <pre id="personality-content"></pre>
+        </article>
+
+        <article class="resource-card">
+          <p class="eyebrow">NightG 自己维护 · 青翎只读</p><h2>眼前页</h2>
+          <p id="foreground-meta"></p>
+          <select id="foreground-version" aria-label="眼前页版本"></select>
+          <pre id="foreground-content"></pre>
+          <p class="muted">不是事实真源、权限依据、关系契约、人格模板或任务清单；W6 不会把它注入聊天。</p>
+        </article>
+
+        <article class="resource-card">
+          <div class="resource-heading">
+            <div><p class="eyebrow">合成账本</p><h2>小账本</h2></div>
+            <button id="reconcile-ledger" type="button">重新对账</button>
           </div>
-          <form id="library-archive-search">
-            <input id="library-archive-query" type="search" placeholder="按关键词查档案" />
-            <button type="submit">查找</button>
-          </form>
-        </div>
-        <div class="archive-layout library-archive-layout">
-          <div id="library-archive-list" class="archive-list"></div>
-          <article id="library-archive-detail" class="archive-detail">选择一份档案查看。</article>
-        </div>
-        <button id="library-more-archives" type="button" hidden>加载更早档案</button>
+          <p id="ledger-balance"></p>
+          <ul id="ledger-transactions"></ul>
+          <p id="ledger-note" class="muted"></p>
+        </article>
       </section>
 
       <p id="library-error" class="error" role="alert"></p>

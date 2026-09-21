@@ -1,0 +1,8 @@
+{
+  "currentVersion": "v2",
+  "loadedVersion": null,
+  "versions": [
+    { "id": "v1", "file": "history/v1.md", "updatedAt": "2026-09-01T08:00:00.000Z", "source": "合成测试维护" },
+    { "id": "v2", "file": "current.md", "updatedAt": "2026-09-20T08:00:00.000Z", "source": "合成测试维护" }
+  ]
+}

@@ -28,10 +28,57 @@ async function makeLibrary(root) {
   await mkdir(path.join(root, "private-diaries"), { recursive: true });
   await mkdir(path.join(root, "legacy-visible-history"), { recursive: true });
   await mkdir(path.join(root, "special-calibration"), { recursive: true });
+  await mkdir(path.join(root, "agents", "history"), { recursive: true });
+  await mkdir(path.join(root, "personality", "history"), { recursive: true });
+  await mkdir(path.join(root, "foreground-page", "history"), { recursive: true });
+  await mkdir(path.join(root, "ledger"), { recursive: true });
+  await writeFile(path.join(root, "manifest.json"), JSON.stringify({
+    version: 1,
+    profileKind: "stage6_fixture",
+    paths: {
+      publicDiaries: "public-diaries",
+      agents: "agents",
+      personality: "personality",
+      foregroundPage: "foreground-page",
+      ledger: "ledger",
+      legacyVisibleHistory: "legacy-visible-history",
+    },
+  }), "utf8");
   await writeFile(path.join(root, "public-diaries", "2026-09-03.md"), "公开的纸船日记", "utf8");
   await writeFile(path.join(root, "private-diaries", "2026-09-04.md"), "PRIVATE_SENTINEL", "utf8");
   await writeFile(path.join(root, "legacy-visible-history", "old.md"), "月桂纸船只存在于合成旧对话。", "utf8");
   await writeFile(path.join(root, "special-calibration", "persona.md"), "CALIBRATION_SENTINEL", "utf8");
+  await writeFile(path.join(root, "agents", "history", "v1.md"), "旧规则", "utf8");
+  await writeFile(path.join(root, "agents", "current.md"), "新规则", "utf8");
+  await writeFile(path.join(root, "agents", "metadata.json"), JSON.stringify({
+    currentVersion: "v2",
+    loadedVersion: null,
+    versions: [
+      { id: "v1", file: "history/v1.md", updatedAt: "2026-09-01T00:00:00Z", source: null },
+      { id: "v2", file: "current.md", updatedAt: "2026-09-02T00:00:00Z", source: "合成维护" },
+    ],
+  }), "utf8");
+  await writeFile(path.join(root, "personality", "history", "p1.md"), "旧自述", "utf8");
+  await writeFile(path.join(root, "personality", "current.md"), "当前自述", "utf8");
+  await writeFile(path.join(root, "personality", "metadata.json"), JSON.stringify({
+    currentVersion: "p2",
+    versions: [
+      { id: "p1", file: "history/p1.md", updatedAt: "2026-09-01T00:00:00Z" },
+      { id: "p2", file: "current.md", updatedAt: "2026-09-02T00:00:00Z" },
+    ],
+  }), "utf8");
+  await writeFile(path.join(root, "foreground-page", "current.json"), JSON.stringify({
+    version: "fg2", updatedAt: "2026-09-02T00:00:00Z", source: "NightG fixture", visibility: "public", content: "当前纸船",
+  }), "utf8");
+  await writeFile(path.join(root, "foreground-page", "history", "fg1.json"), JSON.stringify({
+    version: "fg1", updatedAt: "2026-09-01T00:00:00Z", source: "NightG fixture", visibility: "public", content: "过去纸船",
+  }), "utf8");
+  await writeFile(path.join(root, "ledger", "ledger.json"), JSON.stringify({
+    currency: "寨币",
+    openingBalance: 100,
+    transactions: [],
+    incomeRules: [{ id: "weekly", label: "周薪", amount: 20, anchorDate: "2026-09-07", intervalDays: 7 }],
+  }), "utf8");
 }
 
 async function listen(app) {
@@ -65,6 +112,68 @@ test("Stage 6 library exposes only public diaries and bounded old visible-histor
     assert.deepEqual(library.searchLegacy("PRIVATE_SENTINEL"), []);
     assert.deepEqual(library.searchLegacy("CALIBRATION_SENTINEL"), []);
     assert.equal(library.capabilities().legacyVisibleHistory.listedInUi, false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("W6 manifest fails closed and never escapes its fixture root", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-w6-manifest-"));
+  try {
+    await assert.rejects(() => new LibraryStore(root).init(), /manifest/);
+    await makeLibrary(root);
+    const manifestPath = path.join(root, "manifest.json");
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    manifest.paths.agents = "../real-nightg";
+    await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+    await assert.rejects(() => new LibraryStore(root).init(), /escapes the fixture root/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("W6 documents, foreground permissions and ledger adapters obey fixture contracts", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-w6-adapters-"));
+  try {
+    const libraryRoot = path.join(root, "library");
+    await makeLibrary(libraryRoot);
+    const library = await new LibraryStore(libraryRoot, {
+      writeRootDir: path.join(root, "overlay"),
+      now: () => new Date("2026-09-21T12:00:00Z"),
+    }).init();
+
+    const agents = library.documentIndex("agents");
+    assert.equal(agents.currentVersion, "v2");
+    assert.equal(agents.loadedVersion, null);
+    assert.equal(agents.versions[0].source, null);
+    assert.match(library.documentDiff("agents", "v1", "v2").content, /- 旧规则\n\+ 新规则/);
+    assert.equal(library.documentVersion("personality", "p2").content, "当前自述");
+
+    assert.equal(library.foregroundIndex().injectionEnabled, false);
+    assert.equal(library.foregroundIndex().history.length, 1);
+    await assert.rejects(() => library.applyForegroundChange({ actor: "qingling", action: "replace", content: "不允许" }), /only the NightG/);
+    await assert.rejects(() => library.applyForegroundChange({ actor: "nightg", action: "replace", content: "私密", visibility: "private" }), /private or hidden/);
+    await assert.rejects(() => library.applyForegroundChange({ actor: "nightg", action: "replace", content: "自动总结", inputMode: "chat_summary" }), /authored text only/);
+    await assert.rejects(() => library.applyForegroundChange({ actor: "nightg", action: "replace", content: "自动总结", prompt: "从聊天提炼" }), /chat-derived/);
+    const longText = "熊".repeat(801);
+    const foreground = await library.applyForegroundChange({ actor: "nightg", action: "replace", content: longText });
+    assert.match(foreground.warning, /软上限/);
+    assert.equal(foreground.current.content, longText);
+    await library.applyForegroundChange({ actor: "nightg", action: "delete" });
+    assert.equal(library.foregroundIndex().current, null);
+
+    const first = await library.reconcileLedger();
+    assert.equal(first.added.length, 3);
+    assert.equal(first.balance, 160);
+    const second = await library.reconcileLedger();
+    assert.equal(second.added.length, 0);
+    assert.equal(second.transactions.length, 3);
+    await assert.rejects(() => library.recordFixtureExpense({ actor: "qingling", amount: 5, label: "纸", idempotencyKey: "expense-001" }), /only the NightG/);
+    const expense = await library.recordFixtureExpense({ actor: "nightg", amount: 5, label: "纸", idempotencyKey: "expense-001" });
+    assert.equal(expense.balance, 155);
+    const replay = await library.recordFixtureExpense({ actor: "nightg", amount: 5, label: "纸", idempotencyKey: "expense-001" });
+    assert.equal(replay.idempotentReplay, true);
+    assert.equal(replay.transactions.length, 4);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -147,7 +256,7 @@ test("Stage 6 continuity-shaped dynamic tools stay inside the isolated fixture l
   }
 });
 
-test("authenticated diary API is read-only and the third page omits old-history browsing", async () => {
+test("authenticated W6 pages are read-only, omit archive UI, and keep backend archives", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "nightg-stage6-http-"));
   let app;
   try {
@@ -174,8 +283,33 @@ test("authenticated diary API is read-only and the third page omits old-history 
     });
     assert.equal(writeResponse.status, 404);
     const page = await (await fetch(`${base}/library.html`, { headers: { cookie } })).text();
-    assert.match(page, /分 task 档案/);
+    assert.match(page, /AGENTS/);
+    assert.match(page, /人格自述/);
+    assert.match(page, /眼前页/);
+    assert.match(page, /小账本/);
+    assert.doesNotMatch(page, /分 task 档案/);
     assert.doesNotMatch(page, /legacy-visible-history|旧 175 万字|PRIVATE_SENTINEL/);
+    const chatPage = await (await fetch(`${base}/`, { headers: { cookie } })).text();
+    assert.doesNotMatch(chatPage, /id="open-archives"|archives-dialog|小网页 task 档案/);
+    assert.match(chatPage, /href="\/home.html"/);
+    const homePage = await (await fetch(`${base}/home.html`, { headers: { cookie } })).text();
+    assert.match(homePage, /href="\/"/);
+    assert.match(homePage, /href="\/library.html"/);
+
+    const agents = await (await fetch(`${base}/api/library/documents/agents`, { headers: { cookie } })).json();
+    assert.equal(agents.loadedVersion, null);
+    const foreground = await (await fetch(`${base}/api/library/foreground`, { headers: { cookie } })).json();
+    assert.equal(foreground.injectionEnabled, false);
+    const foregroundWrite = await fetch(`${base}/api/library/foreground`, {
+      method: "POST", headers: { cookie, origin: base, "content-type": "application/json" }, body: "{}",
+    });
+    assert.equal(foregroundWrite.status, 404);
+    const expenseWrite = await fetch(`${base}/api/library/ledger/expense`, {
+      method: "POST", headers: { cookie, origin: base, "content-type": "application/json" }, body: "{}",
+    });
+    assert.equal(expenseWrite.status, 404);
+    const archiveApi = await fetch(`${base}/api/archives`, { headers: { cookie } });
+    assert.equal(archiveApi.status, 200);
   } finally {
     if (app) await app.close();
     await rm(root, { recursive: true, force: true });
