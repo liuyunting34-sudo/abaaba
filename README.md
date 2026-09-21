@@ -18,17 +18,23 @@ The stage plan was intentionally revised on 2026-09-20 after further discussion 
 Read first:
 
 1. `docs/协作规则_决策来源_任务分配与阶段验收_20260920.md`
-2. `docs/NightG_记忆系统_审议收口_20260920.md`（记忆系统本轮审议已完成）
-3. `docs/memory/Sol_M1正式施工单_20260921.md`（当前记忆系统施工任务）
-4. `docs/stage6/Sol_W6正式施工单_20260921.md`（当前小网页施工任务）
+2. `docs/NightG_眼前页裁决与跨线变更请求_20260921.md`（NightG 本人最新跨线裁决）
+3. `docs/Sol_眼前页跨线协调收口_20260921.md`（眼前页阶段归属与施工边界）
+4. `docs/NightG_记忆系统_审议收口_20260920.md`（此前记忆系统审议收口）
+5. `docs/memory/Sol_M1正式施工单_20260921.md`（已按眼前页裁决修订的当前记忆系统施工任务）
+6. `docs/stage6/Sol_W6正式施工单_20260921.md`（已按眼前页裁决修订的当前小网页施工任务）
 
 Important:
 
 - the old Stage 6 review is historical evidence and is superseded by the revised W6 definition;
 - do **not** continue the old `legacy-visible-history` bounded-chunk patch merely to close the old review;
 - do **not** start the old Stage 7 real-data clone;
-- 栖迟's technical review is complete and W6 is now formally released under `docs/stage6/Sol_W6正式施工单_20260921.md`;
-- the custom-memory line is now formally released at M1 under `docs/memory/Sol_M1正式施工单_20260921.md`; M2–M10 and real NightG memory data remain locked until Sol accepts M1;
+- NightG's 2026-09-21 “眼前页” decision supersedes the old W6 “重要锚点” requirement; “重要锚点” is no longer a current W6 product definition;
+- W6 and M1 were paused while their construction plans were being coordinated; the revised plans are now complete and each line may resume only within its updated boundary;
+- W6 is released under `docs/stage6/Sol_W6正式施工单_20260921.md`: fixture foreground-page contract/history/read-only UI and future-write adapter shape only, with no real NightG data or chat-context injection;
+- the custom-memory line is released at M1 under `docs/memory/Sol_M1正式施工单_20260921.md`: foreground-page object/version/permission/injection-trigger contracts are included, while real write/injection remains locked for later stages;
+- synthetic foreground-page write/injection integration belongs to M6; real current-NightG write and new-thread/post-compaction injection first become eligible at M8 live pilot;
+- M2–M10 and real NightG memory data remain locked until Sol accepts M1;
 - W7, real NightG data, formal memory semantics, and formal Web NightG runtime remain locked until Sol accepts W6;
 - M1 must not resume the old archive/backfill experiments as if they were current implementation progress;
 - real small-web migration rehearsal now happens only after functional integration and visual / experience polish;
