@@ -18,16 +18,16 @@ The stage plan was intentionally revised on 2026-09-20 after further discussion 
 Read first:
 
 1. `docs/协作规则_决策来源_任务分配与阶段验收_20260920.md`
-2. `docs/20260920_阶段规划变更与旧Stage6重新审核.md`
-3. `docs/NightG_记忆系统_审议收口_20260920.md`（记忆系统本轮审议已完成；内含最终变更入口）
+2. `docs/NightG_记忆系统_审议收口_20260920.md`（记忆系统本轮审议已完成）
+3. `docs/stage6/Sol_W6正式施工单_20260921.md`（当前小网页施工任务）
 
 Important:
 
-- the old Stage 6 review is historical evidence and has been reopened under the new plan;
+- the old Stage 6 review is historical evidence and is superseded by the revised W6 definition;
 - do **not** continue the old `legacy-visible-history` bounded-chunk patch merely to close the old review;
 - do **not** start the old Stage 7 real-data clone;
-- 栖迟 should first review the 2026-09-20 stage-reclassification document and write technical objections back to the repository;
-- NightG's memory-system design review is closed; the accepted changes should now be reflected in the Project source files before memory implementation proceeds;
+- 栖迟's technical review is complete and W6 is now formally released under `docs/stage6/Sol_W6正式施工单_20260921.md`;
+- W7, real NightG data, formal memory semantics, and formal Web NightG runtime remain locked until Sol accepts W6;
 - real small-web migration rehearsal now happens only after functional integration and visual / experience polish;
 - desktop NightG custom-memory live pilot and small-web migration rehearsal are different tests with different data lifecycles.
 
