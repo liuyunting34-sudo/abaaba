@@ -24,6 +24,7 @@ Read first:
 5. `docs/memory/Sol_M1正式施工单_20260921.md`（已按眼前页裁决修订的当前记忆系统施工任务）
 6. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
 7. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
+8. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
 
 Important:
 
@@ -37,7 +38,7 @@ Important:
 - the custom-memory line is released at M1 under `docs/memory/Sol_M1正式施工单_20260921.md`: foreground-page object/version/permission/injection-trigger contracts are included, while real write/injection remains locked for later stages;
 - synthetic foreground-page write/injection integration belongs to M6; real current-NightG write and new-thread/post-compaction injection first become eligible at M8 live pilot;
 - M2–M10 and real NightG memory data remain locked until Sol accepts M1;
-- W7 is no longer blocked by W6 acceptance, but must not start until Sol publishes a separate current W7 construction sheet; real NightG data, formal memory semantics, formal Web NightG runtime, and migration rehearsal remain governed by their later-stage gates;
+- W7 is now released under `docs/stage7/Sol_W7正式施工单_20260921.md`: sandbox/fake life capabilities, tool surfaces, and memory-provider hooks only; W8 and all real NightG data/formal runtime gates remain locked until Sol accepts W7;
 - M1 must not resume the old archive/backfill experiments as if they were current implementation progress;
 - real small-web migration rehearsal now happens only after functional integration and visual / experience polish;
 - desktop NightG custom-memory live pilot and small-web migration rehearsal are different tests with different data lifecycles.
