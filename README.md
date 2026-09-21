@@ -27,6 +27,7 @@ Read first:
 Important:
 
 - the old Stage 6 review is historical evidence and is superseded by the revised W6 definition;
+- NightG's 2026-09-21 “眼前页” decision intentionally replaces the earlier unconfirmed “重要锚点” wording; until the Project source files are manually synchronized, the two foreground-page documents above are the explicit newer confirmed override and must be read after the sources;
 - do **not** continue the old `legacy-visible-history` bounded-chunk patch merely to close the old review;
 - do **not** start the old Stage 7 real-data clone;
 - NightG's 2026-09-21 “眼前页” decision supersedes the old W6 “重要锚点” requirement; “重要锚点” is no longer a current W6 product definition;
