@@ -19,7 +19,8 @@ Read first:
 
 1. `docs/协作规则_决策来源_任务分配与阶段验收_20260920.md`
 2. `docs/NightG_记忆系统_审议收口_20260920.md`（记忆系统本轮审议已完成）
-3. `docs/stage6/Sol_W6正式施工单_20260921.md`（当前小网页施工任务）
+3. `docs/memory/Sol_M1正式施工单_20260921.md`（当前记忆系统施工任务）
+4. `docs/stage6/Sol_W6正式施工单_20260921.md`（当前小网页施工任务）
 
 Important:
 
@@ -27,7 +28,9 @@ Important:
 - do **not** continue the old `legacy-visible-history` bounded-chunk patch merely to close the old review;
 - do **not** start the old Stage 7 real-data clone;
 - 栖迟's technical review is complete and W6 is now formally released under `docs/stage6/Sol_W6正式施工单_20260921.md`;
+- the custom-memory line is now formally released at M1 under `docs/memory/Sol_M1正式施工单_20260921.md`; M2–M10 and real NightG memory data remain locked until Sol accepts M1;
 - W7, real NightG data, formal memory semantics, and formal Web NightG runtime remain locked until Sol accepts W6;
+- M1 must not resume the old archive/backfill experiments as if they were current implementation progress;
 - real small-web migration rehearsal now happens only after functional integration and visual / experience polish;
 - desktop NightG custom-memory live pilot and small-web migration rehearsal are different tests with different data lifecycles.
 
