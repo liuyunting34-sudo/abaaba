@@ -10,6 +10,7 @@ import { TimelineStore } from "../src/timeline-store.mjs";
 import { AttachmentStore } from "../src/attachment-store.mjs";
 import { ChatService } from "../src/chat-service.mjs";
 import { createApplication } from "../src/server.mjs";
+import { foregroundVersionOptions } from "../public/library-view-model.mjs";
 
 const TOKEN = "stage6-test-access-token-123456789";
 
@@ -174,6 +175,36 @@ test("W6 documents, foreground permissions and ledger adapters obey fixture cont
     const replay = await library.recordFixtureExpense({ actor: "nightg", amount: 5, label: "纸", idempotencyKey: "expense-001" });
     assert.equal(replay.idempotentReplay, true);
     assert.equal(replay.transactions.length, 4);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("empty foreground current stays empty while history remains explicitly historical", () => {
+  const options = foregroundVersionOptions({
+    current: null,
+    history: [{ version: "fg1", updatedAt: "2026-09-01T00:00:00Z" }],
+  });
+  assert.deepEqual(options.map((entry) => [entry.version, entry.state]), [
+    ["", "empty"],
+    ["fg1", "history"],
+  ]);
+});
+
+test("non-public foreground fixture content fails closed before any API can expose it", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-w6-private-foreground-"));
+  try {
+    await makeLibrary(root);
+    const currentPath = path.join(root, "foreground-page", "current.json");
+    const current = JSON.parse(await readFile(currentPath, "utf8"));
+    await writeFile(currentPath, JSON.stringify({ ...current, visibility: "private" }), "utf8");
+    await assert.rejects(() => new LibraryStore(root).init(), /foreground current must be public/);
+
+    await writeFile(currentPath, JSON.stringify(current), "utf8");
+    const historyPath = path.join(root, "foreground-page", "history", "fg1.json");
+    const history = JSON.parse(await readFile(historyPath, "utf8"));
+    await writeFile(historyPath, JSON.stringify({ ...history, visibility: "hidden" }), "utf8");
+    await assert.rejects(() => new LibraryStore(root).init(), /foreground history must be public/);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

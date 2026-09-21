@@ -1,3 +1,5 @@
+import { foregroundVersionOptions } from "/library-view-model.mjs";
+
 const calendar = document.querySelector("#calendar");
 const calendarTitle = document.querySelector("#calendar-title");
 const diaryTitle = document.querySelector("#diary-title");
@@ -96,11 +98,13 @@ async function loadDocument(kind) {
 async function loadForeground() {
   const index = await apiJson("/api/library/foreground");
   const select = document.querySelector("#foreground-version");
-  const versions = [index.current, ...index.history].filter(Boolean);
-  select.replaceChildren(...versions.map((entry, position) => {
+  const versions = foregroundVersionOptions(index);
+  select.replaceChildren(...versions.map((entry) => {
     const option = document.createElement("option");
     option.value = entry.version;
-    option.textContent = `${position === 0 ? "当前" : "历史"} · ${entry.version} · ${new Date(entry.updatedAt).toLocaleString()}`;
+    option.textContent = entry.state === "empty"
+      ? "当前 · 空"
+      : `${entry.state === "current" ? "当前" : "历史"} · ${entry.version} · ${new Date(entry.updatedAt).toLocaleString()}`;
     return option;
   }));
   const show = async () => {

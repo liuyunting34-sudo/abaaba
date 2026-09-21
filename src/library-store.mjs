@@ -80,6 +80,14 @@ function characterCount(value) {
   return [...String(value ?? "")].length;
 }
 
+function assertPublicForeground(entry, label) {
+  if (entry === null) return null;
+  if (!entry || typeof entry !== "object" || entry.visibility !== "public" || typeof entry.content !== "string") {
+    throw new Error(`${label} must be public fixture content`);
+  }
+  return entry;
+}
+
 function simpleDiff(left, right) {
   const before = String(left).split(/\r?\n/);
   const after = String(right).split(/\r?\n/);
@@ -243,10 +251,15 @@ export class LibraryStore {
 
   async #loadForeground() {
     const root = this.paths.foregroundPage;
-    const baseCurrent = await readJson(path.join(root, "current.json"), "foreground current");
+    const baseCurrent = assertPublicForeground(
+      await readJson(path.join(root, "current.json"), "foreground current"),
+      "foreground current",
+    );
     const history = [];
     for (const filePath of await textFiles(path.join(root, "history"))) {
-      if (path.extname(filePath).toLocaleLowerCase() === ".json") history.push(await readJson(filePath, "foreground history"));
+      if (path.extname(filePath).toLocaleLowerCase() === ".json") {
+        history.push(assertPublicForeground(await readJson(filePath, "foreground history"), "foreground history"));
+      }
     }
     let current = baseCurrent;
     const operations = [];
@@ -258,7 +271,7 @@ export class LibraryStore {
     }
     for (const operation of operations) {
       if (current) history.push(current);
-      current = operation.current;
+      current = assertPublicForeground(operation.current, "foreground operation current");
     }
     history.sort((left, right) => String(left.updatedAt).localeCompare(String(right.updatedAt)));
     this.foreground = { current, history };
