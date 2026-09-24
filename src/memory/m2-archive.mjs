@@ -1,0 +1,272 @@
+import { integrityHash, normalizeVisibleMainlineRecord, validateEnvelope, validateProvenance } from "./contracts.mjs";
+
+export const M2_DEFAULTS = Object.freeze({ target_body_chars: 40_000, halo_body_chars: 5_000, packing_version: "m2-packing-v1" });
+const SEAM_HINTS = new Set(["KEEP_SPLIT_CANDIDATE", "MERGE_CANDIDATE", "NEEDS_REVIEW"]);
+const SEAM_DECISIONS = new Set(["KEEP_SPLIT", "MERGE_ACROSS_BLOCK", "FLAGGED", "NEEDS_REVIEW"]);
+
+function requiredText(value, label) {
+  if (typeof value !== "string" || !value.trim()) throw new Error(`${label} must be non-empty text`);
+  return value;
+}
+
+function parseObject(raw, label) {
+  let value = raw;
+  if (typeof raw === "string") {
+    try { value = JSON.parse(raw); } catch { throw new Error(`${label} is not valid JSON`); }
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`${label} must be an object`);
+  return value;
+}
+
+function chars(text) { return [...text].length; }
+function bodyChars(message) { return chars(message.text) + message.visible_multimodal_text.reduce((sum, text) => sum + chars(text), 0); }
+function range(ids) { return ids.length ? { start_id: ids[0], end_id: ids.at(-1), message_ids: [...ids] } : { start_id: null, end_id: null, message_ids: [] }; }
+function equal(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function stableId(prefix, value) { return `${prefix}.${integrityHash(value).slice(0, 32)}`; }
+
+export function candidateRevisionId(block, processing) {
+  const candidateId = stableId("m2.candidate", { block_id: block.block_id });
+  return stableId("m2.revision", { candidate_id: candidateId, versions: processing });
+}
+
+export function seamArtifactId(left, right, leftCandidate, rightCandidate, processing) {
+  return stableId("m2.seam", { left: left.block_id, right: right.block_id, left_revision: leftCandidate.revision_id, right_revision: rightCandidate.revision_id, versions: processing });
+}
+
+export function reviewArtifactId(candidate, processing) {
+  return stableId("m2.review", { candidate_revision_id: candidate.revision_id, versions: processing });
+}
+
+export function sealedHandoffId(source, processing) {
+  return stableId("m2.handoff", { object_id: source.object_id, revision: source.revision, processing });
+}
+
+export function archiveSource(envelope) {
+  const canonical = validateEnvelope(envelope);
+  if (!canonical.source_pointer.startsWith("synthetic://")) throw new Error("M2 accepts synthetic archive sources only");
+  const provenance = validateProvenance(canonical.payload?.provenance);
+  if (provenance.source_type !== "archive") throw new Error("M2 requires a canonical archive source");
+  if (!Array.isArray(canonical.payload.content) || !canonical.payload.content.length) throw new Error("archive source requires ordered messages");
+  const seen = new Set();
+  const messages = canonical.payload.content.map((raw, index) => {
+    const id = requiredText(raw?.id, `message ${index} ID`);
+    if (seen.has(id)) throw new Error(`duplicate archive message ID: ${id}`);
+    seen.add(id);
+    const normalized = normalizeVisibleMainlineRecord(raw);
+    if (normalized.source_era !== provenance.source_era) throw new Error(`message ${id} source era differs from canonical provenance`);
+    return { id, ...normalized };
+  });
+  return { object_id: canonical.object_id, revision: canonical.revision, source_pointer: canonical.source_pointer, provenance, messages };
+}
+
+export function packArchiveMessages(source, options = {}) {
+  const config = { ...M2_DEFAULTS, ...options };
+  for (const key of ["target_body_chars", "halo_body_chars"]) {
+    if (!Number.isInteger(config[key]) || config[key] < 1) throw new Error(`invalid ${key}`);
+  }
+  requiredText(config.packing_version, "packing version");
+  const messages = source.messages;
+  if (!Array.isArray(messages) || !messages.length) throw new Error("archive source has no messages");
+  const cores = [];
+  let start = 0;
+  let size = 0;
+  for (let index = 0; index < messages.length; index++) {
+    const nextSize = bodyChars(messages[index]);
+    if (index > start && size + nextSize > config.target_body_chars) {
+      cores.push([start, index]);
+      start = index;
+      size = 0;
+    }
+    size += nextSize;
+  }
+  cores.push([start, messages.length]);
+  return cores.map(([first, after], ordinal) => {
+    let left = first;
+    let haloSize = 0;
+    while (left > 0 && haloSize < config.halo_body_chars) haloSize += bodyChars(messages[--left]);
+    let right = after;
+    haloSize = 0;
+    while (right < messages.length && haloSize < config.halo_body_chars) haloSize += bodyChars(messages[right++]);
+    const coreIds = messages.slice(first, after).map((m) => m.id);
+    const leftIds = messages.slice(left, first).map((m) => m.id);
+    const rightIds = messages.slice(after, right).map((m) => m.id);
+    const identity = { object_id: source.object_id, revision: source.revision, packing_version: config.packing_version, target_body_chars: config.target_body_chars, halo_body_chars: config.halo_body_chars, first, after };
+    return {
+      block_id: stableId("m2.block", identity), ordinal,
+      depends_on: { object_id: source.object_id, revision: source.revision },
+      core: range(coreIds), left_halo: range(leftIds), right_halo: range(rightIds),
+      source_range: { canonical: source.provenance.source_range, core: range(coreIds), left_halo: range(leftIds), right_halo: range(rightIds) },
+      core_body_chars: messages.slice(first, after).reduce((n, m) => n + bodyChars(m), 0),
+      processing: { ...config }, provenance: structuredClone(source.provenance), state: "CANDIDATE",
+    };
+  });
+}
+
+export function validateMechanicalBlocks(source, blocks, options = {}) {
+  if (!Array.isArray(blocks) || !blocks.length) throw new Error("mechanical blocks are required");
+  const known = new Set(source.messages.map((m) => m.id));
+  const covered = new Set();
+  const flattened = [];
+  for (const block of blocks) {
+    for (const id of block?.core?.message_ids ?? []) {
+      if (!known.has(id)) throw new Error(`unknown message ID: ${id}`);
+      if (covered.has(id)) throw new Error(`illegal CORE overlap: ${id}`);
+      covered.add(id);
+      flattened.push(id);
+    }
+  }
+  if (covered.size !== known.size) throw new Error("CORE omission");
+  if (!equal(flattened, source.messages.map((m) => m.id))) throw new Error("CORE source order or range mismatch");
+  const expected = packArchiveMessages(source, options);
+  if (expected.length !== blocks.length) throw new Error("mechanical block count mismatch");
+  for (let i = 0; i < blocks.length; i++) {
+    const actual = blocks[i];
+    const target = expected[i];
+    if (!equal(actual.depends_on, target.depends_on)) throw new Error("stale canonical revision");
+    if (!equal(actual.core, target.core) || !equal(actual.source_range, target.source_range)) throw new Error("CORE source range mismatch");
+    if (!equal(actual.left_halo, target.left_halo) || !equal(actual.right_halo, target.right_halo)) throw new Error("halo boundary mismatch");
+    if (!equal(actual.processing, target.processing) || actual.block_id !== target.block_id || actual.ordinal !== i) throw new Error("packing version or block identity mismatch");
+    if (!equal(validateProvenance(actual.provenance), source.provenance)) throw new Error("block provenance mismatch");
+  }
+  return true;
+}
+
+function contiguousSegments(coreIds, segments) {
+  if (!Array.isArray(segments) || !segments.length) throw new Error("semantic segments are required");
+  const positions = new Map(coreIds.map((id, i) => [id, i]));
+  let next = 0;
+  for (const segment of segments) {
+    const start = positions.get(segment?.start_id);
+    const end = positions.get(segment?.end_id);
+    if (start === undefined || end === undefined) throw new Error("semantic boundary uses unknown or halo message ID");
+    if (start !== next || end < start) throw new Error("semantic segment omission, overlap or order mismatch");
+    requiredText(segment.reason, "semantic boundary reason");
+    next = end + 1;
+  }
+  if (next !== coreIds.length) throw new Error("semantic segment omission");
+  return true;
+}
+
+export function createCandidateRevision(block, geminiRaw, processing) {
+  const result = parseObject(geminiRaw, "Gemini split output");
+  contiguousSegments(block.core.message_ids, result.segments);
+  const versions = { schema_version: requiredText(processing?.schema_version, "schema version"), prompt_version: requiredText(processing?.prompt_version, "Gemini prompt version"), model_version: requiredText(processing?.model_version, "Gemini model version") };
+  const candidateId = stableId("m2.candidate", { block_id: block.block_id });
+  return {
+    candidate_id: candidateId,
+    revision_id: candidateRevisionId(block, versions),
+    block_id: block.block_id, depends_on: structuredClone(block.depends_on),
+    core: structuredClone(block.core), halo: { left: structuredClone(block.left_halo), right: structuredClone(block.right_halo) },
+    source_range: structuredClone(block.source_range), provenance: structuredClone(block.provenance),
+    processing: versions, state: "CANDIDATE", segments: structuredClone(result.segments),
+  };
+}
+
+export function createGlmReview(candidate, glmRaw, processing) {
+  const result = parseObject(glmRaw, "GLM review output");
+  if (!new Set(["PASS", "FLAGGED"]).has(result.boundary_review)) throw new Error("GLM boundary review must be PASS or FLAGGED");
+  if (!Array.isArray(result.labels) || result.labels.length !== candidate.segments.length) throw new Error("GLM labels must cover each semantic segment");
+  for (let i = 0; i < result.labels.length; i++) {
+    const label = result.labels[i];
+    const segment = candidate.segments[i];
+    if (label.start_id !== segment.start_id || label.end_id !== segment.end_id) throw new Error("GLM label range mismatch");
+    if (chars(requiredText(label.label, "GLM navigation label")) > 32) throw new Error("GLM navigation label is not thin");
+  }
+  return {
+    review_id: reviewArtifactId(candidate, { schema_version: processing.schema_version, prompt_version: processing.prompt_version, model_version: processing.model_version }),
+    candidate_revision_id: candidate.revision_id, depends_on: structuredClone(candidate.depends_on),
+    source_range: structuredClone(candidate.source_range), provenance: structuredClone(candidate.provenance),
+    processing: { schema_version: requiredText(processing?.schema_version, "schema version"), prompt_version: requiredText(processing?.prompt_version, "GLM prompt version"), model_version: requiredText(processing?.model_version, "GLM model version") },
+    boundary_review: result.boundary_review, labels: structuredClone(result.labels),
+  };
+}
+
+export function parseGeminiSeamCandidate(raw) {
+  const gemini = parseObject(raw, "Gemini seam output");
+  if (!SEAM_HINTS.has(gemini.candidate)) throw new Error("invalid Gemini seam candidate");
+  requiredText(gemini.reason, "Gemini seam reason");
+  return structuredClone(gemini);
+}
+
+export function createSeamArtifact(left, right, leftCandidate, rightCandidate, geminiRaw, glmRaw, processing) {
+  if (right.ordinal !== left.ordinal + 1 || !equal(left.depends_on, right.depends_on)) throw new Error("seam blocks are not adjacent canonical ranges");
+  if (leftCandidate?.block_id !== left.block_id || rightCandidate?.block_id !== right.block_id || !equal(leftCandidate.depends_on, left.depends_on) || !equal(rightCandidate.depends_on, right.depends_on)) throw new Error("seam candidate revision does not match adjacent blocks");
+  const gemini = parseGeminiSeamCandidate(geminiRaw);
+  const glm = parseObject(glmRaw, "GLM seam output");
+  if (!new Set(["PASS", "FLAGGED"]).has(glm.boundary_review)) throw new Error("invalid GLM seam review");
+  const decision = glm.boundary_review === "FLAGGED" ? "FLAGGED" : gemini.candidate === "NEEDS_REVIEW" ? "NEEDS_REVIEW" : gemini.candidate === "MERGE_CANDIDATE" ? "MERGE_ACROSS_BLOCK" : "KEEP_SPLIT";
+  const versions = {
+    schema_version: requiredText(processing?.schema_version, "schema version"),
+    gemini_prompt_version: requiredText(processing?.gemini_prompt_version, "Gemini seam prompt version"),
+    gemini_model_version: requiredText(processing?.gemini_model_version, "Gemini model version"),
+    glm_prompt_version: requiredText(processing?.glm_prompt_version, "GLM seam prompt version"),
+    glm_model_version: requiredText(processing?.glm_model_version, "GLM model version"),
+  };
+  return {
+    seam_id: seamArtifactId(left, right, leftCandidate, rightCandidate, versions),
+    left_block: left.block_id, right_block: right.block_id,
+    left_candidate_revision_id: leftCandidate.revision_id, right_candidate_revision_id: rightCandidate.revision_id,
+    depends_on: structuredClone(left.depends_on),
+    canonical_ranges: { left: structuredClone(left.core), right: structuredClone(right.core) },
+    provenance: structuredClone(left.provenance), review_basis: { gemini: structuredClone(gemini), glm: structuredClone(glm) },
+    decision, reviewer: decision === "FLAGGED" || decision === "NEEDS_REVIEW" ? "pending-sol-review" : "gemini-candidate-plus-glm-pass",
+    processing: versions,
+  };
+}
+
+export function assertSealable({ source, blocks, candidates, reviews, seams, operation, packingOptions = {} }) {
+  validateMechanicalBlocks(source, blocks, packingOptions);
+  if (operation?.status !== "completed") throw new Error("unfinished operation cannot SEALED archive");
+  if (operation.result_ref !== source.object_id) throw new Error("completed operation does not belong to this canonical archive");
+  if (candidates?.length !== blocks.length || reviews?.length !== blocks.length) throw new Error("every block requires Gemini and GLM evidence");
+  if (seams?.length !== Math.max(0, blocks.length - 1)) throw new Error("every adjacent mechanical block requires seam review");
+  for (let i = 0; i < blocks.length; i++) {
+    const candidate = candidates[i]; const review = reviews[i]; const block = blocks[i];
+    if (candidate?.block_id !== block.block_id || !equal(candidate.depends_on, block.depends_on) || !equal(candidate.core, block.core) || !equal(candidate.source_range, block.source_range) || !equal(candidate.halo, { left: block.left_halo, right: block.right_halo })) throw new Error("candidate revision or source range mismatch");
+    if (candidate.state !== "CANDIDATE" || candidate.revision_id !== candidateRevisionId(block, candidate.processing)) throw new Error("candidate revision identity mismatch");
+    if (!equal(validateProvenance(candidate.provenance), block.provenance)) throw new Error("candidate provenance mismatch");
+    contiguousSegments(block.core.message_ids, candidate.segments);
+    if (review?.candidate_revision_id !== candidate.revision_id || review.review_id !== reviewArtifactId(candidate, review.processing) || !equal(review.depends_on, block.depends_on) || review.boundary_review !== "PASS" || !equal(validateProvenance(review.provenance), block.provenance) || !equal(review.source_range, block.source_range)) throw new Error("GLM boundary review is missing or flagged");
+    if (review.labels.length !== candidate.segments.length) throw new Error("GLM labels are incomplete");
+    for (let j = 0; j < review.labels.length; j++) {
+      const label = review.labels[j]; const segment = candidate.segments[j];
+      if (label.start_id !== segment.start_id || label.end_id !== segment.end_id || chars(requiredText(label.label, "GLM navigation label")) > 32) throw new Error("GLM label contract failed");
+    }
+  }
+  for (let i = 0; i < seams.length; i++) {
+    const seam = seams[i];
+    if (seam?.left_block !== blocks[i].block_id || seam?.right_block !== blocks[i + 1].block_id || seam.left_candidate_revision_id !== candidates[i].revision_id || seam.right_candidate_revision_id !== candidates[i + 1].revision_id || seam.seam_id !== seamArtifactId(blocks[i], blocks[i + 1], candidates[i], candidates[i + 1], seam.processing) || !equal(seam.depends_on, blocks[i].depends_on) || !equal(seam.canonical_ranges, { left: blocks[i].core, right: blocks[i + 1].core })) throw new Error("seam adjacency or revision mismatch");
+    if (!SEAM_DECISIONS.has(seam.decision) || !["KEEP_SPLIT", "MERGE_ACROSS_BLOCK"].includes(seam.decision)) throw new Error("unresolved or flagged seam cannot SEALED archive");
+    const hint = seam.review_basis?.gemini?.candidate;
+    const glm = seam.review_basis?.glm?.boundary_review;
+    if (glm !== "PASS" || !SEAM_HINTS.has(hint) || hint === "NEEDS_REVIEW" || (hint === "KEEP_SPLIT_CANDIDATE" ? seam.decision !== "KEEP_SPLIT" : seam.decision !== "MERGE_ACROSS_BLOCK")) throw new Error("seam decision lacks resolved model evidence");
+    if (!equal(validateProvenance(seam.provenance), source.provenance)) throw new Error("seam provenance mismatch");
+  }
+  const sealedSegments = [];
+  for (let i = 0; i < candidates.length; i++) {
+    const pieces = candidates[i].segments.map((segment, j) => ({
+      start_id: segment.start_id, end_id: segment.end_id,
+      navigation_labels: [reviews[i].labels[j].label],
+      component_ranges: [{ start_id: segment.start_id, end_id: segment.end_id, candidate_revision_id: candidates[i].revision_id }],
+    }));
+    if (i > 0 && seams[i - 1].decision === "MERGE_ACROSS_BLOCK") {
+      const prior = sealedSegments.pop();
+      const next = pieces.shift();
+      sealedSegments.push({
+        start_id: prior.start_id, end_id: next.end_id,
+        navigation_labels: [...prior.navigation_labels, ...next.navigation_labels],
+        component_ranges: [...prior.component_ranges, ...next.component_ranges],
+      });
+    }
+    sealedSegments.push(...pieces);
+  }
+  return {
+    depends_on: { object_id: source.object_id, revision: source.revision },
+    source_range: { canonical: source.provenance.source_range, start_id: source.messages[0].id, end_id: source.messages.at(-1).id },
+    provenance: structuredClone(source.provenance),
+    block_ids: blocks.map((block) => block.block_id), candidate_revision_ids: candidates.map((candidate) => candidate.revision_id),
+    seam_ids: seams.map((seam) => seam.seam_id),
+    segments: sealedSegments,
+    state: "SEALED",
+  };
+}

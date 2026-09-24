@@ -1,0 +1,10 @@
+{
+  "route": "Antigravity desktop subscription",
+  "visible_model": "Gemini 3.8 Flash High",
+  "transport_note": "User copied synthetic model replies into Codex chat. Chat display escaped underscores; JSON below normalizes only that display escape before local parser validation.",
+  "split_raw_text": [
+    "{\"segments\":[{\"start_id\":\"synthetic-m01\",\"end_id\":\"synthetic-m02\",\"reason\":\"摆放并标记假想花园中的纸花\"},{\"start_id\":\"synthetic-m03\",\"end_id\":\"synthetic-m04\",\"reason\":\"话题转换，开始修筑玩具木桥\"}]}",
+    "{\"segments\":[{\"start_id\":\"synthetic-m05\",\"end_id\":\"synthetic-m06\",\"reason\":\"承接并完成玩具木桥的固定与测试\"},{\"start_id\":\"synthetic-m07\",\"end_id\":\"synthetic-m08\",\"reason\":\"话题切换为记录虚构城市天气\"}]}"
+  ],
+  "seam_raw_text": "{\"candidate\":\"MERGE_CANDIDATE\",\"reason\":\"左块末尾与右块起始围绕固定玩具木桥第二块木板，处于同一连续任务且语意直接承接\"}"
+}

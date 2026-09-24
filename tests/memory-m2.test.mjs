@@ -1,0 +1,257 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { M1MemoryStore } from "../src/memory/m1-store.mjs";
+import { createAntigravityDesktopExchange, createAntigravityGeminiAdapter, createZaiGlmAdapter, M2_GEMINI_MODEL, M2_GLM_MODEL } from "../src/memory/m2-adapters.mjs";
+import { archiveSource, assertSealable, createCandidateRevision, createGlmReview, createSeamArtifact, M2_DEFAULTS, packArchiveMessages, parseGeminiSeamCandidate, validateMechanicalBlocks } from "../src/memory/m2-archive.mjs";
+import { M2ArchivePipeline } from "../src/memory/m2-pipeline.mjs";
+
+const NOW = () => new Date("2026-09-24T12:00:00.000Z");
+const provenance = { date: "2026-09-24", source_era: "codex", source_type: "archive", source_range: "synthetic:m01..m06", historical_read_only: true };
+const options = { target_body_chars: 10, halo_body_chars: 5 };
+
+function messages(count = 6, text = "熊熊熊熊熊") {
+  return Array.from({ length: count }, (_, i) => ({ id: `synthetic-m${String(i + 1).padStart(2, "0")}`, role: i % 2 ? "assistant" : "user", visible: true, mainline: true, source_era: "codex", text }));
+}
+
+async function withStore(fn, content = messages(), sourceRange = provenance.source_range) {
+  const allowedRoot = await mkdtemp(path.join(os.tmpdir(), "nightg-m2-"));
+  try {
+    const dataRoot = path.join(allowedRoot, "memory-data");
+    const store = await M1MemoryStore.create({ allowedRoot, dataRoot, now: NOW });
+    const canonical = await store.createCanonical({ kind: "archive_record", objectId: "archive.synthetic.m2", sourcePointer: "synthetic://archive/m2", content, provenance: { ...provenance, source_range: sourceRange } });
+    await fn({ store, canonical, dataRoot });
+  } finally { await rm(allowedRoot, { recursive: true, force: true }); }
+}
+
+function fakeAdapters({ seam = "KEEP_SPLIT_CANDIDATE", review = "PASS", failSplitAt = 0 } = {}) {
+  const calls = { split: 0, seam: 0, review: 0, seamReview: 0 };
+  const gemini = {
+    model_id: M2_GEMINI_MODEL,
+    split: async ({ block }) => {
+      calls.split++;
+      if (failSplitAt && calls.split === failSplitAt) throw new Error("synthetic interruption");
+      return { segments: [{ start_id: block.core.start_id, end_id: block.core.end_id, reason: "同一小段假对话" }] };
+    },
+    seam: async () => { calls.seam++; return { candidate: seam, reason: "相邻事件边界" }; },
+  };
+  const glm = {
+    model_id: M2_GLM_MODEL,
+    review: async ({ candidate }) => { calls.review++; return { boundary_review: review, labels: candidate.segments.map((segment) => ({ start_id: segment.start_id, end_id: segment.end_id, label: "假资料导航" })) }; },
+    seamReview: async () => { calls.seamReview++; return { boundary_review: review }; },
+  };
+  return { gemini, glm, calls };
+}
+
+test("M2 packs whole messages into CORE and separate halos with recorded parameters", async () => {
+  await withStore(async ({ canonical }) => {
+    const source = archiveSource(canonical);
+    const blocks = packArchiveMessages(source, options);
+    assert.equal(blocks.length, 3);
+    assert.deepEqual(blocks.map((b) => b.core.message_ids.length), [2, 2, 2]);
+    assert.deepEqual(blocks[1].left_halo.message_ids, ["synthetic-m02"]);
+    assert.deepEqual(blocks[1].right_halo.message_ids, ["synthetic-m05"]);
+    assert.equal(blocks[1].processing.target_body_chars, 10);
+    assert.equal(blocks[1].processing.halo_body_chars, 5);
+    assert.deepEqual(blocks.flatMap((b) => b.core.message_ids), source.messages.map((m) => m.id));
+    assert(validateMechanicalBlocks(source, blocks, options));
+    const defaults = packArchiveMessages(source);
+    assert.equal(defaults[0].processing.target_body_chars, M2_DEFAULTS.target_body_chars);
+    assert.equal(defaults[0].processing.halo_body_chars, M2_DEFAULTS.halo_body_chars);
+  });
+});
+
+test("M2 default 40k CORE and 5k halos still keep oversized messages whole", async () => {
+  await withStore(async ({ canonical }) => {
+    const source = archiveSource(canonical);
+    const blocks = packArchiveMessages(source);
+    assert.deepEqual(blocks.map((block) => block.core.message_ids.length), [10, 2]);
+    assert.deepEqual(blocks.map((block) => block.core_body_chars), [40_000, 8_000]);
+    assert.deepEqual(blocks[0].right_halo.message_ids, ["synthetic-m11", "synthetic-m12"]);
+    assert.deepEqual(blocks[1].left_halo.message_ids, ["synthetic-m09", "synthetic-m10"]);
+    assert.equal(blocks[0].source_range.canonical, "synthetic:m01..m12");
+    assert(validateMechanicalBlocks(source, blocks));
+  }, messages(12, "熊".repeat(4_000)), "synthetic:m01..m12");
+});
+
+test("M2 mechanical gate rejects unknown, omitted, overlapping, stale and halo-escaped ranges", async () => {
+  await withStore(async ({ canonical }) => {
+    const source = archiveSource(canonical);
+    const blocks = packArchiveMessages(source, options);
+    const copy = () => structuredClone(blocks);
+    let bad = copy(); bad[0].core.message_ids[0] = "unknown";
+    assert.throws(() => validateMechanicalBlocks(source, bad, options), /unknown message ID/);
+    bad = copy(); bad[0].core.message_ids.pop();
+    assert.throws(() => validateMechanicalBlocks(source, bad, options), /CORE omission/);
+    bad = copy(); bad[1].core.message_ids[0] = bad[0].core.message_ids[0];
+    assert.throws(() => validateMechanicalBlocks(source, bad, options), /overlap/);
+    bad = copy(); bad[0].depends_on.revision++;
+    assert.throws(() => validateMechanicalBlocks(source, bad, options), /stale canonical revision/);
+    bad = copy(); bad[1].right_halo.message_ids.push("synthetic-m06");
+    assert.throws(() => validateMechanicalBlocks(source, bad, options), /halo boundary/);
+    bad = copy(); bad[0].provenance.historical_read_only = false;
+    assert.throws(() => validateMechanicalBlocks(source, bad, options), /historical_read_only/);
+  });
+});
+
+test("M2 candidate revisions and GLM labels must cover only ordered CORE ranges", async () => {
+  await withStore(async ({ canonical }) => {
+    const block = packArchiveMessages(archiveSource(canonical), options)[0];
+    const processing = { schema_version: "m2-v1", prompt_version: "split-v1", model_version: M2_GEMINI_MODEL };
+    assert.throws(() => createCandidateRevision(block, { segments: [{ start_id: block.left_halo.start_id, end_id: block.core.end_id, reason: "bad" }] }, processing), /unknown or halo/);
+    assert.throws(() => createCandidateRevision(block, { segments: [{ start_id: block.core.start_id, end_id: block.core.start_id, reason: "miss" }] }, processing), /omission/);
+    const candidate = createCandidateRevision(block, { segments: [{ start_id: block.core.start_id, end_id: block.core.end_id, reason: "same scene" }] }, processing);
+    const changed = createCandidateRevision(block, { segments: [{ start_id: block.core.start_id, end_id: block.core.end_id, reason: "same scene" }] }, { ...processing, prompt_version: "split-v2" });
+    assert.equal(candidate.candidate_id, changed.candidate_id);
+    assert.notEqual(candidate.revision_id, changed.revision_id);
+    assert.deepEqual(candidate.provenance, provenance);
+    assert.throws(() => createGlmReview(candidate, { boundary_review: "PASS", labels: [{ start_id: "wrong", end_id: block.core.end_id, label: "薄" }] }, processing), /range mismatch/);
+    assert.throws(() => createGlmReview(candidate, { boundary_review: "PASS", labels: [{ start_id: block.core.start_id, end_id: block.core.end_id, label: "长".repeat(33) }] }, processing), /not thin/);
+  });
+});
+
+test("M2 every adjacent block has a seam and unresolved seams cannot SEALED", async () => {
+  await withStore(async ({ canonical }) => {
+    const source = archiveSource(canonical);
+    const blocks = packArchiveMessages(source, options);
+    const processing = { schema_version: "m2-v1", gemini_prompt_version: "seam-v1", gemini_model_version: M2_GEMINI_MODEL, glm_prompt_version: "review-v1", glm_model_version: M2_GLM_MODEL };
+    const candidates = blocks.map((block) => createCandidateRevision(block, { segments: [{ start_id: block.core.start_id, end_id: block.core.end_id, reason: "same" }] }, { schema_version: "m2-v1", prompt_version: "split-v1", model_version: M2_GEMINI_MODEL }));
+    const seams = blocks.slice(0, -1).map((block, i) => createSeamArtifact(block, blocks[i + 1], candidates[i], candidates[i + 1], { candidate: "KEEP_SPLIT_CANDIDATE", reason: "separate" }, { boundary_review: "PASS" }, processing));
+    assert.equal(seams.length, blocks.length - 1);
+    assert(seams.every((seam) => seam.decision === "KEEP_SPLIT"));
+    const flagged = createSeamArtifact(blocks[0], blocks[1], candidates[0], candidates[1], { candidate: "MERGE_CANDIDATE", reason: "unclear" }, { boundary_review: "FLAGGED" }, processing);
+    assert.equal(flagged.decision, "FLAGGED");
+    const needs = createSeamArtifact(blocks[0], blocks[1], candidates[0], candidates[1], { candidate: "NEEDS_REVIEW", reason: "unclear" }, { boundary_review: "PASS" }, processing);
+    assert.equal(needs.decision, "NEEDS_REVIEW");
+    assert.throws(() => assertSealable({ source, blocks, candidates: [], reviews: [], seams, operation: { status: "running" }, packingOptions: options }), /unfinished operation/);
+  });
+});
+
+test("M2 Gemini seam candidate is validated before GLM review", () => {
+  assert.equal(parseGeminiSeamCandidate('{"candidate":"MERGE_CANDIDATE","reason":"synthetic bridge continues"}').candidate, "MERGE_CANDIDATE");
+  assert.throws(() => parseGeminiSeamCandidate('{"candidate":"MERGE","reason":"bad"}'), /invalid Gemini seam candidate/);
+  assert.throws(() => parseGeminiSeamCandidate('{"candidate":"KEEP_SPLIT_CANDIDATE"}'), /Gemini seam reason/);
+});
+
+test("M2 pipeline seals only after all Gemini, GLM and seam evidence; replay skips model calls", async () => {
+  await withStore(async ({ store }) => {
+    const adapters = fakeAdapters();
+    const pipeline = new M2ArchivePipeline({ store, ...adapters, packing: options });
+    const first = await pipeline.run("archive.synthetic.m2");
+    assert.equal(first.state, "SEALED");
+    assert.deepEqual(adapters.calls, { split: 3, seam: 2, review: 3, seamReview: 2 });
+    assert.equal((await store.readDerived("sealed_archive_handoff", first.handoff_id)).status, "SEALED");
+    const second = await pipeline.run("archive.synthetic.m2");
+    assert(second.idempotent_replay);
+    assert.deepEqual(adapters.calls, { split: 3, seam: 2, review: 3, seamReview: 2 });
+    assert.equal(first.handoff_id, second.handoff_id);
+    assert.deepEqual(first.handoff.provenance, provenance);
+  });
+});
+
+test("M2 resolved merge seams join handoff spans and preserve component labels", async () => {
+  await withStore(async ({ store }) => {
+    const result = await new M2ArchivePipeline({ store, ...fakeAdapters({ seam: "MERGE_CANDIDATE" }), packing: options }).run("archive.synthetic.m2");
+    assert.equal(result.state, "SEALED");
+    assert.equal(result.handoff.segments.length, 1);
+    assert.equal(result.handoff.segments[0].start_id, "synthetic-m01");
+    assert.equal(result.handoff.segments[0].end_id, "synthetic-m06");
+    assert.equal(result.handoff.segments[0].navigation_labels.length, 3);
+    assert.equal(result.handoff.segments[0].component_ranges.length, 3);
+  });
+});
+
+test("M2 interruption resumes from confirmed artifacts without sealing partial work", async () => {
+  await withStore(async ({ store }) => {
+    const interrupted = fakeAdapters({ failSplitAt: 2 });
+    const pipeline = new M2ArchivePipeline({ store, ...interrupted, packing: options });
+    await assert.rejects(() => pipeline.run("archive.synthetic.m2"), /synthetic interruption/);
+    const recovered = fakeAdapters();
+    const resumed = await new M2ArchivePipeline({ store, ...recovered, packing: options }).run("archive.synthetic.m2");
+    assert.equal(resumed.state, "SEALED");
+    assert.equal(recovered.calls.split, 2);
+    assert.equal(recovered.calls.review, 2);
+    assert.deepEqual(await store.listCanonicalRevisions("archive.synthetic.m2"), [1]);
+  });
+});
+
+test("M2 flagged review remains unsealed; suppression, deletion and tamper stop handoff", async () => {
+  await withStore(async ({ store, dataRoot }) => {
+    const flagged = fakeAdapters({ seam: "NEEDS_REVIEW" });
+    const pending = await new M2ArchivePipeline({ store, ...flagged, packing: options }).run("archive.synthetic.m2");
+    assert.equal(pending.state, "NEEDS_REVIEW");
+    assert.equal(flagged.calls.seam, 2);
+    await store.suppressCanonical({ objectId: "archive.synthetic.m2" });
+    await assert.rejects(() => new M2ArchivePipeline({ store, ...fakeAdapters(), packing: options }).run("archive.synthetic.m2"), /suppressed canonical/);
+    await store.deleteCanonical({ objectId: "archive.synthetic.m2" });
+    await assert.rejects(() => new M2ArchivePipeline({ store, ...fakeAdapters(), packing: options }).run("archive.synthetic.m2"), /missing or deleted/);
+    const artifactId = pending.block_ids[0];
+    const artifactPath = path.join(dataRoot, "derived", "archive_block", `${artifactId}.json`);
+    await assert.rejects(() => readFile(artifactPath, "utf8"), /ENOENT/);
+  });
+  await withStore(async ({ store, dataRoot }) => {
+    const result = await new M2ArchivePipeline({ store, ...fakeAdapters(), packing: options }).run("archive.synthetic.m2");
+    const file = path.join(dataRoot, "derived", "sealed_archive_handoff", `${result.handoff_id}.json`);
+    const artifact = JSON.parse(await readFile(file, "utf8"));
+    artifact.payload.state = "tampered";
+    await writeFile(file, JSON.stringify(artifact));
+    await assert.rejects(() => store.readDerived("sealed_archive_handoff", result.handoff_id), /integrity check failed/);
+  });
+});
+
+test("M2 processing version change produces new derived revision while canonical stays unchanged", async () => {
+  await withStore(async ({ store, canonical }) => {
+    const first = await new M2ArchivePipeline({ store, ...fakeAdapters(), packing: options }).run(canonical.object_id);
+    const second = await new M2ArchivePipeline({ store, ...fakeAdapters(), packing: options, versions: { gemini_split_prompt: "m2-gemini-split-v2" } }).run(canonical.object_id);
+    assert.notEqual(first.handoff_id, second.handoff_id);
+    assert.notDeepEqual(first.handoff.seam_ids, second.handoff.seam_ids);
+    assert.deepEqual(await store.listCanonicalRevisions(canonical.object_id), [1]);
+    assert.equal((await store.readCanonical(canonical.object_id)).integrity, canonical.integrity);
+  });
+});
+
+test("M2 adapters require subscription invocation and GLM max reasoning without leaking the key", async () => {
+  assert.throws(() => createAntigravityGeminiAdapter({}), /explicit subscription invoke/);
+  const invocations = [];
+  const gemini = createAntigravityGeminiAdapter({ invoke: async (request) => { invocations.push(request); return "{}"; } });
+  await withStore(async ({ canonical }) => {
+    const source = archiveSource(canonical); const block = packArchiveMessages(source, options)[0];
+    await gemini.split({ source, block });
+    assert.equal(invocations[0].model_id, M2_GEMINI_MODEL);
+    assert.equal(invocations[0].reasoning, "high");
+    assert.match(invocations[0].prompt, /synthetic/);
+  });
+  let request; let requestUrl;
+  const glm = createZaiGlmAdapter({ apiKey: "SYNTHETIC_SECRET", fetchImpl: async (url, init) => { requestUrl = String(url); request = init; return { ok: true, json: async () => ({ choices: [{ message: { content: "{}" } }] }) }; } });
+  await withStore(async ({ canonical }) => {
+    const source = archiveSource(canonical); const block = packArchiveMessages(source, options)[0];
+    await glm.review({ source, block, candidate: { segments: [] } });
+    const body = JSON.parse(request.body);
+    assert.equal(body.model, M2_GLM_MODEL);
+    assert.equal(requestUrl, "https://open.bigmodel.cn/api/paas/v4/chat/completions");
+    assert.equal(body.reasoning_effort, "max");
+    assert.equal(body.thinking.type, "enabled");
+    assert.equal(body.max_tokens, 4096);
+    assert.equal(body.response_format.type, "json_object");
+    assert.doesNotMatch(request.body, /SYNTHETIC_SECRET/);
+  });
+});
+
+test("M2 Antigravity desktop exchange pauses for a matching High response", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "nightg-m2-exchange-"));
+  try {
+    const invoke = createAntigravityDesktopExchange({ exchangeDir: root });
+    const request = { model_id: M2_GEMINI_MODEL, reasoning: "high", task: "split", prompt: "synthetic only" };
+    await assert.rejects(() => invoke(request), /ANTIGRAVITY_RESPONSE_REQUIRED/);
+    const files = await readdir(root);
+    assert.equal(files.length, 1);
+    const saved = JSON.parse(await readFile(path.join(root, files[0]), "utf8"));
+    const responsePath = path.join(root, files[0].replace(".request.json", ".response.json"));
+    await writeFile(responsePath, JSON.stringify({ request_id: "wrong", model_id: M2_GEMINI_MODEL, reasoning: "high", raw_text: "{}" }));
+    await assert.rejects(() => invoke(request), /does not match/);
+    await writeFile(responsePath, JSON.stringify({ request_id: saved.request_id, model_id: M2_GEMINI_MODEL, reasoning: "high", raw_text: "{}" }));
+    assert.equal(await invoke(request), "{}");
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
