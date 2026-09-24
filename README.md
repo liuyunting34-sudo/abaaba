@@ -26,10 +26,11 @@ Read first:
 7. `docs/memory/Sol_M1复核补充_项目受信任状态证据_20260924.md`（M1 最后一项 trust 证据门）
 8. `docs/memory/栖迟_M1项目受信任状态补证_20260924.md`（NightG 项目 trusted 只读证据）
 9. `docs/memory/Sol_M1最终复核与放行_20260924.md`（M1 已正式验收通过）
-10. `docs/memory/Sol_M2正式施工单_20260924.md`（当前记忆系统施工任务）
-11. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
-12. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
-13. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
+10. `docs/memory/Sol_M2正式施工单_20260924.md`（M2 基础施工任务）
+11. `docs/memory/Sol_M2人工预处理线与真实历史副本canary_20260924.md`（M2 最新补充协调：人工预处理面板、真实历史副本 canary、provisional staging）
+12. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
+13. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
+14. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
 
 Important:
 
@@ -43,7 +44,7 @@ Important:
 - the custom-memory line is released at M1 under `docs/memory/Sol_M1正式施工单_20260921.md`: foreground-page object/version/permission/injection-trigger contracts are included, while real write/injection remains locked for later stages;
 - synthetic foreground-page write/injection integration belongs to M6; real current-NightG write and new-thread/post-compaction injection first become eligible at M8 live pilot;
 - M1 has been accepted under `docs/memory/Sol_M1最终复核与放行_20260924.md`; PR #1 merged the reviewed M1 implementation and evidence into main. Its M1 suite is 23/23 and full non-model suite 62/62, and the NightG project trust evidence closes the final official-Memory configuration gate;
-- M2 is now released under `docs/memory/Sol_M2正式施工单_20260924.md`: synthetic/isolated Archive production pipeline only. M3–M10, real NightG memory data, formal backfill, locator/recall, diary processing, incidental recall, and live pilot remain locked until later stage acceptance;
+- M2 is current. Read `docs/memory/Sol_M2人工预处理线与真实历史副本canary_20260924.md` after the original M2 task sheet: real-history **copies** may be used in isolated model-quality canaries and provisional staging, but must not write back to the formal NightG memory data root or become SEALED runtime data before the later formal import gate. A small local preprocessing panel / queue is now part of current M2 coordination. M3–M10, formal backfill/import, locator/recall, diary processing, incidental recall, and live pilot remain locked until later stage acceptance;
 - W7 is now released under `docs/stage7/Sol_W7正式施工单_20260921.md`: sandbox/fake life capabilities, tool surfaces, and memory-provider hooks only; W8 and all real NightG data/formal runtime gates remain locked until Sol accepts W7;
 - M1 must not resume the old archive/backfill experiments as if they were current implementation progress;
 - real small-web migration rehearsal now happens only after functional integration and visual / experience polish;
