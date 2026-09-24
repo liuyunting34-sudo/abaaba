@@ -17,16 +17,16 @@ export class M2ArchivePipeline {
     this.versions = {
       schema_version: versions.schema_version ?? "m2-v1",
       gemini_split_prompt: versions.gemini_split_prompt ?? "m2-gemini-split-v1",
-      gemini_seam_prompt: versions.gemini_seam_prompt ?? "m2-gemini-seam-v1",
-      glm_review_prompt: versions.glm_review_prompt ?? "m2-glm-review-v1",
-      glm_seam_prompt: versions.glm_seam_prompt ?? "m2-glm-seam-v1",
+      gemini_seam_prompt: versions.gemini_seam_prompt ?? "m2-gemini-seam-v2",
+      glm_review_prompt: versions.glm_review_prompt ?? "m2-glm-review-v2",
+      glm_seam_prompt: versions.glm_seam_prompt ?? "m2-glm-seam-v2",
       gemini_model_version: gemini.model_id,
       glm_model_version: glm.model_id,
     };
     if (!this.versions.gemini_model_version || !this.versions.glm_model_version) throw new Error("M2 model versions must be explicit");
   }
 
-  async run(objectId) {
+  async run(objectId, { resolutions = {} } = {}) {
     const canonical = await this.store.readCanonical(objectId);
     if (!canonical) throw new Error("M2 canonical archive is missing or deleted");
     const eligibility = await this.store.eligibility(objectId);
@@ -106,11 +106,17 @@ export class M2ArchivePipeline {
     }
     const currentOperation = await this.store.operation(operationId);
     if (currentOperation.status !== "completed") await this.store.completeOperation(operationId, objectId);
-    if (reviews.some((review) => review.boundary_review === "FLAGGED") || seams.some((seam) => ["FLAGGED", "NEEDS_REVIEW"].includes(seam.decision))) {
+    if (reviews.some((review, i) => review.boundary_review === "FLAGGED" && !resolutions.boundaries?.[candidates[i].revision_id]) || seams.some((seam) => ["FLAGGED", "NEEDS_REVIEW"].includes(seam.decision) && !resolutions.seams?.[seam.seam_id])) {
       return { state: "NEEDS_REVIEW", operation_id: operationId, block_ids: blocks.map((b) => b.block_id), seam_ids: seams.map((s) => s.seam_id) };
     }
-    const handoff = assertSealable({ source, blocks, candidates, reviews, seams, operation: await this.store.operation(operationId), packingOptions: this.packing });
-    const handoffId = sealedHandoffId(source, { packing: this.packing, versions: this.versions });
+    const handoff = assertSealable({ source, blocks, candidates, reviews, seams, operation: await this.store.operation(operationId), packingOptions: this.packing, resolutions });
+    for (const resolution of Object.values(resolutions.boundaries ?? {})) {
+      await getOrCreate("archive_resolution", resolution.resolution_id, source, candidates.find((candidate) => candidate.revision_id === resolution.candidate_revision_id).source_range, { schema_version: this.versions.schema_version, kind: "boundary" }, async () => resolution);
+    }
+    for (const resolution of Object.values(resolutions.seams ?? {})) {
+      await getOrCreate("archive_resolution", resolution.resolution_id, source, seams.find((seam) => seam.seam_id === resolution.seam_id).canonical_ranges, { schema_version: this.versions.schema_version, kind: "seam" }, async () => resolution);
+    }
+    const handoffId = sealedHandoffId(source, { packing: this.packing, versions: this.versions, resolution_ids: handoff.resolution_ids });
     const existing = await this.store.readDerived("sealed_archive_handoff", handoffId);
     if (existing) {
       if (existing.status !== "SEALED" || existing.depends_on.revision !== source.revision) throw new Error("sealed handoff is stale or invalidated");

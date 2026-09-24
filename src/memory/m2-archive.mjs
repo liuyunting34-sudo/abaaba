@@ -147,6 +147,32 @@ function contiguousSegments(coreIds, segments) {
   return true;
 }
 
+export function createBoundaryResolution(candidate, review, { reviewer, reason, decision, segments, labels }) {
+  if (review?.candidate_revision_id !== candidate.revision_id || review.boundary_review !== "FLAGGED") throw new Error("boundary resolution requires the flagged review");
+  if (!["ACCEPT_SEGMENTS", "REPLACE_SEGMENTS"].includes(decision)) throw new Error("invalid boundary resolution decision");
+  const finalSegments = decision === "ACCEPT_SEGMENTS" ? candidate.segments : segments;
+  contiguousSegments(candidate.core.message_ids, finalSegments);
+  const finalLabels = decision === "ACCEPT_SEGMENTS" ? review.labels : labels;
+  if (decision === "ACCEPT_SEGMENTS" && segments !== undefined && !equal(segments, candidate.segments)) throw new Error("accepted segments cannot change candidate");
+  if (!Array.isArray(finalLabels) || finalLabels.length !== finalSegments.length) throw new Error("boundary resolution labels are incomplete");
+  for (let i = 0; i < finalLabels.length; i++) {
+    if (finalLabels[i].start_id !== finalSegments[i].start_id || finalLabels[i].end_id !== finalSegments[i].end_id || chars(requiredText(finalLabels[i].label, "resolution navigation label")) > 32) throw new Error("boundary resolution label mismatch");
+  }
+  const basis = { candidate_revision_id: candidate.revision_id, review_id: review.review_id, reviewer: requiredText(reviewer, "resolution reviewer"), reason: requiredText(reason, "resolution reason"), decision, segments: structuredClone(finalSegments), labels: structuredClone(finalLabels) };
+  return { ...basis, resolution_id: stableId("m2.boundary-resolution", basis), created_at: new Date().toISOString() };
+}
+
+export function createSeamResolution(seam, { reviewer, reason, decision }) {
+  if (!["FLAGGED", "NEEDS_REVIEW"].includes(seam?.decision)) throw new Error("seam resolution requires an unresolved seam");
+  if (!["KEEP_SPLIT", "MERGE_ACROSS_BLOCK"].includes(decision)) throw new Error("invalid seam resolution decision");
+  const basis = { seam_id: seam.seam_id, reviewer: requiredText(reviewer, "resolution reviewer"), reason: requiredText(reason, "resolution reason"), decision };
+  return { ...basis, resolution_id: stableId("m2.seam-resolution", basis), created_at: new Date().toISOString() };
+}
+
+function verifiedResolution(resolution, prefix, fields) {
+  if (!resolution || resolution.resolution_id !== stableId(prefix, fields) || !Number.isFinite(Date.parse(resolution.created_at))) throw new Error("resolution identity or integrity mismatch");
+}
+
 export function createCandidateRevision(block, geminiRaw, processing) {
   const result = parseObject(geminiRaw, "Gemini split output");
   contiguousSegments(block.core.message_ids, result.segments);
@@ -214,42 +240,60 @@ export function createSeamArtifact(left, right, leftCandidate, rightCandidate, g
   };
 }
 
-export function assertSealable({ source, blocks, candidates, reviews, seams, operation, packingOptions = {} }) {
+export function assertSealable({ source, blocks, candidates, reviews, seams, operation, packingOptions = {}, resolutions = {} }) {
   validateMechanicalBlocks(source, blocks, packingOptions);
   if (operation?.status !== "completed") throw new Error("unfinished operation cannot SEALED archive");
   if (operation.result_ref !== source.object_id) throw new Error("completed operation does not belong to this canonical archive");
   if (candidates?.length !== blocks.length || reviews?.length !== blocks.length) throw new Error("every block requires Gemini and GLM evidence");
   if (seams?.length !== Math.max(0, blocks.length - 1)) throw new Error("every adjacent mechanical block requires seam review");
+  for (const id of Object.keys(resolutions.boundaries ?? {})) if (!candidates.some((candidate, i) => candidate.revision_id === id && reviews[i]?.boundary_review === "FLAGGED")) throw new Error("boundary resolution refers to an unrelated or passed review");
+  for (const id of Object.keys(resolutions.seams ?? {})) if (!seams.some((seam) => seam.seam_id === id && ["FLAGGED", "NEEDS_REVIEW"].includes(seam.decision))) throw new Error("seam resolution refers to an unrelated or resolved seam");
   for (let i = 0; i < blocks.length; i++) {
     const candidate = candidates[i]; const review = reviews[i]; const block = blocks[i];
     if (candidate?.block_id !== block.block_id || !equal(candidate.depends_on, block.depends_on) || !equal(candidate.core, block.core) || !equal(candidate.source_range, block.source_range) || !equal(candidate.halo, { left: block.left_halo, right: block.right_halo })) throw new Error("candidate revision or source range mismatch");
     if (candidate.state !== "CANDIDATE" || candidate.revision_id !== candidateRevisionId(block, candidate.processing)) throw new Error("candidate revision identity mismatch");
     if (!equal(validateProvenance(candidate.provenance), block.provenance)) throw new Error("candidate provenance mismatch");
     contiguousSegments(block.core.message_ids, candidate.segments);
-    if (review?.candidate_revision_id !== candidate.revision_id || review.review_id !== reviewArtifactId(candidate, review.processing) || !equal(review.depends_on, block.depends_on) || review.boundary_review !== "PASS" || !equal(validateProvenance(review.provenance), block.provenance) || !equal(review.source_range, block.source_range)) throw new Error("GLM boundary review is missing or flagged");
+    if (review?.candidate_revision_id !== candidate.revision_id || review.review_id !== reviewArtifactId(candidate, review.processing) || !equal(review.depends_on, block.depends_on) || !["PASS", "FLAGGED"].includes(review.boundary_review) || !equal(validateProvenance(review.provenance), block.provenance) || !equal(review.source_range, block.source_range)) throw new Error("GLM boundary review is missing or invalid");
     if (review.labels.length !== candidate.segments.length) throw new Error("GLM labels are incomplete");
     for (let j = 0; j < review.labels.length; j++) {
       const label = review.labels[j]; const segment = candidate.segments[j];
       if (label.start_id !== segment.start_id || label.end_id !== segment.end_id || chars(requiredText(label.label, "GLM navigation label")) > 32) throw new Error("GLM label contract failed");
     }
+    if (review.boundary_review === "FLAGGED") {
+      const resolution = resolutions.boundaries?.[candidate.revision_id];
+      if (!resolution) throw new Error("flagged boundary lacks resolution");
+      const expected = createBoundaryResolution(candidate, review, resolution);
+      verifiedResolution(resolution, "m2.boundary-resolution", { candidate_revision_id: expected.candidate_revision_id, review_id: expected.review_id, reviewer: expected.reviewer, reason: expected.reason, decision: expected.decision, segments: expected.segments, labels: expected.labels });
+    } else if (resolutions.boundaries?.[candidate.revision_id]) throw new Error("passed boundary must not be overwritten");
   }
   for (let i = 0; i < seams.length; i++) {
     const seam = seams[i];
     if (seam?.left_block !== blocks[i].block_id || seam?.right_block !== blocks[i + 1].block_id || seam.left_candidate_revision_id !== candidates[i].revision_id || seam.right_candidate_revision_id !== candidates[i + 1].revision_id || seam.seam_id !== seamArtifactId(blocks[i], blocks[i + 1], candidates[i], candidates[i + 1], seam.processing) || !equal(seam.depends_on, blocks[i].depends_on) || !equal(seam.canonical_ranges, { left: blocks[i].core, right: blocks[i + 1].core })) throw new Error("seam adjacency or revision mismatch");
-    if (!SEAM_DECISIONS.has(seam.decision) || !["KEEP_SPLIT", "MERGE_ACROSS_BLOCK"].includes(seam.decision)) throw new Error("unresolved or flagged seam cannot SEALED archive");
+    if (!SEAM_DECISIONS.has(seam.decision)) throw new Error("invalid seam decision");
+    const resolution = resolutions.seams?.[seam.seam_id];
+    const finalDecision = resolution?.decision ?? seam.decision;
+    if (["FLAGGED", "NEEDS_REVIEW"].includes(seam.decision)) {
+      if (!resolution) throw new Error("unresolved or flagged seam cannot SEALED archive");
+      const expected = createSeamResolution(seam, resolution);
+      verifiedResolution(resolution, "m2.seam-resolution", { seam_id: expected.seam_id, reviewer: expected.reviewer, reason: expected.reason, decision: expected.decision });
+    } else if (resolution) throw new Error("resolved seam must not be overwritten");
     const hint = seam.review_basis?.gemini?.candidate;
     const glm = seam.review_basis?.glm?.boundary_review;
-    if (glm !== "PASS" || !SEAM_HINTS.has(hint) || hint === "NEEDS_REVIEW" || (hint === "KEEP_SPLIT_CANDIDATE" ? seam.decision !== "KEEP_SPLIT" : seam.decision !== "MERGE_ACROSS_BLOCK")) throw new Error("seam decision lacks resolved model evidence");
+    if (!["PASS", "FLAGGED"].includes(glm) || !SEAM_HINTS.has(hint) || (!resolution && (glm !== "PASS" || hint === "NEEDS_REVIEW" || (hint === "KEEP_SPLIT_CANDIDATE" ? finalDecision !== "KEEP_SPLIT" : finalDecision !== "MERGE_ACROSS_BLOCK")))) throw new Error("seam decision lacks resolved model evidence");
     if (!equal(validateProvenance(seam.provenance), source.provenance)) throw new Error("seam provenance mismatch");
   }
   const sealedSegments = [];
   for (let i = 0; i < candidates.length; i++) {
-    const pieces = candidates[i].segments.map((segment, j) => ({
+    const boundaryResolution = resolutions.boundaries?.[candidates[i].revision_id];
+    const finalSegments = boundaryResolution?.segments ?? candidates[i].segments;
+    const finalLabels = boundaryResolution?.labels ?? reviews[i].labels;
+    const pieces = finalSegments.map((segment, j) => ({
       start_id: segment.start_id, end_id: segment.end_id,
-      navigation_labels: [reviews[i].labels[j].label],
+      navigation_labels: [finalLabels[j].label],
       component_ranges: [{ start_id: segment.start_id, end_id: segment.end_id, candidate_revision_id: candidates[i].revision_id }],
     }));
-    if (i > 0 && seams[i - 1].decision === "MERGE_ACROSS_BLOCK") {
+    if (i > 0 && (resolutions.seams?.[seams[i - 1].seam_id]?.decision ?? seams[i - 1].decision) === "MERGE_ACROSS_BLOCK") {
       const prior = sealedSegments.pop();
       const next = pieces.shift();
       sealedSegments.push({
@@ -266,6 +310,7 @@ export function assertSealable({ source, blocks, candidates, reviews, seams, ope
     provenance: structuredClone(source.provenance),
     block_ids: blocks.map((block) => block.block_id), candidate_revision_ids: candidates.map((candidate) => candidate.revision_id),
     seam_ids: seams.map((seam) => seam.seam_id),
+    resolution_ids: [...Object.values(resolutions.boundaries ?? {}), ...Object.values(resolutions.seams ?? {})].map((resolution) => resolution.resolution_id),
     segments: sealedSegments,
     state: "SEALED",
   };

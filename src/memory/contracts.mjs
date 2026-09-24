@@ -14,6 +14,7 @@ export const DERIVED_KINDS = Object.freeze(new Set([
   "archive_block",
   "candidate_revision",
   "archive_boundary_review",
+  "archive_resolution",
   "seam_artifact",
   "sealed_archive_handoff",
   "sealed_locator",

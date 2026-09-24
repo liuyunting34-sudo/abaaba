@@ -5,7 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { M1MemoryStore } from "../src/memory/m1-store.mjs";
 import { createAntigravityDesktopExchange, createAntigravityGeminiAdapter, createZaiGlmAdapter, M2_GEMINI_MODEL, M2_GLM_MODEL } from "../src/memory/m2-adapters.mjs";
-import { archiveSource, assertSealable, createCandidateRevision, createGlmReview, createSeamArtifact, M2_DEFAULTS, packArchiveMessages, parseGeminiSeamCandidate, validateMechanicalBlocks } from "../src/memory/m2-archive.mjs";
+import { archiveSource, assertSealable, createBoundaryResolution, createCandidateRevision, createGlmReview, createSeamArtifact, createSeamResolution, M2_DEFAULTS, packArchiveMessages, parseGeminiSeamCandidate, validateMechanicalBlocks } from "../src/memory/m2-archive.mjs";
+import { geminiSeamPrompt, glmReviewPrompt, glmSeamPrompt } from "../src/memory/m2-adapters.mjs";
 import { M2ArchivePipeline } from "../src/memory/m2-pipeline.mjs";
 
 const NOW = () => new Date("2026-09-24T12:00:00.000Z");
@@ -254,4 +255,61 @@ test("M2 Antigravity desktop exchange pauses for a matching High response", asyn
     await writeFile(responsePath, JSON.stringify({ request_id: saved.request_id, model_id: M2_GEMINI_MODEL, reasoning: "high", raw_text: "{}" }));
     assert.equal(await invoke(request), "{}");
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test("M2 halo-derived seam and GLM prompts use the full configured boundary context", async () => {
+  await withStore(async ({ canonical }) => {
+    const source = archiveSource(canonical);
+    const blocks = packArchiveMessages(source, { target_body_chars: 20, halo_body_chars: 15 });
+    const candidate = createCandidateRevision(blocks[0], { segments: [{ start_id: blocks[0].core.start_id, end_id: blocks[0].core.end_id, reason: "same" }] }, { schema_version: "m2-v1", prompt_version: "split-v2", model_version: M2_GEMINI_MODEL });
+    const next = createCandidateRevision(blocks[1], { segments: [{ start_id: blocks[1].core.start_id, end_id: blocks[1].core.end_id, reason: "same" }] }, { schema_version: "m2-v1", prompt_version: "split-v2", model_version: M2_GEMINI_MODEL });
+    const gemini = JSON.parse(geminiSeamPrompt(source, blocks[0], blocks[1], candidate, next).split("\n\n").at(-1));
+    const glm = JSON.parse(glmSeamPrompt(source, blocks[0], blocks[1], candidate, next, { candidate: "KEEP_SPLIT_CANDIDATE", reason: "same" }).split("\n\n").at(-1));
+    const review = JSON.parse(glmReviewPrompt(source, blocks[1], next).split("\n\n").at(-1));
+    assert.equal(gemini.left_boundary.length, blocks[1].left_halo.message_ids.length);
+    assert.equal(glm.right_boundary.length, blocks[0].right_halo.message_ids.length);
+    assert.deepEqual(review.left_halo.map((message) => message.id), blocks[1].left_halo.message_ids);
+  });
+});
+
+test("M2 independent human resolutions can close flagged block and seam without changing model evidence", async () => {
+  await withStore(async ({ canonical }) => {
+    const source = archiveSource(canonical);
+    const blocks = packArchiveMessages(source, options);
+    const candidates = blocks.map((block) => createCandidateRevision(block, { segments: [{ start_id: block.core.start_id, end_id: block.core.end_id, reason: "same" }] }, { schema_version: "m2-v1", prompt_version: "split-v1", model_version: M2_GEMINI_MODEL }));
+    const reviews = candidates.map((candidate, i) => createGlmReview(candidate, { boundary_review: i === 0 ? "FLAGGED" : "PASS", labels: candidate.segments.map((segment) => ({ start_id: segment.start_id, end_id: segment.end_id, label: "合成" })) }, { schema_version: "m2-v1", prompt_version: "review-v1", model_version: M2_GLM_MODEL }));
+    const seamProcessing = { schema_version: "m2-v1", gemini_prompt_version: "seam-v1", gemini_model_version: M2_GEMINI_MODEL, glm_prompt_version: "review-v1", glm_model_version: M2_GLM_MODEL };
+    const seams = blocks.slice(0, -1).map((block, i) => createSeamArtifact(block, blocks[i + 1], candidates[i], candidates[i + 1], { candidate: i === 0 ? "NEEDS_REVIEW" : "KEEP_SPLIT_CANDIDATE", reason: "synthetic boundary" }, { boundary_review: "PASS" }, seamProcessing));
+    const input = { source, blocks, candidates, reviews, seams, operation: { status: "completed", result_ref: source.object_id }, packingOptions: options };
+    assert.throws(() => assertSealable(input), /flagged boundary lacks resolution/);
+    const boundary = createBoundaryResolution(candidates[0], reviews[0], { reviewer: "Sol", reason: "人工确认合成段", decision: "ACCEPT_SEGMENTS" });
+    const seam = createSeamResolution(seams[0], { reviewer: "Sol", reason: "人工确认跨块连续", decision: "MERGE_ACROSS_BLOCK" });
+    const resolutions = { boundaries: { [candidates[0].revision_id]: boundary }, seams: { [seams[0].seam_id]: seam } };
+    const handoff = assertSealable({ ...input, resolutions });
+    assert.equal(handoff.state, "SEALED");
+    assert.equal(handoff.resolution_ids.length, 2);
+    assert.equal(handoff.segments.length, 2);
+    assert.equal(reviews[0].boundary_review, "FLAGGED");
+    assert.equal(seams[0].decision, "NEEDS_REVIEW");
+    const tampered = structuredClone(resolutions); tampered.seams[seams[0].seam_id].decision = "KEEP_SPLIT";
+    assert.throws(() => assertSealable({ ...input, resolutions: tampered }), /integrity mismatch/);
+  });
+});
+
+test("M2 pipeline resumes unresolved seams with persisted resolution artifacts", async () => {
+  await withStore(async ({ store }) => {
+    const pipeline = new M2ArchivePipeline({ store, ...fakeAdapters({ seam: "NEEDS_REVIEW" }), packing: options });
+    const pending = await pipeline.run("archive.synthetic.m2");
+    assert.equal(pending.state, "NEEDS_REVIEW");
+    const resolutions = { seams: {} };
+    for (const seamId of pending.seam_ids) {
+      const artifact = await store.readDerived("seam_artifact", seamId);
+      resolutions.seams[seamId] = createSeamResolution(artifact.payload, { reviewer: "Sol", reason: "人工确认保留跨块边界", decision: "KEEP_SPLIT" });
+    }
+    const final = await pipeline.run("archive.synthetic.m2", { resolutions });
+    assert.equal(final.state, "SEALED");
+    assert.equal(final.handoff.resolution_ids.length, 2);
+    for (const resolution of Object.values(resolutions.seams)) assert.equal((await store.readDerived("archive_resolution", resolution.resolution_id)).payload.decision, "KEEP_SPLIT");
+    assert.equal((await store.readDerived("seam_artifact", pending.seam_ids[0])).payload.decision, "NEEDS_REVIEW");
+  });
 });
