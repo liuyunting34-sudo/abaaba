@@ -133,3 +133,18 @@ test("M2 panel decodes UTF-8 after joining network chunks", async () => {
   request.headers = { "content-type": "application/json" };
   assert.deepEqual(await readJsonBody(request), { raw: "桥和花" });
 });
+
+test("M2 panel retains an Antigravity 503 attempt notice while validating the following JSON", async () => withQueue(async (queue) => {
+  await queue.scan(copy(2));
+  const body = JSON.stringify({ segments: [{ start_id: "m01", end_id: "m02", reason: "同一合成任务" }] });
+  const raw = `Error: API error (attempt 1): UNAVAILABLE (code 503): No capacity available for model gemini-3.8-flash-high on the server (Error ID: synthetic)\n\nViewed SKILL.md:1-107\n\n${body}`;
+  await assert.rejects(() => queue.submit("PKG-0001", "gemini_split", `Unexpected wrapper\n${body}`), /not valid JSON/);
+  const pkg = await queue.retryLastFailed("PKG-0001").catch(() => null);
+  assert.equal(pkg, null);
+  const accepted = await queue.submit("PKG-0001", "gemini_split", raw);
+  assert.equal(accepted.stage, "glm_review");
+  assert.equal(accepted.candidate.segments.length, 1);
+  assert.equal(accepted.raw_outputs.gemini_split, raw);
+  assert.deepEqual(accepted.accepted_projection.gemini_split.warnings, ["antigravity_prior_attempt_503"]);
+  assert.equal(accepted.attempts.at(-1).valid, true);
+}));

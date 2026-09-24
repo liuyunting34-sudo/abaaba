@@ -74,6 +74,25 @@ function normalizeCopy(copy) {
 function activeCount(state) { return state.packages.filter((pkg) => pkg.status !== "provisional-complete" && pkg.status !== "abandoned").length; }
 function allIds(packages) { return packages.flatMap((pkg) => pkg.block.core.message_ids); }
 function bodyChars(message) { return [...message.text, ...message.visible_multimodal_text.join("")].length; }
+function modelJson(raw, kind) {
+  const trimmed = raw.trim();
+  try { JSON.parse(trimmed); return { json: trimmed, projection: "direct-json", warnings: [] }; } catch {}
+  const fenced = /^```(?:json)?\s*\n([\s\S]*?)\n```$/i.exec(trimmed);
+  if (fenced) {
+    try { JSON.parse(fenced[1]); return { json: fenced[1], projection: "json-code-fence", warnings: [] }; } catch {}
+  }
+  if (kind.startsWith("gemini_")) {
+    const first = trimmed.indexOf("{"); const last = trimmed.lastIndexOf("}");
+    if (first >= 0 && last > first && !trimmed.slice(last + 1).trim()) {
+      const prefix = trimmed.slice(0, first).trim();
+      if (/^Error: API error \(attempt \d+\): UNAVAILABLE \(code 503\): No capacity available for model gemini-3\.8-flash-high on the server \(Error ID: [^)]+\)\s+Viewed SKILL\.md:\d+-\d+$/s.test(prefix)) {
+        const json = trimmed.slice(first, last + 1);
+        try { JSON.parse(json); return { json, projection: "antigravity-capacity-wrapper", warnings: ["antigravity_prior_attempt_503"] }; } catch {}
+      }
+    }
+  }
+  return { json: raw, projection: "unrecognized", warnings: [] };
+}
 function pkgStage(state, pkg) {
   if (!pkg.candidate) return "gemini_split";
   const previous = state.packages[pkg.ordinal - 1];
@@ -211,10 +230,13 @@ export class M2ProvisionalQueue {
     const previous = state.packages[pkg.ordinal - 1];
     const now = new Date().toISOString();
     try {
-      if (kind === "gemini_split") pkg.candidate = createCandidateRevision(pkg.block, raw, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.gemini_split_prompt, model_version: pkg.versions.gemini_model });
-      if (kind === "gemini_seam") pkg.gemini_seam = parseGeminiSeamCandidate(raw);
-      if (kind === "glm_review") pkg.review = createGlmReview(pkg.candidate, raw, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.glm_review_prompt, model_version: pkg.versions.glm_model });
-      if (kind === "glm_seam") pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, pkg.gemini_seam, raw, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
+      const prepared = modelJson(raw, kind);
+      if (kind === "gemini_split") pkg.candidate = createCandidateRevision(pkg.block, prepared.json, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.gemini_split_prompt, model_version: pkg.versions.gemini_model });
+      if (kind === "gemini_seam") pkg.gemini_seam = parseGeminiSeamCandidate(prepared.json);
+      if (kind === "glm_review") pkg.review = createGlmReview(pkg.candidate, prepared.json, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.glm_review_prompt, model_version: pkg.versions.glm_model });
+      if (kind === "glm_seam") pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, pkg.gemini_seam, prepared.json, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
+      pkg.accepted_projection ??= {};
+      pkg.accepted_projection[kind] = { kind: prepared.projection, warnings: prepared.warnings, json_fingerprint: integrityHash(prepared.json) };
     } catch (error) {
       pkg.attempts.push({ kind, raw, valid: false, error: error.message, at: now });
       pkg.updated_at = now;
@@ -222,10 +244,18 @@ export class M2ProvisionalQueue {
       throw error;
     }
     pkg.raw_outputs[kind] = raw;
-    pkg.attempts.push({ kind, raw, valid: true, at: now });
+    pkg.attempts.push({ kind, raw, valid: true, projection: pkg.accepted_projection[kind].kind, warnings: pkg.accepted_projection[kind].warnings, at: now });
     await this.finishIfReady(state, pkg, now);
     await save(this.stateFile, state);
     return await this.package(packageId);
+  }
+  async retryLastFailed(packageId) {
+    const state = await this.state();
+    const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    const last = pkg.attempts.at(-1);
+    if (!last || last.valid || last.kind !== pkgStage(state, pkg)) fail("no current failed model answer to revalidate");
+    return this.submit(packageId, last.kind, last.raw);
   }
   async resolve(packageId, input) {
     const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
