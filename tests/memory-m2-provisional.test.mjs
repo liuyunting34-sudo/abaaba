@@ -148,3 +148,34 @@ test("M2 panel retains an Antigravity 503 attempt notice while validating the fo
   assert.deepEqual(accepted.accepted_projection.gemini_split.warnings, ["antigravity_prior_attempt_503"]);
   assert.equal(accepted.attempts.at(-1).valid, true);
 }));
+
+test("M2 isolated-copy GLM web review advances in bounded packets and merges exact frozen ranges", async () => {
+  const parent = await mkdtemp(path.join(os.tmpdir(), "m2-glm-web-test-"));
+  try {
+    const queue = await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { targetBodyChars: 20_000, haloBodyChars: 1_000 });
+    const input = copy(4, { text: "熊".repeat(3_000) });
+    input.copy_kind = "isolated_history_copy";
+    await queue.scan(input);
+    let pkg = await answer(queue, "PKG-0001", "gemini_split", { segments: [
+      { start_id: "m01", end_id: "m02", reason: "合成前段" },
+      { start_id: "m03", end_id: "m04", reason: "合成后段" },
+    ] });
+    assert.equal(pkg.stage, "glm_review");
+    assert.equal(pkg.glm_packet.total, 2);
+    assert(pkg.glm_packet.prompt_chars <= 10_000);
+    assert.match(pkg.prompt, /m01/);
+    assert.match(pkg.prompt, /m02/);
+    await assert.rejects(() => answer(queue, "PKG-0001", "glm_review", { packet_id: "wrong", boundary_review: "PASS", labels: [{ start_id: "m01", end_id: "m02", label: "前段" }] }), /packet ID/);
+    pkg = await answer(queue, "PKG-0001", "glm_review", { packet_id: "P01-01", boundary_review: "PASS", labels: [{ start_id: "m01", end_id: "m02", label: "前段" }] });
+    assert.equal(pkg.glm_packet.index, 2);
+    assert.equal(pkg.review, null);
+    assert.equal(pkg.glm_review_parts.length, 1);
+    pkg = await answer(queue, "PKG-0001", "glm_review", { packet_id: "P02-02", boundary_review: "FLAGGED", labels: [{ start_id: "m03", end_id: "m04", label: "后段" }] });
+    assert.equal(pkg.stage, "needs_sol_boundary_resolution");
+    assert.equal(pkg.review.boundary_review, "FLAGGED");
+    assert.deepEqual(pkg.review.labels.map((x) => x.label), ["前段", "后段"]);
+    assert.equal(pkg.raw_outputs.glm_review.length, 2);
+    assert.equal(pkg.versions.glm_review_prompt, "m2-glm-web-packets-v1");
+    assert.equal(pkg.glm_review_parts.every((part) => part.prompt_fingerprint && part.raw), true);
+  } finally { await rm(parent, { recursive: true, force: true }); }
+});
