@@ -1,4 +1,4 @@
-import { mkdir } from "node:fs/promises";
+import { mkdir, realpath } from "node:fs/promises";
 import path from "node:path";
 
 export const MEMORY_DATA_LAYOUT = Object.freeze({
@@ -50,6 +50,20 @@ export function resolveMemoryDataRoot({ dataRoot, allowedRoot }) {
 
 export async function initMemoryDataRoot(options) {
   const resolved = resolveMemoryDataRoot(options);
+  const physicalAllowed = await realpath(resolved.allowedRoot);
+  let existingAncestor = resolved.dataRoot;
+  while (true) {
+    try {
+      const physicalAncestor = await realpath(existingAncestor);
+      if (!inside(physicalAllowed, physicalAncestor)) throw new Error("memory data root escapes the configured allowed root through a link");
+      break;
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      const parent = path.dirname(existingAncestor);
+      if (parent === existingAncestor) throw error;
+      existingAncestor = parent;
+    }
+  }
   const relativeDirs = [
     ...Object.values(MEMORY_DATA_LAYOUT.canonical),
     MEMORY_DATA_LAYOUT.derived.root,

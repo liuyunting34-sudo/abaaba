@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { initMemoryDataRoot, resolveMemoryDataRoot } from "../src/memory/data-root.mjs";
@@ -38,9 +38,9 @@ test("M1 checkpoints resume and unfinished artifacts cannot claim final state", 
 
 test("M1 CORRECT is mechanical only and preserves revision history", async () => { await withStore(async ({ store }) => { await canonical(store, "archive.synthetic.correct", { content: "当时真的说过", contentIntegrityStatus: "verbatim_confirmed" }); await assert.rejects(() => store.correctCanonical({ objectId: "archive.synthetic.correct", correctionType: "import_error", changes: { content: "后来更喜欢" } }), /cannot rewrite/); const corrected = await store.correctCanonical({ objectId: "archive.synthetic.correct", correctionType: "source_era_error", changes: { provenance: { ...provenance, source_era: "web" } }, evidence: "synthetic manifest" }); assert.equal(corrected.revision, 2); assert.deepEqual(await store.listCanonicalRevisions("archive.synthetic.correct"), [1, 2]); assert.equal((await store.readCanonical("archive.synthetic.correct", 1)).payload.provenance.source_era, "codex"); }); });
 
-test("M1 SUPPRESS keeps canonical but removes automatic eligibility", async () => { await withStore(async ({ store }) => { await canonical(store, "archive.synthetic.suppress"); await store.writeDerived({ kind: "sealed_locator", artifactId: "locator.synthetic.suppress", dependsOn: { object_id: "archive.synthetic.suppress", revision: 1 }, payload: {}, status: "SEALED" }); await store.suppressCanonical({ objectId: "archive.synthetic.suppress", allowExplicitR3: true }); assert((await store.readCanonical("archive.synthetic.suppress"))); assert.deepEqual(await store.eligibility("archive.synthetic.suppress"), { r1_auto: false, r2_auto: false, r3_auto: false, incidental_auto: false, explicit_r3: true }); assert.equal((await store.readDerived("sealed_locator", "locator.synthetic.suppress")).status, "rebuild_required"); }); });
+test("M1 SUPPRESS keeps canonical but removes automatic eligibility", async () => { await withStore(async ({ store }) => { await canonical(store, "archive.synthetic.suppress"); await store.writeDerived({ kind: "sealed_locator", artifactId: "locator.synthetic.suppress", dependsOn: { object_id: "archive.synthetic.suppress", revision: 1 }, payload: {}, status: "candidate" }); await store.suppressCanonical({ objectId: "archive.synthetic.suppress", allowExplicitR3: true }); assert((await store.readCanonical("archive.synthetic.suppress"))); assert.deepEqual(await store.eligibility("archive.synthetic.suppress"), { r1_auto: false, r2_auto: false, r3_auto: false, incidental_auto: false, explicit_r3: true }); assert.equal((await store.readDerived("sealed_locator", "locator.synthetic.suppress")).status, "rebuild_required"); }); });
 
-test("M1 DELETE propagates to synthetic replicas and marker is non-reversible", async () => { await withStore(async ({ store, dataRoot }) => { const record = await canonical(store, "archive.synthetic.delete", { content: "DELETE_SENTINEL_正文" }); await store.writeDerived({ kind: "sealed_locator", artifactId: "locator.synthetic.delete", dependsOn: { object_id: record.object_id, revision: 1 }, payload: { navigation: ["DELETE_SENTINEL"] }, status: "SEALED" }); await store.writeSyntheticReplica({ replicaKind: "backup", objectId: record.object_id, content: "DELETE_SENTINEL_备份" }); await store.writeSyntheticReplica({ replicaKind: "historical-copy", objectId: record.object_id, content: "DELETE_SENTINEL_历史" }); const marker = await store.deleteCanonical({ objectId: record.object_id }); assert.equal(await store.readCanonical(record.object_id), null); assert.equal(await store.readDerived("sealed_locator", "locator.synthetic.delete"), null); assert.equal(await store.syntheticReplicaExists("backup", record.object_id), false); assert.equal(await store.syntheticReplicaExists("historical-copy", record.object_id), false); assert(await store.isReimportBlocked({ objectId: record.object_id, sourcePointer: `synthetic://visible/${record.object_id}` })); const text = await readFile(path.join(dataRoot, "control", "deletion-markers", `${record.object_id}.json`), "utf8"); assert.doesNotMatch(text, /DELETE_SENTINEL|正文|备份|历史|summary|snippet|content_hash/); assert.deepEqual(Object.keys(marker).sort(), ["deleted_at", "marker_id", "object_id", "source_identity"]); }); });
+test("M1 DELETE propagates to synthetic replicas and marker is non-reversible", async () => { await withStore(async ({ store, dataRoot }) => { const record = await canonical(store, "archive.synthetic.delete", { content: "DELETE_SENTINEL_正文" }); await store.writeDerived({ kind: "sealed_locator", artifactId: "locator.synthetic.delete", dependsOn: { object_id: record.object_id, revision: 1 }, payload: { navigation: ["DELETE_SENTINEL"] }, status: "candidate" }); await store.writeSyntheticReplica({ replicaKind: "backup", objectId: record.object_id, content: "DELETE_SENTINEL_备份" }); await store.writeSyntheticReplica({ replicaKind: "historical-copy", objectId: record.object_id, content: "DELETE_SENTINEL_历史" }); const marker = await store.deleteCanonical({ objectId: record.object_id }); assert.equal(await store.readCanonical(record.object_id), null); assert.equal(await store.readDerived("sealed_locator", "locator.synthetic.delete"), null); assert.equal(await store.syntheticReplicaExists("backup", record.object_id), false); assert.equal(await store.syntheticReplicaExists("historical-copy", record.object_id), false); assert(await store.isReimportBlocked({ objectId: record.object_id, sourcePointer: `synthetic://visible/${record.object_id}` })); const text = await readFile(path.join(dataRoot, "control", "deletion-markers", `${record.object_id}.json`), "utf8"); assert.doesNotMatch(text, /DELETE_SENTINEL|正文|备份|历史|summary|snippet|content_hash/); assert.deepEqual(Object.keys(marker).sort(), ["deleted_at", "marker_id", "object_id", "source_identity"]); }); });
 
 test("M1 AGENTS proposal cannot silently mutate CURRENT", async () => { await withStore(async ({ store }) => { await store.createCanonical({ kind: "agents_current", objectId: "agents.synthetic.current", sourcePointer: "synthetic://agents/v1", content: "旧 CURRENT" }); const p = await store.createAgentsProposal({ currentObjectId: "agents.synthetic.current", proposedText: "新 CURRENT", basis: "明确新协商", sourcePointer: "synthetic://agents/proposal" }); assert.equal((await store.readCanonical("agents.synthetic.current")).payload.content, "旧 CURRENT"); await assert.rejects(() => store.applyAgentsProposal({ proposalId: p.proposal_id, authority: "background-classifier" }), /formal AGENTS write authority/); await store.applyAgentsProposal({ proposalId: p.proposal_id, authority: "fixture-authorized-write" }); assert.equal((await store.readCanonical("agents.synthetic.current")).payload.content, "新 CURRENT"); }); });
 
@@ -49,3 +49,114 @@ test("M1 foreground page is NightG-only, public and soft-limited", () => { const
 test("M1 foreground attention contract has exactly three allowed triggers", () => { const active = { page_id: "foreground.synthetic.001", enabled: true, current: { revision: "foreground.rev.001", content: "只在允许时机带回" }, history: [] }; for (const trigger of ["new-thread", "post-compaction", "explicit-view"]) { const d = foregroundInjectionDecision(active, trigger); assert(d.inject); assert.equal(d.payload.source_label, FOREGROUND_SOURCE_LABEL); assert.equal(d.priority, CURRENT_CONVERSATION_PRIORITY); } assert.deepEqual(foregroundInjectionDecision(active, "ordinary-round"), { inject: false, reason: "trigger_not_allowed", priority: CURRENT_CONVERSATION_PRIORITY }); assert.equal(foregroundInjectionDecision({ ...active, current: null }, "new-thread").inject, false); assert.equal(foregroundInjectionDecision(disableForegroundFixture(active), "post-compaction").inject, false); });
 
 test("M1 official Memory contract requires explicit off, Qichi separation, fallback check and rollback", () => { const config = `[memories]\nuse_memories = false\ngenerate_memories = false\n`; assert.deepEqual(parseOfficialMemoryConfig(config), { use_memories: false, generate_memories: false }); const summary = validateOfficialMemoryBoundary({ nightgConfigPath: "C:/synthetic/nightg/.codex/config.toml", nightgConfigText: config, qichiEvidence: { official_memory_available: true, scope_separate_from_nightg: true }, hiddenFallbackEvidence: { checked: true, fallback_found: false }, rollbackSteps: ["restore reviewed previous config"] }); assert(summary.nightg_official_memory_disabled); assert.throws(() => validateOfficialMemoryBoundary({ nightgConfigPath: "x", nightgConfigText: config, qichiEvidence: { official_memory_available: true, scope_separate_from_nightg: true }, hiddenFallbackEvidence: { checked: false, fallback_found: false }, rollbackSteps: ["rollback"] }), /hidden fallback/); });
+
+test("M1 deletion tombstone blocks the same source even when a backfill chooses a new object ID", async () => {
+  await withStore(async ({ store }) => {
+    const sourcePointer = "synthetic://visible/source-to-delete";
+    await canonical(store, "archive.synthetic.deleted-original", { sourcePointer, content: "REMOVE_ME" });
+    await store.deleteCanonical({ objectId: "archive.synthetic.deleted-original" });
+    assert(await store.isReimportBlocked({ objectId: "archive.synthetic.new-id", sourcePointer }));
+    await assert.rejects(
+      () => canonical(store, "archive.synthetic.new-id", { sourcePointer, content: "REMOVE_ME" }),
+      /deletion marker/,
+    );
+    await assert.rejects(
+      () => store.writeSyntheticReplica({ replicaKind: "backup", objectId: "archive.synthetic.deleted-original", content: "REMOVE_ME" }),
+      /active canonical/,
+    );
+  });
+});
+
+test("M1 interrupted DELETE can resume cleanup without the removed canonical body", async () => {
+  await withStore(async ({ store, dataRoot }) => {
+    const objectId = "archive.synthetic.delete-resume";
+    await canonical(store, objectId, { content: "REMOVE_AFTER_INTERRUPTION" });
+    const marker = await store.deleteCanonical({ objectId });
+    const indexPath = path.join(dataRoot, "control", "object-index", `${objectId}.json`);
+    const index = JSON.parse(await readFile(indexPath, "utf8"));
+    await writeFile(indexPath, JSON.stringify({ ...index, state: "deleting" }));
+    const backupPath = path.join(dataRoot, "synthetic-replicas", "backup", `${objectId}.json`);
+    await writeFile(backupPath, JSON.stringify({ object_id: objectId, content: "REMOVE_AFTER_INTERRUPTION" }));
+    assert.deepEqual(await store.deleteCanonical({ objectId }), marker);
+    assert.equal(await store.syntheticReplicaExists("backup", objectId), false);
+    assert.equal(JSON.parse(await readFile(indexPath, "utf8")).state, "deleted");
+  });
+});
+
+test("M1 data root rejects a link that leaves its allowed boundary", async () => {
+  const sandbox = await mkdtemp(path.join(os.tmpdir(), "nightg-m1-link-"));
+  try {
+    const allowedRoot = path.join(sandbox, "allowed");
+    const outside = path.join(sandbox, "outside");
+    await initMemoryDataRoot({ allowedRoot: sandbox, dataRoot: allowedRoot });
+    await initMemoryDataRoot({ allowedRoot: sandbox, dataRoot: outside });
+    await symlink(outside, path.join(allowedRoot, "escape"), process.platform === "win32" ? "junction" : "dir");
+    await assert.rejects(() => initMemoryDataRoot({ allowedRoot, dataRoot: path.join(allowedRoot, "escape", "memory") }), /escapes.*link/);
+  } finally {
+    await rm(sandbox, { recursive: true, force: true });
+  }
+});
+
+test("M1 operation replay cannot adopt an unrelated canonical object", async () => {
+  await withStore(async ({ store }) => {
+    const existing = await canonical(store, "archive.synthetic.unrelated", { content: "unrelated" });
+    const op = await store.beginOperation({ idempotencyKey: "operation-binding-001", fingerprint: "fp-binding" });
+    await assert.rejects(
+      () => store.commitCanonicalOperation(op.operation_id, {
+        kind: "archive_record", objectId: existing.object_id,
+        sourcePointer: existing.source_pointer, content: "different", provenance,
+      }),
+      /already exists outside this operation/,
+    );
+  });
+});
+
+test("M1 completed operation rejects a changed replay input", async () => {
+  await withStore(async ({ store }) => {
+    const op = await store.beginOperation({ idempotencyKey: "operation-replay-input-001", fingerprint: "fp-replay" });
+    const input = { kind: "archive_record", objectId: "archive.synthetic.replay-input", sourcePointer: "synthetic://visible/replay-input", content: "first", provenance };
+    await store.commitCanonicalOperation(op.operation_id, input);
+    await assert.rejects(() => store.commitCanonicalOperation(op.operation_id, { ...input, content: "second" }), /input changed on replay/);
+    assert.equal((await store.readCanonical(input.objectId)).payload.content, "first");
+  });
+});
+
+test("M1 CORRECT cannot turn confirmed speech into editable corrupted text", async () => {
+  await withStore(async ({ store }) => {
+    await canonical(store, "archive.synthetic.confirmed", { content: "真实原话" });
+    await assert.rejects(
+      () => store.correctCanonical({ objectId: "archive.synthetic.confirmed", correctionType: "import_error", changes: { content_integrity_status: "mechanically_corrupted" } }),
+      /cannot change historical content integrity status/,
+    );
+  });
+});
+
+test("M1 historical canonical entries cannot create a provenance-free derived chain", async () => {
+  await withStore(async ({ store }) => {
+    await assert.rejects(
+      () => store.createCanonical({ kind: "archive_record", objectId: "archive.synthetic.no-provenance", sourcePointer: "synthetic://visible/no-provenance", content: "synthetic text" }),
+      /requires provenance/,
+    );
+    await assert.rejects(
+      () => store.createCanonical({ kind: "public_diary", objectId: "diary.synthetic.no-provenance", sourcePointer: "synthetic://diary/no-provenance", content: "synthetic diary" }),
+      /requires provenance/,
+    );
+  });
+});
+
+test("M1 derived writer rejects stale revisions, suppressed sources and unconfirmed final state", async () => {
+  await withStore(async ({ store }) => {
+    await canonical(store, "archive.synthetic.derived-gate");
+    const dependency = { object_id: "archive.synthetic.derived-gate", revision: 1 };
+    await assert.rejects(() => store.writeDerived({ kind: "sealed_locator", dependsOn: dependency, payload: {}, status: "SEALED" }), /completed operation/);
+    const op = await store.beginOperation({ idempotencyKey: "derived-finalization-001", fingerprint: "derived" });
+    await assert.rejects(() => store.writeDerived({ kind: "sealed_locator", dependsOn: dependency, payload: {}, status: "SEALED", operationId: op.operation_id }), /unfinished operation/);
+    await store.completeOperation(op.operation_id, dependency.object_id);
+    const final = await store.writeDerived({ kind: "sealed_locator", artifactId: "locator.synthetic.final", dependsOn: dependency, payload: {}, status: "SEALED", operationId: op.operation_id });
+    assert.equal(final.status, "SEALED");
+    await store.correctCanonical({ objectId: dependency.object_id, correctionType: "source_era_error", changes: { provenance: { ...provenance, source_era: "web" } } });
+    await assert.rejects(() => store.writeDerived({ kind: "archive_block", dependsOn: dependency, payload: {} }), /current canonical revision/);
+    await store.suppressCanonical({ objectId: dependency.object_id });
+    await assert.rejects(() => store.writeDerived({ kind: "archive_block", dependsOn: { ...dependency, revision: 2 }, payload: {} }), /suppressed canonical/);
+  });
+});

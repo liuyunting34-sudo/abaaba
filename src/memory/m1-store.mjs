@@ -11,7 +11,7 @@ const exists = async (p) => { try { await stat(p); return true; } catch (e) { if
 const readJson = async (p, fallback = null) => { try { return JSON.parse(await readFile(p, "utf8")); } catch (e) { if (e.code === "ENOENT") return fallback; throw e; } };
 async function atomicJson(file, value) { await mkdir(path.dirname(file), { recursive: true }); const tmp = `${file}.${process.pid}.${randomUUID()}.tmp`; await writeFile(tmp, `${JSON.stringify(value, null, 2)}\n`, { encoding: "utf8", flag: "wx" }); await rename(tmp, file); }
 const opId = (key) => createHash("sha256").update(`operation:${key}`).digest("hex");
-const sourceIdentity = (objectId, sourcePointer) => createHash("sha256").update(`source:${objectId}:${sourcePointer}`).digest("hex");
+const sourceIdentity = (sourcePointer) => createHash("sha256").update(`source:${sourcePointer}`).digest("hex");
 function bucket(kind) {
   const c = MEMORY_DATA_LAYOUT.canonical;
   return ({ archive_record: c.archive, public_diary: c.publicDiary, agents_current: c.agentsCurrent, agents_history: c.agentsHistory, foreground_current: c.foregroundCurrent, foreground_revision: c.foregroundHistory, foreground_history: c.foregroundHistory })[kind] ?? (() => { throw new Error(`unsupported canonical kind: ${kind}`); })();
@@ -29,6 +29,8 @@ export class M1MemoryStore {
   async createCanonical({ kind, objectId = randomUUID(), sourcePointer, content, provenance, metadata = {}, contentIntegrityStatus = "verbatim_confirmed" }) {
     if (!CANONICAL_KINDS.has(kind)) throw new Error("only canonical kinds may be written through createCanonical");
     safeId(objectId, "object ID");
+    if (["archive_record", "public_diary"].includes(kind) && !provenance) throw new Error("historical canonical object requires provenance");
+    if (await this.isReimportBlocked({ sourcePointer })) throw new Error("source is blocked by a deletion marker");
     if (await exists(this.#index(objectId))) throw new Error("canonical object already exists");
     if (provenance) validateProvenance(provenance);
     const envelope = makeEnvelope({ objectId, sourcePointer, effectiveAt: this.now().toISOString(), payload: { content, provenance: provenance ? structuredClone(provenance) : null, metadata: structuredClone(metadata), content_integrity_status: contentIntegrityStatus } });
@@ -46,16 +48,24 @@ export class M1MemoryStore {
     return files.filter((n) => /^r\d+\.json$/.test(n)).map((n) => Number(n.slice(1, -5))).sort((a, b) => a - b);
   }
 
-  async writeDerived({ kind, artifactId = randomUUID(), dependsOn, sourceRange, payload, status = "candidate", processing = {} }) {
+  async writeDerived({ kind, artifactId = randomUUID(), dependsOn, sourceRange, payload, status = "candidate", processing = {}, operationId = null }) {
     if (!DERIVED_KINDS.has(kind)) throw new Error("derived writer refuses canonical/control kinds"); safeId(artifactId, "artifact ID");
     if (!dependsOn) throw new Error("derived artifact dependency is not an active canonical revision");
+    if (["final", "SEALED"].includes(status)) {
+      if (!operationId) throw new Error("final artifact requires a completed operation");
+      await this.assertArtifactFinalizable(operationId, status);
+    }
+    const index = await readJson(this.#index(dependsOn.object_id));
+    if (!index || index.state !== "active" || index.current_revision !== dependsOn.revision) throw new Error("derived artifact dependency is not the current canonical revision");
+    if ((await readJson(this.#life(dependsOn.object_id)))?.state === "suppressed") throw new Error("suppressed canonical cannot produce automatic derived artifacts");
     const canonical = await this.readCanonical(dependsOn.object_id, dependsOn.revision);
     if (!canonical) throw new Error("derived artifact dependency is not an active canonical revision");
+    if (!canonical.payload.provenance) throw new Error("historical derived artifact requires source provenance");
     const artifact = { artifact_id: artifactId, kind, classification: "derived", status, depends_on: { object_id: dependsOn.object_id, revision: dependsOn.revision }, source_range: sourceRange ?? null, provenance: canonical.payload.provenance ? validateProvenance(canonical.payload.provenance) : null, payload: structuredClone(payload), processing: structuredClone(processing) };
     artifact.integrity = integrityHash(artifact);
     await atomicJson(this.#inside(`${MEMORY_DATA_LAYOUT.derived.root}/${kind}/${artifactId}.json`), artifact); return structuredClone(artifact);
   }
-  async readDerived(kind, artifactId) { if (!DERIVED_KINDS.has(kind)) throw new Error("unknown derived kind"); return readJson(this.#inside(`${MEMORY_DATA_LAYOUT.derived.root}/${kind}/${safeId(artifactId, "artifact ID")}.json`)); }
+  async readDerived(kind, artifactId) { if (!DERIVED_KINDS.has(kind)) throw new Error("unknown derived kind"); const value = await readJson(this.#inside(`${MEMORY_DATA_LAYOUT.derived.root}/${kind}/${safeId(artifactId, "artifact ID")}.json`)); if (!value) return null; const { integrity, ...body } = value; if (integrityHash(body) !== integrity) throw new Error("derived integrity check failed"); return value; }
   async deleteDerived(kind, artifactId) { if (!DERIVED_KINDS.has(kind)) throw new Error("unknown derived kind"); await rm(this.#inside(`${MEMORY_DATA_LAYOUT.derived.root}/${kind}/${safeId(artifactId, "artifact ID")}.json`), { force: true }); }
   async #dependentDerived(objectId) {
     const root = this.#inside(MEMORY_DATA_LAYOUT.derived.root); const out = [];
@@ -73,7 +83,7 @@ export class M1MemoryStore {
     if (Object.hasOwn(changes ?? {}, "content")) payload.content = changes.content;
     if (changes?.provenance) payload.provenance = validateProvenance(changes.provenance);
     if (changes?.metadata) payload.metadata = { ...payload.metadata, ...structuredClone(changes.metadata) };
-    if (changes?.content_integrity_status) payload.content_integrity_status = changes.content_integrity_status;
+    if (changes?.content_integrity_status && changes.content_integrity_status !== payload.content_integrity_status) throw new Error("CORRECT cannot change historical content integrity status");
     const revision = current.revision + 1;
     const next = makeEnvelope({ objectId, schemaVersion: current.schema_version, revision, sourcePointer: changes?.source_pointer ?? current.source_pointer, effectiveAt: this.now().toISOString(), payload, parentRevision: current.revision, supersedesRevision: current.revision });
     next.correction = { type: correctionType, evidence }; const { integrity: _old, ...body } = next; next.integrity = integrityHash(body);
@@ -89,17 +99,33 @@ export class M1MemoryStore {
     const lifecycle = await readJson(this.#life(objectId)); return lifecycle?.state === "suppressed" ? structuredClone(lifecycle.scope) : { r1_auto: true, r2_auto: true, r3_auto: true, incidental_auto: true, explicit_r3: true };
   }
 
-  async writeSyntheticReplica({ replicaKind, objectId, content }) { const k = replicaKind === "backup" ? "backup" : replicaKind === "historical-copy" ? "historicalCopy" : null; if (!k) throw new Error("unsupported synthetic replica kind"); const target = this.#inside(`${MEMORY_DATA_LAYOUT.syntheticReplicas[k]}/${safeId(objectId, "object ID")}.json`); await atomicJson(target, { object_id: objectId, content, synthetic_replica: replicaKind }); return target; }
+  async writeSyntheticReplica({ replicaKind, objectId, content }) { const k = replicaKind === "backup" ? "backup" : replicaKind === "historical-copy" ? "historicalCopy" : null; if (!k) throw new Error("unsupported synthetic replica kind"); if (!await this.readCanonical(objectId)) throw new Error("synthetic replica requires an active canonical object"); const target = this.#inside(`${MEMORY_DATA_LAYOUT.syntheticReplicas[k]}/${safeId(objectId, "object ID")}.json`); await atomicJson(target, { object_id: objectId, content, synthetic_replica: replicaKind }); return target; }
   async syntheticReplicaExists(replicaKind, objectId) { const k = replicaKind === "backup" ? "backup" : replicaKind === "historical-copy" ? "historicalCopy" : null; if (!k) throw new Error("unsupported synthetic replica kind"); return exists(this.#inside(`${MEMORY_DATA_LAYOUT.syntheticReplicas[k]}/${safeId(objectId, "object ID")}.json`)); }
   async deleteCanonical({ objectId }) {
-    const index = await readJson(this.#index(objectId)); if (!index || index.state !== "active") throw new Error("canonical object is not active"); const current = await this.readCanonical(objectId);
+    const index = await readJson(this.#index(objectId)); if (!index || !["active", "deleting"].includes(index.state)) throw new Error("canonical object is not active or pending deletion");
+    let marker = await this.deletionMarker(objectId);
+    if (index.state === "active") {
+      const current = await this.readCanonical(objectId);
+      marker = validateDeletionMarker({ marker_id: randomUUID(), object_id: objectId, deleted_at: this.now().toISOString(), source_identity: sourceIdentity(current.source_pointer) });
+      await atomicJson(this.#inside(`${MEMORY_DATA_LAYOUT.control.deletionMarkers}/${objectId}.json`), marker);
+      await atomicJson(this.#index(objectId), { ...index, state: "deleting", deletion_marker: marker.marker_id });
+    }
+    if (!marker) throw new Error("pending deletion has no marker");
     await rm(this.#dir(index.kind, objectId), { recursive: true, force: true }); for (const e of await this.#dependentDerived(objectId)) await rm(e.path, { force: true });
     for (const k of ["backup", "historicalCopy"]) await rm(this.#inside(`${MEMORY_DATA_LAYOUT.syntheticReplicas[k]}/${objectId}.json`), { force: true });
-    const marker = validateDeletionMarker({ marker_id: randomUUID(), object_id: objectId, deleted_at: this.now().toISOString(), source_identity: sourceIdentity(objectId, current.source_pointer) });
-    await atomicJson(this.#inside(`${MEMORY_DATA_LAYOUT.control.deletionMarkers}/${objectId}.json`), marker); await atomicJson(this.#index(objectId), { object_id: objectId, kind: index.kind, classification: "canonical", state: "deleted", deletion_marker: marker.marker_id }); await atomicJson(this.#life(objectId), { object_id: objectId, state: "deleted", deleted_at: marker.deleted_at }); return marker;
+    await atomicJson(this.#index(objectId), { object_id: objectId, kind: index.kind, classification: "canonical", state: "deleted", deletion_marker: marker.marker_id }); await atomicJson(this.#life(objectId), { object_id: objectId, state: "deleted", deleted_at: marker.deleted_at }); return marker;
   }
   async deletionMarker(objectId) { return readJson(this.#inside(`${MEMORY_DATA_LAYOUT.control.deletionMarkers}/${safeId(objectId, "object ID")}.json`)); }
-  async isReimportBlocked({ objectId, sourcePointer }) { const marker = await this.deletionMarker(objectId); return Boolean(marker && marker.source_identity === sourceIdentity(objectId, sourcePointer)); }
+  async isReimportBlocked({ sourcePointer }) {
+    if (typeof sourcePointer !== "string" || !sourcePointer.trim()) throw new Error("source pointer is required");
+    const root = this.#inside(MEMORY_DATA_LAYOUT.control.deletionMarkers);
+    for (const file of await readdir(root)) {
+      if (!file.endsWith(".json")) continue;
+      const marker = await readJson(path.join(root, file));
+      if (marker?.source_identity === sourceIdentity(sourcePointer)) return true;
+    }
+    return false;
+  }
 
   async beginOperation({ idempotencyKey, fingerprint }) {
     const key = String(idempotencyKey ?? ""); if (key.length < 8) throw new Error("idempotency key is too short"); const id = opId(key); const target = this.#inside(`${MEMORY_DATA_LAYOUT.control.operations}/${id}.json`); const prior = await readJson(target);
@@ -108,8 +134,17 @@ export class M1MemoryStore {
   }
   async commitCanonicalOperation(operationIdValue, canonicalInput) {
     const id = safeId(operationIdValue, "operation ID"); const op = await this.operation(id); if (!op) throw new Error("operation does not exist");
+    const objectId = safeId(canonicalInput?.objectId, "object ID");
+    const inputFingerprint = integrityHash(canonicalInput);
+    if (op.result_ref && (op.result_ref !== objectId || op.input_fingerprint !== inputFingerprint)) throw new Error("operation input changed on replay");
     if (op.status === "completed") { const existing = op.result_ref ? await this.readCanonical(op.result_ref) : null; if (!existing) throw new Error("completed operation result is missing"); return { canonical: existing, idempotent_replay: true }; }
-    const objectId = safeId(canonicalInput?.objectId, "object ID"); const existing = await this.readCanonical(objectId); const canonical = existing ?? await this.createCanonical(canonicalInput); await this.completeOperation(id, objectId); return { canonical, idempotent_replay: Boolean(existing) };
+    const existing = await this.readCanonical(objectId);
+    if (existing && !op.result_ref) throw new Error("canonical object already exists outside this operation");
+    if (!op.result_ref) {
+      await atomicJson(this.#inside(`${MEMORY_DATA_LAYOUT.control.operations}/${id}.json`), { ...op, result_ref: objectId, input_fingerprint: inputFingerprint });
+    }
+    if (existing && (existing.source_pointer !== canonicalInput.sourcePointer || existing.payload.content !== canonicalInput.content)) throw new Error("bound canonical result does not match operation input");
+    const canonical = existing ?? await this.createCanonical(canonicalInput); await this.completeOperation(id, objectId); return { canonical, idempotent_replay: Boolean(existing) };
   }
   async checkpointOperation(operationIdValue, checkpoint) { const id = safeId(operationIdValue, "operation ID"); const target = this.#inside(`${MEMORY_DATA_LAYOUT.control.operations}/${id}.json`); const op = await readJson(target); if (!op) throw new Error("operation does not exist"); if (op.status === "completed") throw new Error("completed operation cannot be checkpointed"); const next = { ...op, status: "running", checkpoint: structuredClone(checkpoint), checkpointed_at: this.now().toISOString() }; await atomicJson(target, next); return next; }
   async completeOperation(operationIdValue, resultRef) { const id = safeId(operationIdValue, "operation ID"); const target = this.#inside(`${MEMORY_DATA_LAYOUT.control.operations}/${id}.json`); const op = await readJson(target); if (!op) throw new Error("operation does not exist"); const next = { ...op, status: "completed", result_ref: resultRef, completed_at: this.now().toISOString() }; await atomicJson(target, next); return next; }
