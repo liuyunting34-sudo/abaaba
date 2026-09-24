@@ -39,7 +39,7 @@ Important:
 - W6 has been accepted under `docs/stage6/Sol_W6最终复核与放行_20260921.md`; its fixture-only functional-page scope is complete;
 - the custom-memory line is released at M1 under `docs/memory/Sol_M1正式施工单_20260921.md`: foreground-page object/version/permission/injection-trigger contracts are included, while real write/injection remains locked for later stages;
 - synthetic foreground-page write/injection integration belongs to M6; real current-NightG write and new-thread/post-compaction injection first become eligible at M8 live pilot;
-- 栖迟 has reviewed and extended the M1 implementation on `qichi/m1-review-20260924`; its M1 suite is 23/23 and full non-model suite 62/62. Sol's latest review accepts those code fixes. Final M1 acceptance is now blocked only on one read-only configuration fact: proving the NightG project is trusted so its project-level `.codex/config.toml` is actually loaded. See `docs/memory/Sol_M1复核补充_项目受信任状态证据_20260924.md`;
+- 栖迟 has reviewed and extended the M1 implementation on `qichi/m1-review-20260924`; its M1 suite is 23/23 and full non-model suite 62/62. Sol's latest review accepts those code fixes. The remaining NightG project trust fact is recorded in `docs/memory/栖迟_M1项目受信任状态补证_20260924.md`, following `docs/memory/Sol_M1复核补充_项目受信任状态证据_20260924.md`; final M1 acceptance still awaits Sol's sign-off;
 - M2–M10 and real NightG memory data remain locked until Sol accepts M1;
 - W7 is now released under `docs/stage7/Sol_W7正式施工单_20260921.md`: sandbox/fake life capabilities, tool surfaces, and memory-provider hooks only; W8 and all real NightG data/formal runtime gates remain locked until Sol accepts W7;
 - M1 must not resume the old archive/backfill experiments as if they were current implementation progress;
