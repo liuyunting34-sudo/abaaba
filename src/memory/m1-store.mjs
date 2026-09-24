@@ -48,8 +48,10 @@ export class M1MemoryStore {
 
   async writeDerived({ kind, artifactId = randomUUID(), dependsOn, sourceRange, payload, status = "candidate", processing = {} }) {
     if (!DERIVED_KINDS.has(kind)) throw new Error("derived writer refuses canonical/control kinds"); safeId(artifactId, "artifact ID");
-    if (!dependsOn || !await this.readCanonical(dependsOn.object_id, dependsOn.revision)) throw new Error("derived artifact dependency is not an active canonical revision");
-    const artifact = { artifact_id: artifactId, kind, classification: "derived", status, depends_on: { object_id: dependsOn.object_id, revision: dependsOn.revision }, source_range: sourceRange ?? null, payload: structuredClone(payload), processing: structuredClone(processing) };
+    if (!dependsOn) throw new Error("derived artifact dependency is not an active canonical revision");
+    const canonical = await this.readCanonical(dependsOn.object_id, dependsOn.revision);
+    if (!canonical) throw new Error("derived artifact dependency is not an active canonical revision");
+    const artifact = { artifact_id: artifactId, kind, classification: "derived", status, depends_on: { object_id: dependsOn.object_id, revision: dependsOn.revision }, source_range: sourceRange ?? null, provenance: canonical.payload.provenance ? validateProvenance(canonical.payload.provenance) : null, payload: structuredClone(payload), processing: structuredClone(processing) };
     artifact.integrity = integrityHash(artifact);
     await atomicJson(this.#inside(`${MEMORY_DATA_LAYOUT.derived.root}/${kind}/${artifactId}.json`), artifact); return structuredClone(artifact);
   }
