@@ -23,10 +23,13 @@ Read first:
 4. `docs/NightG_记忆系统_审议收口_20260920.md`（此前记忆系统审议收口）
 5. `docs/memory/Sol_M1正式施工单_20260921.md`（已按眼前页裁决修订的当前记忆系统施工任务）
 6. `docs/memory/Sol_M1施工接手与验收阻塞_20260924.md`（M1 最新施工与验收状态）
-7. `docs/memory/Sol_M1复核补充_项目受信任状态证据_20260924.md`（Sol 对栖迟 M1 提交的最新复核；当前仅余 NightG 项目 trust 只读证据）
-8. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
-9. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
-10. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
+7. `docs/memory/Sol_M1复核补充_项目受信任状态证据_20260924.md`（M1 最后一项 trust 证据门）
+8. `docs/memory/栖迟_M1项目受信任状态补证_20260924.md`（NightG 项目 trusted 只读证据）
+9. `docs/memory/Sol_M1最终复核与放行_20260924.md`（M1 已正式验收通过）
+10. `docs/memory/Sol_M2正式施工单_20260924.md`（当前记忆系统施工任务）
+11. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
+12. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
+13. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
 
 Important:
 
@@ -39,8 +42,8 @@ Important:
 - W6 has been accepted under `docs/stage6/Sol_W6最终复核与放行_20260921.md`; its fixture-only functional-page scope is complete;
 - the custom-memory line is released at M1 under `docs/memory/Sol_M1正式施工单_20260921.md`: foreground-page object/version/permission/injection-trigger contracts are included, while real write/injection remains locked for later stages;
 - synthetic foreground-page write/injection integration belongs to M6; real current-NightG write and new-thread/post-compaction injection first become eligible at M8 live pilot;
-- 栖迟 has reviewed and extended the M1 implementation on `qichi/m1-review-20260924`; its M1 suite is 23/23 and full non-model suite 62/62. Sol's latest review accepts those code fixes. The remaining NightG project trust fact is recorded in `docs/memory/栖迟_M1项目受信任状态补证_20260924.md`, following `docs/memory/Sol_M1复核补充_项目受信任状态证据_20260924.md`; final M1 acceptance still awaits Sol's sign-off;
-- M2–M10 and real NightG memory data remain locked until Sol accepts M1;
+- M1 has been accepted under `docs/memory/Sol_M1最终复核与放行_20260924.md`; PR #1 merged the reviewed M1 implementation and evidence into main. Its M1 suite is 23/23 and full non-model suite 62/62, and the NightG project trust evidence closes the final official-Memory configuration gate;
+- M2 is now released under `docs/memory/Sol_M2正式施工单_20260924.md`: synthetic/isolated Archive production pipeline only. M3–M10, real NightG memory data, formal backfill, locator/recall, diary processing, incidental recall, and live pilot remain locked until later stage acceptance;
 - W7 is now released under `docs/stage7/Sol_W7正式施工单_20260921.md`: sandbox/fake life capabilities, tool surfaces, and memory-provider hooks only; W8 and all real NightG data/formal runtime gates remain locked until Sol accepts W7;
 - M1 must not resume the old archive/backfill experiments as if they were current implementation progress;
 - real small-web migration rehearsal now happens only after functional integration and visual / experience polish;
