@@ -22,9 +22,10 @@ Read first:
 3. `docs/Sol_眼前页跨线协调收口_20260921.md`（眼前页阶段归属与施工边界）
 4. `docs/NightG_记忆系统_审议收口_20260920.md`（此前记忆系统审议收口）
 5. `docs/memory/Sol_M1正式施工单_20260921.md`（已按眼前页裁决修订的当前记忆系统施工任务）
-6. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
-7. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
-8. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
+6. `docs/memory/Sol_M1施工接手与验收阻塞_20260924.md`（M1 最新施工与验收状态）
+7. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
+8. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
+9. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
 
 Important:
 
@@ -37,6 +38,7 @@ Important:
 - W6 has been accepted under `docs/stage6/Sol_W6最终复核与放行_20260921.md`; its fixture-only functional-page scope is complete;
 - the custom-memory line is released at M1 under `docs/memory/Sol_M1正式施工单_20260921.md`: foreground-page object/version/permission/injection-trigger contracts are included, while real write/injection remains locked for later stages;
 - synthetic foreground-page write/injection integration belongs to M6; real current-NightG write and new-thread/post-compaction injection first become eligible at M8 live pilot;
+- M1 repository-side implementation now passes the full non-model suite (54/54) on `sol/m1-memory-contracts-20260924`, but final M1 acceptance is blocked only on the real NightG/Qichi official-Memory scope and hidden-fallback evidence recorded in `docs/memory/Sol_M1施工接手与验收阻塞_20260924.md`;
 - M2–M10 and real NightG memory data remain locked until Sol accepts M1;
 - W7 is now released under `docs/stage7/Sol_W7正式施工单_20260921.md`: sandbox/fake life capabilities, tool surfaces, and memory-provider hooks only; W8 and all real NightG data/formal runtime gates remain locked until Sol accepts W7;
 - M1 must not resume the old archive/backfill experiments as if they were current implementation progress;
