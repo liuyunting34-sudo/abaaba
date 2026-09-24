@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { M2ProvisionalQueue } from "../src/memory/m2-provisional.mjs";
 import { parseShadowSampleTxt } from "../src/memory/m2-shadow-txt.mjs";
+import { readJsonBody } from "../src/memory/m2-panel-http.mjs";
 
 function copy(count, { closed = true, text = "熊熊熊熊熊" } = {}) {
   return { copy_kind: "synthetic_fixture", source_object_id: "m2-test-copy", source_date: "2026-09-24", source_era: "codex", closed_copy: closed,
@@ -109,4 +111,25 @@ test("M2 old shadow TXT importer preserves declared CORE and halos without repac
   assert.equal(pkg.packing_version, "m2-shadow-regression-v1");
   assert.equal(pkg.prompt.includes("left"), true);
   assert.equal(pkg.prompt.includes("right"), true);
+  assert.equal(pkg.prompt.includes("source_frame"), true);
 }));
+
+test("M2 provisional unstarted source-frame repair repacks, but model work locks the source", async () => withQueue(async (queue) => {
+  const first = copy(4);
+  await queue.scan(first);
+  const amended = structuredClone(first); amended.messages.forEach((message) => { message.source_frame = "frame-a"; });
+  const repaired = await queue.scan(amended);
+  assert.equal(repaired.packages.length, 2);
+  assert.equal((await queue.package("PKG-0001")).prompt.includes("source_frame"), true);
+  await finish(queue, "PKG-0001");
+  const changed = structuredClone(amended); changed.messages[0].source_frame = "frame-b";
+  await assert.rejects(() => queue.scan(changed), /after model work began/);
+}));
+
+test("M2 panel decodes UTF-8 after joining network chunks", async () => {
+  const bytes = Buffer.from(JSON.stringify({ raw: "桥和花" }), "utf8");
+  const split = bytes.indexOf(Buffer.from("桥", "utf8")) + 1;
+  const request = Readable.from([bytes.subarray(0, split), bytes.subarray(split)]);
+  request.headers = { "content-type": "application/json" };
+  assert.deepEqual(await readJsonBody(request), { raw: "桥和花" });
+});

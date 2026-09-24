@@ -13,6 +13,7 @@ export function parseShadowSampleTxt(raw) {
   const sections = Object.fromEntries(SECTIONS.map((name) => [name, []]));
   let active = null;
   let current = null;
+  let sourceFrame = null;
   let sampleId = null;
   function flush() {
     if (!current) return;
@@ -38,11 +39,12 @@ export function parseShadowSampleTxt(raw) {
       continue;
     }
     if (!active) continue;
-    if (/^\[SOURCE_FRAME(?: |\])/.test(line)) { flush(); continue; }
+    const frame = /^\[SOURCE_FRAME (.+)\]$/.exec(line);
+    if (frame) { flush(); sourceFrame = frame[1]; continue; }
     const header = HEADER.exec(line);
     if (header) {
       flush();
-      current = { id: header[1], timestamp: header[2], role: header[3] === "U" ? "user" : "assistant", visible: true, mainline: true, source_era: "chat", lines: [] };
+      current = { id: header[1], timestamp: header[2], role: header[3] === "U" ? "user" : "assistant", visible: true, mainline: true, source_era: "chat", source_frame: sourceFrame, lines: [] };
       continue;
     }
     if (!current) { if (line.trim()) throw new Error(`unexpected text outside a message in ${active}`); continue; }

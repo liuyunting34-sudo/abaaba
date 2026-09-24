@@ -6,7 +6,7 @@ function visibleContext(source, ids) {
   return ids.map((id) => {
     const message = byId.get(id);
     if (!message) throw new Error(`unknown synthetic message ID: ${id}`);
-    return { id, role: message.role, text: message.text, visible_multimodal_text: message.visible_multimodal_text };
+    return { id, role: message.role, text: message.text, visible_multimodal_text: message.visible_multimodal_text, ...(message.source_frame ? { source_frame: message.source_frame } : {}) };
   });
 }
 

@@ -11,10 +11,10 @@ import { geminiSeamPrompt, geminiSplitPrompt, glmReviewPrompt, glmSeamPrompt, M2
 export const PROVISIONAL_VERSIONS = Object.freeze({
   schema: "m2-provisional-v1", packing: "m2-packing-v1", gemini_model: M2_GEMINI_MODEL,
   gemini_route: "antigravity-desktop-project", gemini_reasoning: "high",
-  gemini_agents: "m2-antigravity-agents-v1", gemini_skill: "m2-archive-skill-v1",
-  gemini_split_prompt: "m2-gemini-split-v2", gemini_seam_prompt: "m2-gemini-seam-v2",
+  gemini_agents: "m2-antigravity-agents-v2", gemini_skill: "m2-archive-skill-v1",
+  gemini_split_prompt: "m2-gemini-split-v3", gemini_seam_prompt: "m2-gemini-seam-v3",
   glm_model: M2_GLM_MODEL, glm_route: "bigmodel-web", glm_mode: "extreme",
-  glm_review_prompt: "m2-glm-review-v2", glm_seam_prompt: "m2-glm-seam-v2",
+  glm_review_prompt: "m2-glm-review-v3", glm_seam_prompt: "m2-glm-seam-v3",
 });
 
 function fail(message) { throw new Error(message); }
@@ -57,7 +57,7 @@ function normalizeCopy(copy) {
     seen.add(id);
     const normalized = normalizeVisibleMainlineRecord(message);
     if (normalized.source_era !== copy.source_era) fail(`source era mismatch at ${id}`);
-    return { id, ...normalized };
+    return { id, ...normalized, ...(typeof message.source_frame === "string" && message.source_frame ? { source_frame: message.source_frame } : {}) };
   });
   let regressionCore = null;
   if (copy.regression_core) {
@@ -106,7 +106,24 @@ export class M2ProvisionalQueue {
       if (old.source_object_id !== normalized.source_object_id || old.copy_kind !== normalized.copy_kind || old.source_era !== normalized.source_era || old.source_date !== normalized.source_date) fail("new scan does not match the staged source");
       if (JSON.stringify(old.regression_core) !== JSON.stringify(normalized.regression_core)) fail("regression CORE changed on rescan");
       if (normalized.messages.length < old.messages.length) fail("new scan removed prior source messages");
-      for (let i = 0; i < old.messages.length; i++) if (integrityHash(old.messages[i]) !== integrityHash(normalized.messages[i])) fail(`source changed at stable message ID ${old.messages[i].id}`);
+      let metadataRepack = false;
+      let contentRepair = false;
+      for (let i = 0; i < old.messages.length; i++) {
+        if (integrityHash(old.messages[i]) === integrityHash(normalized.messages[i])) continue;
+        const { source_frame: priorFrame, ...priorStable } = old.messages[i];
+        const { source_frame: nextFrame, ...nextStable } = normalized.messages[i];
+        if (integrityHash(priorStable) !== integrityHash(nextStable)) {
+          if (copy.repair_unstarted === true && normalized.source_object_id.startsWith("shadow-") && state.packages.every((pkg) => !pkg.attempts.length && !Object.keys(pkg.raw_outputs).length && pkg.status !== "provisional-complete")) { contentRepair = true; continue; }
+          fail(`source changed at stable message ID ${old.messages[i].id}`);
+        }
+        metadataRepack = true;
+      }
+      if (metadataRepack || contentRepair) {
+        if (state.packages.some((pkg) => pkg.attempts.length || Object.keys(pkg.raw_outputs).length || pkg.status === "provisional-complete")) fail("source-frame metadata changed after model work began; use a new source copy");
+        state.repairs ??= [];
+        state.repairs.push({ at: new Date().toISOString(), reason: contentRepair ? "unstarted-shadow-source-repair" : "unstarted-source-frame-repack", prior_source_fingerprint: old.source_fingerprint, next_source_fingerprint: integrityHash(normalized.messages) });
+        state.packages = []; state.released_count = 0; state.tail = null;
+      }
       if (old.closed_copy && normalized.messages.length !== old.messages.length) fail("closed copy cannot grow");
       if (old.closed_copy && !normalized.closed_copy) fail("closed copy cannot reopen");
     }
@@ -194,10 +211,10 @@ export class M2ProvisionalQueue {
     const previous = state.packages[pkg.ordinal - 1];
     const now = new Date().toISOString();
     try {
-      if (kind === "gemini_split") pkg.candidate = createCandidateRevision(pkg.block, raw, { schema_version: PROVISIONAL_VERSIONS.schema, prompt_version: PROVISIONAL_VERSIONS.gemini_split_prompt, model_version: M2_GEMINI_MODEL });
+      if (kind === "gemini_split") pkg.candidate = createCandidateRevision(pkg.block, raw, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.gemini_split_prompt, model_version: pkg.versions.gemini_model });
       if (kind === "gemini_seam") pkg.gemini_seam = parseGeminiSeamCandidate(raw);
-      if (kind === "glm_review") pkg.review = createGlmReview(pkg.candidate, raw, { schema_version: PROVISIONAL_VERSIONS.schema, prompt_version: PROVISIONAL_VERSIONS.glm_review_prompt, model_version: M2_GLM_MODEL });
-      if (kind === "glm_seam") pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, pkg.gemini_seam, raw, { schema_version: PROVISIONAL_VERSIONS.schema, gemini_prompt_version: PROVISIONAL_VERSIONS.gemini_seam_prompt, gemini_model_version: M2_GEMINI_MODEL, glm_prompt_version: PROVISIONAL_VERSIONS.glm_seam_prompt, glm_model_version: M2_GLM_MODEL });
+      if (kind === "glm_review") pkg.review = createGlmReview(pkg.candidate, raw, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.glm_review_prompt, model_version: pkg.versions.glm_model });
+      if (kind === "glm_seam") pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, pkg.gemini_seam, raw, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
     } catch (error) {
       pkg.attempts.push({ kind, raw, valid: false, error: error.message, at: now });
       pkg.updated_at = now;
