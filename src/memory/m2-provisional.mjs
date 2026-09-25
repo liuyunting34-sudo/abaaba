@@ -7,15 +7,19 @@ import {
   createSeamResolution, packArchiveMessages, parseGeminiSeamCandidate,
 } from "./m2-archive.mjs";
 import { geminiSeamPrompt, geminiSplitPrompt, glmReviewPrompt, glmSeamPrompt, M2_GEMINI_MODEL, M2_GLM_MODEL } from "./m2-adapters.mjs";
-import { glmWebReviewPackets, M2_GLM_WEB_PROMPT_VERSION, validateGlmWebReviewPacket } from "./m2-glm-web.mjs";
+import {
+  deriveSeamEvidence, hasInternalBoundaryIssue, manualFileManifest, M2_MANUAL_GEMINI_PROMPT, M2_MANUAL_GLM_PROMPT,
+  navigationLabel, NIGHTG_ANTIGRAVITY_RULES, validateManualGemini, validateManualGlm,
+} from "./m2-manual-files.mjs";
 
 export const PROVISIONAL_VERSIONS = Object.freeze({
-  schema: "m2-provisional-v1", packing: "m2-packing-v1", gemini_model: M2_GEMINI_MODEL,
+  schema: "m2-provisional-v2", packing: "m2-packing-v1", workflow: "manual-two-step-v1", gemini_model: M2_GEMINI_MODEL,
   gemini_route: "antigravity-desktop-project", gemini_reasoning: "high",
-  gemini_agents: "m2-antigravity-agents-v2", gemini_skill: "m2-archive-skill-v1",
-  gemini_split_prompt: "m2-gemini-split-v3", gemini_seam_prompt: "m2-gemini-seam-v3",
+  gemini_agents: NIGHTG_ANTIGRAVITY_RULES.agents, gemini_agents_sha256: NIGHTG_ANTIGRAVITY_RULES.agents_sha256,
+  gemini_skill: NIGHTG_ANTIGRAVITY_RULES.skill, gemini_skill_sha256: NIGHTG_ANTIGRAVITY_RULES.skill_sha256,
+  gemini_split_prompt: M2_MANUAL_GEMINI_PROMPT, gemini_seam_prompt: "derived-from-two-step-output-v1",
   glm_model: M2_GLM_MODEL, glm_route: "bigmodel-web", glm_mode: "extreme",
-  glm_review_prompt: "m2-glm-review-v3", glm_seam_prompt: "m2-glm-seam-v3",
+  glm_review_prompt: M2_MANUAL_GLM_PROMPT, glm_seam_prompt: "derived-from-two-step-output-v1",
 });
 
 function fail(message) { throw new Error(message); }
@@ -95,6 +99,15 @@ function modelJson(raw, kind) {
   return { json: raw, projection: "unrecognized", warnings: [] };
 }
 function pkgStage(state, pkg) {
+  if (pkg.versions?.workflow === "manual-two-step-v1") {
+    if (!pkg.candidate) return "gemini_split";
+    const previous = state.packages[pkg.ordinal - 1];
+    if (previous && (!previous.candidate || !previous.review)) return "waiting_previous_package";
+    if (!pkg.review) return "glm_review";
+    if (pkg.review.boundary_review === "FLAGGED" && !pkg.resolutions.boundary) return "needs_sol_boundary_resolution";
+    if (pkg.seam && ["FLAGGED", "NEEDS_REVIEW"].includes(pkg.seam.decision) && !pkg.resolutions.seam) return "needs_sol_seam_resolution";
+    return "provisional-complete";
+  }
   if (!pkg.candidate) return "gemini_split";
   const previous = state.packages[pkg.ordinal - 1];
   if (previous && !previous.candidate) return "waiting_previous_split";
@@ -216,19 +229,15 @@ export class M2ProvisionalQueue {
     const source = sourceFrom(snapshot);
     const previous = state.packages[pkg.ordinal - 1];
     const stage = pkgStage(state, pkg);
+    if (pkg.versions?.workflow === "manual-two-step-v1") {
+      const manifest = manualFileManifest(source, pkg);
+      return { ...structuredClone(pkg), stage, files: Object.fromEntries(Object.entries(manifest).map(([key, file]) => [key, { filename: file.filename, fingerprint: file.fingerprint, bytes: file.bytes }])), prompt: null, glm_packet: null, output_kind: ["gemini_split", "glm_review"].includes(stage) ? stage : null };
+    }
     let prompt = null;
     if (stage === "gemini_split") prompt = geminiSplitPrompt(source, pkg.block);
     if (stage === "gemini_seam") prompt = geminiSeamPrompt(source, previous.block, pkg.block, previous.candidate, pkg.candidate);
     let glm_packet = null;
-    if (stage === "glm_review") {
-      if (snapshot.copy_kind === "isolated_history_copy") {
-        const packets = glmWebReviewPackets(source, pkg.block, pkg.candidate);
-        const index = pkg.glm_review_parts?.length ?? 0;
-        glm_packet = packets[index] ? { packet_id: packets[index].packet_id, index: index + 1, total: packets.length, prompt_chars: packets[index].prompt_chars } : null;
-        if (!glm_packet) fail("GLM web packet progress exceeds candidate coverage");
-        prompt = packets[index].prompt;
-      } else prompt = glmReviewPrompt(source, pkg.block, pkg.candidate);
-    }
+    if (stage === "glm_review") prompt = glmReviewPrompt(source, pkg.block, pkg.candidate);
     if (stage === "glm_seam") prompt = glmSeamPrompt(source, previous.block, pkg.block, previous.candidate, pkg.candidate, pkg.gemini_seam);
     return { ...structuredClone(pkg), stage, prompt, glm_packet, output_kind: ["gemini_split", "gemini_seam", "glm_review", "glm_seam"].includes(stage) ? stage : null };
   }
@@ -241,44 +250,44 @@ export class M2ProvisionalQueue {
     const snapshot = await this.snapshot();
     if (!snapshot) fail("source snapshot missing");
     const now = new Date().toISOString();
-    let webPart = null;
     try {
       const prepared = modelJson(raw, kind);
-      if (kind === "gemini_split") pkg.candidate = createCandidateRevision(pkg.block, prepared.json, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.gemini_split_prompt, model_version: pkg.versions.gemini_model });
+      let parsed;
+      try { parsed = JSON.parse(prepared.json); } catch { parsed = null; }
+      const twoStep = pkg.versions?.workflow === "manual-two-step-v1";
+      let contractWarnings = [];
+      if (kind === "gemini_split" && twoStep) {
+        const validated = validateManualGemini(parsed, pkg);
+        pkg.candidate = { ...createCandidateRevision(pkg.block, { segments: validated.segments }, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.gemini_split_prompt, model_version: pkg.versions.gemini_model }), boundary: validated.boundary };
+        pkg.accepted_json ??= {};
+        pkg.accepted_json.gemini_split = prepared.json;
+      } else if (kind === "gemini_split") pkg.candidate = createCandidateRevision(pkg.block, prepared.json, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.gemini_split_prompt, model_version: pkg.versions.gemini_model });
       if (kind === "gemini_seam") pkg.gemini_seam = parseGeminiSeamCandidate(prepared.json);
-      if (kind === "glm_review" && snapshot.copy_kind === "isolated_history_copy") {
-        const packets = glmWebReviewPackets(sourceFrom(snapshot), pkg.block, pkg.candidate);
-        const prior = pkg.glm_review_parts ?? [];
-        const packet = packets[prior.length];
-        if (!packet) fail("all GLM web packets already submitted");
-        webPart = packet.packet_id;
-        let parsed;
-        try { parsed = JSON.parse(prepared.json); } catch { fail("GLM web packet output is not valid JSON"); }
-        const accepted = validateGlmWebReviewPacket(packet, parsed);
-        const parts = [...prior, { packet_id: packet.packet_id, prompt_fingerprint: integrityHash(packet.prompt), raw, projection: prepared.projection, warnings: prepared.warnings, result: accepted, at: now }];
-        let review = null;
-        if (parts.length === packets.length) {
-          const merged = { boundary_review: parts.some((part) => part.result.boundary_review === "FLAGGED") ? "FLAGGED" : "PASS", labels: parts.flatMap((part) => part.result.labels) };
-          review = createGlmReview(pkg.candidate, merged, { schema_version: pkg.versions.schema, prompt_version: M2_GLM_WEB_PROMPT_VERSION, model_version: pkg.versions.glm_model });
+      if (kind === "glm_review" && twoStep) {
+        const validated = validateManualGlm(parsed, pkg, pkg.candidate);
+        contractWarnings = validated.warnings;
+        const boundaryReview = hasInternalBoundaryIssue(validated.navigation) ? "FLAGGED" : "PASS";
+        const labels = validated.navigation.map((item) => ({ start_id: item.start_id, end_id: item.end_id, label: navigationLabel(item) }));
+        pkg.review = { ...createGlmReview(pkg.candidate, { boundary_review: boundaryReview, labels }, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.glm_review_prompt, model_version: pkg.versions.glm_model }), navigation_slices: validated.navigation, navigation_fingerprint: validated.fingerprint };
+        pkg.accepted_json ??= {};
+        pkg.accepted_json.glm_review = prepared.json;
+        if (previous) {
+          const evidence = deriveSeamEvidence(previous.candidate, pkg.candidate, previous.review, pkg.review);
+          pkg.gemini_seam = evidence.gemini;
+          pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, evidence.gemini, evidence.glm, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
         }
-        pkg.glm_review_parts = parts;
-        pkg.versions.glm_review_prompt = M2_GLM_WEB_PROMPT_VERSION;
-        pkg.review = review;
-        pkg.raw_outputs.glm_review = parts.map((part) => part.raw);
       } else if (kind === "glm_review") pkg.review = createGlmReview(pkg.candidate, prepared.json, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.glm_review_prompt, model_version: pkg.versions.glm_model });
       if (kind === "glm_seam") pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, pkg.gemini_seam, prepared.json, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
       pkg.accepted_projection ??= {};
-      pkg.accepted_projection[kind] = kind === "glm_review" && snapshot.copy_kind === "isolated_history_copy"
-        ? { kind: "web-packets", packets_complete: pkg.glm_review_parts.length, warnings: pkg.glm_review_parts.flatMap((part) => part.warnings), json_fingerprint: integrityHash(pkg.glm_review_parts.map((part) => part.result)) }
-        : { kind: prepared.projection, warnings: prepared.warnings, json_fingerprint: integrityHash(prepared.json) };
+      pkg.accepted_projection[kind] = { kind: twoStep ? "manual-two-step-json" : prepared.projection, warnings: [...prepared.warnings, ...contractWarnings], json_fingerprint: integrityHash(prepared.json) };
     } catch (error) {
-      pkg.attempts.push({ kind, ...(webPart ? { packet_id: webPart } : {}), raw, valid: false, error: error.message, at: now });
+      pkg.attempts.push({ kind, raw, valid: false, error: error.message, at: now });
       pkg.updated_at = now;
       await save(this.stateFile, state);
       throw error;
     }
-    if (!(kind === "glm_review" && snapshot.copy_kind === "isolated_history_copy")) pkg.raw_outputs[kind] = raw;
-    pkg.attempts.push({ kind, ...(webPart ? { packet_id: webPart } : {}), raw, valid: true, projection: pkg.accepted_projection[kind].kind, warnings: pkg.accepted_projection[kind].warnings, at: now });
+    pkg.raw_outputs[kind] = raw;
+    pkg.attempts.push({ kind, raw, valid: true, projection: pkg.accepted_projection[kind].kind, warnings: pkg.accepted_projection[kind].warnings, at: now });
     await this.finishIfReady(state, pkg, now);
     await save(this.stateFile, state);
     return await this.package(packageId);
@@ -290,6 +299,30 @@ export class M2ProvisionalQueue {
     const last = pkg.attempts.at(-1);
     if (!last || last.valid || last.kind !== pkgStage(state, pkg)) fail("no current failed model answer to revalidate");
     return this.submit(packageId, last.kind, last.raw);
+  }
+  async file(packageId, key) {
+    const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    if (pkg.versions?.workflow !== "manual-two-step-v1") fail("package does not use the two-step file workflow");
+    const snapshot = await this.snapshot();
+    if (!snapshot) fail("source snapshot missing");
+    const file = manualFileManifest(sourceFrom(snapshot), pkg)[key];
+    if (!file) fail("requested model file is not available at this stage");
+    return file;
+  }
+  async restartPackage(packageId, reason = "workflow superseded") {
+    const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    if (state.packages.slice(pkg.ordinal + 1).some((item) => item.attempts.length || Object.keys(item.raw_outputs).length)) fail("later package model work must be resolved before restarting this package");
+    pkg.superseded_runs ??= [];
+    pkg.superseded_runs.push({ reason: text(reason, "restart reason"), superseded_at: new Date().toISOString(), versions: structuredClone(pkg.versions), raw_outputs: structuredClone(pkg.raw_outputs), accepted_json: structuredClone(pkg.accepted_json ?? {}), attempts: structuredClone(pkg.attempts), candidate: structuredClone(pkg.candidate), review: structuredClone(pkg.review), gemini_seam: structuredClone(pkg.gemini_seam), seam: structuredClone(pkg.seam), glm_review_parts: structuredClone(pkg.glm_review_parts ?? []), accepted_projection: structuredClone(pkg.accepted_projection ?? {}), resolutions: structuredClone(pkg.resolutions) });
+    pkg.versions = structuredClone(PROVISIONAL_VERSIONS);
+    pkg.status = "in-progress"; pkg.raw_outputs = {}; pkg.accepted_json = {}; pkg.attempts = [];
+    pkg.candidate = null; pkg.review = null; pkg.gemini_seam = null; pkg.seam = null; pkg.glm_review_parts = [];
+    pkg.accepted_projection = {}; pkg.resolutions = { boundary: null, seam: null }; pkg.completed_at = null; delete pkg.provisional_record;
+    pkg.updated_at = new Date().toISOString();
+    await save(this.stateFile, state);
+    return this.package(packageId);
   }
   async resolve(packageId, input) {
     const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
