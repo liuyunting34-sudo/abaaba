@@ -13,7 +13,7 @@ The repository keeps the discussion, implementation, review, test evidence, stag
 
 ## Current coordination
 
-The stage plan was intentionally revised on 2026-09-20 after further discussion between 青翎 and Sol.
+The stage plan was intentionally revised on 2026-09-20 after further discussion between 青翞 and Sol.
 
 Read first:
 
@@ -28,11 +28,12 @@ Read first:
 9. `docs/memory/Sol_M1最终复核与放行_20260924.md`（M1 已正式验收通过）
 10. `docs/memory/Sol_M2正式施工单_20260924.md`（M2 基础施工任务）
 11. `docs/memory/Sol_M2人工预处理线与真实历史副本canary_20260924.md`（M2 人工预处理与 provisional staging 的前一版补充）
-12. `docs/memory/Sol_M2人工流程回归与面板重构裁决_20260925.md`（M2 最新协调：恢复每包 Gemini 1 次 + GLM 1 次的人工流程，停止 84k / 7-packet 路线）
-13. `docs/memory/Sol_M2_S01两步回归复核与边界裁决_20260925.md`（S01 两步真实回归的当前 Sol 边界裁决；等待 range-only 收口证据）
-14. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
-15. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
-16. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
+12. `docs/memory/Sol_M2人工流程回归与面板重构裁决_20260925.md`（恢复每包 Gemini 1 次 + GLM 1 次的人工流程，停止 84k / 7-packet 路线）
+13. `docs/memory/Sol_M2复审与切分粒度收口_20260925.md`（**当前 M2 协调**：切分粒度收口，撤销无条件放行，M3 锁定）
+14. `docs/memory/Sol_M2_S01两步回归复核与边界裁决_20260925.md`（S01 两步真实回归的历史边界裁决）
+15. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
+16. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
+17. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
 
 Important:
 
@@ -46,7 +47,7 @@ Important:
 - the custom-memory line is released at M1 under `docs/memory/Sol_M1正式施工单_20260921.md`: foreground-page object/version/permission/injection-trigger contracts are included, while real write/injection remains locked for later stages;
 - synthetic foreground-page write/injection integration belongs to M6; real current-NightG write and new-thread/post-compaction injection first become eligible at M8 live pilot;
 - M1 has been accepted under `docs/memory/Sol_M1最终复核与放行_20260924.md`; PR #1 merged the reviewed M1 implementation and evidence into main. Its M1 suite is 23/23 and full non-model suite 62/62, and the NightG project trust evidence closes the final official-Memory configuration gate;
-- M2 is current. Read `docs/memory/Sol_M2人工流程回归与面板重构裁决_20260925.md` and then `docs/memory/Sol_M2_S01两步回归复核与边界裁决_20260925.md` after the earlier M2 sheets. The manual production path is now constrained to **one Gemini interaction + one GLM interaction per normal ~40k package**; the failed ~84k prompt / 7-packet GLM route must not be continued. Real-history copies may be processed only in isolated provisional staging and must not write back to the formal NightG memory data root or become SEALED runtime data before the later formal import gate. M3–M10, formal backfill/import, locator/recall, diary processing, incidental recall, and live pilot remain locked until later stage acceptance;
+- M2 is current and **not released**. Read `docs/memory/Sol_M2复审与切分粒度收口_20260925.md` after the earlier M2 sheets. Confirmed cut rule: one archive span is one continuous phase; cut when the topic center changes; do not split a single event into post-sized fragments. Production cutters remain Gemini then GLM; GPT/NightG is the user of memory, not the bulk cutter. `Sol_M2_RELEASE_DECISION_20260925.md` is historical and does not authorize M3. The failed ~84k prompt / 7-packet GLM route must not be continued. Real-history copies may be processed only in isolated provisional staging and must not write back to the formal NightG memory data root or become SEALED runtime data before the later formal import gate. Do not generate new real-history packages or start M3 until Sol accepts M2 after PR #2 is reviewed and merged. Cross-package seam stitching is specified but not yet proven on adjacent real packages;
 - W7 is now released under `docs/stage7/Sol_W7正式施工单_20260921.md`: sandbox/fake life capabilities, tool surfaces, and memory-provider hooks only; W8 and all real NightG data/formal runtime gates remain locked until Sol accepts W7;
 - M1 must not resume the old archive/backfill experiments as if they were current implementation progress;
 - real small-web migration rehearsal now happens only after functional integration and visual / experience polish;
@@ -57,7 +58,7 @@ Important:
 The normal collaboration loop is:
 
 ```text
-青翎 + Sol discuss
+青翞 + Sol discuss
   -> Sol writes the near-final proposal to the repository
   -> NightG or 栖迟 reviews directly in the repository
   -> disagreements are written there in original wording

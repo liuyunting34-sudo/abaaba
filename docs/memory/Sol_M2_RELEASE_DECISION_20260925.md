@@ -1,5 +1,7 @@
 # Sol M2 Release Decision（2026-09-25）
 
+> **历史状态提示：** 本文无条件放行结论已被 `docs/memory/Sol_M2复审与切分粒度收口_20260925.md` 取代。当前 M2 未放行，M3 锁定。正文保留为过程记录，不改写。
+
 ## Final decision
 
 M2 放行。
