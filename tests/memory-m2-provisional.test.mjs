@@ -234,6 +234,7 @@ test("M2 stale packages require restart before use under a newly attested rule v
     await assert.rejects(() => queueV2.package("PKG-0001"), /package rule version stale; restart required/);
     await assert.rejects(() => queueV2.file("PKG-0001", "original"), /package rule version stale; restart required/);
     await assert.rejects(() => queueV2.submit("PKG-0001", "gemini_split", "{}"), /package rule version stale; restart required/);
+    await assert.rejects(() => queueV2.resolve("PKG-0001", { reviewer: "Sol", reason: "stale", decision: "ACCEPT_SEGMENTS" }), /package rule version stale; restart required/);
 
     const restarted = await queueV2.restartPackage("PKG-0001", "attested rule upgrade");
     assert.equal(restarted.stage, "gemini_split");
@@ -241,6 +242,38 @@ test("M2 stale packages require restart before use under a newly attested rule v
     assert.equal(restarted.versions.gemini_skill_sha256, rulesV2.skill_sha256);
     assert.equal(restarted.superseded_runs[0].versions.gemini_skill_sha256, old.versions.gemini_skill_sha256);
     assert.equal((await queueV2.file("PKG-0001", "original")).filename, "PKG-0001_原始资料.txt");
+  } finally { await rm(parent, { recursive: true, force: true }); }
+});
+
+test("M2 can supersede a completed accepted boundary with 17 reviewed segments without overwriting evidence", async () => {
+  const parent = await mkdtemp(path.join(os.tmpdir(), "m2-boundary-supersession-"));
+  try {
+    const root = path.join(parent, "m2-provisional"), rules = await ruleFixture(parent);
+    const queue = await M2ProvisionalQueue.open(root, { targetBodyChars: 1_000, haloBodyChars: 5, antigravityRules: rules });
+    await queue.scan(copy(34));
+    await assert.rejects(() => queue.supersedeBoundaryResolution("PKG-0001", {}), /provisional-complete/);
+    await geminiAnswer(queue, "PKG-0001");
+    let pkg = await glmAnswer(queue, "PKG-0001", { issue: "internal_topic_mixture" });
+    pkg = await queue.resolve("PKG-0001", { reviewer: "Sol", reason: "accept first candidate", decision: "ACCEPT_SEGMENTS" });
+    const oldResolution = structuredClone(pkg.resolutions.boundary);
+    const originalEvidence = { candidate: structuredClone(pkg.candidate), review: structuredClone(pkg.review), raw_outputs: structuredClone(pkg.raw_outputs) };
+    const segments = Array.from({ length: 17 }, (_, index) => ({ start_id: `m${String(index * 2 + 1).padStart(2, "0")}`, end_id: `m${String(index * 2 + 2).padStart(2, "0")}`, reason: `reviewed segment ${index + 1}` }));
+    const labels = segments.map((segment, index) => ({ start_id: segment.start_id, end_id: segment.end_id, label: `薄标签${index + 1}` }));
+    await assert.rejects(() => queue.supersedeBoundaryResolution("PKG-0001", { reviewer: "NightG", reason: "invalid decision", decision: "ACCEPT_SEGMENTS" }), /requires REPLACE_SEGMENTS/);
+    pkg = await queue.supersedeBoundaryResolution("PKG-0001", { reviewer: "NightG", reason: "17 segment manual semantic review", decision: "REPLACE_SEGMENTS", segments, labels });
+    assert.equal(pkg.status, "provisional-complete");
+    assert.equal(pkg.resolutions.boundary.decision, "REPLACE_SEGMENTS");
+    assert.equal(pkg.resolutions.boundary.segments.length, 17);
+    assert.equal(pkg.resolutions.boundary.supersedes_resolution_id, oldResolution.resolution_id);
+    assert.deepEqual(pkg.superseded_resolutions[0], { ...oldResolution, superseded_by_resolution_id: pkg.resolutions.boundary.resolution_id, superseded_at: pkg.superseded_resolutions[0].superseded_at, supersession_reason: "17 segment manual semantic review" });
+    assert.deepEqual({ candidate: pkg.candidate, review: pkg.review, raw_outputs: pkg.raw_outputs }, originalEvidence);
+    assert.deepEqual(pkg.provisional_record.active_resolution_ids, [pkg.resolutions.boundary.resolution_id]);
+    assert.deepEqual(pkg.provisional_record.superseded_resolution_ids, [oldResolution.resolution_id]);
+    assert.deepEqual(pkg.provisional_record.resolution_ids, pkg.provisional_record.active_resolution_ids);
+
+    await writeFile(rules.skill_path, "synthetic archive skill v2\n", "utf8");
+    const queueV2 = await M2ProvisionalQueue.open(root, { antigravityRules: { ...rules, skill_sha256: sha256("synthetic archive skill v2\n") } });
+    await assert.rejects(() => queueV2.supersedeBoundaryResolution("PKG-0001", { reviewer: "NightG", reason: "stale", decision: "REPLACE_SEGMENTS", segments, labels }), /package rule version stale; restart required/);
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
 

@@ -86,6 +86,11 @@ function normalizeCopy(copy) {
 function activeCount(state) { return state.packages.filter((pkg) => pkg.status !== "provisional-complete" && pkg.status !== "abandoned").length; }
 function allIds(packages) { return packages.flatMap((pkg) => pkg.block.core.message_ids); }
 function bodyChars(message) { return [...message.text, ...message.visible_multimodal_text.join("")].length; }
+function provisionalRecord(pkg, now) {
+  const activeResolutionIds = Object.values(pkg.resolutions).filter(Boolean).map((item) => item.resolution_id);
+  const supersededResolutionIds = (pkg.superseded_resolutions ?? []).map((item) => item.resolution_id);
+  return { package_id: pkg.package_id, classification: "provisional-only", source_object_id: pkg.source_object_id, source_range: pkg.source_range, input_fingerprint: pkg.input_fingerprint, source_fingerprint: pkg.source_fingerprint, original_input_fingerprint: pkg.original_input_fingerprint, packing_version: pkg.packing_version, versions: pkg.versions, candidate_revision_id: pkg.candidate.revision_id, review_id: pkg.review.review_id, seam_id: pkg.seam?.seam_id ?? null, resolution_ids: activeResolutionIds, active_resolution_ids: activeResolutionIds, superseded_resolution_ids: supersededResolutionIds, completed_at: now, formal_archive_state: null, formal_locator: null };
+}
 function modelJson(raw, kind) {
   const trimmed = raw.trim();
   try { JSON.parse(trimmed); return { json: trimmed, projection: "direct-json", warnings: [] }; } catch {}
@@ -348,8 +353,10 @@ export class M2ProvisionalQueue {
     return this.package(packageId);
   }
   async resolve(packageId, input) {
+    await this.assertRules();
     const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
     if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
     const stage = pkgStage(state, pkg);
     if (stage === "needs_sol_boundary_resolution") pkg.resolutions.boundary = createBoundaryResolution(pkg.candidate, pkg.review, input);
     else if (stage === "needs_sol_seam_resolution") pkg.resolutions.seam = createSeamResolution(pkg.seam, input);
@@ -358,12 +365,35 @@ export class M2ProvisionalQueue {
     await save(this.stateFile, state);
     return await this.package(packageId);
   }
+  async supersedeBoundaryResolution(packageId, input) {
+    await this.assertRules();
+    const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
+    if (state.classification !== "provisional-only" || pkg.versions?.workflow !== "manual-two-step-v1") fail("boundary supersession is limited to the provisional workflow");
+    if (pkg.status !== "provisional-complete") fail("boundary supersession requires a provisional-complete package");
+    if (pkg.provisional_record?.classification !== "provisional-only") fail("boundary supersession is limited to the provisional workflow");
+    const previous = pkg.resolutions?.boundary;
+    if (!previous) fail("boundary supersession requires an active boundary resolution");
+    if (pkg.review?.candidate_revision_id !== pkg.candidate?.revision_id || pkg.review?.boundary_review !== "FLAGGED") fail("boundary supersession requires the same flagged candidate review");
+    if (input?.decision !== "REPLACE_SEGMENTS") fail("boundary supersession requires REPLACE_SEGMENTS");
+    const created = createBoundaryResolution(pkg.candidate, pkg.review, input);
+    const now = new Date().toISOString();
+    const replacement = { ...created, supersedes_resolution_id: previous.resolution_id };
+    pkg.superseded_resolutions ??= [];
+    pkg.superseded_resolutions.push({ ...structuredClone(previous), superseded_by_resolution_id: replacement.resolution_id, superseded_at: now, supersession_reason: text(input.reason, "supersession reason") });
+    pkg.resolutions.boundary = replacement;
+    pkg.updated_at = now; pkg.completed_at = now;
+    pkg.provisional_record = provisionalRecord(pkg, now);
+    await save(this.stateFile, state);
+    return await this.package(packageId);
+  }
   async finishIfReady(state, pkg, now) {
     pkg.updated_at = now;
     if (pkgStage(state, pkg) !== "provisional-complete") return;
     pkg.status = "provisional-complete";
     pkg.completed_at = now;
-    pkg.provisional_record = { package_id: pkg.package_id, classification: "provisional-only", source_object_id: pkg.source_object_id, source_range: pkg.source_range, input_fingerprint: pkg.input_fingerprint, source_fingerprint: pkg.source_fingerprint, original_input_fingerprint: pkg.original_input_fingerprint, packing_version: pkg.packing_version, versions: pkg.versions, candidate_revision_id: pkg.candidate.revision_id, review_id: pkg.review.review_id, seam_id: pkg.seam?.seam_id ?? null, resolution_ids: Object.values(pkg.resolutions).filter(Boolean).map((item) => item.resolution_id), completed_at: now, formal_archive_state: null, formal_locator: null };
+    pkg.provisional_record = provisionalRecord(pkg, now);
     const snapshot = await this.snapshot();
     if (snapshot) this.release(state, snapshot);
   }

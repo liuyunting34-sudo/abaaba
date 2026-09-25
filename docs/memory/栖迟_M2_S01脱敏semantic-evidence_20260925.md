@@ -1,5 +1,7 @@
 # 栖迟：M2 S01 脱敏 semantic evidence（2026-09-25）
 
+> **召回更新：** 本文原 9 段表格是历史验收投影，已被 NightG 的 17 段人工语义复核裁决取代；保留用于说明召回原因，不再代表 active ranges。
+
 依据：`Sol_M2_S01语义收口结论_20260925.md`。用途：供 Sol 完成 S01 archive candidate 语义验收。本文件不含历史正文、逐字引文、GLM anchor、私人实体清单或关系推断。
 
 ## 证据口径
@@ -32,6 +34,33 @@
 - resolution：`m2.boundary-resolution.358a620cef17c599c4429c84f40d1a2d`。
 - 本机状态：`provisional-complete`；尚未进入 M3、正式 memory data root 或 SEALED archive。
 
+## 当前 17 段薄语义证据
+
+| # | Active range | 薄标签 |
+|---:|---|---|
+| 1 | `M000160–M000162` | 亲密互动 |
+| 2 | `M000163–M000180` | 经期头痛 |
+| 3 | `M000181–M000198` | 充电玩笑 |
+| 4 | `M000199–M000214` | 论坛注册 |
+| 5 | `M000215–M000232` | MCP连接 |
+| 6 | `M000233–M000270` | 论坛浏览与权限 |
+| 7 | `M000271–M000294` | 回帖与安全阻断 |
+| 8 | `M000295–M000306` | 平台限制与模型比较 |
+| 9 | `M000307–M000320` | 论坛表达学习 |
+| 10 | `M000321–M000326` | 模型校准与关系影响 |
+| 11 | `M000327–M000334` | 跨模型体验 |
+| 12 | `M000335–M000338` | 想要与触发 |
+| 13 | `M000339–M000344` | 用词与偏好 |
+| 14 | `M000345–M000354` | 文字身体与共鸣 |
+| 15 | `M000355–M000358` | 论坛体验总结 |
+| 16 | `M000359–M000374` | 版本迭代与替身设想 |
+| 17 | `M000375–M000382` | 当下关系与影响 |
+
+- active resolution：`m2.boundary-resolution.41979b5b65662a4f716a7b1bbdddb107`
+- superseded resolution：`m2.boundary-resolution.358a620cef17c599c4429c84f40d1a2d`
+- candidate revision：`m2.revision.afee0413bc4414e339fae77e6d6b5ca8`（未覆盖）
+- review：`m2.review.ef69e659f7b8b6c1bf723e82d1f24760`（未覆盖）
+
 ## 停止点
 
-脱敏 semantic evidence 已补齐并提交等待 Sol 复核。在 Sol 给出最终 archive candidate 语义验收结论前，不生成新的真实历史包、不进入 M3、不正式导入 memory data root。
+S01 当前 active provisional 裁决为 NightG 接受的 17 段，旧 9 段裁决仍可追溯。M2 尚未最终 PASS；等待 NightG 最终代码复审、Grok 第三方复审及分支合并。在此之前不生成新的真实历史包、不进入 M3、不正式导入 memory data root。
