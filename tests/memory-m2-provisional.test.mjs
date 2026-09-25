@@ -13,6 +13,7 @@ function copy(count, { closed = true, text = "熊熊熊熊熊" } = {}) {
   return { copy_kind: "synthetic_fixture", source_object_id: "m2-test-copy", source_date: "2026-09-24", source_era: "codex", closed_copy: closed,
     messages: Array.from({ length: count }, (_, i) => ({ id: `m${String(i + 1).padStart(2, "0")}`, role: i % 2 ? "assistant" : "user", visible: true, mainline: true, source_era: "codex", text })) };
 }
+function sha256(value) { return createHash("sha256").update(value).digest("hex"); }
 async function withQueue(fn) {
   const parent = await mkdtemp(path.join(os.tmpdir(), "m2-provisional-test-"));
   try { await fn(await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { targetBodyChars: 10, haloBodyChars: 5, antigravityRules: await ruleFixture(parent) }), parent); }
@@ -22,8 +23,7 @@ async function ruleFixture(parent) {
   const agentsPath = path.join(parent, "AGENTS.md"), skillPath = path.join(parent, "SKILL.md");
   await writeFile(agentsPath, "synthetic agents rule\n", "utf8");
   await writeFile(skillPath, "synthetic archive skill\n", "utf8");
-  const hash = (value) => createHash("sha256").update(value).digest("hex");
-  return { agents_path: agentsPath, skill_path: skillPath, agents_sha256: hash("synthetic agents rule\n"), skill_sha256: hash("synthetic archive skill\n") };
+  return { agents_path: agentsPath, skill_path: skillPath, agents_sha256: sha256("synthetic agents rule\n"), skill_sha256: sha256("synthetic archive skill\n") };
 }
 async function answer(queue, pkg, kind, raw) { return queue.submit(pkg, kind, JSON.stringify(raw)); }
 function identity(pkg) { return { sample_id: pkg.source_object_id.replace(/^shadow-/, ""), package_id: pkg.package_id, block_id: pkg.block.block_id }; }
@@ -216,6 +216,31 @@ test("M2 fails closed when attested Antigravity rules are missing or change", as
     await assert.rejects(() => queue.package("PKG-0001"), /skill rule hash mismatch/);
     assert.equal(state.packages.length, 1);
     await assert.rejects(() => M2ProvisionalQueue.open(path.join(parent, "other", "m2-provisional"), { antigravityRules: { ...rules, agents_path: path.join(parent, "missing.md") } }), /agents rule file is unavailable/);
+  } finally { await rm(parent, { recursive: true, force: true }); }
+});
+
+test("M2 stale packages require restart before use under a newly attested rule version", async () => {
+  const parent = await mkdtemp(path.join(os.tmpdir(), "m2-package-rule-version-"));
+  try {
+    const root = path.join(parent, "m2-provisional");
+    const rulesV1 = await ruleFixture(parent);
+    const queueV1 = await M2ProvisionalQueue.open(root, { antigravityRules: rulesV1 });
+    await queueV1.scan(copy(2));
+    const old = await queueV1.package("PKG-0001");
+
+    await writeFile(rulesV1.skill_path, "synthetic archive skill v2\n", "utf8");
+    const rulesV2 = { ...rulesV1, skill: "nightg-archive-semantic-split-v2", skill_sha256: sha256("synthetic archive skill v2\n") };
+    const queueV2 = await M2ProvisionalQueue.open(root, { antigravityRules: rulesV2 });
+    await assert.rejects(() => queueV2.package("PKG-0001"), /package rule version stale; restart required/);
+    await assert.rejects(() => queueV2.file("PKG-0001", "original"), /package rule version stale; restart required/);
+    await assert.rejects(() => queueV2.submit("PKG-0001", "gemini_split", "{}"), /package rule version stale; restart required/);
+
+    const restarted = await queueV2.restartPackage("PKG-0001", "attested rule upgrade");
+    assert.equal(restarted.stage, "gemini_split");
+    assert.equal(restarted.versions.gemini_skill, rulesV2.skill);
+    assert.equal(restarted.versions.gemini_skill_sha256, rulesV2.skill_sha256);
+    assert.equal(restarted.superseded_runs[0].versions.gemini_skill_sha256, old.versions.gemini_skill_sha256);
+    assert.equal((await queueV2.file("PKG-0001", "original")).filename, "PKG-0001_原始资料.txt");
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
 

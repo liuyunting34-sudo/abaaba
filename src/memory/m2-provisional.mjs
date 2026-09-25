@@ -138,6 +138,11 @@ export class M2ProvisionalQueue {
   }
   constructor(root, packing, antigravityRules, versions) { this.root = root; this.packing = packing; this.antigravityRules = antigravityRules; this.versions = versions; this.stateFile = path.join(root, "state.json"); this.snapshotFile = path.join(root, "snapshot.json"); }
   async assertRules() { await verifyNightgAntigravityRules(this.antigravityRules); }
+  assertPackageRules(pkg) {
+    for (const key of ["gemini_agents", "gemini_agents_sha256", "gemini_skill", "gemini_skill_sha256"]) {
+      if (pkg.versions?.[key] !== this.versions[key]) fail("package rule version stale; restart required");
+    }
+  }
   async state() { return await load(this.stateFile); }
   async snapshot() { return await load(this.snapshotFile); }
   async scan(copy) {
@@ -235,6 +240,7 @@ export class M2ProvisionalQueue {
     await this.assertRules();
     const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
     if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
     const snapshot = await this.snapshot();
     if (!snapshot) fail("source snapshot missing");
     const source = sourceFrom(snapshot);
@@ -258,6 +264,7 @@ export class M2ProvisionalQueue {
     if (typeof raw !== "string" || !raw.trim()) fail("model output is empty");
     const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
     if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
     if (kind !== pkgStage(state, pkg)) fail(`package is waiting for ${pkgStage(state, pkg)}`);
     const previous = state.packages[pkg.ordinal - 1];
     const snapshot = await this.snapshot();
@@ -317,6 +324,7 @@ export class M2ProvisionalQueue {
     await this.assertRules();
     const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
     if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
     if (pkg.versions?.workflow !== "manual-two-step-v1") fail("package does not use the two-step file workflow");
     const snapshot = await this.snapshot();
     if (!snapshot) fail("source snapshot missing");
