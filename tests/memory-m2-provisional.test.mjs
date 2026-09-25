@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
@@ -14,8 +15,15 @@ function copy(count, { closed = true, text = "熊熊熊熊熊" } = {}) {
 }
 async function withQueue(fn) {
   const parent = await mkdtemp(path.join(os.tmpdir(), "m2-provisional-test-"));
-  try { await fn(await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { targetBodyChars: 10, haloBodyChars: 5 }), parent); }
+  try { await fn(await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { targetBodyChars: 10, haloBodyChars: 5, antigravityRules: await ruleFixture(parent) }), parent); }
   finally { await rm(parent, { recursive: true, force: true }); }
+}
+async function ruleFixture(parent) {
+  const agentsPath = path.join(parent, "AGENTS.md"), skillPath = path.join(parent, "SKILL.md");
+  await writeFile(agentsPath, "synthetic agents rule\n", "utf8");
+  await writeFile(skillPath, "synthetic archive skill\n", "utf8");
+  const hash = (value) => createHash("sha256").update(value).digest("hex");
+  return { agents_path: agentsPath, skill_path: skillPath, agents_sha256: hash("synthetic agents rule\n"), skill_sha256: hash("synthetic archive skill\n") };
 }
 async function answer(queue, pkg, kind, raw) { return queue.submit(pkg, kind, JSON.stringify(raw)); }
 function identity(pkg) { return { sample_id: pkg.source_object_id.replace(/^shadow-/, ""), package_id: pkg.package_id, block_id: pkg.block.block_id }; }
@@ -25,7 +33,7 @@ async function geminiAnswer(queue, id, { leftOpen = false, rightOpen = false, sl
 }
 async function glmAnswer(queue, id, { issue = "none" } = {}) {
   const pkg = await queue.package(id);
-  return answer(queue, id, "glm_review", { ...identity(pkg), reviewer_role: "navigation_and_boundary_review", slices: pkg.candidate.segments.map((segment, index) => ({ start: segment.start_id, end: segment.end_id, tags: [`合成${index + 1}`], entities: [], anchor: null, boundary_issue: issue })) });
+  return answer(queue, id, "glm_review", { ...identity(pkg), reviewer_role: "navigation_and_boundary_review", slices: pkg.candidate.segments.map((segment, index) => ({ start: segment.start_id, end: segment.end_id, tags: [`合成${index + 1}`], entities: [], anchor: null, boundary_issue: issue, suggested_cuts: issue === "internal_topic_mixture" ? [{ after: segment.start_id, reason: "topic_shift" }] : [] })) });
 }
 async function finish(queue, id, options = {}) {
   let pkg = await queue.package(id);
@@ -83,7 +91,7 @@ test("M2 two-step validators retain failures and require sparse human resolution
 test("M2 provisional default sizing carries a 40k CORE and 5k halo at whole messages", async () => {
   const parent = await mkdtemp(path.join(os.tmpdir(), "m2-provisional-size-"));
   try {
-    const queue = await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"));
+    const queue = await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { antigravityRules: await ruleFixture(parent) });
     const state = await queue.scan(copy(12, { text: "熊".repeat(4_000) }));
     assert.equal(state.packages.length, 2);
     const first = await queue.package("PKG-0001");
@@ -141,7 +149,7 @@ test("M2 retains an Antigravity capacity notice while accepting following thin J
 test("M2 manual files finish one package in exactly one Gemini and one GLM interaction", async () => {
   const parent = await mkdtemp(path.join(os.tmpdir(), "m2-two-step-test-"));
   try {
-    const queue = await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { targetBodyChars: 20_000, haloBodyChars: 1_000 });
+    const queue = await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { targetBodyChars: 20_000, haloBodyChars: 1_000, antigravityRules: await ruleFixture(parent) });
     const input = copy(4, { text: "熊".repeat(3_000) }); input.copy_kind = "isolated_history_copy";
     await queue.scan(input);
     let pkg = await geminiAnswer(queue, "PKG-0001", { slices: [{ start: "m01", end: "m02" }, { start: "m03", end: "m04" }] });
@@ -162,19 +170,54 @@ test("M2 manual files finish one package in exactly one Gemini and one GLM inter
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
 
-test("M2 preserves an old-style rich GLM answer with more than three tags", async () => withQueue(async (queue) => {
+test("M2 GLM thin contract enforces counts and per-item character limits", async () => withQueue(async (queue) => {
   await queue.scan(copy(2));
-  let pkg = await geminiAnswer(queue, "PKG-0001");
-  pkg = await answer(queue, "PKG-0001", "glm_review", {
+  const pkg = await geminiAnswer(queue, "PKG-0001");
+  const submitSlice = (overrides) => answer(queue, "PKG-0001", "glm_review", {
     ...identity(pkg), reviewer_role: "navigation_and_boundary_review", slices: [{
-      start: "m01", end: "m02", tags: ["合成", "花园", "纸花", "摆放", "标记"],
-      entities: ["纸花"], anchor: "摆放并标记纸花", boundary_issue: "none",
+      start: "m01", end: "m02", tags: [], entities: [], anchor: null, boundary_issue: "none", suggested_cuts: [], ...overrides,
     }],
   });
-  assert.equal(pkg.stage, "provisional-complete");
-  assert.equal(pkg.review.navigation_slices[0].tags.length, 5);
-  assert.deepEqual(pkg.accepted_projection.glm_review.warnings, ["glm_tags_exceed_requested_three"]);
+  await assert.rejects(() => submitSlice({ tags: ["一", "二", "三", "四"] }), /at most 3/);
+  await assert.rejects(() => submitSlice({ tags: ["字".repeat(17)] }), /at most 16 characters/);
+  await assert.rejects(() => submitSlice({ entities: ["一", "二", "三", "四", "五"] }), /at most 4/);
+  await assert.rejects(() => submitSlice({ entities: ["字".repeat(33)] }), /at most 32 characters/);
+  await assert.rejects(() => submitSlice({ anchor: "字".repeat(49) }), /at most 48 characters/);
+  const accepted = await submitSlice({ tags: ["字".repeat(16), "二", "三"], entities: ["字".repeat(32), "二", "三", "四"], anchor: "字".repeat(48) });
+  assert.equal(accepted.stage, "provisional-complete");
 }));
+
+test("M2 records internal-mixture cut suggestions as review evidence without changing candidate", async () => withQueue(async (queue) => {
+  await queue.scan(copy(4));
+  const pkg = await geminiAnswer(queue, "PKG-0001");
+  const submitSlice = (boundary_issue, suggested_cuts) => answer(queue, "PKG-0001", "glm_review", {
+    ...identity(pkg), reviewer_role: "navigation_and_boundary_review", slices: [{
+      start: "m01", end: "m02", tags: [], entities: [], anchor: null, boundary_issue, suggested_cuts,
+    }],
+  });
+  await assert.rejects(() => submitSlice("internal_topic_mixture", []), /requires at least one/);
+  await assert.rejects(() => submitSlice("none", [{ after: "m01", reason: "topic_shift" }]), /require internal_topic_mixture/);
+  await assert.rejects(() => submitSlice("internal_topic_mixture", [{ after: "m02", reason: "topic_shift" }]), /strictly inside/);
+  const accepted = await submitSlice("internal_topic_mixture", [{ after: "m01", reason: "topic_shift" }]);
+  assert.equal(accepted.stage, "needs_sol_boundary_resolution");
+  assert.deepEqual(accepted.candidate.segments.map(({ start_id, end_id }) => [start_id, end_id]), [["m01", "m02"]]);
+  assert.deepEqual(accepted.review.navigation_slices[0].suggested_cuts, [{ after_id: "m01", reason: "topic_shift" }]);
+}));
+
+test("M2 fails closed when attested Antigravity rules are missing or change", async () => {
+  const parent = await mkdtemp(path.join(os.tmpdir(), "m2-rule-attestation-"));
+  try {
+    const rules = await ruleFixture(parent);
+    const queue = await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { antigravityRules: rules });
+    const state = await queue.scan(copy(2));
+    const pkg = await queue.package("PKG-0001");
+    assert.equal(pkg.versions.gemini_agents_sha256, rules.agents_sha256);
+    await writeFile(rules.skill_path, "changed skill\n", "utf8");
+    await assert.rejects(() => queue.package("PKG-0001"), /skill rule hash mismatch/);
+    assert.equal(state.packages.length, 1);
+    await assert.rejects(() => M2ProvisionalQueue.open(path.join(parent, "other", "m2-provisional"), { antigravityRules: { ...rules, agents_path: path.join(parent, "missing.md") } }), /agents rule file is unavailable/);
+  } finally { await rm(parent, { recursive: true, force: true }); }
+});
 
 test("M2 restart preserves superseded evidence and returns to two-step Gemini stage", async () => withQueue(async (queue) => {
   await queue.scan(copy(2));

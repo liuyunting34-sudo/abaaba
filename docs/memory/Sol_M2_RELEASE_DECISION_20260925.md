@@ -1,5 +1,7 @@
 # Sol M2 Release Decision（2026-09-25）
 
+> **历史状态提示：** 本文的无条件放行结论已由 `栖迟_M2_REVIEW_RECALL_STATUS_20260925.md` 取代。当前 M2 为 REVIEW/RECALL，M3 锁定。
+
 ## Final decision
 
 M2 放行。

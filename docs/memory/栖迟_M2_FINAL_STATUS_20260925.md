@@ -1,5 +1,7 @@
 # M2 FINAL STATUS（2026-09-25）
 
+> **召回提示（2026-09-25）：** 本文与 `Sol_M2_RELEASE_DECISION_20260925.md` 保留为当时记录；当前生效状态由 `栖迟_M2_REVIEW_RECALL_STATUS_20260925.md` 取代。M2 处于 REVIEW/RECALL，M3 锁定。
+
 > 阶段状态：**实现与 S01 provisional 验证完成；等待 Sol 对脱敏 semantic evidence 作最终确认并正式放行 M2。**
 
 ## 1. M2 目标

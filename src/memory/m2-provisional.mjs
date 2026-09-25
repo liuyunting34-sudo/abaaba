@@ -9,11 +9,11 @@ import {
 import { geminiSeamPrompt, geminiSplitPrompt, glmReviewPrompt, glmSeamPrompt, M2_GEMINI_MODEL, M2_GLM_MODEL } from "./m2-adapters.mjs";
 import {
   deriveSeamEvidence, hasInternalBoundaryIssue, manualFileManifest, M2_MANUAL_GEMINI_PROMPT, M2_MANUAL_GLM_PROMPT,
-  navigationLabel, NIGHTG_ANTIGRAVITY_RULES, validateManualGemini, validateManualGlm,
+  navigationLabel, NIGHTG_ANTIGRAVITY_RULES, validateManualGemini, validateManualGlm, verifyNightgAntigravityRules,
 } from "./m2-manual-files.mjs";
 
 export const PROVISIONAL_VERSIONS = Object.freeze({
-  schema: "m2-provisional-v2", packing: "m2-packing-v1", workflow: "manual-two-step-v1", gemini_model: M2_GEMINI_MODEL,
+  schema: "m2-provisional-v3", packing: "m2-packing-v1", workflow: "manual-two-step-v1", gemini_model: M2_GEMINI_MODEL,
   gemini_route: "antigravity-desktop-project", gemini_reasoning: "high",
   gemini_agents: NIGHTG_ANTIGRAVITY_RULES.agents, gemini_agents_sha256: NIGHTG_ANTIGRAVITY_RULES.agents_sha256,
   gemini_skill: NIGHTG_ANTIGRAVITY_RULES.skill, gemini_skill_sha256: NIGHTG_ANTIGRAVITY_RULES.skill_sha256,
@@ -21,6 +21,13 @@ export const PROVISIONAL_VERSIONS = Object.freeze({
   glm_model: M2_GLM_MODEL, glm_route: "bigmodel-web", glm_mode: "extreme",
   glm_review_prompt: M2_MANUAL_GLM_PROMPT, glm_seam_prompt: "derived-from-two-step-output-v1",
 });
+
+function versionsFor(attestation) {
+  return Object.freeze({ ...PROVISIONAL_VERSIONS,
+    gemini_agents: attestation.agents, gemini_agents_sha256: attestation.agents_sha256,
+    gemini_skill: attestation.skill, gemini_skill_sha256: attestation.skill_sha256,
+  });
+}
 
 function fail(message) { throw new Error(message); }
 function text(value, name) { return typeof value === "string" && value.trim() ? value : fail(`${name} is required`); }
@@ -120,18 +127,21 @@ function pkgStage(state, pkg) {
 }
 
 export class M2ProvisionalQueue {
-  static async open(root, { targetBodyChars = 40_000, haloBodyChars = 5_000 } = {}) {
+  static async open(root, { targetBodyChars = 40_000, haloBodyChars = 5_000, antigravityRules = {} } = {}) {
     if (!path.isAbsolute(root) || path.basename(root) !== "m2-provisional") fail("provisional root must be an absolute m2-provisional directory");
+    const attestation = await verifyNightgAntigravityRules(antigravityRules);
     await mkdir(root, { recursive: true });
     if (path.normalize(await realpath(root)).toLowerCase() !== path.normalize(path.resolve(root)).toLowerCase()) fail("provisional root may not pass through a filesystem link");
-    const queue = new M2ProvisionalQueue(root, { target_body_chars: targetBodyChars, halo_body_chars: haloBodyChars, packing_version: PROVISIONAL_VERSIONS.packing });
+    const queue = new M2ProvisionalQueue(root, { target_body_chars: targetBodyChars, halo_body_chars: haloBodyChars, packing_version: PROVISIONAL_VERSIONS.packing }, antigravityRules, versionsFor(attestation));
     if (!await load(queue.stateFile)) await save(queue.stateFile, { format: "m2-provisional-state-v1", classification: "provisional-only", source: null, released_count: 0, tail: null, packages: [] });
     return queue;
   }
-  constructor(root, packing) { this.root = root; this.packing = packing; this.stateFile = path.join(root, "state.json"); this.snapshotFile = path.join(root, "snapshot.json"); }
+  constructor(root, packing, antigravityRules, versions) { this.root = root; this.packing = packing; this.antigravityRules = antigravityRules; this.versions = versions; this.stateFile = path.join(root, "state.json"); this.snapshotFile = path.join(root, "snapshot.json"); }
+  async assertRules() { await verifyNightgAntigravityRules(this.antigravityRules); }
   async state() { return await load(this.stateFile); }
   async snapshot() { return await load(this.snapshotFile); }
   async scan(copy) {
+    await this.assertRules();
     const normalized = normalizeCopy(copy);
     const state = await this.state();
     const old = await this.snapshot();
@@ -210,7 +220,7 @@ export class M2ProvisionalQueue {
         source_fingerprint: snapshot.source_fingerprint,
         original_input_fingerprint: snapshot.original_input_fingerprint,
         input_fingerprint: integrityHash({ core: block.core, left_halo: block.left_halo, right_halo: block.right_halo, messages: [...block.left_halo.message_ids, ...block.core.message_ids, ...block.right_halo.message_ids].map((id) => source.messages.find((message) => message.id === id)) }),
-        packing_version: block.processing.packing_version, versions: structuredClone(PROVISIONAL_VERSIONS),
+        packing_version: block.processing.packing_version, versions: structuredClone(this.versions),
         status: "in-progress", raw_outputs: {}, attempts: [], candidate: null, gemini_seam: null, review: null, seam: null,
         resolutions: { boundary: null, seam: null }, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), completed_at: null,
       };
@@ -222,6 +232,7 @@ export class M2ProvisionalQueue {
   }
   async list() { return this.summary(await this.state()); }
   async package(packageId) {
+    await this.assertRules();
     const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
     if (!pkg) fail("unknown package ID");
     const snapshot = await this.snapshot();
@@ -243,6 +254,7 @@ export class M2ProvisionalQueue {
     return { ...structuredClone(pkg), stage, prompt, glm_packet, output_kind: ["gemini_split", "gemini_seam", "glm_review", "glm_seam"].includes(stage) ? stage : null };
   }
   async submit(packageId, kind, raw) {
+    await this.assertRules();
     if (typeof raw !== "string" || !raw.trim()) fail("model output is empty");
     const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
     if (!pkg) fail("unknown package ID");
@@ -302,6 +314,7 @@ export class M2ProvisionalQueue {
     return this.submit(packageId, last.kind, last.raw);
   }
   async file(packageId, key) {
+    await this.assertRules();
     const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
     if (!pkg) fail("unknown package ID");
     if (pkg.versions?.workflow !== "manual-two-step-v1") fail("package does not use the two-step file workflow");
@@ -312,12 +325,13 @@ export class M2ProvisionalQueue {
     return file;
   }
   async restartPackage(packageId, reason = "workflow superseded") {
+    await this.assertRules();
     const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
     if (!pkg) fail("unknown package ID");
     if (state.packages.slice(pkg.ordinal + 1).some((item) => item.attempts.length || Object.keys(item.raw_outputs).length)) fail("later package model work must be resolved before restarting this package");
     pkg.superseded_runs ??= [];
     pkg.superseded_runs.push({ reason: text(reason, "restart reason"), superseded_at: new Date().toISOString(), versions: structuredClone(pkg.versions), raw_outputs: structuredClone(pkg.raw_outputs), accepted_json: structuredClone(pkg.accepted_json ?? {}), attempts: structuredClone(pkg.attempts), candidate: structuredClone(pkg.candidate), review: structuredClone(pkg.review), gemini_seam: structuredClone(pkg.gemini_seam), seam: structuredClone(pkg.seam), glm_review_parts: structuredClone(pkg.glm_review_parts ?? []), accepted_projection: structuredClone(pkg.accepted_projection ?? {}), resolutions: structuredClone(pkg.resolutions) });
-    pkg.versions = structuredClone(PROVISIONAL_VERSIONS);
+    pkg.versions = structuredClone(this.versions);
     pkg.status = "in-progress"; pkg.raw_outputs = {}; pkg.accepted_json = {}; pkg.attempts = [];
     pkg.candidate = null; pkg.review = null; pkg.gemini_seam = null; pkg.seam = null; pkg.glm_review_parts = [];
     pkg.accepted_projection = {}; pkg.resolutions = { boundary: null, seam: null }; pkg.completed_at = null; delete pkg.provisional_record;
