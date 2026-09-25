@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { execFile } from "node:child_process";
-import { mkdir, readFile, readdir } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { M2ProvisionalQueue } from "../src/memory/m2-provisional.mjs";
@@ -22,6 +22,8 @@ function emptyState() { return { classification: "provisional-only", source: nul
 const portArgument = process.argv.find((argument) => argument.startsWith("--port="));
 const port = portArgument ? Number(portArgument.slice(7)) : 4321;
 if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error("invalid panel port");
+const handoffArgument = process.argv.find((argument) => argument.startsWith("--handoff-root="));
+const handoffRoot = path.resolve(handoffArgument ? handoffArgument.slice(15) : "E:\\11223344\\NightG_M2临时包");
 const host = "127.0.0.1";
 const panel = await readFile(path.join(repo, "public", "m2-preprocess-panel.html"), "utf8");
 let pending = Promise.resolve();
@@ -34,6 +36,24 @@ function sendFile(res, file) {
   res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file.filename)}`, "Content-Length": Buffer.byteLength(file.content, "utf8"), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   res.end(file.content);
 }
+async function presentPackage(sourceId, packageId) {
+  const queue = await queueFor(sourceId);
+  const pkg = await queue.package(packageId);
+  const directory = path.join(handoffRoot, sourceId);
+  await mkdir(directory, { recursive: true });
+  const localPaths = {};
+  for (const key of ["original", "gemini_result"]) {
+    if (!pkg.files?.[key]) continue;
+    const file = await queue.file(packageId, key);
+    const target = path.join(directory, file.filename);
+    await writeFile(target, file.content, "utf8");
+    localPaths[key] = target;
+  }
+  const instruction = pkg.stage === "gemini_split" && localPaths.original
+    ? `${pkg.instruction}\n本次原始资料文件的本机完整路径：\n${localPaths.original}\n\n请读取该文件后执行以上任务。`
+    : pkg.instruction;
+  return { ...pkg, instruction, local_paths: localPaths };
+}
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${host}:${port}`);
@@ -43,7 +63,7 @@ const server = createServer(async (req, res) => {
     const fileMatch = /^\/api\/package\/(PKG-\d{4,})\/file\/(original|gemini_instruction|glm_instruction|gemini_result)$/.exec(url.pathname);
     if (req.method === "GET" && fileMatch) return sendFile(res, await (await queueFor(url.searchParams.get("source"))).file(fileMatch[1], fileMatch[2]));
     const match = /^\/api\/package\/(PKG-\d{4,})$/.exec(url.pathname);
-    if (req.method === "GET" && match) return send(res, 200, await (await queueFor(url.searchParams.get("source"))).package(match[1]));
+    if (req.method === "GET" && match) return send(res, 200, await presentPackage(url.searchParams.get("source"), match[1]));
     if (req.method !== "POST") return send(res, 404, { error: "not found" });
     if (req.headers.origin !== `http://${host}:${port}`) throw new Error("request must come from the local panel");
     const input = await readJsonBody(req);
@@ -57,6 +77,6 @@ const server = createServer(async (req, res) => {
 });
 server.listen(port, host, () => {
   const url = `http://${host}:${port}`;
-  process.stdout.write(`M2 provisional panel: ${url}\nStaging: ${root}\nClose this window to stop the panel.\n`);
+  process.stdout.write(`M2 provisional panel: ${url}\nStaging: ${root}\nModel files: ${handoffRoot}\nClose this window to stop the panel.\n`);
   if (process.platform === "win32" && !process.argv.includes("--no-open")) execFile("powershell.exe", ["-NoProfile", "-Command", "Start-Process", url], { windowsHide: true }, () => {});
 });

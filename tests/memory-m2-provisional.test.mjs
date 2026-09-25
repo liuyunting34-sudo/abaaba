@@ -99,6 +99,8 @@ test("M2 old shadow TXT importer preserves declared CORE, halos and human-readab
   assert.equal(state.packages.length, 1);
   const pkg = await queue.package("PKG-0001");
   assert.deepEqual(pkg.block.core.message_ids, ["M000002", "M000003"]);
+  assert.match(pkg.instruction, /本机原始资料文件路径/);
+  assert.doesNotMatch(pkg.instruction, /随本指令上传/);
   const original = await queue.file("PKG-0001", "original");
   assert.match(original.content, /<<< LEFT_HALO START >>>/);
   assert.match(original.content, /SOURCE_FRAME:synthetic/);
@@ -144,6 +146,8 @@ test("M2 manual files finish one package in exactly one Gemini and one GLM inter
     await queue.scan(input);
     let pkg = await geminiAnswer(queue, "PKG-0001", { slices: [{ start: "m01", end: "m02" }, { start: "m03", end: "m04" }] });
     assert.equal(pkg.stage, "glm_review");
+    assert.match(pkg.instruction, /本条对话指令/);
+    assert.doesNotMatch(pkg.instruction, /本指令文件/);
     assert.deepEqual(Object.keys(pkg.files).sort(), ["gemini_instruction", "gemini_result", "glm_instruction", "original"]);
     const original = await queue.file("PKG-0001", "original");
     assert.equal(original.fingerprint, (await queue.file("PKG-0001", "original")).fingerprint);

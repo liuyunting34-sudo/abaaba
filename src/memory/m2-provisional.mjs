@@ -231,7 +231,8 @@ export class M2ProvisionalQueue {
     const stage = pkgStage(state, pkg);
     if (pkg.versions?.workflow === "manual-two-step-v1") {
       const manifest = manualFileManifest(source, pkg);
-      return { ...structuredClone(pkg), stage, files: Object.fromEntries(Object.entries(manifest).map(([key, file]) => [key, { filename: file.filename, fingerprint: file.fingerprint, bytes: file.bytes }])), prompt: null, glm_packet: null, output_kind: ["gemini_split", "glm_review"].includes(stage) ? stage : null };
+      const instruction = stage === "gemini_split" ? manifest.gemini_instruction.content : stage === "glm_review" ? manifest.glm_instruction.content : null;
+      return { ...structuredClone(pkg), stage, files: Object.fromEntries(Object.entries(manifest).map(([key, file]) => [key, { filename: file.filename, fingerprint: file.fingerprint, bytes: file.bytes }])), instruction, prompt: null, glm_packet: null, output_kind: ["gemini_split", "glm_review"].includes(stage) ? stage : null };
     }
     let prompt = null;
     if (stage === "gemini_split") prompt = geminiSplitPrompt(source, pkg.block);
