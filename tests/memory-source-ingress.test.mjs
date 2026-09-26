@@ -55,12 +55,19 @@ test("Chat ingress validates manifest order and hashes, then preserves frames ac
   try {
     const queue = await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { targetBodyChars: 10, haloBodyChars: 5, antigravityRules: await rules(parent) });
     const state = await queue.scan(copy);
+    const snapshot = await queue.snapshot();
+    for (const key of ["source_message_id", "source_container_id", "source_order", "timestamp", "source_record_fingerprint", "source_frame"]) {
+      assert.equal(snapshot.messages[0][key], copy.messages[0][key], `${key} must survive Chat ingress -> provisional snapshot`);
+    }
     assert.deepEqual(state.packages[0].source_frames, ["frame-1", "frame-2"]);
     assert.deepEqual(state.packages.flatMap((pkg) => pkg.source_range.message_ids), copy.messages.map((message) => message.id));
     const first = await queue.package("PKG-0001"), second = await queue.package("PKG-0002");
     assert.deepEqual(first.block.right_halo.message_ids, [copy.messages[2].id]);
     assert.deepEqual(second.block.left_halo.message_ids, [copy.messages[1].id]);
     assert.equal(state.source.ingress_summary.input_fingerprint, copy.original_input_fingerprint);
+    const changedProvenance = structuredClone(copy);
+    changedProvenance.messages[0].source_message_id = "changed-source-message-id";
+    await assert.rejects(() => queue.scan(changedProvenance), /source changed at stable message ID/);
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
 
