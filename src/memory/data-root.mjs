@@ -20,6 +20,7 @@ export const MEMORY_DATA_LAYOUT = Object.freeze({
     lifecycle: "control/lifecycle",
     deletionMarkers: "control/deletion-markers",
     proposals: "control/proposals",
+    diaryActiveSegmentation: "control/diary-active-segmentation",
   }),
   syntheticReplicas: Object.freeze({
     backup: "synthetic-replicas/backup",

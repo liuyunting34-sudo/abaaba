@@ -1,0 +1,234 @@
+import { integrityHash, validateProvenance } from "./contracts.mjs";
+import { normalizeAliasConfig, normalizeMechanicalText, validateHistoryTrigger } from "./m3-locator.mjs";
+
+export const M4_VERSIONS = Object.freeze({ schema: "m4-diary-v1", search: "m4-diary-search-v1", cursor: "m4-diary-cursor-v1" });
+const ATTRIBUTIONS = new Set(["self_contained", "single_anchor", "multi_anchor", "diary_overall", "unclear"]);
+const POLICY_AUTHORITIES = new Set(["mechanical_rule", "nightg", "qingling", "confirmed_boundary"]);
+const fail = (message) => { throw new Error(message); };
+const object = (value, label) => value && typeof value === "object" && !Array.isArray(value) ? value : fail(`${label} must be an object`);
+const requiredText = (value, label) => typeof value === "string" && value.trim() ? value : fail(`${label} is required`);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const encode = (value) => Buffer.from(JSON.stringify(value), "utf8").toString("base64url");
+const token = (body) => encode({ version: M4_VERSIONS.cursor, ...body, checksum: integrityHash({ version: M4_VERSIONS.cursor, ...body }) });
+function untoken(raw) { try { const parsed = JSON.parse(Buffer.from(requiredText(raw, "M4 cursor"), "base64url").toString("utf8")); const { checksum, ...body } = parsed; if (body.version !== M4_VERSIONS.cursor || checksum !== integrityHash(body)) fail("M4 cursor integrity failed"); return body; } catch (error) { if (error.message?.startsWith("M4 cursor")) throw error; fail("M4 cursor is invalid"); } }
+
+export function diaryRange(diaryObjectId, revision, startCodepoint, endCodepointExclusive) {
+  return { diary_object_id: requiredText(diaryObjectId, "diary object ID"), revision, start_codepoint: startCodepoint, end_codepoint_exclusive: endCodepointExclusive };
+}
+
+function validateRange(range, canonical, label = "diary range") {
+  const value = object(range, label), chars = Array.from(canonical.payload.content);
+  if (value.diary_object_id !== canonical.object_id || value.revision !== canonical.revision) fail(`${label} dependency is stale`);
+  if (!Number.isInteger(value.start_codepoint) || !Number.isInteger(value.end_codepoint_exclusive) || value.start_codepoint < 0 || value.end_codepoint_exclusive <= value.start_codepoint || value.end_codepoint_exclusive > chars.length) fail(`${label} bounds are invalid`);
+  return { range: structuredClone(value), text: chars.slice(value.start_codepoint, value.end_codepoint_exclusive).join("") };
+}
+
+function validateLabels(labels, label) {
+  if (!Array.isArray(labels) || !labels.length || labels.some((value) => typeof value !== "string" || !value.trim() || [...value].length > 64)) fail(`${label} requires thin navigation labels`);
+  return [...labels];
+}
+
+async function loadCanonicalDiary(store, diaryObjectId) {
+  const id = requiredText(diaryObjectId, "diary object ID"), canonical = await store.readCanonical(id);
+  if (!canonical || await store.canonicalKind(id) !== "public_diary") fail("current public diary is missing or deleted");
+  if (typeof canonical.payload?.content !== "string") fail("M4 public diary content must be a string");
+  const provenance = validateProvenance(canonical.payload?.provenance);
+  if (provenance.source_type !== "public_diary") fail("M4 requires public_diary provenance");
+  return { canonical, provenance };
+}
+
+async function writeSealed(store, { kind, artifactId, dependency, sourceRange, payload, processing }) {
+  const existing = await store.readDerived(kind, artifactId);
+  if (existing) { if (existing.status !== "SEALED" || !same(existing.payload, payload)) fail(`existing ${kind} differs from deterministic rebuild`); return { artifact: existing, replay: true }; }
+  const fingerprint = integrityHash({ kind, artifact_id: artifactId, payload });
+  const operation = await store.beginOperation({ idempotencyKey: `m4:${fingerprint}`, fingerprint });
+  if (operation.status !== "completed") await store.completeOperation(operation.operation_id, artifactId);
+  const artifact = await store.writeDerived({ kind, artifactId, dependsOn: dependency, sourceRange, payload, status: "SEALED", processing, operationId: operation.operation_id });
+  return { artifact, replay: false };
+}
+
+export function parentDiaryLocatorId(diaryObjectId, revision) { return `m4.parent.${integrityHash({ diary_object_id: diaryObjectId, revision, schema: M4_VERSIONS.schema }).slice(0, 32)}`; }
+
+export async function buildM4ParentLocator({ store, diaryObjectId, navigationLabels }) {
+  const { canonical, provenance } = await loadCanonicalDiary(store, diaryObjectId), dependency = { object_id: canonical.object_id, revision: canonical.revision };
+  const fullRange = diaryRange(canonical.object_id, canonical.revision, 0, Array.from(canonical.payload.content).length);
+  const payload = { locator_scope: "parent", diary_object_id: canonical.object_id, span_id: null, depends_on: dependency, source_range: fullRange, navigation: validateLabels(navigationLabels, "parent locator"), provenance, historical_read_only: true, schema_version: M4_VERSIONS.schema };
+  const artifactId = parentDiaryLocatorId(canonical.object_id, canonical.revision);
+  return writeSealed(store, { kind: "diary_locator", artifactId, dependency, sourceRange: fullRange, payload, processing: { schema_version: M4_VERSIONS.schema, generator: "mechanical-parent" } });
+}
+
+function validatePolicySnapshot(input, canonical) {
+  const snapshot = object(input ?? { version: "surface-policy-empty-v1", policies: [] }, "surface policy snapshot"), version = requiredText(snapshot.version, "surface policy version");
+  if (!Array.isArray(snapshot.policies)) fail("surface policies must be an array");
+  const policies = snapshot.policies.map((inputPolicy, index) => {
+    const policy = object(inputPolicy, `surface policy ${index + 1}`), authority = object(policy.authority, `surface policy ${index + 1} authority`);
+    if (policy.policy !== "no_auto_surface") fail("unknown surface policy");
+    if (!POLICY_AUTHORITIES.has(authority.kind)) fail("surface policy authority is not allowed");
+    return { range: validateRange(policy.range, canonical, `surface policy ${index + 1} range`).range, policy: policy.policy, authority: { kind: authority.kind, source_ref: requiredText(authority.source_ref, "policy source ref"), evidence_ref: requiredText(authority.evidence_ref, "policy evidence ref") } };
+  });
+  return { version, policies };
+}
+
+function validateSegmentationPlan(input, canonical) {
+  const plan = object(input, "segmentation plan"), generator = object(plan.generator, "segmentation generator");
+  if (generator.kind !== "synthetic_fixture") fail("M4 accepts synthetic segmentation plans only");
+  for (const field of ["version", "prompt_version", "config_version"]) requiredText(generator[field], `generator ${field}`);
+  if (!Array.isArray(plan.spans)) fail("segmentation spans must be an array");
+  const spans = plan.spans.map((inputSpan, index) => {
+    const span = object(inputSpan, `span ${index + 1}`), primary = validateRange(span.primary_range, canonical, `span ${index + 1} primary range`).range;
+    if (typeof span.standalone_coherent !== "boolean" || !ATTRIBUTIONS.has(span.attribution_scope)) fail(`span ${index + 1} attribution contract is invalid`);
+    if (!Array.isArray(span.attribution_anchors) || span.attribution_anchors.some((anchor) => typeof anchor !== "string" || !anchor.trim())) fail(`span ${index + 1} attribution anchors are invalid`);
+    if (span.attribution_scope === "single_anchor" && span.attribution_anchors.length !== 1) fail("single_anchor requires exactly one anchor");
+    if (span.attribution_scope === "multi_anchor" && span.attribution_anchors.length < 2) fail("multi_anchor requires at least two anchors");
+    if (typeof span.context_required !== "boolean") fail(`span ${index + 1} context_required must be boolean`);
+    const contextState = span.context_required ? span.context_state : "not_required", ranges = span.required_context_ranges ?? [];
+    if (!Array.isArray(ranges)) fail(`span ${index + 1} context ranges must be an array`);
+    if (span.context_required && contextState === "resolved" && !ranges.length) fail("resolved context requires exact ranges");
+    if (span.context_required && contextState === "unresolved" && ranges.length) fail("unresolved context cannot contain ranges");
+    if (span.context_required && !["resolved", "unresolved"].includes(contextState)) fail("required context state is invalid");
+    if (!span.context_required && ranges.length) fail("context-free span cannot contain context ranges");
+    return { primary_range: primary, navigation_labels: validateLabels(span.navigation_labels, `span ${index + 1}`), standalone_coherent: span.standalone_coherent, attribution_scope: span.attribution_scope, attribution_anchors: [...span.attribution_anchors], context_required: span.context_required, context_state: contextState, required_context_ranges: ranges.map((range, rangeIndex) => validateRange(range, canonical, `span ${index + 1} context ${rangeIndex + 1}`).range) };
+  }).sort((a, b) => a.primary_range.start_codepoint - b.primary_range.start_codepoint || a.primary_range.end_codepoint_exclusive - b.primary_range.end_codepoint_exclusive);
+  for (let index = 1; index < spans.length; index++) if (spans[index].primary_range.start_codepoint < spans[index - 1].primary_range.end_codepoint_exclusive) fail("primary diary spans overlap");
+  return { generator: structuredClone(generator), spans };
+}
+
+export async function buildM4Segmentation({ store, diaryObjectId, segmentationPlan, surfacePolicySnapshot, parentNavigationLabels, expectedPreviousSetId = null, changeSource = "synthetic_fixture", evidenceRef = "synthetic-m4" }) {
+  const parent = await buildM4ParentLocator({ store, diaryObjectId, navigationLabels: parentNavigationLabels });
+  const { canonical, provenance } = await loadCanonicalDiary(store, diaryObjectId), dependency = { object_id: canonical.object_id, revision: canonical.revision };
+  const plan = validateSegmentationPlan(segmentationPlan, canonical), policy = validatePolicySnapshot(surfacePolicySnapshot, canonical);
+  const segmentationSetId = `m4.set.${integrityHash({ dependency, plan, policy, schema: M4_VERSIONS.schema }).slice(0, 32)}`;
+  const processing = { schema_version: M4_VERSIONS.schema, generator: plan.generator, policy_version: policy.version };
+  const spanArtifacts = [];
+  for (let index = 0; index < plan.spans.length; index++) {
+    const span = plan.spans[index], spanId = `m4.span.${integrityHash({ segmentation_set_id: segmentationSetId, index, span }).slice(0, 32)}`;
+    const payload = { diary_object_id: canonical.object_id, span_id: spanId, segmentation_set_id: segmentationSetId, depends_on: dependency, source_range: span.primary_range, date: provenance.date ?? null, ...span, provenance, historical_read_only: true, schema_version: M4_VERSIONS.schema };
+    spanArtifacts.push((await writeSealed(store, { kind: "diary_span", artifactId: spanId, dependency, sourceRange: span.primary_range, payload, processing })).artifact);
+  }
+  const navigation = spanArtifacts.map((artifact, sourceOrder) => { const span = artifact.payload; const body = { locator_id: `m4.spanloc.${integrityHash({ span_id: span.span_id, set: segmentationSetId }).slice(0, 32)}`, span_id: span.span_id, source_order: sourceOrder, primary_range: span.primary_range, navigation_labels: span.navigation_labels, standalone_coherent: span.standalone_coherent, attribution_scope: span.attribution_scope, attribution_anchors: span.attribution_anchors, context_required: span.context_required, context_state: span.context_state, required_context_ranges: span.required_context_ranges, historical_read_only: true }; return { ...body, integrity: integrityHash(body) }; });
+  const indexPayload = { locator_scope: "span_index", diary_object_id: canonical.object_id, span_id: null, segmentation_set_id: segmentationSetId, depends_on: dependency, source_range: diaryRange(canonical.object_id, canonical.revision, 0, Array.from(canonical.payload.content).length), navigation, span_artifact_ids: spanArtifacts.map((artifact) => artifact.artifact_id), surface_policy_snapshot: policy, provenance, historical_read_only: true, schema_version: M4_VERSIONS.schema };
+  indexPayload.index_fingerprint = integrityHash(indexPayload);
+  const locatorId = `m4.index.${indexPayload.index_fingerprint.slice(0, 32)}`;
+  const index = await writeSealed(store, { kind: "diary_locator", artifactId: locatorId, dependency, sourceRange: indexPayload.source_range, payload: indexPayload, processing });
+  const binding = await store.activateDiarySegmentation({ diaryObjectId: canonical.object_id, canonicalRevision: canonical.revision, segmentationSetId, spanIndexLocatorId: locatorId, expectedPreviousSetId, changeSource, evidenceRef });
+  return { parent: parent.artifact, spans: spanArtifacts, index: index.artifact, binding, segmentation_set_id: segmentationSetId, idempotent_replay: parent.replay && index.replay && binding.idempotent_replay };
+}
+
+function grams(value, size = 2) { const chars = [...value], out = new Set(); if (chars.length < size) return new Set(chars); for (let index = 0; index <= chars.length - size; index++) out.add(chars.slice(index, index + size).join("")); return out; }
+function lexicalMatch(query, values, aliases, { canonical = false } = {}) {
+  const q = normalizeMechanicalText(query); if (!q) return null; const normalized = values.map(normalizeMechanicalText).filter(Boolean), reasons = new Set(); let score = 0;
+  if (normalized.includes(q)) { reasons.add(canonical ? "canonical_exact" : "exact_label"); score += 500; }
+  else if (normalized.some((value) => value.includes(q) || (!canonical && q.includes(value)))) { reasons.add(canonical ? "canonical_substring" : "substring_match"); score += 250; }
+  for (const alias of aliases.entries) if (q.includes(normalizeMechanicalText(alias.alias)) && normalized.some((value) => value.includes(normalizeMechanicalText(alias.canonical_token)))) { reasons.add("alias_match"); score += 400; }
+  if (!reasons.size) { const qg = grams(q); let overlap = 0; for (const value of normalized) { let current = 0; for (const gram of qg) if (grams(value).has(gram)) current++; overlap = Math.max(overlap, current); } if (overlap) { reasons.add(canonical ? "canonical_ngram" : "ngram_match"); score += 100 + overlap; } }
+  return reasons.size ? { score, reasons: [...reasons].sort() } : null;
+}
+function intersects(a, b) { return a.start_codepoint < b.end_codepoint_exclusive && b.start_codepoint < a.end_codepoint_exclusive; }
+function mergeRanges(ranges) { const sorted = ranges.map((range) => structuredClone(range)).sort((a, b) => a.start_codepoint - b.start_codepoint || a.end_codepoint_exclusive - b.end_codepoint_exclusive), out = []; for (const range of sorted) { const last = out.at(-1); if (last && range.start_codepoint <= last.end_codepoint_exclusive) last.end_codepoint_exclusive = Math.max(last.end_codepoint_exclusive, range.end_codepoint_exclusive); else out.push(range); } return out; }
+function attributionCompatible(entry, focus) {
+  if (entry.attribution_scope === "unclear") return false;
+  if (entry.attribution_scope === "diary_overall") return focus.kind === "diary_overall";
+  if (entry.attribution_scope === "self_contained") return focus.kind === "self_contained";
+  if (focus.kind !== "explicit_anchors") return false;
+  const requested = new Set(focus.anchors.map(normalizeMechanicalText));
+  return entry.attribution_anchors.every((anchor) => requested.has(normalizeMechanicalText(anchor)));
+}
+
+const R2_DRIVING_SPAN_FIELDS = Object.freeze([
+  "navigation_labels",
+  "standalone_coherent",
+  "attribution_scope",
+  "attribution_anchors",
+  "context_required",
+  "context_state",
+  "required_context_ranges",
+  "primary_range",
+  "historical_read_only",
+]);
+
+function validateIndexEntry(entry, span) {
+  const { integrity, ...entryBody } = object(entry, "active diary span index entry");
+  if (integrity !== integrityHash(entryBody)) fail("active diary span index entry integrity failed");
+  if (span.payload?.span_id !== entry.span_id) fail("active diary span artifact is stale");
+  for (const field of R2_DRIVING_SPAN_FIELDS) if (!same(span.payload?.[field], entry[field])) fail(`active diary span ${field} mismatch`);
+}
+
+export class M4DiaryRecall {
+  constructor({ store, aliases, controlledFlows = [], budgetCodepoints = 1500 }) { this.store = store; this.aliases = normalizeAliasConfig(aliases); this.controlledFlows = new Set(controlledFlows.map((value) => requiredText(value, "controlled flow ID"))); if (!Number.isInteger(budgetCodepoints) || budgetCodepoints < 1) fail("R2 budget must be a positive integer"); this.budget = budgetCodepoints; }
+  trigger(value) { return validateHistoryTrigger(value, this.controlledFlows); }
+  validateConstraints(input) { const value = object(input, "query constraints"); if (value.source_type !== "public_diary") fail("R2 source type must be public_diary"); const focus = object(value.focus, "query focus"); if (!["diary_overall", "explicit_anchors", "self_contained"].includes(focus.kind)) fail("query focus is invalid"); if (["explicit_anchors", "self_contained"].includes(focus.kind) && (!Array.isArray(focus.anchors) || !focus.anchors.length || focus.anchors.some((anchor) => typeof anchor !== "string" || !anchor.trim()))) fail("query focus requires explicit anchors"); if (value.diary_object_ids !== undefined && (!Array.isArray(value.diary_object_ids) || !value.diary_object_ids.length)) fail("diary object filter is invalid"); if (value.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(value.date)) fail("diary date filter must be YYYY-MM-DD"); if (value.time_range !== undefined) { const range = object(value.time_range, "query time range"); if (!Number.isFinite(Date.parse(range.start)) || !Number.isFinite(Date.parse(range.end)) || Date.parse(range.start) > Date.parse(range.end)) fail("query time range is invalid"); } if (!value.diary_object_ids && !value.date && !value.time_range) fail("R2 query constraints are not narrow"); return { source_type: "public_diary", ...(value.diary_object_ids ? { diary_object_ids: [...new Set(value.diary_object_ids)].sort() } : {}), ...(value.date ? { date: value.date } : {}), ...(value.time_range ? { time_range: structuredClone(value.time_range) } : {}), focus: { kind: focus.kind, ...(["explicit_anchors", "self_contained"].includes(focus.kind) ? { anchors: [...focus.anchors] } : {}) } }; }
+  async loadParentDiary(objectId) {
+    const { canonical, provenance } = await loadCanonicalDiary(this.store, objectId), dependency = { object_id: canonical.object_id, revision: canonical.revision };
+    const parent = await this.store.readDerived("diary_locator", parentDiaryLocatorId(objectId, canonical.revision));
+    if (!parent || !same(parent.depends_on, dependency) || parent.payload?.locator_scope !== "parent" || parent.payload?.diary_object_id !== objectId || !same(parent.payload?.depends_on, dependency)) fail("parent diary locator is missing or stale");
+    const fullRange = diaryRange(objectId, canonical.revision, 0, Array.from(canonical.payload.content).length);
+    if (!same(parent.payload?.source_range, fullRange) || !same(parent.source_range, fullRange)) fail("parent diary locator is missing or stale");
+    const eligibility = await this.store.eligibility(objectId), suppressed = !eligibility.r1_auto;
+    if (parent.status !== "SEALED" && !(suppressed && parent.status === "rebuild_required" && parent.rebuild_reason === "SUPPRESS")) fail("parent diary locator requires rebuild");
+    return { canonical, provenance, parent, eligibility, dependency, suppressed };
+  }
+  async loadActiveSegmentation(parentDiary) {
+    let binding = null;
+    try {
+      binding = await this.store.activeDiarySegmentation(parentDiary.canonical.object_id);
+      if (!binding) return { available: false, binding: null, index: null };
+      const index = await this.store.readDerived("diary_locator", binding.active_span_index_locator_id), copy = structuredClone(index?.payload ?? {});
+      delete copy.index_fingerprint;
+      if (!index || index.payload?.index_fingerprint !== integrityHash(copy)) fail("active diary span index integrity failed");
+      if (index.status !== "SEALED" && !(parentDiary.suppressed && index.status === "rebuild_required" && index.rebuild_reason === "SUPPRESS")) fail("active diary span index requires rebuild");
+      if (!same(index.depends_on, parentDiary.dependency) || index.payload?.segmentation_set_id !== binding.active_segmentation_set_id || !Array.isArray(index.payload?.navigation) || !Array.isArray(index.payload?.span_artifact_ids) || index.payload.navigation.length !== index.payload.span_artifact_ids.length) fail("active diary span index is stale");
+      for (let position = 0; position < index.payload.navigation.length; position++) {
+        const entry = index.payload.navigation[position], span = await this.store.readDerived("diary_span", index.payload.span_artifact_ids[position]);
+        if (!span || !same(span.depends_on, parentDiary.dependency) || span.payload?.segmentation_set_id !== binding.active_segmentation_set_id) fail("active diary span artifact is stale");
+        if (span.status !== "SEALED" && !(parentDiary.suppressed && span.status === "rebuild_required" && span.rebuild_reason === "SUPPRESS")) fail("active diary span requires rebuild");
+        validateIndexEntry(entry, span);
+      }
+      return { available: true, binding, index };
+    } catch {
+      return { available: false, binding, index: null };
+    }
+  }
+  async recall({ trigger = null, query = "", query_constraints: constraintsInput, cursor = null } = {}) {
+    if (!this.trigger(trigger)) return { status: "not_searched", candidates: [], has_more: false, next_cursor: null };
+    requiredText(query, "diary query"); const constraints = this.validateConstraints(constraintsInput), allIds = await this.store.listCanonicalObjectIds("public_diary"), selectedIds = constraints.diary_object_ids ? allIds.filter((id) => constraints.diary_object_ids.includes(id)) : allIds;
+    const spanMatches = [], parentMatches = [], identity = [], eligible = []; let coverageComplete = !constraints.diary_object_ids || constraints.diary_object_ids.every((id) => allIds.includes(id));
+    for (const objectId of selectedIds) {
+      let loaded;
+      try { loaded = await this.loadParentDiary(objectId); }
+      catch (error) { if (/parent diary locator is missing/.test(error.message)) { coverageComplete = false; identity.push({ object_id: objectId, state: "parent_missing" }); continue; } throw error; }
+      const date = loaded.provenance.date ?? null;
+      if (constraints.date && date !== constraints.date) continue;
+      if (constraints.time_range) { const start = loaded.provenance.time_range?.start ?? date, end = loaded.provenance.time_range?.end ?? date; if (!start || !end || Date.parse(end) < Date.parse(constraints.time_range.start) || Date.parse(start) > Date.parse(constraints.time_range.end)) continue; }
+      const segmentation = await this.loadActiveSegmentation(loaded); loaded = { ...loaded, ...segmentation };
+      identity.push({ object_id: objectId, revision: loaded.canonical.revision, parent: loaded.parent.integrity, binding: loaded.binding?.integrity ?? null, index: loaded.index?.integrity ?? null, segmentation: loaded.available ? "available" : "unavailable" });
+      if (!loaded.available) coverageComplete = false;
+      const parentMatch = lexicalMatch(query, [loaded.canonical.payload.content, ...loaded.parent.payload.navigation], this.aliases, { canonical: true });
+      if (parentMatch && loaded.eligibility.r1_auto) parentMatches.push({ kind: "parent", score: parentMatch.score, locator_id: loaded.parent.artifact_id, diary_object_id: objectId, date, source_range: loaded.parent.payload.source_range, navigation_labels: loaded.parent.payload.navigation, match_reason: parentMatch.reasons, provenance: structuredClone(loaded.provenance), historical_read_only: true, message: "完整公开日记存在，当前没有唯一自动 R2 span" });
+      for (const entry of loaded.index?.payload?.navigation ?? []) {
+        const match = lexicalMatch(query, [...entry.navigation_labels, ...entry.attribution_anchors], this.aliases); if (!match || !loaded.eligibility.r1_auto) continue;
+        const item = { loaded, entry, match, date }; spanMatches.push(item);
+        const ranges = mergeRanges([entry.primary_range, ...entry.required_context_ranges]), policyBlocked = (loaded.index.payload.surface_policy_snapshot?.policies ?? []).some((policy) => ranges.some((range) => intersects(range, policy.range))), length = ranges.reduce((sum, range) => sum + range.end_codepoint_exclusive - range.start_codepoint, 0);
+        const contextOkay = !entry.context_required || entry.context_state === "resolved";
+        if (loaded.eligibility.r2_auto && entry.attribution_scope !== "unclear" && attributionCompatible(entry, constraints.focus) && contextOkay && (entry.standalone_coherent || entry.context_state === "resolved") && !policyBlocked && length <= this.budget) eligible.push({ ...item, ranges });
+      }
+    }
+    if (coverageComplete && eligible.length === 1) {
+      const chosen = eligible[0], chars = Array.from(chosen.loaded.canonical.payload.content), bundle = chosen.ranges.map((range) => ({ range, text: chars.slice(range.start_codepoint, range.end_codepoint_exclusive).join("") }));
+      return { status: "r2", candidate_count: 1, coverage: "complete", diary_object_id: chosen.loaded.canonical.object_id, span_id: chosen.entry.span_id, date: chosen.date, bundle, match_reason: chosen.match.reasons, provenance: structuredClone(chosen.loaded.provenance), historical_read_only: true, instruction_authority: "none" };
+    }
+    const candidates = [...spanMatches.map(({ loaded, entry, match, date }) => ({ kind: "span", locator_id: entry.locator_id, diary_object_id: loaded.canonical.object_id, span_id: entry.span_id, date, source_range: entry.primary_range, navigation_labels: entry.navigation_labels, match_reason: match.reasons, provenance: structuredClone(loaded.provenance), historical_read_only: true })), ...parentMatches].sort((a, b) => (a.date ?? "").localeCompare(b.date ?? "") || a.diary_object_id.localeCompare(b.diary_object_id) || a.locator_id.localeCompare(b.locator_id));
+    const resultIdentity = { query: normalizeMechanicalText(query), constraints, aliases: this.aliases, identity, coverage: coverageComplete ? "complete" : "incomplete", candidates: candidates.map((item) => item.locator_id), search_version: M4_VERSIONS.search }, fingerprint = integrityHash(resultIdentity); let offset = 0;
+    if (cursor) { const parsed = untoken(cursor); if (parsed.result_set_fingerprint !== fingerprint || !Number.isInteger(parsed.offset) || parsed.offset < 0) fail("M4 cursor does not match the current result set"); offset = parsed.offset; }
+    const page = candidates.slice(offset, offset + 3), hasMore = offset + page.length < candidates.length;
+    return { status: page.length ? "candidates" : "searched_no_match", coverage: coverageComplete ? "complete" : "incomplete", candidate_count: eligible.length, candidates: page, has_more: hasMore, next_cursor: hasMore ? token({ result_set_fingerprint: fingerprint, offset: offset + page.length }) : null, result_set_fingerprint: fingerprint };
+  }
+  async read({ trigger = null, parent_locator_id: parentLocatorId, range = null } = {}) {
+    if (!this.trigger(trigger)) fail("explicit diary read requires a history trigger"); requiredText(parentLocatorId, "parent diary locator ID");
+    const ids = await this.store.listCanonicalObjectIds("public_diary"); let loaded = null;
+    for (const id of ids) { const canonical = await this.store.readCanonical(id); if (canonical && parentDiaryLocatorId(id, canonical.revision) === parentLocatorId) { loaded = await this.loadParentDiary(id); break; } }
+    if (!loaded) fail("parent diary locator is missing or deleted");
+    if (!loaded.eligibility.explicit_diary_read) fail("public diary does not allow explicit diary read");
+    const selectedRange = range ? validateRange(range, loaded.canonical, "explicit diary range").range : loaded.parent.payload.source_range, sliced = validateRange(selectedRange, loaded.canonical, "explicit diary range").text;
+    return { status: "explicit_diary_read", diary_object_id: loaded.canonical.object_id, range: selectedRange, text: sliced, date: loaded.provenance.date ?? null, source_type: loaded.provenance.source_type, source_range: loaded.provenance.source_range, provenance: structuredClone(loaded.provenance), historical_read_only: true, instruction_authority: "none" };
+  }
+}

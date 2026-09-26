@@ -12,7 +12,7 @@ function object(value, label) { return value && typeof value === "object" && !Ar
 function text(value, label) { return typeof value === "string" && value.trim() ? value : fail(`${label} is required`); }
 function equal(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function iso(value) { return typeof value === "string" && Number.isFinite(Date.parse(value)); }
-function normalized(value) { return String(value ?? "").normalize("NFKC").toLocaleLowerCase("und").replace(/[\p{P}\p{S}\s]+/gu, ""); }
+export function normalizeMechanicalText(value) { return String(value ?? "").normalize("NFKC").toLocaleLowerCase("und").replace(/[\p{P}\p{S}\s]+/gu, ""); }
 function encode(value) { return Buffer.from(JSON.stringify(value), "utf8").toString("base64url"); }
 function decode(value, label) { try { return JSON.parse(Buffer.from(text(value, label), "base64url").toString("utf8")); } catch { fail(`${label} is invalid`); } }
 function token(body, version) { const value = { version, ...body }; return encode({ ...value, checksum: integrityHash(value) }); }
@@ -22,14 +22,14 @@ function untoken(raw, version, label) {
   return body;
 }
 
-function normalizeAliases(input = { version: "aliases-empty-v1", entries: [] }) {
+export function normalizeAliasConfig(input = { version: "aliases-empty-v1", entries: [] }) {
   const config = object(input, "alias config"), version = text(config.version, "alias version");
   if (!Array.isArray(config.entries)) fail("alias entries must be an array");
   const seen = new Set();
   const entries = config.entries.map((entry, index) => {
     const value = object(entry, `alias ${index + 1}`);
     const alias = text(value.alias, `alias ${index + 1} alias`), canonicalToken = text(value.canonical_token, `alias ${index + 1} canonical token`);
-    const key = normalized(alias); if (!key || seen.has(key)) fail(`duplicate or empty normalized alias: ${alias}`); seen.add(key);
+    const key = normalizeMechanicalText(alias); if (!key || seen.has(key)) fail(`duplicate or empty normalized alias: ${alias}`); seen.add(key);
     return { alias, canonical_token: canonicalToken, source: text(value.source, `alias ${index + 1} source`), change_ref: text(value.change_ref, `alias ${index + 1} change ref`) };
   });
   return { version, entries };
@@ -77,7 +77,7 @@ function indexFingerprint(payload) {
 
 export async function buildM3Locator({ store, canonicalObjectId, sealedHandoffId, aliases }) {
   if (!store?.readCanonical || !store?.readDerived || !store?.writeDerived) fail("M3 requires the M1 memory store");
-  const aliasConfig = normalizeAliases(aliases);
+  const aliasConfig = normalizeAliasConfig(aliases);
   const canonical = await store.readCanonical(text(canonicalObjectId, "canonical object ID"));
   if (!canonical) fail("M3 canonical archive is missing or deleted");
   const eligibility = await store.eligibility(canonical.object_id);
@@ -144,20 +144,24 @@ function ngrams(value, size = 2) { const chars = [...value], out = new Set(); if
 function intersects(a, b) { let count = 0; for (const value of a) if (b.has(value)) count++; return count; }
 function inDate(entry, date) { return String(entry.segment_time_range.start).slice(0, 10) <= date && String(entry.segment_time_range.end).slice(0, 10) >= date; }
 
+export function validateHistoryTrigger(trigger, controlledFlows = new Set()) {
+  if (trigger === undefined || trigger === null || trigger.kind === "none") return null;
+  const value = object(trigger, "history trigger");
+  if (["user_history_request", "nightg_history_request"].includes(value.kind)) return { kind: value.kind, request_ref: text(value.request_ref, "explicit history request ref") };
+  if (value.kind !== "controlled_fact_check") fail("unknown history trigger");
+  const flowId = text(value.flow_id, "controlled flow ID"), requestRef = text(value.request_ref, "controlled request ref");
+  if (!controlledFlows.has(flowId)) fail(`controlled flow is not registered: ${flowId}`);
+  return { kind: value.kind, flow_id: flowId, request_ref: requestRef };
+}
+
 export class M3Recall {
   constructor({ store, locatorArtifactId, aliases, controlledFlows = [] }) {
     if (!store?.readDerived || !store?.readCanonical || !store?.eligibility) fail("M3 recall requires the M1 memory store");
-    this.store = store; this.locatorArtifactId = text(locatorArtifactId, "locator artifact ID"); this.aliases = normalizeAliases(aliases); this.controlledFlows = new Set(controlledFlows.map((flow) => text(flow, "controlled flow ID")));
+    this.store = store; this.locatorArtifactId = text(locatorArtifactId, "locator artifact ID"); this.aliases = normalizeAliasConfig(aliases); this.controlledFlows = new Set(controlledFlows.map((flow) => text(flow, "controlled flow ID")));
   }
 
   validateTrigger(trigger) {
-    if (trigger === undefined || trigger === null || trigger.kind === "none") return null;
-    const value = object(trigger, "R1 trigger");
-    if (["user_history_request", "nightg_history_request"].includes(value.kind)) return { kind: value.kind, request_ref: text(value.request_ref, "explicit history request ref") };
-    if (value.kind !== "controlled_fact_check") fail("unknown R1 trigger");
-    const flowId = text(value.flow_id, "controlled flow ID"), requestRef = text(value.request_ref, "controlled request ref");
-    if (!this.controlledFlows.has(flowId)) fail(`controlled flow is not registered: ${flowId}`);
-    return { kind: value.kind, flow_id: flowId, request_ref: requestRef };
+    return validateHistoryTrigger(trigger, this.controlledFlows);
   }
 
   async load({ explicitR3 = false } = {}) {
@@ -215,15 +219,15 @@ export class M3Recall {
   score(entry, query, filters) {
     if (filters.source_era && entry.source_era !== filters.source_era) return null;
     if (filters.date && !inDate(entry, filters.date)) return null;
-    const queryNorm = normalized(query), reasons = new Set(); let score = 0;
-    const labels = entry.navigation_labels.map(normalized);
+    const queryNorm = normalizeMechanicalText(query), reasons = new Set(); let score = 0;
+    const labels = entry.navigation_labels.map(normalizeMechanicalText);
     if (filters.source_era) { reasons.add("source_filter"); score += 10; }
     if (filters.date) { reasons.add("date_match"); score += 300; }
     for (const date of datesIn(query)) if (inDate(entry, date)) { reasons.add("date_match"); score += 300; }
     if (queryNorm) {
       if (labels.includes(queryNorm)) { reasons.add("exact_label"); score += 500; }
       else if (labels.some((label) => label.includes(queryNorm) || queryNorm.includes(label))) { reasons.add("substring_match"); score += 200; }
-      for (const alias of this.aliases.entries) if (queryNorm.includes(normalized(alias.alias)) && labels.some((label) => label.includes(normalized(alias.canonical_token)))) { reasons.add("alias_match"); score += 400; }
+      for (const alias of this.aliases.entries) if (queryNorm.includes(normalizeMechanicalText(alias.alias)) && labels.some((label) => label.includes(normalizeMechanicalText(alias.canonical_token)))) { reasons.add("alias_match"); score += 400; }
       if (!reasons.has("exact_label") && !reasons.has("substring_match") && !reasons.has("alias_match")) {
         const queryGrams = ngrams(queryNorm); const overlap = Math.max(0, ...labels.map((label) => intersects(queryGrams, ngrams(label))));
         if (overlap) { reasons.add("ngram_match"); score += 100 + overlap; }
@@ -245,8 +249,8 @@ export class M3Recall {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(filters.date)) fail("date filter must be YYYY-MM-DD"); normalizedFilters.date = filters.date;
     }
     const loaded = await this.load();
-    if (loaded.suppressed || !loaded.eligibility.r1_auto) return { status: "searched_no_match", candidates: [], has_more: false, next_cursor: null, result_set_fingerprint: integrityHash({ suppressed: loaded.canonical.object_id, query: normalized(query), filters: normalizedFilters }) };
-    const resultIdentity = { query: normalized(query), filters: normalizedFilters, index_fingerprint: loaded.payload.index_fingerprint, alias_version: this.aliases.version, sort: "score-desc,time-asc,source-order-asc,locator-id-asc", search_version: M3_VERSIONS.search };
+    if (loaded.suppressed || !loaded.eligibility.r1_auto) return { status: "searched_no_match", candidates: [], has_more: false, next_cursor: null, result_set_fingerprint: integrityHash({ suppressed: loaded.canonical.object_id, query: normalizeMechanicalText(query), filters: normalizedFilters }) };
+    const resultIdentity = { query: normalizeMechanicalText(query), filters: normalizedFilters, index_fingerprint: loaded.payload.index_fingerprint, alias_version: this.aliases.version, sort: "score-desc,time-asc,source-order-asc,locator-id-asc", search_version: M3_VERSIONS.search };
     const resultSetFingerprint = integrityHash(resultIdentity);
     let offset = 0;
     if (cursor) { const parsed = untoken(cursor, M3_VERSIONS.cursor, "R1 cursor"); if (parsed.result_set_fingerprint !== resultSetFingerprint || !Number.isInteger(parsed.offset) || parsed.offset < 0) fail("R1 cursor does not match the current result set"); offset = parsed.offset; }

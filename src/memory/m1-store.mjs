@@ -23,6 +23,7 @@ export class M1MemoryStore {
   #inside(rel) { return resolveInsideMemoryRoot(this.dataRoot, rel); }
   #index(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.objectIndex}/${safeId(id, "object ID")}.json`); }
   #life(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.lifecycle}/${safeId(id, "object ID")}.json`); }
+  #diaryBinding(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.diaryActiveSegmentation}/${safeId(id, "object ID")}.json`); }
   #dir(kind, id) { return this.#inside(`${bucket(kind)}/${safeId(id, "object ID")}`); }
   #rev(kind, id, revision) { return path.join(this.#dir(kind, id), `r${revision}.json`); }
 
@@ -46,6 +47,17 @@ export class M1MemoryStore {
     const index = await readJson(this.#index(objectId)); if (!index) return [];
     const files = await readdir(this.#dir(index.kind, objectId)).catch((e) => e.code === "ENOENT" ? [] : Promise.reject(e));
     return files.filter((n) => /^r\d+\.json$/.test(n)).map((n) => Number(n.slice(1, -5))).sort((a, b) => a - b);
+  }
+  async canonicalKind(objectId) { const index = await readJson(this.#index(objectId)); return index?.state === "active" ? index.kind : null; }
+  async listCanonicalObjectIds(kind) {
+    if (!CANONICAL_KINDS.has(kind)) throw new Error("unknown canonical kind");
+    const root = this.#inside(MEMORY_DATA_LAYOUT.control.objectIndex), out = [];
+    for (const file of await readdir(root)) {
+      if (!file.endsWith(".json")) continue;
+      const index = await readJson(path.join(root, file));
+      if (index?.state === "active" && index.kind === kind) out.push(index.object_id);
+    }
+    return out.sort();
   }
 
   async writeDerived({ kind, artifactId = randomUUID(), dependsOn, sourceRange, payload, status = "candidate", processing = {}, operationId = null }) {
@@ -87,16 +99,56 @@ export class M1MemoryStore {
     const revision = current.revision + 1;
     const next = makeEnvelope({ objectId, schemaVersion: current.schema_version, revision, sourcePointer: changes?.source_pointer ?? current.source_pointer, effectiveAt: this.now().toISOString(), payload, parentRevision: current.revision, supersedesRevision: current.revision });
     next.correction = { type: correctionType, evidence }; const { integrity: _old, ...body } = next; next.integrity = integrityHash(body);
-    await atomicJson(this.#rev(index.kind, objectId, revision), next); await atomicJson(this.#index(objectId), { ...index, current_revision: revision }); await this.markDerivedForRebuild(objectId, `CORRECT:${correctionType}`); return structuredClone(next);
+    await atomicJson(this.#rev(index.kind, objectId, revision), next); await atomicJson(this.#index(objectId), { ...index, current_revision: revision }); await this.markDerivedForRebuild(objectId, `CORRECT:${correctionType}`);
+    const binding = await readJson(this.#diaryBinding(objectId));
+    if (binding) { const stale = { ...binding, status: "stale", stale_reason: `CORRECT:${correctionType}`, invalidated_at: this.now().toISOString() }; const { integrity: _bindingIntegrity, ...bindingBody } = stale; stale.integrity = integrityHash(bindingBody); await atomicJson(this.#diaryBinding(objectId), stale); }
+    return structuredClone(next);
   }
-  async suppressCanonical({ objectId, allowExplicitR3 = false, reason = null }) {
+  async suppressCanonical({ objectId, allowExplicitR3 = false, allowExplicitDiaryRead = false, reason = null }) {
     if (!await this.readCanonical(objectId)) throw new Error("canonical object is not active");
-    const lifecycle = { object_id: objectId, state: "suppressed", suppressed_at: this.now().toISOString(), scope: { r1_auto: false, r2_auto: false, r3_auto: false, incidental_auto: false, explicit_r3: allowExplicitR3 === true }, reason };
+    const lifecycle = { object_id: objectId, state: "suppressed", suppressed_at: this.now().toISOString(), scope: { r1_auto: false, r2_auto: false, r3_auto: false, incidental_auto: false, explicit_r3: allowExplicitR3 === true, explicit_diary_read: allowExplicitDiaryRead === true }, reason };
     await atomicJson(this.#life(objectId), lifecycle); await this.markDerivedForRebuild(objectId, "SUPPRESS"); return lifecycle;
   }
   async eligibility(objectId) {
-    const index = await readJson(this.#index(objectId)); if (!index || index.state === "deleted") return { r1_auto: false, r2_auto: false, r3_auto: false, incidental_auto: false, explicit_r3: false };
-    const lifecycle = await readJson(this.#life(objectId)); return lifecycle?.state === "suppressed" ? structuredClone(lifecycle.scope) : { r1_auto: true, r2_auto: true, r3_auto: true, incidental_auto: true, explicit_r3: true };
+    const index = await readJson(this.#index(objectId)); if (!index || index.state === "deleted") return { r1_auto: false, r2_auto: false, r3_auto: false, incidental_auto: false, explicit_r3: false, explicit_diary_read: false };
+    const lifecycle = await readJson(this.#life(objectId)); return lifecycle?.state === "suppressed" ? structuredClone(lifecycle.scope) : { r1_auto: true, r2_auto: true, r3_auto: true, incidental_auto: true, explicit_r3: true, explicit_diary_read: true };
+  }
+
+  async activateDiarySegmentation({ diaryObjectId, canonicalRevision, segmentationSetId, spanIndexLocatorId, expectedPreviousSetId = null, changeSource, evidenceRef }) {
+    const objectId = safeId(diaryObjectId, "diary object ID"), setId = safeId(segmentationSetId, "segmentation set ID"), locatorId = safeId(spanIndexLocatorId, "span index locator ID");
+    const index = await readJson(this.#index(objectId));
+    if (!index || index.state !== "active" || index.kind !== "public_diary" || index.current_revision !== canonicalRevision) throw new Error("active diary binding requires the current public diary revision");
+    if ((await readJson(this.#life(objectId)))?.state === "suppressed") throw new Error("suppressed diary cannot activate a segmentation set");
+    const locator = await this.readDerived("diary_locator", locatorId);
+    if (!locator || locator.status !== "SEALED" || locator.depends_on.object_id !== objectId || locator.depends_on.revision !== canonicalRevision || locator.payload?.locator_scope !== "span_index" || locator.payload?.segmentation_set_id !== setId) throw new Error("active diary binding requires a matching SEALED span index");
+    if (typeof changeSource !== "string" || !changeSource.trim() || typeof evidenceRef !== "string" || !evidenceRef.trim()) throw new Error("active diary binding requires change source and evidence ref");
+    const current = await readJson(this.#diaryBinding(objectId));
+    if (current?.status === "active" && current.active_segmentation_set_id === setId && current.active_span_index_locator_id === locatorId && current.canonical_revision === canonicalRevision) return { ...structuredClone(current), idempotent_replay: true };
+    const currentSet = current?.active_segmentation_set_id ?? null;
+    if (currentSet !== expectedPreviousSetId) throw new Error("active diary segmentation CAS mismatch");
+    const body = { kind: "diary_segmentation_binding", diary_object_id: objectId, canonical_revision: canonicalRevision, active_segmentation_set_id: setId, active_span_index_locator_id: locatorId, previous_active_set_id: currentSet, activated_at: this.now().toISOString(), change_source: changeSource, evidence_ref: evidenceRef, status: "active" };
+    const binding = { ...body, integrity: integrityHash(body) };
+    await atomicJson(this.#diaryBinding(objectId), binding); return { ...structuredClone(binding), idempotent_replay: false };
+  }
+  async activeDiarySegmentation(diaryObjectId) {
+    const objectId = safeId(diaryObjectId, "diary object ID"), binding = await readJson(this.#diaryBinding(objectId));
+    if (!binding) return null;
+    const { integrity, ...body } = binding; if (integrityHash(body) !== integrity) throw new Error("diary active binding integrity failed");
+    if (binding.status !== "active") throw new Error("diary active binding is stale");
+    const index = await readJson(this.#index(objectId));
+    if (!index || index.state !== "active" || index.kind !== "public_diary" || index.current_revision !== binding.canonical_revision) throw new Error("diary active binding revision is stale");
+    const locator = await this.readDerived("diary_locator", binding.active_span_index_locator_id);
+    if (!locator || locator.depends_on.object_id !== objectId || locator.depends_on.revision !== binding.canonical_revision || locator.payload?.segmentation_set_id !== binding.active_segmentation_set_id) throw new Error("diary active binding target is stale");
+    return structuredClone(binding);
+  }
+  async listActiveDiarySegmentations() {
+    const root = this.#inside(MEMORY_DATA_LAYOUT.control.diaryActiveSegmentation), out = [];
+    for (const file of await readdir(root)) {
+      if (!file.endsWith(".json")) continue;
+      const value = await this.activeDiarySegmentation(file.slice(0, -5));
+      if (value) out.push(value);
+    }
+    return out.sort((a, b) => a.diary_object_id.localeCompare(b.diary_object_id));
   }
 
   async writeSyntheticReplica({ replicaKind, objectId, content }) { const k = replicaKind === "backup" ? "backup" : replicaKind === "historical-copy" ? "historicalCopy" : null; if (!k) throw new Error("unsupported synthetic replica kind"); if (!await this.readCanonical(objectId)) throw new Error("synthetic replica requires an active canonical object"); const target = this.#inside(`${MEMORY_DATA_LAYOUT.syntheticReplicas[k]}/${safeId(objectId, "object ID")}.json`); await atomicJson(target, { object_id: objectId, content, synthetic_replica: replicaKind }); return target; }
@@ -113,6 +165,7 @@ export class M1MemoryStore {
     if (!marker) throw new Error("pending deletion has no marker");
     await rm(this.#dir(index.kind, objectId), { recursive: true, force: true }); for (const e of await this.#dependentDerived(objectId)) await rm(e.path, { force: true });
     for (const k of ["backup", "historicalCopy"]) await rm(this.#inside(`${MEMORY_DATA_LAYOUT.syntheticReplicas[k]}/${objectId}.json`), { force: true });
+    await rm(this.#diaryBinding(objectId), { force: true });
     await atomicJson(this.#index(objectId), { object_id: objectId, kind: index.kind, classification: "canonical", state: "deleted", deletion_marker: marker.marker_id }); await atomicJson(this.#life(objectId), { object_id: objectId, state: "deleted", deleted_at: marker.deleted_at }); return marker;
   }
   async deletionMarker(objectId) { return readJson(this.#inside(`${MEMORY_DATA_LAYOUT.control.deletionMarkers}/${safeId(objectId, "object ID")}.json`)); }
