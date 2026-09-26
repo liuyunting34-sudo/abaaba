@@ -6,19 +6,18 @@
 
 ## 记忆系统
 
-- 当前状态：**CHAT_INGRESS_ACCEPTED / 青翎可长期推进 Chat provisional preprocessing；M3 仍锁定**
-- from → to：**Sol → 青翎（人工预处理线） / Sol 保留 M3 审议 owner**
-- merged PR：#3
-- merge commit：`cc7e2894182383cfc122e70bbdc0e581faa410fb`
-- 首读详细记录：`docs/memory/Sol_Chat入口最终复核与放行_20260926.md`
-- 栖迟交接：`docs/memory/栖迟_Chat入口provenance补证与施工交接_20260926.md`
-- next action：
-  1. 青翎可按空闲时间从 `PKG-0001` 开始长期处理 Chat 四框历史；
-  2. 正常包继续走 Gemini → GLM → provisional-complete；
-  3. 若出现 `FLAGGED / NEEDS_REVIEW`，停住交 Sol 裁决；
-  4. 工程讨论可并行回到 M3，但 M3 仍须另行按来源 02 审议后放行。
-- blocker：无 Chat 入口 blocker。
-- stop：除真实使用出现具体失败证据外，不继续扩建 ingress；不提前做 Codex/Web 全量 adapter、formal import 或 M3 实装。
+- 当前状态：**M3_DESIGN_REVIEW / Chat 预处理线已放行，M3 等 NightG 审三项触发边界**
+- from → to：**Sol → NightG（M3 设计审议）**
+- 当前 branch：`main`
+- 最新设计输入：`docs/memory/NightG_M3_R1注意范围与机械召回意见_20260926.md`
+- 首读详细记录：`docs/memory/Sol_M3_Locator_R1_R3近最终设计审议稿_20260926.md`
+- next action：NightG 只需确认三点：
+  1. “独特锚点”是否只在 R1 已启动后作为强匹配证据，不单独从 R0 唤醒后台检索；
+  2. “未完讨论直接重合”的自动发现是否不放进 M3 常驻扫描，而分别由眼前页 / M5 承担；
+  3. “当前判断需要旧依据”是否必须来自 NightG / 青翎显式查证动作或明确受控流程，不由后台模型替 NightG 判断。
+- blocker：M3 施工仍未放行，等待以上三点收口。
+- stop：NightG 审议完成后交回 Sol；在正式施工单发布前，栖迟不得开始 M3 实装。
+- 并行事项：青翎可继续长期推进 Chat provisional preprocessing；若出现 `FLAGGED / NEEDS_REVIEW` 再交 Sol。
 
 ## 小网页
 
