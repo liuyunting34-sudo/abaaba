@@ -6,18 +6,17 @@
 
 ## 记忆系统
 
-- 当前状态：**M3_FINAL_DESIGN_REVIEW / 工程接口已收口，等待 NightG 终审三项主体边界**
-- from → to：**Sol → NightG**
-- 当前 branch：`main`
-- 栖迟工程复核：`docs/memory/栖迟_M3近最终设计工程复核_20260926.md`
-- 首读详细记录：`docs/memory/Sol_M3工程接口收口与NightG终审稿_20260926.md`
-- NightG 前一轮输入：`docs/memory/NightG_M3_R1注意范围与机械召回意见_20260926.md`
-- next action：NightG 只需确认 N1–N3：
-  1. 独特锚点只在 R1 已启动后作为强匹配证据，不单独从 R0 唤醒后台检索；
-  2. 未完讨论的自动发现不放入 M3 常驻扫描，持续方向由眼前页、低频自然浮现由 M5 承担；
-  3. “需要旧依据”来自青翎 / 当前 NightG 的显式查证或已授权受控流程，不由后台模型自行制造查找义务。
-- blocker：M3 实装仍未放行，等待 NightG 终审。
-- stop：NightG 确认后交回 Sol，由 Sol 发布正式 M3 施工单；栖迟此时仍不施工。
+- 当前状态：**M3_RELEASED / synthetic-only Locator + R0/R1/R3 已正式放行施工**
+- from → to：**Sol → 栖迟**
+- working branch：`qichi/m3-locator-r1-r3-20260926`
+- NightG 终审：`docs/memory/NightG_M3终审与施工放行_20260926.md`
+- 首读详细记录：`docs/memory/Sol_M3正式施工单_20260926.md`
+- next action：
+  1. 栖迟只按正式施工单实现 synthetic SEALED Locator、机械 R1、trigger contract、确定性分页、R3 bounded read / single-step expansion、lifecycle/stale 与 alias config；
+  2. 补定向 M3 tests、全套非模型测试与施工交接；
+  3. 完成后更新 main 的 `docs/CURRENT_HANDOFF.md` 为 **栖迟 → Sol**，再停止施工。
+- blocker：无设计 blocker。
+- stop：完成 M3 synthetic-only 范围即停；不得顺手做 R2、embedding、真实 Chat 接入、current NightG wiring、M5、M8、M9 或 UI。
 - 并行事项：青翎可继续 Chat provisional preprocessing；出现 `FLAGGED / NEEDS_REVIEW` 再交 Sol。
 
 ## 小网页
