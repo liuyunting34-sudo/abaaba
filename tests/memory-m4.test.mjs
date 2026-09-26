@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { M1MemoryStore } from "../src/memory/m1-store.mjs";
+import { integrityHash } from "../src/memory/contracts.mjs";
 import { M4DiaryRecall, buildM4ParentLocator, buildM4Segmentation, diaryRange } from "../src/memory/m4-diary.mjs";
 
 const NOW = () => new Date("2026-09-26T08:00:00.000Z");
@@ -201,11 +202,26 @@ test("M4 parent finds unspanned canonical text, incomplete coverage cannot R2, a
   });
 });
 
-test("M4 revalidates active span artifact integrity before recall", async () => {
+test("M4 degrades damaged active spans without locking parent R1 or explicit canonical reads", async () => {
   await withStore(async ({ store, dataRoot }) => {
     const diary = await createDiary(store, { id: "diary.synthetic.m4.tamper" }), built = await buildDiary(store, diary), target = path.join(dataRoot, "derived", "diary_span", `${built.spans[0].artifact_id}.json`), value = JSON.parse(await readFile(target, "utf8"));
     value.payload.navigation_labels = ["篡改标签"]; await writeFile(target, `${JSON.stringify(value)}\n`, "utf8");
-    await assert.rejects(() => recall(store).recall({ trigger: userTrigger, query: "搬家", query_constraints: { source_type: "public_diary", diary_object_ids: [diary.object_id], focus: { kind: "explicit_anchors", anchors: ["搬家"] } } }), /derived integrity/);
+    const r = recall(store), result = await r.recall({ trigger: userTrigger, query: "搬家", query_constraints: { source_type: "public_diary", diary_object_ids: [diary.object_id], focus: { kind: "explicit_anchors", anchors: ["搬家"] } } });
+    assert.equal(result.coverage, "incomplete"); assert.notEqual(result.status, "r2"); assert.equal(result.candidates[0].kind, "parent");
+    const full = await r.read({ trigger: userTrigger, parent_locator_id: built.parent.artifact_id }); assert.equal(full.text, TEXT_1);
+    const exact = rangeOf(diary.object_id, 1, TEXT_1, "聊搬家时我有点不安。"), bounded = await r.read({ trigger: userTrigger, parent_locator_id: built.parent.artifact_id, range: exact }); assert.equal(bounded.text, "聊搬家时我有点不安。");
+  });
+});
+
+test("M4 rejects outer-valid index and span R2 metadata mismatch while retaining parent R1", async () => {
+  await withStore(async ({ store, dataRoot }) => {
+    const diary = await createDiary(store, { id: "diary.synthetic.m4.metadata-mismatch" }), built = await buildDiary(store, diary), target = path.join(dataRoot, "derived", "diary_span", `${built.spans[0].artifact_id}.json`), value = JSON.parse(await readFile(target, "utf8"));
+    value.payload.standalone_coherent = false;
+    const { integrity: _oldIntegrity, ...body } = value; value.integrity = integrityHash(body);
+    await writeFile(target, `${JSON.stringify(value)}\n`, "utf8");
+    assert.equal((await store.readDerived("diary_span", built.spans[0].artifact_id)).payload.standalone_coherent, false);
+    const result = await recall(store).recall({ trigger: userTrigger, query: "搬家不安", query_constraints: { source_type: "public_diary", diary_object_ids: [diary.object_id], focus: { kind: "explicit_anchors", anchors: ["搬家"] } } });
+    assert.equal(result.coverage, "incomplete"); assert.notEqual(result.status, "r2"); assert.equal(result.candidates[0].kind, "parent");
   });
 });
 

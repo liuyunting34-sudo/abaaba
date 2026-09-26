@@ -134,12 +134,59 @@ function attributionCompatible(entry, focus) {
   return entry.attribution_anchors.every((anchor) => requested.has(normalizeMechanicalText(anchor)));
 }
 
+const R2_DRIVING_SPAN_FIELDS = Object.freeze([
+  "navigation_labels",
+  "standalone_coherent",
+  "attribution_scope",
+  "attribution_anchors",
+  "context_required",
+  "context_state",
+  "required_context_ranges",
+  "primary_range",
+  "historical_read_only",
+]);
+
+function validateIndexEntry(entry, span) {
+  const { integrity, ...entryBody } = object(entry, "active diary span index entry");
+  if (integrity !== integrityHash(entryBody)) fail("active diary span index entry integrity failed");
+  if (span.payload?.span_id !== entry.span_id) fail("active diary span artifact is stale");
+  for (const field of R2_DRIVING_SPAN_FIELDS) if (!same(span.payload?.[field], entry[field])) fail(`active diary span ${field} mismatch`);
+}
+
 export class M4DiaryRecall {
   constructor({ store, aliases, controlledFlows = [], budgetCodepoints = 1500 }) { this.store = store; this.aliases = normalizeAliasConfig(aliases); this.controlledFlows = new Set(controlledFlows.map((value) => requiredText(value, "controlled flow ID"))); if (!Number.isInteger(budgetCodepoints) || budgetCodepoints < 1) fail("R2 budget must be a positive integer"); this.budget = budgetCodepoints; }
   trigger(value) { return validateHistoryTrigger(value, this.controlledFlows); }
   validateConstraints(input) { const value = object(input, "query constraints"); if (value.source_type !== "public_diary") fail("R2 source type must be public_diary"); const focus = object(value.focus, "query focus"); if (!["diary_overall", "explicit_anchors", "self_contained"].includes(focus.kind)) fail("query focus is invalid"); if (["explicit_anchors", "self_contained"].includes(focus.kind) && (!Array.isArray(focus.anchors) || !focus.anchors.length || focus.anchors.some((anchor) => typeof anchor !== "string" || !anchor.trim()))) fail("query focus requires explicit anchors"); if (value.diary_object_ids !== undefined && (!Array.isArray(value.diary_object_ids) || !value.diary_object_ids.length)) fail("diary object filter is invalid"); if (value.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(value.date)) fail("diary date filter must be YYYY-MM-DD"); if (value.time_range !== undefined) { const range = object(value.time_range, "query time range"); if (!Number.isFinite(Date.parse(range.start)) || !Number.isFinite(Date.parse(range.end)) || Date.parse(range.start) > Date.parse(range.end)) fail("query time range is invalid"); } if (!value.diary_object_ids && !value.date && !value.time_range) fail("R2 query constraints are not narrow"); return { source_type: "public_diary", ...(value.diary_object_ids ? { diary_object_ids: [...new Set(value.diary_object_ids)].sort() } : {}), ...(value.date ? { date: value.date } : {}), ...(value.time_range ? { time_range: structuredClone(value.time_range) } : {}), focus: { kind: focus.kind, ...(["explicit_anchors", "self_contained"].includes(focus.kind) ? { anchors: [...focus.anchors] } : {}) } }; }
-  async loadDiary(objectId) { const { canonical, provenance } = await loadCanonicalDiary(this.store, objectId), dependency = { object_id: canonical.object_id, revision: canonical.revision }; const parent = await this.store.readDerived("diary_locator", parentDiaryLocatorId(objectId, canonical.revision)); if (!parent || !same(parent.depends_on, dependency) || parent.payload?.locator_scope !== "parent") fail("parent diary locator is missing or stale"); const eligibility = await this.store.eligibility(objectId), suppressed = !eligibility.r1_auto; if (parent.status !== "SEALED" && !(suppressed && parent.status === "rebuild_required" && parent.rebuild_reason === "SUPPRESS")) fail("parent diary locator requires rebuild"); let binding = null, index = null; try { binding = await this.store.activeDiarySegmentation(objectId); } catch (error) { if (!/stale/.test(error.message)) throw error; } if (binding) { index = await this.store.readDerived("diary_locator", binding.active_span_index_locator_id); const copy = structuredClone(index?.payload ?? {}); delete copy.index_fingerprint; if (!index || index.payload?.index_fingerprint !== integrityHash(copy)) fail("active diary span index integrity failed"); if (index.status !== "SEALED" && !(suppressed && index.status === "rebuild_required" && index.rebuild_reason === "SUPPRESS")) fail("active diary span index requires rebuild"); if (!same(index.depends_on, dependency) || index.payload?.segmentation_set_id !== binding.active_segmentation_set_id || !Array.isArray(index.payload?.navigation) || !Array.isArray(index.payload?.span_artifact_ids) || index.payload.navigation.length !== index.payload.span_artifact_ids.length) fail("active diary span index is stale"); for (let position = 0; position < index.payload.navigation.length; position++) { const entry = index.payload.navigation[position], span = await this.store.readDerived("diary_span", index.payload.span_artifact_ids[position]); if (!span || !same(span.depends_on, dependency) || span.payload?.segmentation_set_id !== binding.active_segmentation_set_id || span.payload?.span_id !== entry.span_id || !same(span.payload?.primary_range, entry.primary_range) || !same(span.payload?.required_context_ranges, entry.required_context_ranges)) fail("active diary span artifact is stale"); if (span.status !== "SEALED" && !(suppressed && span.status === "rebuild_required" && span.rebuild_reason === "SUPPRESS")) fail("active diary span requires rebuild"); } }
-    return { canonical, provenance, parent, eligibility, binding, index };
+  async loadParentDiary(objectId) {
+    const { canonical, provenance } = await loadCanonicalDiary(this.store, objectId), dependency = { object_id: canonical.object_id, revision: canonical.revision };
+    const parent = await this.store.readDerived("diary_locator", parentDiaryLocatorId(objectId, canonical.revision));
+    if (!parent || !same(parent.depends_on, dependency) || parent.payload?.locator_scope !== "parent" || parent.payload?.diary_object_id !== objectId || !same(parent.payload?.depends_on, dependency)) fail("parent diary locator is missing or stale");
+    const fullRange = diaryRange(objectId, canonical.revision, 0, Array.from(canonical.payload.content).length);
+    if (!same(parent.payload?.source_range, fullRange) || !same(parent.source_range, fullRange)) fail("parent diary locator is missing or stale");
+    const eligibility = await this.store.eligibility(objectId), suppressed = !eligibility.r1_auto;
+    if (parent.status !== "SEALED" && !(suppressed && parent.status === "rebuild_required" && parent.rebuild_reason === "SUPPRESS")) fail("parent diary locator requires rebuild");
+    return { canonical, provenance, parent, eligibility, dependency, suppressed };
+  }
+  async loadActiveSegmentation(parentDiary) {
+    let binding = null;
+    try {
+      binding = await this.store.activeDiarySegmentation(parentDiary.canonical.object_id);
+      if (!binding) return { available: false, binding: null, index: null };
+      const index = await this.store.readDerived("diary_locator", binding.active_span_index_locator_id), copy = structuredClone(index?.payload ?? {});
+      delete copy.index_fingerprint;
+      if (!index || index.payload?.index_fingerprint !== integrityHash(copy)) fail("active diary span index integrity failed");
+      if (index.status !== "SEALED" && !(parentDiary.suppressed && index.status === "rebuild_required" && index.rebuild_reason === "SUPPRESS")) fail("active diary span index requires rebuild");
+      if (!same(index.depends_on, parentDiary.dependency) || index.payload?.segmentation_set_id !== binding.active_segmentation_set_id || !Array.isArray(index.payload?.navigation) || !Array.isArray(index.payload?.span_artifact_ids) || index.payload.navigation.length !== index.payload.span_artifact_ids.length) fail("active diary span index is stale");
+      for (let position = 0; position < index.payload.navigation.length; position++) {
+        const entry = index.payload.navigation[position], span = await this.store.readDerived("diary_span", index.payload.span_artifact_ids[position]);
+        if (!span || !same(span.depends_on, parentDiary.dependency) || span.payload?.segmentation_set_id !== binding.active_segmentation_set_id) fail("active diary span artifact is stale");
+        if (span.status !== "SEALED" && !(parentDiary.suppressed && span.status === "rebuild_required" && span.rebuild_reason === "SUPPRESS")) fail("active diary span requires rebuild");
+        validateIndexEntry(entry, span);
+      }
+      return { available: true, binding, index };
+    } catch {
+      return { available: false, binding, index: null };
+    }
   }
   async recall({ trigger = null, query = "", query_constraints: constraintsInput, cursor = null } = {}) {
     if (!this.trigger(trigger)) return { status: "not_searched", candidates: [], has_more: false, next_cursor: null };
@@ -147,13 +194,14 @@ export class M4DiaryRecall {
     const spanMatches = [], parentMatches = [], identity = [], eligible = []; let coverageComplete = !constraints.diary_object_ids || constraints.diary_object_ids.every((id) => allIds.includes(id));
     for (const objectId of selectedIds) {
       let loaded;
-      try { loaded = await this.loadDiary(objectId); }
+      try { loaded = await this.loadParentDiary(objectId); }
       catch (error) { if (/parent diary locator is missing/.test(error.message)) { coverageComplete = false; identity.push({ object_id: objectId, state: "parent_missing" }); continue; } throw error; }
       const date = loaded.provenance.date ?? null;
       if (constraints.date && date !== constraints.date) continue;
       if (constraints.time_range) { const start = loaded.provenance.time_range?.start ?? date, end = loaded.provenance.time_range?.end ?? date; if (!start || !end || Date.parse(end) < Date.parse(constraints.time_range.start) || Date.parse(start) > Date.parse(constraints.time_range.end)) continue; }
-      identity.push({ object_id: objectId, revision: loaded.canonical.revision, parent: loaded.parent.integrity, binding: loaded.binding?.integrity ?? null, index: loaded.index?.integrity ?? null });
-      if (!loaded.binding || !loaded.index) coverageComplete = false;
+      const segmentation = await this.loadActiveSegmentation(loaded); loaded = { ...loaded, ...segmentation };
+      identity.push({ object_id: objectId, revision: loaded.canonical.revision, parent: loaded.parent.integrity, binding: loaded.binding?.integrity ?? null, index: loaded.index?.integrity ?? null, segmentation: loaded.available ? "available" : "unavailable" });
+      if (!loaded.available) coverageComplete = false;
       const parentMatch = lexicalMatch(query, [loaded.canonical.payload.content, ...loaded.parent.payload.navigation], this.aliases, { canonical: true });
       if (parentMatch && loaded.eligibility.r1_auto) parentMatches.push({ kind: "parent", score: parentMatch.score, locator_id: loaded.parent.artifact_id, diary_object_id: objectId, date, source_range: loaded.parent.payload.source_range, navigation_labels: loaded.parent.payload.navigation, match_reason: parentMatch.reasons, provenance: structuredClone(loaded.provenance), historical_read_only: true, message: "完整公开日记存在，当前没有唯一自动 R2 span" });
       for (const entry of loaded.index?.payload?.navigation ?? []) {
@@ -177,7 +225,7 @@ export class M4DiaryRecall {
   async read({ trigger = null, parent_locator_id: parentLocatorId, range = null } = {}) {
     if (!this.trigger(trigger)) fail("explicit diary read requires a history trigger"); requiredText(parentLocatorId, "parent diary locator ID");
     const ids = await this.store.listCanonicalObjectIds("public_diary"); let loaded = null;
-    for (const id of ids) { const canonical = await this.store.readCanonical(id); if (canonical && parentDiaryLocatorId(id, canonical.revision) === parentLocatorId) { loaded = await this.loadDiary(id); break; } }
+    for (const id of ids) { const canonical = await this.store.readCanonical(id); if (canonical && parentDiaryLocatorId(id, canonical.revision) === parentLocatorId) { loaded = await this.loadParentDiary(id); break; } }
     if (!loaded) fail("parent diary locator is missing or deleted");
     if (!loaded.eligibility.explicit_diary_read) fail("public diary does not allow explicit diary read");
     const selectedRange = range ? validateRange(range, loaded.canonical, "explicit diary range").range : loaded.parent.payload.source_range, sliced = validateRange(selectedRange, loaded.canonical, "explicit diary range").text;
