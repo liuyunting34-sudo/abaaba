@@ -171,7 +171,7 @@ export function createSeamResolution(seam, { reviewer, reason, decision }) {
 }
 
 function verifiedResolution(resolution, prefix, fields) {
-  if (!resolution || resolution.resolution_id !== stableId(prefix, fields) || !Number.isFinite(Date.parse(resolution.created_at))) throw new Error("resolution identity or integrity mismatch");
+  if (!resolution || Object.entries(fields).some(([key, value]) => !equal(resolution[key], value)) || resolution.resolution_id !== stableId(prefix, fields) || !Number.isFinite(Date.parse(resolution.created_at))) throw new Error("resolution identity or integrity mismatch");
 }
 
 export function createCandidateRevision(block, geminiRaw, processing) {
@@ -247,7 +247,7 @@ export function assertSealable({ source, blocks, candidates, reviews, seams, ope
   if (operation.result_ref !== source.object_id) throw new Error("completed operation does not belong to this canonical archive");
   if (candidates?.length !== blocks.length || reviews?.length !== blocks.length) throw new Error("every block requires Gemini and GLM evidence");
   if (seams?.length !== Math.max(0, blocks.length - 1)) throw new Error("every adjacent mechanical block requires seam review");
-  for (const id of Object.keys(resolutions.boundaries ?? {})) if (!candidates.some((candidate, i) => candidate.revision_id === id && reviews[i]?.boundary_review === "FLAGGED")) throw new Error("boundary resolution refers to an unrelated or passed review");
+  for (const id of Object.keys(resolutions.boundaries ?? {})) if (!candidates.some((candidate, i) => candidate.revision_id === id && ["PASS", "FLAGGED"].includes(reviews[i]?.boundary_review))) throw new Error("boundary resolution refers to an unrelated review");
   for (const id of Object.keys(resolutions.seams ?? {})) if (!seams.some((seam) => seam.seam_id === id && ["FLAGGED", "NEEDS_REVIEW"].includes(seam.decision))) throw new Error("seam resolution refers to an unrelated or resolved seam");
   for (let i = 0; i < blocks.length; i++) {
     const candidate = candidates[i]; const review = reviews[i]; const block = blocks[i];
@@ -261,12 +261,12 @@ export function assertSealable({ source, blocks, candidates, reviews, seams, ope
       const label = review.labels[j]; const segment = candidate.segments[j];
       if (label.start_id !== segment.start_id || label.end_id !== segment.end_id || chars(requiredText(label.label, "GLM navigation label")) > 32) throw new Error("GLM label contract failed");
     }
-    if (review.boundary_review === "FLAGGED") {
-      const resolution = resolutions.boundaries?.[candidate.revision_id];
-      if (!resolution) throw new Error("flagged boundary lacks resolution");
+    const resolution = resolutions.boundaries?.[candidate.revision_id];
+    if (review.boundary_review === "FLAGGED" && !resolution) throw new Error("flagged boundary lacks resolution");
+    if (resolution) {
       const expected = createBoundaryResolution(candidate, review, resolution);
       verifiedResolution(resolution, "m2.boundary-resolution", { candidate_revision_id: expected.candidate_revision_id, review_id: expected.review_id, reviewer: expected.reviewer, reason: expected.reason, decision: expected.decision, segments: expected.segments, labels: expected.labels });
-    } else if (resolutions.boundaries?.[candidate.revision_id]) throw new Error("passed boundary must not be overwritten");
+    }
   }
   for (let i = 0; i < seams.length; i++) {
     const seam = seams[i];

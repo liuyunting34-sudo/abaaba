@@ -296,6 +296,42 @@ test("M2 independent human resolutions can close flagged block and seam without 
   });
 });
 
+test("M2 formal sealing accepts PASS REPLACE_SEGMENTS and rejects invalid PASS resolutions", async () => {
+  await withStore(async ({ canonical }) => {
+    const source = archiveSource(canonical);
+    const blocks = packArchiveMessages(source, options);
+    const candidateProcessing = { schema_version: "m2-v1", prompt_version: "split-v1", model_version: M2_GEMINI_MODEL };
+    const reviewProcessing = { schema_version: "m2-v1", prompt_version: "review-v1", model_version: M2_GLM_MODEL };
+    const candidates = blocks.map((block) => createCandidateRevision(block, { segments: [{ start_id: block.core.start_id, end_id: block.core.end_id, reason: "same" }] }, candidateProcessing));
+    const reviews = candidates.map((candidate) => createGlmReview(candidate, { boundary_review: "PASS", labels: candidate.segments.map((segment) => ({ start_id: segment.start_id, end_id: segment.end_id, label: "合成" })) }, reviewProcessing));
+    const seamProcessing = { schema_version: "m2-v1", gemini_prompt_version: "seam-v1", gemini_model_version: M2_GEMINI_MODEL, glm_prompt_version: "review-v1", glm_model_version: M2_GLM_MODEL };
+    const seams = blocks.slice(0, -1).map((block, i) => createSeamArtifact(block, blocks[i + 1], candidates[i], candidates[i + 1], { candidate: "KEEP_SPLIT_CANDIDATE", reason: "synthetic boundary" }, { boundary_review: "PASS" }, seamProcessing));
+    const input = { source, blocks, candidates, reviews, seams, operation: { status: "completed", result_ref: source.object_id }, packingOptions: options };
+    const firstIds = blocks[0].core.message_ids;
+    const segments = firstIds.map((id, i) => ({ start_id: id, end_id: id, reason: `audited topic ${i + 1}` }));
+    const labels = segments.map((segment, i) => ({ start_id: segment.start_id, end_id: segment.end_id, label: `审计${i + 1}` }));
+    const replacement = createBoundaryResolution(candidates[0], reviews[0], { reviewer: "NightG", reason: "PASS audit found mixed topics", decision: "REPLACE_SEGMENTS", segments, labels });
+    const resolutions = { boundaries: { [candidates[0].revision_id]: replacement }, seams: {} };
+    const handoff = assertSealable({ ...input, resolutions });
+    assert.equal(handoff.state, "SEALED");
+    assert.deepEqual(handoff.resolution_ids, [replacement.resolution_id]);
+    assert.deepEqual(handoff.segments.slice(0, 2).map((segment) => [segment.start_id, segment.end_id, segment.navigation_labels[0]]), [[firstIds[0], firstIds[0], "审计1"], [firstIds[1], firstIds[1], "审计2"]]);
+
+    const flagged = createGlmReview(candidates[0], { boundary_review: "FLAGGED", labels: reviews[0].labels }, reviewProcessing);
+    const invalidAccept = createBoundaryResolution(candidates[0], flagged, { reviewer: "NightG", reason: "invalid pass accept", decision: "ACCEPT_SEGMENTS" });
+    assert.throws(() => createBoundaryResolution(candidates[0], reviews[0], { reviewer: "NightG", reason: "invalid", decision: "ACCEPT_SEGMENTS" }), /requires a flagged review/);
+    assert.throws(() => assertSealable({ ...input, resolutions: { boundaries: { [candidates[0].revision_id]: invalidAccept }, seams: {} } }), /requires a flagged review/);
+
+    const wrongReview = structuredClone(replacement); wrongReview.review_id = "m2.review.wrong";
+    assert.throws(() => assertSealable({ ...input, resolutions: { boundaries: { [candidates[0].revision_id]: wrongReview }, seams: {} } }), /identity or integrity mismatch/);
+    const badSegments = structuredClone(replacement); badSegments.segments[1].start_id = firstIds[0];
+    assert.throws(() => assertSealable({ ...input, resolutions: { boundaries: { [candidates[0].revision_id]: badSegments }, seams: {} } }), /omission, overlap or order mismatch/);
+    const badLabels = structuredClone(replacement); badLabels.labels[0].start_id = firstIds[1];
+    assert.throws(() => assertSealable({ ...input, resolutions: { boundaries: { [candidates[0].revision_id]: badLabels }, seams: {} } }), /label mismatch/);
+    assert.throws(() => assertSealable({ ...input, resolutions: { boundaries: { unrelated: replacement }, seams: {} } }), /unrelated review/);
+  });
+});
+
 test("M2 pipeline resumes unresolved seams with persisted resolution artifacts", async () => {
   await withStore(async ({ store }) => {
     const pipeline = new M2ArchivePipeline({ store, ...fakeAdapters({ seam: "NEEDS_REVIEW" }), packing: options });
