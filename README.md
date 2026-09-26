@@ -13,6 +13,12 @@ The repository keeps the discussion, implementation, review, test evidence, stag
 
 ## Current coordination
 
+**Fixed handoff entrypoint:** `docs/CURRENT_HANDOFF.md`
+
+When 青翎 says only “去仓库看看”, treat that as sufficient handoff notice: after the required Project sources and this README, read `docs/CURRENT_HANDOFF.md`, then follow its exact branch / commit / detailed-record pointer. Do not ask 青翎 to relay filenames, commit SHAs, or long technical summaries.
+
+The handoff convention is recorded in `docs/协作交接固定入口规则_20260926.md`. A technical handoff is not complete until the detailed record exists **and** the fixed CURRENT_HANDOFF pointer is updated.
+
 The stage plan was intentionally revised on 2026-09-20 after further discussion between 青翎 and Sol.
 
 Read first:
