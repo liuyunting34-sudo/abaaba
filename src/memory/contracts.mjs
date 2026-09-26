@@ -194,6 +194,9 @@ export function normalizeVisibleMainlineRecord(input) {
       id: assertText(value.id, "attachment id"),
       name: typeof value.name === "string" ? value.name : null,
       mime_type: typeof value.mime_type === "string" ? value.mime_type : null,
+      size_bytes: Number.isInteger(value.size_bytes) && value.size_bytes >= 0 ? value.size_bytes : null,
+      width: Number.isInteger(value.width) && value.width >= 0 ? value.width : null,
+      height: Number.isInteger(value.height) && value.height >= 0 ? value.height : null,
     };
   });
   return {

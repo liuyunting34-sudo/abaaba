@@ -69,7 +69,13 @@ function normalizeCopy(copy) {
     seen.add(id);
     const normalized = normalizeVisibleMainlineRecord(message);
     if (normalized.source_era !== copy.source_era) fail(`source era mismatch at ${id}`);
-    return { id, ...normalized, ...(typeof message.source_frame === "string" && message.source_frame ? { source_frame: message.source_frame } : {}) };
+    const provenance = {};
+    for (const key of ["source_message_id", "source_container_id", "timestamp", "source_record_fingerprint"]) {
+      if (typeof message[key] === "string" && message[key]) provenance[key] = message[key];
+    }
+    if (Number.isInteger(message.source_order) && message.source_order > 0) provenance.source_order = message.source_order;
+    if (typeof message.source_frame === "string" && message.source_frame) provenance.source_frame = message.source_frame;
+    return { id, ...normalized, ...provenance };
   });
   let regressionCore = null;
   if (copy.regression_core) {
@@ -81,7 +87,7 @@ function normalizeCopy(copy) {
     if (JSON.stringify(ids) !== JSON.stringify(copy.regression_core.message_ids)) fail("regression CORE message IDs do not match source order");
     regressionCore = { start_id: ids[0], end_id: ids.at(-1), message_ids: ids };
   }
-  return { copy_kind: copy.copy_kind, source_object_id: sourceObjectId, source_date: sourceDate, source_era: copy.source_era, closed_copy: copy.closed_copy === true, regression_core: regressionCore, original_input_fingerprint: copy.original_input_fingerprint ?? null, messages };
+  return { copy_kind: copy.copy_kind, source_object_id: sourceObjectId, source_date: sourceDate, source_era: copy.source_era, closed_copy: copy.closed_copy === true, regression_core: regressionCore, original_input_fingerprint: copy.original_input_fingerprint ?? null, ingress_summary: copy.ingress_summary ? structuredClone(copy.ingress_summary) : null, messages };
 }
 function activeCount(state) { return state.packages.filter((pkg) => pkg.status !== "provisional-complete" && pkg.status !== "abandoned").length; }
 function allIds(packages) { return packages.flatMap((pkg) => pkg.block.core.message_ids); }
@@ -157,6 +163,8 @@ export class M2ProvisionalQueue {
     const old = await this.snapshot();
     if (old) {
       if (old.source_object_id !== normalized.source_object_id || old.copy_kind !== normalized.copy_kind || old.source_era !== normalized.source_era || old.source_date !== normalized.source_date) fail("new scan does not match the staged source");
+      if ((old.original_input_fingerprint ?? null) !== normalized.original_input_fingerprint) fail("original input fingerprint changed on rescan");
+      if (integrityHash(old.ingress_summary ?? null) !== integrityHash(normalized.ingress_summary)) fail("source ingress summary changed on rescan");
       if (JSON.stringify(old.regression_core) !== JSON.stringify(normalized.regression_core)) fail("regression CORE changed on rescan");
       if (normalized.messages.length < old.messages.length) fail("new scan removed prior source messages");
       let metadataRepack = false;
@@ -182,7 +190,7 @@ export class M2ProvisionalQueue {
     }
     const snapshot = { ...normalized, source_fingerprint: integrityHash(normalized.messages), scanned_at: new Date().toISOString() };
     await save(this.snapshotFile, snapshot);
-    state.source = { copy_kind: normalized.copy_kind, source_object_id: normalized.source_object_id, source_fingerprint: snapshot.source_fingerprint, source_count: normalized.messages.length, closed_copy: normalized.closed_copy };
+    state.source = { copy_kind: normalized.copy_kind, source_object_id: normalized.source_object_id, source_era: normalized.source_era, source_fingerprint: snapshot.source_fingerprint, source_count: normalized.messages.length, closed_copy: normalized.closed_copy, ingress_summary: normalized.ingress_summary };
     this.release(state, snapshot);
     await save(this.stateFile, state);
     return this.summary(state);
@@ -224,9 +232,11 @@ export class M2ProvisionalQueue {
   }
   addPackage(state, snapshot, source, block, releasedCount) {
       const ordinal = state.packages.length;
+      const coreFrames = [...new Set(block.core.message_ids.map((id) => source.messages.find((message) => message.id === id)?.source_frame).filter(Boolean))];
       const pkg = {
         package_id: `PKG-${String(ordinal + 1).padStart(4, "0")}`, ordinal, block,
         source_object_id: snapshot.source_object_id, source_range: block.core,
+        source_era: snapshot.source_era, source_frames: coreFrames,
         source_fingerprint: snapshot.source_fingerprint,
         original_input_fingerprint: snapshot.original_input_fingerprint,
         input_fingerprint: integrityHash({ core: block.core, left_halo: block.left_halo, right_halo: block.right_halo, messages: [...block.left_halo.message_ids, ...block.core.message_ids, ...block.right_halo.message_ids].map((id) => source.messages.find((message) => message.id === id)) }),
@@ -238,7 +248,7 @@ export class M2ProvisionalQueue {
       state.released_count = releasedCount;
   }
   summary(state) {
-    return { classification: state.classification, source: state.source, released_count: state.released_count, tail: state.tail, in_flight: activeCount(state), packages: state.packages.map((pkg) => ({ package_id: pkg.package_id, source_range: pkg.source_range, status: pkg.status, stage: pkgStage(state, pkg), input_fingerprint: pkg.input_fingerprint, attempts: pkg.attempts.length })) };
+    return { classification: state.classification, source: state.source, released_count: state.released_count, tail: state.tail, in_flight: activeCount(state), packages: state.packages.map((pkg) => ({ package_id: pkg.package_id, source_range: pkg.source_range, source_era: pkg.source_era, source_frames: pkg.source_frames, status: pkg.status, stage: pkgStage(state, pkg), input_fingerprint: pkg.input_fingerprint, attempts: pkg.attempts.length })) };
   }
   async list() { return this.summary(await this.state()); }
   async package(packageId) {

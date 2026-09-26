@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { M2ProvisionalQueue } from "../src/memory/m2-provisional.mjs";
 import { parseShadowSampleTxt } from "../src/memory/m2-shadow-txt.mjs";
 import { readJsonBody } from "../src/memory/m2-panel-http.mjs";
+import { buildChatCorpus } from "../src/memory/archive-source-ingress.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const root = path.join(repo, ".local", "m2-provisional");
@@ -68,6 +69,7 @@ const server = createServer(async (req, res) => {
     if (req.headers.origin !== `http://${host}:${port}`) throw new Error("request must come from the local panel");
     const input = await readJsonBody(req);
     if (url.pathname === "/api/scan") return send(res, 200, await serial(async () => (await queueFor(input.source_object_id)).scan(input)));
+    if (url.pathname === "/api/import-chat") return send(res, 200, await serial(async () => { const copy = buildChatCorpus(input); return (await queueFor(copy.source_object_id)).scan(copy); }));
     if (url.pathname === "/api/import-shadow") return send(res, 200, await serial(async () => { const copy = parseShadowSampleTxt(input.raw); return (await queueFor(copy.source_object_id)).scan({ ...copy, repair_unstarted: true }); }));
     if (match && input.kind && typeof input.raw === "string") return send(res, 200, await serial(async () => (await queueFor(url.searchParams.get("source"))).submit(match[1], input.kind, input.raw)));
     const resolution = /^\/api\/resolve\/(PKG-\d{4,})$/.exec(url.pathname);
