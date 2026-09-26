@@ -277,6 +277,44 @@ test("M2 can supersede a completed accepted boundary with 17 reviewed segments w
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
 
+test("M2 permits sparse REPLACE_SEGMENTS audit on a completed PASS package without inventing a flag", async () => withQueue(async (queue, parent) => {
+  await queue.scan(copy(2));
+  await geminiAnswer(queue, "PKG-0001");
+  let pkg = await glmAnswer(queue, "PKG-0001");
+  assert.equal(pkg.review.boundary_review, "PASS");
+  assert.equal(pkg.status, "provisional-complete");
+  assert.equal(pkg.resolutions.boundary, null);
+  const originalEvidence = { candidate: structuredClone(pkg.candidate), review: structuredClone(pkg.review), raw_outputs: structuredClone(pkg.raw_outputs) };
+  const segments = [
+    { start_id: "m01", end_id: "m01", reason: "manual audit topic one" },
+    { start_id: "m02", end_id: "m02", reason: "manual audit topic two" },
+  ];
+  const labels = [
+    { start_id: "m01", end_id: "m01", label: "主题一" },
+    { start_id: "m02", end_id: "m02", label: "主题二" },
+  ];
+  await assert.rejects(() => queue.supersedeBoundaryResolution("PKG-0001", { reviewer: "NightG", reason: "PASS audit", decision: "ACCEPT_SEGMENTS" }), /requires REPLACE_SEGMENTS/);
+  pkg = await queue.supersedeBoundaryResolution("PKG-0001", { reviewer: "NightG", reason: "PASS audit found mixed topics", decision: "REPLACE_SEGMENTS", segments, labels });
+  assert.equal(pkg.review.boundary_review, "PASS");
+  assert.equal(pkg.resolutions.boundary.decision, "REPLACE_SEGMENTS");
+  assert.deepEqual(pkg.resolutions.boundary.segments, segments);
+  assert.deepEqual(pkg.resolutions.boundary.labels, labels);
+  assert.equal(pkg.resolutions.boundary.supersedes_resolution_id, undefined);
+  assert.deepEqual(pkg.superseded_resolutions ?? [], []);
+  assert.deepEqual({ candidate: pkg.candidate, review: pkg.review, raw_outputs: pkg.raw_outputs }, originalEvidence);
+  assert.deepEqual(pkg.provisional_record.resolution_ids, [pkg.resolutions.boundary.resolution_id]);
+  assert.deepEqual(pkg.provisional_record.active_resolution_ids, [pkg.resolutions.boundary.resolution_id]);
+  assert.deepEqual(pkg.provisional_record.superseded_resolution_ids, []);
+
+  const skillPath = path.join(parent, "SKILL.md");
+  await writeFile(skillPath, "synthetic archive skill v2\n", "utf8");
+  const staleQueue = await M2ProvisionalQueue.open(queue.root, { antigravityRules: {
+    agents_path: path.join(parent, "AGENTS.md"), skill_path: skillPath,
+    agents_sha256: sha256("synthetic agents rule\n"), skill_sha256: sha256("synthetic archive skill v2\n"),
+  } });
+  await assert.rejects(() => staleQueue.supersedeBoundaryResolution("PKG-0001", { reviewer: "NightG", reason: "stale", decision: "REPLACE_SEGMENTS", segments, labels }), /package rule version stale; restart required/);
+}));
+
 test("M2 restart preserves superseded evidence and returns to two-step Gemini stage", async () => withQueue(async (queue) => {
   await queue.scan(copy(2));
   await geminiAnswer(queue, "PKG-0001");

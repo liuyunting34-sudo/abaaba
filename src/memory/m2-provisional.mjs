@@ -374,14 +374,15 @@ export class M2ProvisionalQueue {
     if (pkg.status !== "provisional-complete") fail("boundary supersession requires a provisional-complete package");
     if (pkg.provisional_record?.classification !== "provisional-only") fail("boundary supersession is limited to the provisional workflow");
     const previous = pkg.resolutions?.boundary;
-    if (!previous) fail("boundary supersession requires an active boundary resolution");
-    if (pkg.review?.candidate_revision_id !== pkg.candidate?.revision_id || pkg.review?.boundary_review !== "FLAGGED") fail("boundary supersession requires the same flagged candidate review");
+    if (pkg.review?.candidate_revision_id !== pkg.candidate?.revision_id || !["PASS", "FLAGGED"].includes(pkg.review?.boundary_review)) fail("boundary audit requires the same candidate review");
     if (input?.decision !== "REPLACE_SEGMENTS") fail("boundary supersession requires REPLACE_SEGMENTS");
     const created = createBoundaryResolution(pkg.candidate, pkg.review, input);
     const now = new Date().toISOString();
-    const replacement = { ...created, supersedes_resolution_id: previous.resolution_id };
-    pkg.superseded_resolutions ??= [];
-    pkg.superseded_resolutions.push({ ...structuredClone(previous), superseded_by_resolution_id: replacement.resolution_id, superseded_at: now, supersession_reason: text(input.reason, "supersession reason") });
+    const replacement = previous ? { ...created, supersedes_resolution_id: previous.resolution_id } : created;
+    if (previous) {
+      pkg.superseded_resolutions ??= [];
+      pkg.superseded_resolutions.push({ ...structuredClone(previous), superseded_by_resolution_id: replacement.resolution_id, superseded_at: now, supersession_reason: text(input.reason, "supersession reason") });
+    }
     pkg.resolutions.boundary = replacement;
     pkg.updated_at = now; pkg.completed_at = now;
     pkg.provisional_record = provisionalRecord(pkg, now);

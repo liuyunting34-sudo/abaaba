@@ -148,8 +148,9 @@ function contiguousSegments(coreIds, segments) {
 }
 
 export function createBoundaryResolution(candidate, review, { reviewer, reason, decision, segments, labels }) {
-  if (review?.candidate_revision_id !== candidate.revision_id || review.boundary_review !== "FLAGGED") throw new Error("boundary resolution requires the flagged review");
   if (!["ACCEPT_SEGMENTS", "REPLACE_SEGMENTS"].includes(decision)) throw new Error("invalid boundary resolution decision");
+  if (review?.candidate_revision_id !== candidate.revision_id || !["PASS", "FLAGGED"].includes(review.boundary_review)) throw new Error("boundary resolution requires the candidate review");
+  if (decision === "ACCEPT_SEGMENTS" && review.boundary_review !== "FLAGGED") throw new Error("ACCEPT_SEGMENTS requires a flagged review");
   const finalSegments = decision === "ACCEPT_SEGMENTS" ? candidate.segments : segments;
   contiguousSegments(candidate.core.message_ids, finalSegments);
   const finalLabels = decision === "ACCEPT_SEGMENTS" ? review.labels : labels;
