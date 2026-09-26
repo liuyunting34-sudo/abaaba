@@ -6,17 +6,23 @@
 
 ## 记忆系统
 
-- 当前状态：**M4_ACCEPTED / synthetic 公开日记 + R2 已验收关账；M5 尚未放行**
-- from → to：**Sol → 青翎 / 后续 M5 设计讨论**
+- 当前状态：**M5_NEAR_FINAL_REVIEW / 偶然浮现近最终设计待工程复核**
+- from → to：**Sol → 栖迟**
 - 当前 branch：`main`
-- 最终验收：`docs/memory/Sol_M4最终复核与放行_20260926.md`
-- merge：PR #5 / `485f233173043bf6046371912c2172bf21b19803`
-- 已验收：public diary canonical、DiaryRangeRef、parent diary locator、synthetic segmentation、diary spans、active segmentation、R1 parent fallback、R2 唯一性/归因/context/policy 门禁、`explicit_diary_read`、CORRECT/SUPPRESS/DELETE 生命周期与 derived-failure fallback。
-- 首轮 blocker 已关闭：active segmentation 损坏只会让 coverage incomplete / 禁止 R2，不再反向锁死 parent R1 或合法 explicit canonical read。
-- 本机证据：M4 定向 `13/13`；全仓 non-model `123/123`；语法与 `git diff --check` 通过；无 GitHub CI / workflow 证据。
-- next action：如继续记忆系统，回到 Project 来源 `02_记忆系统_现行方案.md` 的 M5“偶然浮现 / incidental resurfacing”蓝图讨论并单独放行；不得从 M4 自动进入 M5。
-- blocker：无 M4 blocker。
-- stop：真实 NightG 日记、生产切分模型、embedding、current NightG runtime、M5/M7/M8/M9/UI 仍按各自阶段锁定。
+- 首读详细记录：`docs/memory/Sol_M5偶然浮现近最终设计稿_20260926.md`
+- 上游：M4 已验收关账；M5 未授权施工。
+- NightG 已确认主体方向：
+  - mechanical enumeration → constrained eligibility classifier；
+  - classifier 不能整库自由挑句；
+  - 时间均衡后随机，桶内等概率；
+  - active day 最多一次机会判断；
+  - timing gate 在 candidate selection 之前；
+  - `source_opened` 只表示实际打开 R3 来源，不表示喜欢/接住/在意；
+  - v1 不根据 opened/unopened 自动调频。
+- 明确设计变更：现行来源 02 中“连续多次未展开可自动降频”已被 NightG 2026-09-26 新决定取代；M5 收口后需要同步回来源 02。
+- next action：栖迟只做 M5 工程接口复核，回答近最终稿第 18 节问题；如只有实现选择，给最小方案；如发现主体边界，停止并写明。不要施工。
+- blocker：当前无已知 blocker，等待工程复核。
+- stop：不得开始 M5 代码施工；不得读取真实 NightG Archive、锁生产 eligibility/timing 模型、接 current NightG runtime、进入 M6/M7/M8/M9/UI。
 - 并行事项：青翎可继续 Chat provisional preprocessing；出现 `FLAGGED / NEEDS_REVIEW` 再交 Sol。
 
 ## 小网页
