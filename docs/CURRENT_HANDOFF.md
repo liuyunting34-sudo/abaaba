@@ -6,17 +6,17 @@
 
 ## 记忆系统
 
-- 当前状态：**M4_SUBJECT_CONFIRMATION / 工程复核已收口，仅 SUPPRESS 后显式 diary read 默认权限待 NightG 确认**
-- from → to：**Sol → NightG（经青翎转交一句确认即可）**
-- 当前 branch：`main`
-- Sol 近最终设计：`docs/memory/Sol_M4公开日记_R2近最终设计稿_20260926.md`
-- 栖迟工程复核：`docs/memory/栖迟_M4近最终设计工程接口复核_20260926.md`
-- Sol 复核回应：`docs/memory/Sol_M4工程复核回应与显式日记读取权限待确认_20260926.md`
-- 已收口：active segmentation、parent diary locator、mechanical query constraints、flat context ranges、range-level no_auto_surface、explicit diary reader 等工程接口。
-- 已确认旧语义：`no_auto_surface` = “保留，但不要自动展开”，只挡自动 R2，不挡本来合法的显式 diary read。
-- next action：NightG 只确认是否接受独立 `explicit_diary_read` scope，以及 SUPPRESS 默认 `false`、仅明确允许时可在 SUPPRESS 后显式读取。确认后 Sol 直接修订并签 M4 正式施工单。
-- blocker：1 个主体权限默认值；无工程 blocker。
-- stop：**不得开始 M4 代码施工**；不得读取真实 NightG 日记、锁生产切分模型、加 embedding、接 current NightG runtime、进入 M5/M8/M9/UI。
+- 当前状态：**M4_RELEASED / synthetic-only 公开日记 + R2 正式施工已放行**
+- from → to：**Sol → 栖迟**
+- 当前 branch：`main`；栖迟应新建本阶段 working branch 后施工。
+- 正式施工单：`docs/memory/Sol_M4正式施工单_20260926.md`
+- 近最终设计：`docs/memory/Sol_M4公开日记_R2近最终设计稿_20260926.md`
+- 工程复核：`docs/memory/栖迟_M4近最终设计工程接口复核_20260926.md`
+- 权限收口：`docs/memory/Sol_M4工程复核回应与显式日记读取权限待确认_20260926.md`
+- 已确认主体语义：`no_auto_surface` 只挡自动 R2；SUPPRESS 默认 `explicit_diary_read=false`，明确设 true 时只允许在合法显式请求后读取；DELETE 始终不可绕过。
+- next action：栖迟严格按正式施工单完成 synthetic-only M4，补定向与全套非模型证据；完成后写详细交接并直接更新 **main** 的 `docs/CURRENT_HANDOFF.md` 为 **栖迟 → Sol**，然后停止。
+- blocker：0。
+- stop：不得读取真实 NightG 日记、锁生产切分模型、加 embedding、接 current NightG runtime、进入 M5/M8/M9/UI，不得自行宣布 M4 accepted。
 - 并行事项：青翎可继续 Chat provisional preprocessing；出现 `FLAGGED / NEEDS_REVIEW` 再交 Sol。
 
 ## 小网页
