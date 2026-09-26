@@ -32,6 +32,7 @@ export const CONTROL_KINDS = Object.freeze(new Set([
   "suppression_scope",
   "deletion_marker",
   "operation_checkpoint",
+  "diary_segmentation_binding",
 ]));
 
 export const FOREGROUND_ALLOWED_TRIGGERS = Object.freeze(new Set([
@@ -157,9 +158,10 @@ const REQUIRED_BY_KIND = Object.freeze({
   foreground_write_operation: ["page_id", "action", "actor"],
   foreground_archive_marker: ["page_id", "revision", "archived_at"],
   lifecycle_state: ["object_id", "state"],
-  suppression_scope: ["object_id", "allow_explicit_r3"],
+  suppression_scope: ["object_id", "allow_explicit_r3", "allow_explicit_diary_read"],
   deletion_marker: ["marker_id", "object_id", "deleted_at", "source_identity"],
   operation_checkpoint: ["operation_id", "status", "checkpoint"],
+  diary_segmentation_binding: ["diary_object_id", "canonical_revision", "active_segmentation_set_id", "active_span_index_locator_id", "status"],
 });
 
 export function validateM1Object(kind, value) {
