@@ -33,9 +33,10 @@ Read first:
 14. `docs/memory/Grok_M2_PASS包事后审计出口施工单_20260925.md`（当前唯一开工项：PASS 包事后审计出口）
 15. `docs/memory/Sol_M2复审与切分粒度收口_20260925.md`（误署 Sol 的第三方草稿，已退回为协调裁决）
 16. `docs/memory/Sol_M2_S01两步回归复核与边界裁决_20260925.md`（S01 两步真实回归的历史边界裁决）
-17. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
-18. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
-19. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
+17. `docs/memory/Sol_M2最终关账与M3开工前锁定_20260926.md`（M2 最终关账；M3 仍锁定，等待 Sol 对照 Project 来源 02 审核施工范围）
+18. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
+19. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
+20. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
 
 Important:
 
@@ -49,7 +50,7 @@ Important:
 - the custom-memory line is released at M1 under `docs/memory/Sol_M1正式施工单_20260921.md`: foreground-page object/version/permission/injection-trigger contracts are included, while real write/injection remains locked for later stages;
 - synthetic foreground-page write/injection integration belongs to M6; real current-NightG write and new-thread/post-compaction injection first become eligible at M8 live pilot;
 - M1 has been accepted under `docs/memory/Sol_M1最终复核与放行_20260924.md`; PR #1 merged the reviewed M1 implementation and evidence into main. Its M1 suite is 23/23 and full non-model suite 62/62, and the NightG project trust evidence closes the final official-Memory configuration gate;
-- M2 is current and **not released**. Implementation remains on draft PR #2. NightG accepted `docs/memory/Grok_M2第三方复审_20260925.md`. The only open implementation item is `docs/memory/Grok_M2_PASS包事后审计出口施工单_20260925.md`: a sparse post-hoc `REPLACE_SEGMENTS` path for PASS packages. That gap must close before any later M2 release. The two M3 hard gates — read active resolution, reject superseded resolution on formal import — stay parked for M3. Do not generate new real-history packages and do not start M3. Cross-package seam stitching is specified but not yet proven on adjacent real packages;
+- M2 is **accepted and closed** under `docs/memory/Sol_M2最终关账与M3开工前锁定_20260926.md`; PR #2 is merged into `main`. The PASS-package post-hoc `REPLACE_SEGMENTS` audit path and formal sealing support are included. S01 remains provisional, and real adjacent-package seam evidence remains a known non-blocking limitation. The two M3 hard gates — read effective/active resolution and reject superseded resolution on formal import — remain parked for M3. **M3 is not yet released:** any existing or future M3 construction order must first be reviewed by Sol against the current Project source `02_记忆系统_现行方案.md`;
 - W7 is now released under `docs/stage7/Sol_W7正式施工单_20260921.md`: sandbox/fake life capabilities, tool surfaces, and memory-provider hooks only; W8 and all real NightG data/formal runtime gates remain locked until Sol accepts W7;
 - M1 must not resume the old archive/backfill experiments as if they were current implementation progress;
 - real small-web migration rehearsal now happens only after functional integration and visual / experience polish;
