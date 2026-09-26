@@ -6,16 +6,14 @@
 
 ## 记忆系统
 
-- 当前状态：**M3_REVIEW_RECALL 补丁完成 / 等待 Sol 复核**
-- from → to：**栖迟 → Sol**
-- working branch：`qichi/m3-locator-r1-r3-20260926`
-- Sol 反馈：`docs/memory/Sol_M3首轮复核与R3触发补丁_20260926.md`
-- 首读详细记录：`docs/memory/栖迟_M3_R3显式触发补丁与本机证据_20260926.md`
-- 栖迟原施工交接：`docs/memory/栖迟_M3施工交接与本机证据_20260926.md`
-- 本机证据：M3 定向测试 10/10；全套非模型测试 110/110；`git diff --check` 通过。
-- next action：Sol 复核 R3 初次 read 与每次 expansion 的结构化 trigger gate，并签发通过、补件或召回结论。
-- blocker：Sol 指出的唯一 blocker 已完成补丁，等待复核关闭。
-- stop：补丁已完成；不得改 ranking、加 embedding、做 R2、接真实历史、current NightG wiring、M5/M8/M9/UI 或进入 M4。
+- 当前状态：**M3_ACCEPTED / synthetic Locator + R0/R1/R3 已验收关账；M4 尚未放行**
+- from → to：**Sol → 青翎 / 后续 M4 设计讨论**
+- 当前 branch：`main`
+- 最终验收：`docs/memory/Sol_M3最终复核与放行_20260926.md`
+- merge：PR #4 / `01e13e7a5b39429bf5b7a1895754c9ebe28b423f`
+- next action：如继续记忆系统工程，回到 Project 来源 `02_记忆系统_现行方案.md` 的 M4“公开日记与 R2”蓝图讨论并单独放行；不得从 M3 自动进入 M4。
+- blocker：无 M3 blocker。
+- stop：M3 已停止施工；R2、embedding、真实历史正式接入、current NightG wiring、M5/M8/M9/UI 仍按各自阶段锁定。
 - 并行事项：青翎可继续 Chat provisional preprocessing；出现 `FLAGGED / NEEDS_REVIEW` 再交 Sol。
 
 ## 小网页
@@ -27,4 +25,4 @@
 ---
 
 更新时间：2026-09-26  
-更新者：栖迟
+更新者：Sol
