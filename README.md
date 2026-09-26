@@ -13,7 +13,7 @@ The repository keeps the discussion, implementation, review, test evidence, stag
 
 ## Current coordination
 
-The stage plan was intentionally revised on 2026-09-20 after further discussion between 青&#x7FDE; and Sol.
+The stage plan was intentionally revised on 2026-09-20 after further discussion between 青翎 and Sol.
 
 Read first:
 
@@ -60,7 +60,7 @@ Important:
 The normal collaboration loop is:
 
 ```text
-青&#x7FDE; + Sol discuss
+青翎 + Sol discuss
   -> Sol writes the near-final proposal to the repository
   -> NightG or 栖迟 reviews directly in the repository
   -> disagreements are written there in original wording

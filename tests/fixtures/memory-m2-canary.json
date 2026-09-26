@@ -1,0 +1,22 @@
+{
+  "object_id": "archive.synthetic.m2.canary",
+  "source_pointer": "synthetic://archive/m2-canary",
+  "provenance": {
+    "date": "2026-09-24",
+    "source_era": "codex",
+    "source_type": "archive",
+    "source_range": "synthetic:m01..m08",
+    "historical_read_only": true
+  },
+  "packing": { "target_body_chars": 54, "halo_body_chars": 15 },
+  "messages": [
+    { "id": "synthetic-m01", "role": "user", "visible": true, "mainline": true, "source_era": "codex", "text": "今天在假想花园摆了三盆纸花。" },
+    { "id": "synthetic-m02", "role": "assistant", "visible": true, "mainline": true, "source_era": "codex", "text": "我给第一盆纸花贴上蓝色编号。" },
+    { "id": "synthetic-m03", "role": "user", "visible": true, "mainline": true, "source_era": "codex", "text": "随后开始修一座玩具木桥。" },
+    { "id": "synthetic-m04", "role": "assistant", "visible": true, "mainline": true, "source_era": "codex", "text": "木桥的第二块木板还没有固定。" },
+    { "id": "synthetic-m05", "role": "user", "visible": true, "mainline": true, "source_era": "codex", "text": "我继续固定木桥的第二块木板。" },
+    { "id": "synthetic-m06", "role": "assistant", "visible": true, "mainline": true, "source_era": "codex", "text": "木桥试走后可以承载玩具车。" },
+    { "id": "synthetic-m07", "role": "user", "visible": true, "mainline": true, "source_era": "codex", "text": "接着记录虚构城市的天气。" },
+    { "id": "synthetic-m08", "role": "assistant", "visible": true, "mainline": true, "source_era": "codex", "text": "天气表里写着晴天和微风。" }
+  ]
+}

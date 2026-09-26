@@ -1,0 +1,401 @@
+import { mkdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { integrityHash, normalizeVisibleMainlineRecord } from "./contracts.mjs";
+import {
+  createBoundaryResolution, createCandidateRevision, createGlmReview, createSeamArtifact,
+  createSeamResolution, packArchiveMessages, parseGeminiSeamCandidate,
+} from "./m2-archive.mjs";
+import { geminiSeamPrompt, geminiSplitPrompt, glmReviewPrompt, glmSeamPrompt, M2_GEMINI_MODEL, M2_GLM_MODEL } from "./m2-adapters.mjs";
+import {
+  deriveSeamEvidence, hasInternalBoundaryIssue, manualFileManifest, M2_MANUAL_GEMINI_PROMPT, M2_MANUAL_GLM_PROMPT,
+  navigationLabel, NIGHTG_ANTIGRAVITY_RULES, validateManualGemini, validateManualGlm, verifyNightgAntigravityRules,
+} from "./m2-manual-files.mjs";
+
+export const PROVISIONAL_VERSIONS = Object.freeze({
+  schema: "m2-provisional-v3", packing: "m2-packing-v1", workflow: "manual-two-step-v1", gemini_model: M2_GEMINI_MODEL,
+  gemini_route: "antigravity-desktop-project", gemini_reasoning: "high",
+  gemini_agents: NIGHTG_ANTIGRAVITY_RULES.agents, gemini_agents_sha256: NIGHTG_ANTIGRAVITY_RULES.agents_sha256,
+  gemini_skill: NIGHTG_ANTIGRAVITY_RULES.skill, gemini_skill_sha256: NIGHTG_ANTIGRAVITY_RULES.skill_sha256,
+  gemini_split_prompt: M2_MANUAL_GEMINI_PROMPT, gemini_seam_prompt: "derived-from-two-step-output-v1",
+  glm_model: M2_GLM_MODEL, glm_route: "bigmodel-web", glm_mode: "extreme",
+  glm_review_prompt: M2_MANUAL_GLM_PROMPT, glm_seam_prompt: "derived-from-two-step-output-v1",
+});
+
+function versionsFor(attestation) {
+  return Object.freeze({ ...PROVISIONAL_VERSIONS,
+    gemini_agents: attestation.agents, gemini_agents_sha256: attestation.agents_sha256,
+    gemini_skill: attestation.skill, gemini_skill_sha256: attestation.skill_sha256,
+  });
+}
+
+function fail(message) { throw new Error(message); }
+function text(value, name) { return typeof value === "string" && value.trim() ? value : fail(`${name} is required`); }
+function hashRecord(record) { const { integrity, ...body } = record; return integrityHash(body); }
+function checked(record) {
+  if (!record || record.integrity !== hashRecord(record)) fail("provisional staging integrity check failed");
+  return record;
+}
+async function load(file) {
+  try { return checked(JSON.parse(await readFile(file, "utf8"))); }
+  catch (error) { if (error.code === "ENOENT") return null; throw error; }
+}
+async function save(file, record) {
+  const value = { ...record, integrity: hashRecord(record) };
+  const tmp = `${file}.${randomUUID()}.tmp`;
+  await writeFile(tmp, `${JSON.stringify(value, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
+  await rename(tmp, file);
+}
+function sourceFrom(snapshot) {
+  return {
+    object_id: `provisional.${snapshot.source_object_id}`, revision: 1,
+    source_pointer: `isolated-copy://${snapshot.source_object_id}`,
+    provenance: { date: snapshot.source_date, source_era: snapshot.source_era, source_type: "archive", source_range: snapshot.source_object_id, historical_read_only: true },
+    messages: snapshot.messages,
+  };
+}
+function normalizeCopy(copy) {
+  if (copy?.copy_kind !== "isolated_history_copy" && copy?.copy_kind !== "synthetic_fixture") fail("input must declare an isolated history copy or synthetic fixture");
+  const sourceObjectId = text(copy.source_object_id, "stable source_object_id");
+  if (!/^[a-zA-Z0-9._-]+$/.test(sourceObjectId) || sourceObjectId === "." || sourceObjectId === "..") fail("source_object_id contains unsupported characters");
+  const sourceDate = text(copy.source_date, "source_date");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(sourceDate)) fail("source_date must be YYYY-MM-DD");
+  if (!["chat", "codex", "web"].includes(copy.source_era)) fail("source_era must be chat, codex or web");
+  if (!Array.isArray(copy.messages) || !copy.messages.length) fail("input requires ordered messages");
+  const seen = new Set();
+  const messages = copy.messages.map((message, i) => {
+    const id = text(message?.id, `message ${i} stable ID`);
+    if (seen.has(id)) fail(`duplicate message ID: ${id}`);
+    seen.add(id);
+    const normalized = normalizeVisibleMainlineRecord(message);
+    if (normalized.source_era !== copy.source_era) fail(`source era mismatch at ${id}`);
+    return { id, ...normalized, ...(typeof message.source_frame === "string" && message.source_frame ? { source_frame: message.source_frame } : {}) };
+  });
+  let regressionCore = null;
+  if (copy.regression_core) {
+    if (!copy.closed_copy || copy.copy_kind !== "isolated_history_copy") fail("regression CORE requires a closed isolated copy");
+    const start = messages.findIndex((message) => message.id === copy.regression_core.start_id);
+    const end = messages.findIndex((message) => message.id === copy.regression_core.end_id);
+    if (start < 1 || end < start || end >= messages.length - 1) fail("regression CORE must have both halos and ordered message boundaries");
+    const ids = messages.slice(start, end + 1).map((message) => message.id);
+    if (JSON.stringify(ids) !== JSON.stringify(copy.regression_core.message_ids)) fail("regression CORE message IDs do not match source order");
+    regressionCore = { start_id: ids[0], end_id: ids.at(-1), message_ids: ids };
+  }
+  return { copy_kind: copy.copy_kind, source_object_id: sourceObjectId, source_date: sourceDate, source_era: copy.source_era, closed_copy: copy.closed_copy === true, regression_core: regressionCore, original_input_fingerprint: copy.original_input_fingerprint ?? null, messages };
+}
+function activeCount(state) { return state.packages.filter((pkg) => pkg.status !== "provisional-complete" && pkg.status !== "abandoned").length; }
+function allIds(packages) { return packages.flatMap((pkg) => pkg.block.core.message_ids); }
+function bodyChars(message) { return [...message.text, ...message.visible_multimodal_text.join("")].length; }
+function provisionalRecord(pkg, now) {
+  const activeResolutionIds = Object.values(pkg.resolutions).filter(Boolean).map((item) => item.resolution_id);
+  const supersededResolutionIds = (pkg.superseded_resolutions ?? []).map((item) => item.resolution_id);
+  return { package_id: pkg.package_id, classification: "provisional-only", source_object_id: pkg.source_object_id, source_range: pkg.source_range, input_fingerprint: pkg.input_fingerprint, source_fingerprint: pkg.source_fingerprint, original_input_fingerprint: pkg.original_input_fingerprint, packing_version: pkg.packing_version, versions: pkg.versions, candidate_revision_id: pkg.candidate.revision_id, review_id: pkg.review.review_id, seam_id: pkg.seam?.seam_id ?? null, resolution_ids: activeResolutionIds, active_resolution_ids: activeResolutionIds, superseded_resolution_ids: supersededResolutionIds, completed_at: now, formal_archive_state: null, formal_locator: null };
+}
+function modelJson(raw, kind) {
+  const trimmed = raw.trim();
+  try { JSON.parse(trimmed); return { json: trimmed, projection: "direct-json", warnings: [] }; } catch {}
+  const fenced = /^```(?:json)?\s*\n([\s\S]*?)\n```$/i.exec(trimmed);
+  if (fenced) {
+    try { JSON.parse(fenced[1]); return { json: fenced[1], projection: "json-code-fence", warnings: [] }; } catch {}
+  }
+  if (kind.startsWith("gemini_")) {
+    const first = trimmed.indexOf("{"); const last = trimmed.lastIndexOf("}");
+    if (first >= 0 && last > first && !trimmed.slice(last + 1).trim()) {
+      const prefix = trimmed.slice(0, first).trim();
+      if (/^Error: API error \(attempt \d+\): UNAVAILABLE \(code 503\): No capacity available for model gemini-3\.8-flash-high on the server \(Error ID: [^)]+\)\s+Viewed SKILL\.md:\d+-\d+$/s.test(prefix)) {
+        const json = trimmed.slice(first, last + 1);
+        try { JSON.parse(json); return { json, projection: "antigravity-capacity-wrapper", warnings: ["antigravity_prior_attempt_503"] }; } catch {}
+      }
+    }
+  }
+  return { json: raw, projection: "unrecognized", warnings: [] };
+}
+function pkgStage(state, pkg) {
+  if (pkg.versions?.workflow === "manual-two-step-v1") {
+    if (!pkg.candidate) return "gemini_split";
+    const previous = state.packages[pkg.ordinal - 1];
+    if (previous && (!previous.candidate || !previous.review)) return "waiting_previous_package";
+    if (!pkg.review) return "glm_review";
+    if (pkg.review.boundary_review === "FLAGGED" && !pkg.resolutions.boundary) return "needs_sol_boundary_resolution";
+    if (pkg.seam && ["FLAGGED", "NEEDS_REVIEW"].includes(pkg.seam.decision) && !pkg.resolutions.seam) return "needs_sol_seam_resolution";
+    return "provisional-complete";
+  }
+  if (!pkg.candidate) return "gemini_split";
+  const previous = state.packages[pkg.ordinal - 1];
+  if (previous && !previous.candidate) return "waiting_previous_split";
+  if (previous && !pkg.gemini_seam) return "gemini_seam";
+  if (!pkg.review) return "glm_review";
+  if (previous && !pkg.seam) return "glm_seam";
+  if (pkg.review.boundary_review === "FLAGGED" && !pkg.resolutions.boundary) return "needs_sol_boundary_resolution";
+  if (pkg.seam && ["FLAGGED", "NEEDS_REVIEW"].includes(pkg.seam.decision) && !pkg.resolutions.seam) return "needs_sol_seam_resolution";
+  return "provisional-complete";
+}
+
+export class M2ProvisionalQueue {
+  static async open(root, { targetBodyChars = 40_000, haloBodyChars = 5_000, antigravityRules = {} } = {}) {
+    if (!path.isAbsolute(root) || path.basename(root) !== "m2-provisional") fail("provisional root must be an absolute m2-provisional directory");
+    const attestation = await verifyNightgAntigravityRules(antigravityRules);
+    await mkdir(root, { recursive: true });
+    if (path.normalize(await realpath(root)).toLowerCase() !== path.normalize(path.resolve(root)).toLowerCase()) fail("provisional root may not pass through a filesystem link");
+    const queue = new M2ProvisionalQueue(root, { target_body_chars: targetBodyChars, halo_body_chars: haloBodyChars, packing_version: PROVISIONAL_VERSIONS.packing }, antigravityRules, versionsFor(attestation));
+    if (!await load(queue.stateFile)) await save(queue.stateFile, { format: "m2-provisional-state-v1", classification: "provisional-only", source: null, released_count: 0, tail: null, packages: [] });
+    return queue;
+  }
+  constructor(root, packing, antigravityRules, versions) { this.root = root; this.packing = packing; this.antigravityRules = antigravityRules; this.versions = versions; this.stateFile = path.join(root, "state.json"); this.snapshotFile = path.join(root, "snapshot.json"); }
+  async assertRules() { await verifyNightgAntigravityRules(this.antigravityRules); }
+  assertPackageRules(pkg) {
+    for (const key of ["gemini_agents", "gemini_agents_sha256", "gemini_skill", "gemini_skill_sha256"]) {
+      if (pkg.versions?.[key] !== this.versions[key]) fail("package rule version stale; restart required");
+    }
+  }
+  async state() { return await load(this.stateFile); }
+  async snapshot() { return await load(this.snapshotFile); }
+  async scan(copy) {
+    await this.assertRules();
+    const normalized = normalizeCopy(copy);
+    const state = await this.state();
+    const old = await this.snapshot();
+    if (old) {
+      if (old.source_object_id !== normalized.source_object_id || old.copy_kind !== normalized.copy_kind || old.source_era !== normalized.source_era || old.source_date !== normalized.source_date) fail("new scan does not match the staged source");
+      if (JSON.stringify(old.regression_core) !== JSON.stringify(normalized.regression_core)) fail("regression CORE changed on rescan");
+      if (normalized.messages.length < old.messages.length) fail("new scan removed prior source messages");
+      let metadataRepack = false;
+      let contentRepair = false;
+      for (let i = 0; i < old.messages.length; i++) {
+        if (integrityHash(old.messages[i]) === integrityHash(normalized.messages[i])) continue;
+        const { source_frame: priorFrame, ...priorStable } = old.messages[i];
+        const { source_frame: nextFrame, ...nextStable } = normalized.messages[i];
+        if (integrityHash(priorStable) !== integrityHash(nextStable)) {
+          if (copy.repair_unstarted === true && normalized.source_object_id.startsWith("shadow-") && state.packages.every((pkg) => !pkg.attempts.length && !Object.keys(pkg.raw_outputs).length && pkg.status !== "provisional-complete")) { contentRepair = true; continue; }
+          fail(`source changed at stable message ID ${old.messages[i].id}`);
+        }
+        metadataRepack = true;
+      }
+      if (metadataRepack || contentRepair) {
+        if (state.packages.some((pkg) => pkg.attempts.length || Object.keys(pkg.raw_outputs).length || pkg.status === "provisional-complete")) fail("source-frame metadata changed after model work began; use a new source copy");
+        state.repairs ??= [];
+        state.repairs.push({ at: new Date().toISOString(), reason: contentRepair ? "unstarted-shadow-source-repair" : "unstarted-source-frame-repack", prior_source_fingerprint: old.source_fingerprint, next_source_fingerprint: integrityHash(normalized.messages) });
+        state.packages = []; state.released_count = 0; state.tail = null;
+      }
+      if (old.closed_copy && normalized.messages.length !== old.messages.length) fail("closed copy cannot grow");
+      if (old.closed_copy && !normalized.closed_copy) fail("closed copy cannot reopen");
+    }
+    const snapshot = { ...normalized, source_fingerprint: integrityHash(normalized.messages), scanned_at: new Date().toISOString() };
+    await save(this.snapshotFile, snapshot);
+    state.source = { copy_kind: normalized.copy_kind, source_object_id: normalized.source_object_id, source_fingerprint: snapshot.source_fingerprint, source_count: normalized.messages.length, closed_copy: normalized.closed_copy };
+    this.release(state, snapshot);
+    await save(this.stateFile, state);
+    return this.summary(state);
+  }
+  release(state, snapshot) {
+    const source = sourceFrom(snapshot);
+    if (snapshot.regression_core) {
+      if (state.packages.length) return;
+      const ids = source.messages.map((message) => message.id);
+      const first = ids.indexOf(snapshot.regression_core.start_id);
+      const after = ids.indexOf(snapshot.regression_core.end_id) + 1;
+      const core = snapshot.regression_core;
+      const left_halo = { start_id: ids[0], end_id: ids[first - 1], message_ids: ids.slice(0, first) };
+      const right_halo = { start_id: ids[after], end_id: ids.at(-1), message_ids: ids.slice(after) };
+      const processing = { ...this.packing, packing_version: "m2-shadow-regression-v1" };
+      const block = { block_id: `m2.block.${integrityHash({ source: source.object_id, core, left_halo, right_halo, processing }).slice(0, 32)}`, ordinal: 0,
+        depends_on: { object_id: source.object_id, revision: source.revision }, core, left_halo, right_halo,
+        source_range: { canonical: source.provenance.source_range, core, left_halo, right_halo },
+        core_body_chars: source.messages.slice(first, after).reduce((n, message) => n + bodyChars(message), 0), processing, provenance: structuredClone(source.provenance), state: "CANDIDATE" };
+      this.addPackage(state, snapshot, source, block, core.message_ids.length);
+      state.tail = null;
+      return;
+    }
+    const blocks = packArchiveMessages(source, this.packing);
+    const already = allIds(state.packages);
+    if (JSON.stringify(already) !== JSON.stringify(source.messages.slice(0, state.released_count).map((message) => message.id))) fail("queue cursor does not match stable message IDs");
+    for (const block of blocks) {
+      if (activeCount(state) >= 3) break;
+      const firstIndex = source.messages.findIndex((message) => message.id === block.core.start_id);
+      if (firstIndex < state.released_count) continue;
+      if (firstIndex !== state.released_count) fail("queue would skip messages");
+      const after = firstIndex + block.core.message_ids.length;
+      const isTail = after === source.messages.length;
+      if (isTail && !snapshot.closed_copy) break;
+      if (!snapshot.closed_copy && block.right_halo.message_ids.reduce((sum, id) => sum + bodyChars(source.messages.find((message) => message.id === id)), 0) < this.packing.halo_body_chars) break;
+      this.addPackage(state, snapshot, source, block, after);
+    }
+    state.tail = state.released_count < source.messages.length ? { start_id: source.messages[state.released_count].id, end_id: source.messages.at(-1).id, message_count: source.messages.length - state.released_count, state: "awaiting_more_or_queue_slot" } : null;
+  }
+  addPackage(state, snapshot, source, block, releasedCount) {
+      const ordinal = state.packages.length;
+      const pkg = {
+        package_id: `PKG-${String(ordinal + 1).padStart(4, "0")}`, ordinal, block,
+        source_object_id: snapshot.source_object_id, source_range: block.core,
+        source_fingerprint: snapshot.source_fingerprint,
+        original_input_fingerprint: snapshot.original_input_fingerprint,
+        input_fingerprint: integrityHash({ core: block.core, left_halo: block.left_halo, right_halo: block.right_halo, messages: [...block.left_halo.message_ids, ...block.core.message_ids, ...block.right_halo.message_ids].map((id) => source.messages.find((message) => message.id === id)) }),
+        packing_version: block.processing.packing_version, versions: structuredClone(this.versions),
+        status: "in-progress", raw_outputs: {}, attempts: [], candidate: null, gemini_seam: null, review: null, seam: null,
+        resolutions: { boundary: null, seam: null }, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), completed_at: null,
+      };
+      state.packages.push(pkg);
+      state.released_count = releasedCount;
+  }
+  summary(state) {
+    return { classification: state.classification, source: state.source, released_count: state.released_count, tail: state.tail, in_flight: activeCount(state), packages: state.packages.map((pkg) => ({ package_id: pkg.package_id, source_range: pkg.source_range, status: pkg.status, stage: pkgStage(state, pkg), input_fingerprint: pkg.input_fingerprint, attempts: pkg.attempts.length })) };
+  }
+  async list() { return this.summary(await this.state()); }
+  async package(packageId) {
+    await this.assertRules();
+    const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
+    const snapshot = await this.snapshot();
+    if (!snapshot) fail("source snapshot missing");
+    const source = sourceFrom(snapshot);
+    const previous = state.packages[pkg.ordinal - 1];
+    const stage = pkgStage(state, pkg);
+    if (pkg.versions?.workflow === "manual-two-step-v1") {
+      const manifest = manualFileManifest(source, pkg);
+      const instruction = stage === "gemini_split" ? manifest.gemini_instruction.content : stage === "glm_review" ? manifest.glm_instruction.content : null;
+      return { ...structuredClone(pkg), stage, files: Object.fromEntries(Object.entries(manifest).map(([key, file]) => [key, { filename: file.filename, fingerprint: file.fingerprint, bytes: file.bytes }])), instruction, prompt: null, glm_packet: null, output_kind: ["gemini_split", "glm_review"].includes(stage) ? stage : null };
+    }
+    let prompt = null;
+    if (stage === "gemini_split") prompt = geminiSplitPrompt(source, pkg.block);
+    if (stage === "gemini_seam") prompt = geminiSeamPrompt(source, previous.block, pkg.block, previous.candidate, pkg.candidate);
+    let glm_packet = null;
+    if (stage === "glm_review") prompt = glmReviewPrompt(source, pkg.block, pkg.candidate);
+    if (stage === "glm_seam") prompt = glmSeamPrompt(source, previous.block, pkg.block, previous.candidate, pkg.candidate, pkg.gemini_seam);
+    return { ...structuredClone(pkg), stage, prompt, glm_packet, output_kind: ["gemini_split", "gemini_seam", "glm_review", "glm_seam"].includes(stage) ? stage : null };
+  }
+  async submit(packageId, kind, raw) {
+    await this.assertRules();
+    if (typeof raw !== "string" || !raw.trim()) fail("model output is empty");
+    const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
+    if (kind !== pkgStage(state, pkg)) fail(`package is waiting for ${pkgStage(state, pkg)}`);
+    const previous = state.packages[pkg.ordinal - 1];
+    const snapshot = await this.snapshot();
+    if (!snapshot) fail("source snapshot missing");
+    const now = new Date().toISOString();
+    try {
+      const prepared = modelJson(raw, kind);
+      let parsed;
+      try { parsed = JSON.parse(prepared.json); } catch { parsed = null; }
+      const twoStep = pkg.versions?.workflow === "manual-two-step-v1";
+      let contractWarnings = [];
+      if (kind === "gemini_split" && twoStep) {
+        const validated = validateManualGemini(parsed, pkg);
+        pkg.candidate = { ...createCandidateRevision(pkg.block, { segments: validated.segments }, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.gemini_split_prompt, model_version: pkg.versions.gemini_model }), boundary: validated.boundary };
+        pkg.accepted_json ??= {};
+        pkg.accepted_json.gemini_split = prepared.json;
+      } else if (kind === "gemini_split") pkg.candidate = createCandidateRevision(pkg.block, prepared.json, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.gemini_split_prompt, model_version: pkg.versions.gemini_model });
+      if (kind === "gemini_seam") pkg.gemini_seam = parseGeminiSeamCandidate(prepared.json);
+      if (kind === "glm_review" && twoStep) {
+        const validated = validateManualGlm(parsed, pkg, pkg.candidate);
+        contractWarnings = validated.warnings;
+        const boundaryReview = hasInternalBoundaryIssue(validated.navigation) ? "FLAGGED" : "PASS";
+        const labels = validated.navigation.map((item) => ({ start_id: item.start_id, end_id: item.end_id, label: navigationLabel(item) }));
+        pkg.review = { ...createGlmReview(pkg.candidate, { boundary_review: boundaryReview, labels }, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.glm_review_prompt, model_version: pkg.versions.glm_model }), navigation_slices: validated.navigation, navigation_fingerprint: validated.fingerprint };
+        pkg.accepted_json ??= {};
+        pkg.accepted_json.glm_review = prepared.json;
+        if (previous) {
+          const evidence = deriveSeamEvidence(previous.candidate, pkg.candidate, previous.review, pkg.review);
+          pkg.gemini_seam = evidence.gemini;
+          pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, evidence.gemini, evidence.glm, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
+        }
+      } else if (kind === "glm_review") pkg.review = createGlmReview(pkg.candidate, prepared.json, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.glm_review_prompt, model_version: pkg.versions.glm_model });
+      if (kind === "glm_seam") pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, pkg.gemini_seam, prepared.json, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
+      pkg.accepted_projection ??= {};
+      pkg.accepted_projection[kind] = { kind: twoStep ? "manual-two-step-json" : prepared.projection, warnings: [...prepared.warnings, ...contractWarnings], json_fingerprint: integrityHash(prepared.json) };
+    } catch (error) {
+      pkg.attempts.push({ kind, raw, valid: false, error: error.message, at: now });
+      pkg.updated_at = now;
+      await save(this.stateFile, state);
+      throw error;
+    }
+    pkg.raw_outputs[kind] = raw;
+    pkg.attempts.push({ kind, raw, valid: true, projection: pkg.accepted_projection[kind].kind, warnings: pkg.accepted_projection[kind].warnings, at: now });
+    await this.finishIfReady(state, pkg, now);
+    await save(this.stateFile, state);
+    return await this.package(packageId);
+  }
+  async retryLastFailed(packageId) {
+    const state = await this.state();
+    const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    const last = pkg.attempts.at(-1);
+    if (!last || last.valid || last.kind !== pkgStage(state, pkg)) fail("no current failed model answer to revalidate");
+    return this.submit(packageId, last.kind, last.raw);
+  }
+  async file(packageId, key) {
+    await this.assertRules();
+    const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
+    if (pkg.versions?.workflow !== "manual-two-step-v1") fail("package does not use the two-step file workflow");
+    const snapshot = await this.snapshot();
+    if (!snapshot) fail("source snapshot missing");
+    const file = manualFileManifest(sourceFrom(snapshot), pkg)[key];
+    if (!file) fail("requested model file is not available at this stage");
+    return file;
+  }
+  async restartPackage(packageId, reason = "workflow superseded") {
+    await this.assertRules();
+    const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    if (state.packages.slice(pkg.ordinal + 1).some((item) => item.attempts.length || Object.keys(item.raw_outputs).length)) fail("later package model work must be resolved before restarting this package");
+    pkg.superseded_runs ??= [];
+    pkg.superseded_runs.push({ reason: text(reason, "restart reason"), superseded_at: new Date().toISOString(), versions: structuredClone(pkg.versions), raw_outputs: structuredClone(pkg.raw_outputs), accepted_json: structuredClone(pkg.accepted_json ?? {}), attempts: structuredClone(pkg.attempts), candidate: structuredClone(pkg.candidate), review: structuredClone(pkg.review), gemini_seam: structuredClone(pkg.gemini_seam), seam: structuredClone(pkg.seam), glm_review_parts: structuredClone(pkg.glm_review_parts ?? []), accepted_projection: structuredClone(pkg.accepted_projection ?? {}), resolutions: structuredClone(pkg.resolutions) });
+    pkg.versions = structuredClone(this.versions);
+    pkg.status = "in-progress"; pkg.raw_outputs = {}; pkg.accepted_json = {}; pkg.attempts = [];
+    pkg.candidate = null; pkg.review = null; pkg.gemini_seam = null; pkg.seam = null; pkg.glm_review_parts = [];
+    pkg.accepted_projection = {}; pkg.resolutions = { boundary: null, seam: null }; pkg.completed_at = null; delete pkg.provisional_record;
+    pkg.updated_at = new Date().toISOString();
+    await save(this.stateFile, state);
+    return this.package(packageId);
+  }
+  async resolve(packageId, input) {
+    await this.assertRules();
+    const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
+    const stage = pkgStage(state, pkg);
+    if (stage === "needs_sol_boundary_resolution") pkg.resolutions.boundary = createBoundaryResolution(pkg.candidate, pkg.review, input);
+    else if (stage === "needs_sol_seam_resolution") pkg.resolutions.seam = createSeamResolution(pkg.seam, input);
+    else fail("package is not waiting for a human resolution");
+    await this.finishIfReady(state, pkg, new Date().toISOString());
+    await save(this.stateFile, state);
+    return await this.package(packageId);
+  }
+  async supersedeBoundaryResolution(packageId, input) {
+    await this.assertRules();
+    const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
+    if (state.classification !== "provisional-only" || pkg.versions?.workflow !== "manual-two-step-v1") fail("boundary supersession is limited to the provisional workflow");
+    if (pkg.status !== "provisional-complete") fail("boundary supersession requires a provisional-complete package");
+    if (pkg.provisional_record?.classification !== "provisional-only") fail("boundary supersession is limited to the provisional workflow");
+    const previous = pkg.resolutions?.boundary;
+    if (pkg.review?.candidate_revision_id !== pkg.candidate?.revision_id || !["PASS", "FLAGGED"].includes(pkg.review?.boundary_review)) fail("boundary audit requires the same candidate review");
+    if (input?.decision !== "REPLACE_SEGMENTS") fail("boundary supersession requires REPLACE_SEGMENTS");
+    const created = createBoundaryResolution(pkg.candidate, pkg.review, input);
+    const now = new Date().toISOString();
+    const replacement = previous ? { ...created, supersedes_resolution_id: previous.resolution_id } : created;
+    if (previous) {
+      pkg.superseded_resolutions ??= [];
+      pkg.superseded_resolutions.push({ ...structuredClone(previous), superseded_by_resolution_id: replacement.resolution_id, superseded_at: now, supersession_reason: text(input.reason, "supersession reason") });
+    }
+    pkg.resolutions.boundary = replacement;
+    pkg.updated_at = now; pkg.completed_at = now;
+    pkg.provisional_record = provisionalRecord(pkg, now);
+    await save(this.stateFile, state);
+    return await this.package(packageId);
+  }
+  async finishIfReady(state, pkg, now) {
+    pkg.updated_at = now;
+    if (pkgStage(state, pkg) !== "provisional-complete") return;
+    pkg.status = "provisional-complete";
+    pkg.completed_at = now;
+    pkg.provisional_record = provisionalRecord(pkg, now);
+    const snapshot = await this.snapshot();
+    if (snapshot) this.release(state, snapshot);
+  }
+}
