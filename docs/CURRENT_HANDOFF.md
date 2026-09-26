@@ -6,17 +6,19 @@
 
 ## 记忆系统
 
-- 当前状态：**M4_PATCH_REQUIRED / 首轮复核发现父级可达性 blocker**
-- from → to：**Sol → 栖迟**
+- 当前状态：**M4_FIRST_REVIEW_PATCH_COMPLETE / 等待 Sol 复核**
+- from → to：**栖迟 → Sol**
 - working branch：`qichi/m4-diary-r2-20260926`
-- 审查 head：`24ca2a8616296aa354467f7e5f0df5b4a00d75da`
+- 首轮审查 head：`24ca2a8616296aa354467f7e5f0df5b4a00d75da`
+- 补丁提交：`a866cb6`（`fix(memory): preserve M4 parent accessibility`）
 - 正式施工单：`docs/memory/Sol_M4正式施工单_20260926.md`
 - 首轮复核：`docs/memory/Sol_M4首轮复核与父级可达性补丁_20260926.md`
-- blocker：当前 `M4DiaryRecall.read()/recall()` 共用会验证整套 active segmentation 的 loader；派生 span/index 损坏时会反向锁死 canonical explicit read / parent R1，违反 parent 独立可达边界。
-- 同源必修：active index entry 与 diary_span artifact 需机械核对全部 R2-driving metadata，不能只对 primary/context ranges。
-- next action：栖迟只按首轮复核做窄补丁，补“派生层损坏仍可 parent R1 + explicit canonical read、但 R2 禁止”与 index↔span mismatch synthetic tests；完成后写补丁交接并直接更新 main `docs/CURRENT_HANDOFF.md` 为 **栖迟 → Sol**。
-- 证据现状：原施工本机 M4 `12/12`、全仓 `122/122`、diff check 通过；Sol 核验审查 commit 无 GitHub combined statuses、无 workflow runs，所以没有 CI 证据。
-- subject blocker：0；engineering blocker：1。
+- 补丁交接与证据：`docs/memory/栖迟_M4首轮复核补丁交接与本机证据_20260926.md`
+- 已修：parent/canonical loader 与 active segmentation loader 解耦；派生层损坏时 coverage incomplete、禁止 R2，但有效 parent R1 与合法 explicit canonical read 保持可用。
+- 已修：active index entry 与 diary_span artifact 机械核对全部 R2-driving metadata；任一 mismatch 使 segmentation unavailable。
+- 本机证据：M4 定向 `13/13`；全仓 non-model `123/123`；语法与 `git diff --check` 通过；仍无 GitHub CI 证据。
+- next action：Sol 复核补丁提交与新增 synthetic tests，决定验收或提出下一轮窄修订项。
+- subject blocker：0；待 Sol 判定 engineering blocker 是否关闭。
 - stop：不得读取真实 NightG 日记、锁生产切分模型、加 embedding、接 current NightG runtime、进入 M5/M8/M9/UI，不得顺手重构通用 validator/recovery framework。
 - 并行事项：青翎可继续 Chat provisional preprocessing；出现 `FLAGGED / NEEDS_REVIEW` 再交 Sol。
 
@@ -29,4 +31,4 @@
 ---
 
 更新时间：2026-09-26  
-更新者：Sol
+更新者：栖迟
