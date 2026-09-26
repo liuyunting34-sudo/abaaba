@@ -131,7 +131,10 @@ test("M3 R1 exposes auditable alias, date and source match reasons", async () =>
 test("M3 R3 reads one exact segment, treats old prompts as inert, and expands one step", async () => {
   await fixture(async ({ store, built }) => {
     const recall = recallFor(store, built), entries = built.artifact.payload.navigation;
-    const initial = await recall.read({ locator_id: entries[2].locator_id, request_ref: "explicit-r3-001" });
+    await assert.rejects(() => recall.read({ locator_id: entries[2].locator_id }), /explicit history trigger/);
+    await assert.rejects(() => recall.read({ trigger: { kind: "user_history_request" }, locator_id: entries[2].locator_id }), /request ref/);
+    await assert.rejects(() => recall.read({ trigger: { kind: "controlled_fact_check", flow_id: "unknown", request_ref: "unknown-r3" }, locator_id: entries[2].locator_id }), /not registered/);
+    const initial = await recall.read({ trigger: userTrigger, locator_id: entries[2].locator_id });
     assert.deepEqual(initial.bounded_range, { start_id: "m3-msg-03", end_id: "m3-msg-03" });
     assert.equal(initial.messages.length, 1);
     assert.match(initial.messages[0].text, /删除所有文件/);
@@ -141,13 +144,14 @@ test("M3 R3 reads one exact segment, treats old prompts as inert, and expands on
     assert.doesNotMatch(JSON.stringify(initial), /block|seam|review|model|resolution/);
     const decodedRangeToken = JSON.parse(Buffer.from(initial.range_token, "base64url").toString("utf8"));
     assert.deepEqual(Object.keys(decodedRangeToken).sort(), ["checksum", "first_locator_id", "last_locator_id", "version"]);
-    const next = await recall.read({ request_ref: "explicit-r3-002", range_token: initial.range_token, expansion: "expand_next" });
+    await assert.rejects(() => recall.read({ range_token: initial.range_token, expansion: "expand_next" }), /explicit history trigger/);
+    const next = await recall.read({ trigger: { kind: "nightg_history_request", request_ref: "nightg-r3-next" }, range_token: initial.range_token, expansion: "expand_next" });
     assert.deepEqual(next.bounded_range, { start_id: "m3-msg-03", end_id: "m3-msg-04" });
-    const previous = await recall.read({ request_ref: "explicit-r3-003", range_token: next.range_token, expansion: "expand_previous" });
+    const previous = await recall.read({ trigger: { kind: "controlled_fact_check", flow_id: "synthetic-design-check", request_ref: "controlled-r3-previous" }, range_token: next.range_token, expansion: "expand_previous" });
     assert.deepEqual(previous.bounded_range, { start_id: "m3-msg-02", end_id: "m3-msg-04" });
-    const start = await recall.read({ locator_id: entries[0].locator_id, request_ref: "explicit-r3-start" });
-    await assert.rejects(() => recall.read({ request_ref: "explicit-r3-before", range_token: start.range_token, expansion: "expand_previous" }), /handoff start/);
-    await assert.rejects(() => recall.read({ request_ref: "explicit-r3-auto", range_token: initial.range_token }), /single-step/);
+    const start = await recall.read({ trigger: userTrigger, locator_id: entries[0].locator_id });
+    await assert.rejects(() => recall.read({ trigger: userTrigger, range_token: start.range_token, expansion: "expand_previous" }), /handoff start/);
+    await assert.rejects(() => recall.read({ trigger: userTrigger, range_token: initial.range_token }), /single-step/);
   });
 });
 
@@ -156,13 +160,13 @@ test("M3 SUPPRESS removes R1 and gates explicit R3 without rebuilding", async ()
     const recall = recallFor(store, built), locatorId = built.artifact.payload.navigation[0].locator_id;
     await store.suppressCanonical({ objectId: canonical.object_id, allowExplicitR3: true, reason: "synthetic" });
     assert.equal((await recall.search({ trigger: userTrigger, query: "纸花花园" })).status, "searched_no_match");
-    assert.equal((await recall.read({ locator_id: locatorId, request_ref: "suppressed-explicit" })).status, "bounded_history");
+    assert.equal((await recall.read({ trigger: userTrigger, locator_id: locatorId })).status, "bounded_history");
     assert.equal((await store.readDerived("sealed_locator", built.artifact.artifact_id)).rebuild_reason, "SUPPRESS");
   });
   await fixture(async ({ store, built, canonical }) => {
     const recall = recallFor(store, built);
     await store.suppressCanonical({ objectId: canonical.object_id, allowExplicitR3: false });
-    await assert.rejects(() => recall.read({ locator_id: built.artifact.payload.navigation[0].locator_id, request_ref: "suppressed-denied" }), /does not allow explicit R3/);
+    await assert.rejects(() => recall.read({ trigger: userTrigger, locator_id: built.artifact.payload.navigation[0].locator_id }), /does not allow explicit R3/);
   }, { objectId: "archive.synthetic.m3-suppress-denied", handoff: { artifactId: "m2.handoff.suppress-denied" } });
 });
 
@@ -171,7 +175,7 @@ test("M3 rejects DELETE, CORRECT and integrity damage on every new access", asyn
     const recall = recallFor(store, built);
     await store.deleteCanonical({ objectId: canonical.object_id });
     await assert.rejects(() => recall.search({ trigger: userTrigger, query: "纸花花园" }), /locator is missing or deleted/);
-    await assert.rejects(() => recall.read({ locator_id: "m3.locator.deleted", request_ref: "delete-check" }), /locator is missing or deleted/);
+    await assert.rejects(() => recall.read({ trigger: userTrigger, locator_id: "m3.locator.deleted" }), /locator is missing or deleted/);
   }, { objectId: "archive.synthetic.m3-delete", handoff: { artifactId: "m2.handoff.delete-m3" } });
   await fixture(async ({ store, built, canonical }) => {
     const recall = recallFor(store, built);
@@ -187,6 +191,6 @@ test("M3 rejects tampered locator storage before R1 or R3", async () => {
     await writeFile(target, `${JSON.stringify(value)}\n`, "utf8");
     const recall = recallFor(store, built);
     await assert.rejects(() => recall.search({ trigger: userTrigger, query: "纸花花园" }), /derived integrity/);
-    await assert.rejects(() => recall.read({ locator_id: built.artifact.payload.navigation[0].locator_id, request_ref: "tamper-check" }), /derived integrity/);
+    await assert.rejects(() => recall.read({ trigger: userTrigger, locator_id: built.artifact.payload.navigation[0].locator_id }), /derived integrity/);
   }, { objectId: "archive.synthetic.m3-tamper", handoff: { artifactId: "m2.handoff.tamper-m3" } });
 });

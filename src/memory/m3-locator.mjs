@@ -258,8 +258,8 @@ export class M3Recall {
 
   rangeToken(payload, first, last) { return token({ first_locator_id: payload.navigation[first].locator_id, last_locator_id: payload.navigation[last].locator_id }, M3_VERSIONS.range); }
 
-  async read({ locator_id: locatorId, request_ref: requestRef, range_token: rangeToken = null, expansion = null } = {}) {
-    text(requestRef, "explicit R3 request ref");
+  async read({ trigger = null, locator_id: locatorId, range_token: rangeToken = null, expansion = null } = {}) {
+    if (!this.validateTrigger(trigger)) fail("R3 requires an explicit history trigger");
     const loaded = await this.load({ explicitR3: true });
     if (loaded.suppressed && !loaded.eligibility.explicit_r3) fail("suppressed archive does not allow explicit R3");
     if (!loaded.suppressed && !loaded.eligibility.explicit_r3) fail("archive is not eligible for explicit R3");
