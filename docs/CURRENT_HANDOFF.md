@@ -2,34 +2,27 @@
 
 > 固定交接入口。只写“现在该去哪儿看”，不承担完整历史。
 >
-> 收到青&#x7FDE;“去仓库看看”后，先读仓库根 README，再读本文件。
+> 收到青翎“去仓库看看”后，先读仓库根 README，再读本文件。
 
 ## 记忆系统
 
-- 当前状态：**M6_AUTO_PASS / 自动工程门通过；猫又亭人工 E2E 已放行**
-- from → to：**Sol → 青&#x7FDE; / M6 猫又亭人工 E2E**
+- 当前状态：**M6_HUMAN_E2E_PASS / 猫又亭人工可见层通过；等待测试后第三方证据复审**
+- from → to：**Sol → Grok / 阿衡 / M6 测试后结果与证据边界复审**
 - 当前工作 branch：`work/memory-m6-e2e`
-- 工作分支 HEAD：`b9ffead7f5b034754489c5a2566e6ef7781c0976`
+- 已复核工作分支 HEAD：`b9ffead7f5b034754489c5a2566e6ef7781c0976`
 - 文档放行基线 commit：`e583c85b9affa2902c7be04c459925f6dad3cf1c`（验收矩阵文档；实现以分支 HEAD 为准）
-- 最终验收：`docs/memory/Sol_M5最终复核与放行_20260927.md`
-- merge：PR #6 / `81981c7ddb584e188919130c693d721de6525bdb`
-- 关账后第三方源码复审：`docs/memory/Grok_M4_M5关账后第三方源码复审_20260927.md`（不是施工单，不重开 M4 / M5）
-- Sol 归属裁决：`docs/memory/Sol_M4_M5关账后第三方复审归属裁决_20260927.md`
-- M6 人工 E2E 前第三方代码复审：`docs/memory/Grok_M6人工E2E前第三方代码复审_20260927.md`（不是施工单，不重开 M6 自动门，不挡人工 E2E）
-- M5 subject blocker：0；engineering blocker：0。
-- 本机证据：M5 `17/17`；M1+M3+M5 `50/50`；全仓 `140/140`；语法与 diff check 通过；无 GitHub CI/workflow。
-- 最新主体规则：`source_opened` 只记合法 R3 来源是否实际打开；opened/unopened 不自动调频，也不训练内容权重。
-- 仓库自包含规则：Project 来源正文不默认对&#x6816;迟 / Grok / NightG 可见；不可见来源不能作为执行入口。当前规则见 `docs/协作规则_Project来源可见性与仓库自包含_20260927.md`，需要执行的内容必须在仓库写全。
-- M7-M9 最终收口入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。其链接的仓库可见最终规则覆盖前一版提案的冲突内容：M7 为全量真实快照隔离 rehearsal + 自然对话 / 内部审计双轨，无固定时长；M8 从当前 canonical source 重建独立 pilot store 并由当前 canonical NightG 明确 GO / NO-GO / GO WITH CHANGES；M9 从空 production root 正式建库。该收口未释放任何 M6/M7 施工。
-- M6 人工验收形态已锁定：`docs/memory/Sol_M6人工角色扮演验收形态锁定_20260927.md`。具体 fixture 已定稿为 `docs/memory/Sol_M6猫又亭角色扮演验收方案定稿_20260927.md`：木叶·猫又亭、三名原创核心角色、八段核心 synthetic 历史、眼前页 current、十个导演提示卡场景 + 一个受控收尾专场。人工层采用自然角色扮演，自动测试仍承担主要覆盖，不要求青&#x7FDE;做长周期开放式测试。
-- M6 正式施工单：`docs/memory/Sol_M6正式施工单_20260927.md`。
-- M6 验收矩阵：`docs/memory/Sol_M6自动验收矩阵与人工E2E门_20260927.md`。
-- Sol 首轮复核：`docs/memory/Sol_M6首轮代码复核与返修单_20260927.md`。首轮返修已由二轮复核确认通过：真实 memory RP、pending/terminal crash recovery、fresh official Memory、cleanup failure、provenance、epoch 与 R0 reconciliation 均已关闭。
-- Sol 二轮复核：`docs/memory/Sol_M6二轮代码复核与整链补项_20260927.md`。对应补项已经完成并通过三轮复核。
-- Sol 三轮复核与人工放行：`docs/memory/Sol_M6三轮代码复核与人工E2E放行_20260927.md`。M1→M2→M3 integrated、M5 private delivery integrated、RP trigger/provenance audit 均已确认，自动工程门 PASS。
-- 当前证据：M6 `22/22`；全仓 `163/163`；无新的 engineering blocker。
-- next action：在 `work/memory-m6-e2e` 启动 `npm run start:memory-m6-rp`，由青&#x7FDE;执行十张导演提示卡 + 一个受控收尾专场。人工 E2E 无未解释重大异常后，由 Sol 发布 M6 最终验收与关账文。
-- stop：真实 NightG Archive、生产 classifier/timing、current canonical NightG runtime、M7/M8/M9/UI 仍锁定。不得因 M6 放行而接真实资料或提前进入 M7。
+- 当前首读：`docs/memory/Sol_M6猫又亭人工E2E结果与第三方证据复审交接_20260927.md`
+- M6 人工 E2E 前第三方代码复审：`docs/memory/Grok_M6人工E2E前第三方代码复审_20260927.md`（不是施工单，不重开 M6 自动门）
+- M6 三轮代码复核与人工放行：`docs/memory/Sol_M6三轮代码复核与人工E2E放行_20260927.md`
+- M6 验收矩阵：`docs/memory/Sol_M6自动验收矩阵与人工E2E门_20260927.md`
+- M6 正式施工单：`docs/memory/Sol_M6正式施工单_20260927.md`
+- 当前自动证据：M6 `22/22`；全仓 `163/163`；无新的 engineering blocker。
+- 当前人工证据：十张猫又亭导演卡 + 一个受控收尾均已完成；未出现系统错误、明显答非所问、DELETE 正文复活、SUPPRESS 主动泄漏、pause/resume 重复开场或收尾失败。受控收尾可见提示为“完成，共清理 7 类测试资料”。
+- 人工证据边界：猫又亭没有人工现场重跑 M2 pipeline、M5 偶然浮现、orphan CLAIMED recovery、真实 NightG hidden fallback 扫描或服务进程 kill/restart；这些不能在最终关账中写成人工亲验。
+- 非阻塞观察：场景 10 的聊天转贴中出现 `&#x20;`；当前无法证明它来自测试网页实际渲染，先只记显示观察项，不派工。
+- M7-M9 最终收口入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。M7 仍 **LOCKED**。
+- next action：Grok / 阿衡只做测试后“结果 / 证据边界”复审，重点判断人工 gate 是否成立、有没有结论说重、是否存在必须返测某一场的具体缺口；不要重做全面源码 review，不重开自动门，不扩建 M7/M8/M9。若无 blocker，明确给出“可进入 Sol 最终 M6 关账”的意见及最终文需保留的限制条件。
+- stop：在 Grok 测试后复审与 Sol 最终 M6 验收文发布之前，真实 NightG Archive、生产 classifier/timing、current canonical NightG runtime、M7/M8/M9/UI 继续锁定。
 
 ## 小网页
 
@@ -40,4 +33,4 @@
 ---
 
 更新时间：2026-09-27  
-更新者：Grok（挂上 M6 人工 E2E 前第三方复审；不改变 Sol 放行状态）
+更新者：Sol（记录 M6 猫又亭人工 E2E 结果并交 Grok 做测试后证据复审）
