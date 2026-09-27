@@ -16,19 +16,20 @@
   - Codex：历史对话尚未提取；
   - Web：当前没有正式 Web-era 历史，`web_current_history = none`。
 - M7 准入事实记录：`docs/memory/Sol_M7准入事实澄清与并行准备裁决_20260927.md`。此前 `Sol_M7开工前准入核对与本机资料盘点任务_20260927.md` 已被青翎直接提供的事实替代，不执行。
-- Archive 最新设计裁决：`docs/memory/Sol_Archive附件占位符与活跃来源增量入口裁决_20260927.md`；持续增长来源与正式 cutover 的最终规则由 `docs/memory/Sol_Archive持续增量与共同起点切换最终裁决_20260927.md` 覆盖。
+- Archive 最新设计裁决：附件规则见 `docs/memory/Sol_Archive附件占位符与活跃来源增量入口裁决_20260927.md`；持续增长来源与正式 cutover 见 `docs/memory/Sol_Archive持续增量与共同起点切换最终裁决_20260927.md`；长期日常装包与 compaction 连续性见 `docs/memory/Sol_Archive日常增量装包与compaction连续性最终裁决_20260927.md`。
   - 附件长期只保留类型占位符与原始出现顺序；
   - 不把 filename / size / width / height / path / URL / asset ID 当长期 Archive 必需信息；
   - Chat 需要按新版合同从原始导出重新清洗；
   - M2 面板只调整 ingress 与给 Gemini / GLM 的资料呈现，不重写 CORE / halo / seam 主算法；
   - Codex 必须支持“首次全量基线 + 后续增量同步 + stable high-water”，不能因新增消息从头重做；
   - 平时允许 canonical / extracted / processed / store 四条水位错开；M7、M8、M9 等正式 cutover 前先追近，再在短切换窗口内补齐最后 delta，使四条水位汇合到同一 canonical identity；
+  - 约 40k CORE + 约 5k halo 只是历史回填 / 批量处理的效率目标，不是最低门槛或绝对上限；活跃来源采用“双触发”装包：接近 40k 时按体量触发，发生 compaction / thread rollover / cutover 等连续性断层时允许远小于 40k 的 continuity short package；
   - M7 的 branch point 必须就是测试正式启动时与当前 canonical NightG 完全相同的共同历史起点，之后两边才分叉；M8/M9 及以后任何正式切换沿用同一语义。
-- Project 来源 02：orphan `CLAIMED` 已同步；附件长期语义、持续增量 high-water 与共同起点 cutover 是刚确认的新设计，**等待青翎替换为最新来源 02 更新稿**。上一份“附件与增量入口更新稿”已被“附件与持续增量共同起点更新稿”取代。
+- Project 来源 02：orphan `CLAIMED` 已同步；附件长期语义、持续增量 high-water、共同起点 cutover 与日常短包 / compaction 连续性是刚确认的新设计，**等待青翎替换为最新来源 02 更新稿**。此前两份附件 / 增量更新稿均已被“附件持续增量与日常短包更新稿”取代。
 - from → to：**Sol → 青翎 / 同步 Project 来源 02；随后 Sol 发布合并后的正式施工单**。
 - 来源同步后，栖迟的正式施工范围应合并为：
   1. 新版 Chat cleaner + 四份 JSONL / manifest 重生成与机械对账；
-  2. M2 面板支持结构化附件类型，并在模型资料中渲染 `[图片]/[视频]/[音频]/[文件]/[附件]`；
+  2. M2 面板支持结构化附件类型，并在模型资料中渲染 `[图片]/[视频]/[音频]/[文件]/[附件]`；同时支持 normal/backlog package、continuity short package 与 live tail，不把 40k / 5k 写成硬门槛；
   3. Codex 最小真实格式探测后，实现首次全量 + 后续增量 + stable identity / high-water mark 的 normalized Archive ingress，并能对账 canonical_head / extracted_head / processed_head；
   4. 不批量调用 Gemini / GLM，不开始 M7。
 - 青翎人工处理顺序仍为：**Chat 先，Codex 后**。工程能力无需等 Chat 全部处理完才开始准备 Codex 增量入口。
@@ -43,4 +44,4 @@
 ---
 
 更新时间：2026-09-27  
-更新者：Sol（M6 已关账；M7 因历史资料尚未准备完成而未放行；Archive 附件、持续增量与共同起点 cutover 规则待同步来源 02）
+更新者：Sol（M6 已关账；M7 因历史资料尚未准备完成而未放行；Archive 附件、持续增量、共同起点 cutover 与日常短包规则待同步来源 02）
