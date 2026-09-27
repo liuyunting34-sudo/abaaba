@@ -181,6 +181,18 @@ export class M5IncidentalRuntime {
   opportunityId(localDate) { return `m5.opp.${integrityHash({ calendar: this.config.calendar_policy_version, timezone: this.config.timezone, local_date: localDate, policy: this.config.opportunity_policy_version }).slice(0, 40)}`; }
   async append(opportunityId, type, body = {}) { return this.store.appendIncidentalEvent({ eventId: eventId(opportunityId, type), event: { event_type: type, opportunity_id: opportunityId, ...body } }); }
   async events(opportunityId = null) { const all = await this.store.listIncidentalEvents(); return opportunityId ? all.filter((event) => event.opportunity_id === opportunityId) : all; }
+  async recoverOrphanClaim({ localDate }) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(localDate)) fail("active local date must be YYYY-MM-DD");
+    const opportunityId = this.opportunityId(localDate), existing = await this.events(opportunityId);
+    if (!existing.some((event) => event.event_type === "CLAIMED")) return { status: "not_claimed", opportunity_id: opportunityId };
+    const delivered = existing.find((event) => event.event_type === "DELIVERED");
+    if (delivered) return { status: "already_delivered", opportunity_id: opportunityId, delivery_id: delivered.delivery_id };
+    const terminal = existing.find((event) => ["FREQUENCY_BLOCKED", "MISSED", "DEFERRED", "SELECTION_FAILED", "DELIVERY_FAILED", "INTERRUPTED"].includes(event.event_type));
+    if (terminal) return { status: terminal.event_type.toLowerCase(), opportunity_id: opportunityId };
+    if (existing.some((event) => event.event_type === "DELIVERY_PENDING")) return { status: "delivery_pending", opportunity_id: opportunityId };
+    await this.append(opportunityId, "INTERRUPTED", { local_date: localDate, reason: "orphan_claimed_after_restart", interrupted_at: this.now().toISOString(), redraw_allowed: false, catch_up_allowed: false, cooldown_applied: false });
+    return { status: "interrupted", opportunity_id: opportunityId };
+  }
   async buildPool(now) {
     const bindings = await this.store.listActiveIncidentalReviewSets(), eligible = {}, items = new Map(), delivered = (await this.events()).filter((event) => event.event_type === "DELIVERED");
     for (const binding of bindings) {
@@ -235,7 +247,7 @@ export class M5IncidentalRuntime {
     const opportunityId = this.opportunityId(localDate), claimed = await this.store.appendIncidentalEvent({ eventId: eventId(opportunityId, "CLAIMED"), event: { event_type: "CLAIMED", opportunity_id: opportunityId, local_date: localDate, calendar_policy_version: this.config.calendar_policy_version, timezone: this.config.timezone, opportunity_policy_version: this.config.opportunity_policy_version, claimed_at: this.now().toISOString() } });
     if (claimed.idempotent_replay) {
       const existing = await this.events(opportunityId), delivered = existing.find((event) => event.event_type === "DELIVERED"); if (delivered) return { status: "already_delivered", opportunity_id: opportunityId, delivery_id: delivered.delivery_id };
-      const terminal = existing.find((event) => ["FREQUENCY_BLOCKED", "MISSED", "DEFERRED", "SELECTION_FAILED", "DELIVERY_FAILED"].includes(event.event_type)); if (terminal) return { status: terminal.event_type.toLowerCase(), opportunity_id: opportunityId };
+      const terminal = existing.find((event) => ["FREQUENCY_BLOCKED", "MISSED", "DEFERRED", "SELECTION_FAILED", "DELIVERY_FAILED", "INTERRUPTED"].includes(event.event_type)); if (terminal) return { status: terminal.event_type.toLowerCase(), opportunity_id: opportunityId };
       const pending = existing.find((event) => event.event_type === "DELIVERY_PENDING"); if (pending) return this.resumePending(opportunityId, pending);
       return { status: "already_claimed", opportunity_id: opportunityId };
     }
