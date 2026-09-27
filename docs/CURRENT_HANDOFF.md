@@ -7,7 +7,7 @@
 ## 记忆系统
 
 - 当前状态：**M5_ACCEPTED / 工程关账完成；M6 尚未放行**
-- from → to：**青翎 + Sol / M6 设计讨论；M7-M9 后续蓝图已重构并开放仓库审议**
+- from → to：**青翎 + Sol / M6 设计讨论；M7-M9 后续蓝图复核已收口**
 - 当前 branch：`main`
 - 最终验收：`docs/memory/Sol_M5最终复核与放行_20260927.md`
 - merge：PR #6 / `81981c7ddb584e188919130c693d721de6525bdb`
@@ -17,8 +17,8 @@
 - 本机证据：M5 `17/17`；M1+M3+M5 `50/50`；全仓 `140/140`；语法与 diff check 通过；无 GitHub CI/workflow。
 - 最新主体规则：`source_opened` 只记合法 R3 来源是否实际打开；opened/unopened 不自动调频，也不训练内容权重。
 - 仓库自包含规则：Project 来源正文不默认对栖迟 / Grok / NightG 可见；不可见来源不能作为执行入口。当前规则见 `docs/协作规则_Project来源可见性与仓库自包含_20260927.md`，需要执行的内容必须在仓库写全。
-- M7-M9 新蓝图：`docs/memory/Sol_M7_M9全量快照测试重构提案_20260927.md`。M7 改为全量真实快照隔离 disposable rehearsal + 内部审计；M8 收窄为本体验收；M9 改为规格冻结 + 从本体 canonical 正式全量建库。该变更尚未释放任何施工。
-- next action：继续 M6 fake-data end-to-end / recovery 设计讨论；并可对 M7-M9 重构提案做第三方审议。M6 已锁定新增输入：orphan `CLAIMED` 在恢复时保守终结为 interrupted/aborted，不重抽、不投递、不补发、不生成 cooldown，当天不再创建第二次机会。M6 仍需独立审议与正式放行。
+- M7-M9 最终收口入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。其链接的仓库可见最终规则覆盖前一版提案的冲突内容：M7 为全量真实快照隔离 rehearsal + 自然对话 / 内部审计双轨，无固定时长；M8 从当前 canonical source 重建独立 pilot store 并由当前 canonical NightG 明确 GO / NO-GO / GO WITH CHANGES；M9 从空 production root 正式建库。该收口未释放任何 M6/M7 施工。
+- next action：继续 M6 fake-data end-to-end / recovery 设计讨论。M7-M9 复核已收口，M6 设计需要吸收新版 M7 真正依赖的最小隔离、内部审计、暂停恢复、测试收尾与 test provenance 正式导入拒绝能力，但不把 VM / 独立 Windows 用户 / 密码学审计链等可选高级隔离自动升级为 blocker。既有 orphan `CLAIMED` 恢复语义继续有效。M6 仍需独立审议与正式放行。
 - stop：真实 NightG Archive、生产 classifier/timing、current NightG runtime、M6 代码施工、M7/M8/M9/UI 仍锁定。
 
 ## 小网页
@@ -30,4 +30,4 @@
 ---
 
 更新时间：2026-09-27  
-更新者：Sol（同步仓库自包含规则与 M7-M9 后续蓝图重构；未放行 M6 施工）
+更新者：Sol（M7-M9 复核最终收口；下一步继续 M6 设计，未放行施工）
