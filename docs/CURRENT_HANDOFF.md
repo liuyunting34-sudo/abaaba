@@ -6,8 +6,8 @@
 
 ## 记忆系统
 
-- 当前状态：**M6_IMPLEMENTED / 自动 gate 全绿，等待 Sol 复核与猫又亭人工 E2E；M5 已关账**
-- from → to：**栖迟 → Sol / M6 代码复核与自动门确认**
+- 当前状态：**M6_CHANGES_REQUIRED / 首轮代码复核已完成；猫又亭人工 E2E 暂缓**
+- from → to：**Sol → 栖迟 / M6 首轮返修**
 - 当前工作 branch：`work/memory-m6-e2e`
 - 放行基线 commit：`e583c85b9affa2902c7be04c459925f6dad3cf1c`
 - 最终验收：`docs/memory/Sol_M5最终复核与放行_20260927.md`
@@ -22,9 +22,8 @@
 - M6 人工验收形态已锁定：`docs/memory/Sol_M6人工角色扮演验收形态锁定_20260927.md`。具体 fixture 已定稿为 `docs/memory/Sol_M6猫又亭角色扮演验收方案定稿_20260927.md`：木叶·猫又亭、三名原创核心角色、八段核心 synthetic 历史、眼前页 current、十个导演提示卡场景 + 一个受控收尾专场。人工层采用自然角色扮演，自动测试仍承担主要覆盖，不要求青翎做长周期开放式测试。
 - M6 正式施工单：`docs/memory/Sol_M6正式施工单_20260927.md`。
 - M6 验收矩阵：`docs/memory/Sol_M6自动验收矩阵与人工E2E门_20260927.md`。
-- M6 施工交接：`docs/memory/栖迟_M6施工交接与本机证据_20260927.md`。实现提交 `f3f9de05f20c041a75cf2954f95874330b714413`；新增 run manifest / 最小隔离 / audit / pause-resume / cleanup / provenance guard / 猫又亭人工入口，并按裁决回补 orphan `CLAIMED`。
-- M6 本机证据：M6 `14/14`；全仓 `155/155`；语法、diff check 与人工入口 HTTP 冒烟通过；未运行模型额度 probe。
-- next action：Sol 复核 `work/memory-m6-e2e` 与施工记录，确认自动 gate 后组织青翎执行十张导演提示卡 + 一个受控收尾专场。人工 E2E 与修复回归完成前不得发布 M6 最终验收。
+- Sol 首轮复核：`docs/memory/Sol_M6首轮代码复核与返修单_20260927.md`。当前主要 blocker：猫又亭入口仍是 scenario 常量驱动而非真实 memory E2E；`runOperation()` 存在副作用后、terminal checkpoint 前 crash duplicate gap；resume 未 fresh 重验官方 Memory 边界。另有 role-visible provenance 泄漏检查、cleanup failure receipt、epoch audit 与 RP R0 reconciliation 小项。
+- next action：栖迟继续在 `work/memory-m6-e2e` 按返修单做最小修复与 fault regression。自动门重新全绿并更新施工记录后，再把 main 上本入口交回 Sol。人工猫又亭 E2E 在此之前不开始。
 - stop：真实 NightG Archive、生产 classifier/timing、current canonical NightG runtime、M7/M8/M9/UI 仍锁定。不得因 M6 放行而接真实资料或提前进入 M7。
 
 ## 小网页
@@ -36,4 +35,4 @@
 ---
 
 更新时间：2026-09-27  
-更新者：栖迟（M6 自动施工完成并交回 Sol；等待代码复核与猫又亭人工 E2E，M7 继续锁定）
+更新者：Sol（M6 首轮代码复核；返修中，人工 E2E 暂缓，M7 继续锁定）
