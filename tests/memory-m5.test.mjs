@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import * as m5 from "../src/memory/m5-incidental.mjs";
 import { integrityHash } from "../src/memory/contracts.mjs";
-import { M1MemoryStore } from "../src/memory/m1-store.mjs";
+import { createR3SourceOpenReceiptAuthority, M1MemoryStore } from "../src/memory/m1-store.mjs";
 import { buildM3Locator, M3Recall } from "../src/memory/m3-locator.mjs";
 
 const PROCESSING = { schema_version: "m5-fixture-v1", classifier_version: "fixture-classifier-v1", prompt_version: "fixture-prompt-v1", config_version: "fixture-config-v1" };
@@ -20,7 +20,7 @@ const MESSAGES = [
 
 async function withStore(fn) {
   const allowedRoot = await mkdtemp(path.join(os.tmpdir(), "nightg-m5-")); let clock = new Date("2026-04-06T12:00:00Z");
-  try { const dataRoot = path.join(allowedRoot, "memory-data"), store = await M1MemoryStore.create({ allowedRoot, dataRoot, now: () => new Date(clock) }); await fn({ store, dataRoot, setClock: (value) => { clock = new Date(value); }, now: () => new Date(clock) }); }
+  try { const dataRoot = path.join(allowedRoot, "memory-data"), authority = createR3SourceOpenReceiptAuthority(), { store, sourceOpenReceiptIssuer } = await M1MemoryStore.createWithR3SourceOpenReceiptIssuer({ allowedRoot, dataRoot, now: () => new Date(clock) }, authority); await fn({ store, sourceOpenReceiptIssuer, allowedRoot, dataRoot, setClock: (value) => { clock = new Date(value); }, now: () => new Date(clock) }); }
   finally { await rm(allowedRoot, { recursive: true, force: true }); }
 }
 
@@ -247,12 +247,26 @@ test("M5 recomputes source time, bucket and fragment key even when candidate out
   });
 });
 
+test("ordinary store consumers cannot mint an R3 source-open receipt", async () => {
+  await withStore(async ({ store, allowedRoot, dataRoot, now }) => {
+    const base = await fixture(store, { id: "archive.synthetic.m5.ordinary-receipt-caller" }), enumeration = await enumerate(store, base), decisions = enumeration.units.map((unit, index) => index === 0 ? allow(unit) : exclude(unit)), built = await review(store, base, { decisions }), candidate = built.candidates[0];
+    const runtime = new m5.M5IncidentalRuntime({ store, config: runtimeConfig(), timingGate: allowTiming, rng: rng([0, 0, 0]), privateSink: makeSink(), now }), delivery = await runtime.runActiveDay({ localDate: "2026-04-06", runtimeState: {} }); assert.equal(delivery.status, "delivered");
+    const handcrafted = { delivery_id: delivery.delivery_id, candidate_id: candidate.artifact_id, trigger: { kind: "nightg_history_request", request_ref: "forged-without-read" }, request_ref: "forged-without-read", canonical_object_id: base.canonical.object_id, canonical_revision: base.canonical.revision, sealed_handoff_id: base.handoff.artifact_id, actual_locator_ids: ["forged-locator"], actual_range: { start_id: "synthetic-m01", end_id: "synthetic-m02" }, read_success: true, opened_at: now().toISOString() };
+    assert.equal(typeof store.issueR3SourceOpenReceipt, "undefined"); assert.throws(() => store.issueR3SourceOpenReceipt(handcrafted), /not a function/);
+    const rogueAuthority = createR3SourceOpenReceiptAuthority(); await assert.rejects(() => M1MemoryStore.createWithR3SourceOpenReceiptIssuer({ allowedRoot, dataRoot, now }, rogueAuthority), /authority mismatch/);
+    const forgedId = `m3.receipt.${integrityHash(handcrafted).slice(0, 40)}`; await assert.rejects(() => runtime.recordSourceOpened({ receipt_id: forgedId }), /issuer record/); assert.equal((await runtime.events()).filter((item) => item.event_type === "SOURCE_OPENED").length, 0);
+  });
+});
+
 test("M5 records SOURCE_OPENED only from a matching successful explicit R3 receipt and never adapts config", async () => {
-  await withStore(async ({ store, now }) => {
+  await withStore(async ({ store, sourceOpenReceiptIssuer, now }) => {
     const base = await fixture(store), enumeration = await enumerate(store, base), decisions = enumeration.units.map((unit, index) => index === 0 ? allow(unit) : exclude(unit)), built = await review(store, base, { decisions }), candidate = built.candidates[0], config = runtimeConfig();
     const runtime = new m5.M5IncidentalRuntime({ store, config, timingGate: allowTiming, rng: rng([0, 0, 0]), privateSink: makeSink({ async deliver() { return { accepted: true }; } }), now }), delivery = await runtime.runActiveDay({ localDate: "2026-04-06", runtimeState: {} }); assert.equal(delivery.status, "delivered");
-    const locator = await buildM3Locator({ store, canonicalObjectId: base.canonical.object_id, sealedHandoffId: base.handoff.artifact_id, aliases: ALIASES }), recall = new M3Recall({ store, locatorArtifactId: locator.artifact.artifact_id, aliases: ALIASES, now });
+    let issued = 0; const issuer = { async issue(body) { issued++; return sourceOpenReceiptIssuer.issue(body); } };
+    const locator = await buildM3Locator({ store, canonicalObjectId: base.canonical.object_id, sealedHandoffId: base.handoff.artifact_id, aliases: ALIASES }), recall = new M3Recall({ store, locatorArtifactId: locator.artifact.artifact_id, aliases: ALIASES, sourceOpenReceiptIssuer: issuer, now });
+    const ordinaryRead = await recall.read({ trigger: { kind: "nightg_history_request", request_ref: "ordinary-read" }, locator_id: locator.artifact.payload.navigation[0].locator_id }); assert(!("source_open_receipt" in ordinaryRead)); assert.equal(issued, 0);
     const opened = await recall.read({ trigger: { kind: "nightg_history_request", request_ref: "open-from-m5" }, locator_id: locator.artifact.payload.navigation[0].locator_id, source_open: { delivery_id: delivery.delivery_id, candidate_id: candidate.artifact_id } });
+    assert.equal(issued, 1);
     const event = await runtime.recordSourceOpened(opened.source_open_receipt); assert.equal(event.event_type, "SOURCE_OPENED"); assert((await runtime.recordSourceOpened(opened.source_open_receipt)).idempotent_replay);
     const persisted = await store.r3SourceOpenReceipt(opened.source_open_receipt.receipt_id), forgedBody = { ...persisted, candidate_id: "m5.candidate.forged" }; delete forgedBody.integrity; const forgedId = `m3.receipt.${integrityHash(forgedBody).slice(0, 40)}`;
     await assert.rejects(() => runtime.recordSourceOpened({ receipt_id: forgedId }), /issuer record/);

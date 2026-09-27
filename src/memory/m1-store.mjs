@@ -5,6 +5,8 @@ import { initMemoryDataRoot, MEMORY_DATA_LAYOUT, resolveInsideMemoryRoot } from 
 import { CANONICAL_KINDS, DERIVED_KINDS, integrityHash, makeEnvelope, validateDeletionMarker, validateEnvelope, validateProvenance } from "./contracts.mjs";
 
 const CORRECTIONS = new Set(["parse_error", "speaker_attribution_error", "source_era_error", "source_pointer_error", "import_error"]);
+const R3_RECEIPT_AUTHORITIES = new WeakMap();
+export function createR3SourceOpenReceiptAuthority() { const authority = Object.freeze({ kind: "r3_source_open_receipt_authority" }); R3_RECEIPT_AUTHORITIES.set(authority, randomUUID()); return authority; }
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]{7,127}$/;
 const safeId = (v, label = "ID") => { const s = String(v ?? ""); if (!ID_RE.test(s)) throw new Error(`invalid ${label}`); return s; };
 const exists = async (p) => { try { await stat(p); return true; } catch (e) { if (e.code === "ENOENT") return false; throw e; } };
@@ -22,6 +24,14 @@ function bucket(kind) {
 export class M1MemoryStore {
   constructor({ dataRoot, allowedRoot, now = () => new Date() }) { this.dataRoot = dataRoot; this.allowedRoot = allowedRoot; this.now = now; }
   static async create(options) { const root = await initMemoryDataRoot(options); return new M1MemoryStore({ ...root, now: options.now }); }
+  static async createWithR3SourceOpenReceiptIssuer(options, authority) {
+    const secret = R3_RECEIPT_AUTHORITIES.get(authority); if (!secret) throw new Error("valid R3 source-open receipt authority is required");
+    const root = await initMemoryDataRoot(options), store = new M1MemoryStore({ ...root, now: options.now });
+    const claimPath = store.#inside(`${MEMORY_DATA_LAYOUT.control.r3SourceOpenReceipts}/.issuer-claim.json`), claim = { authority_hash: integrityHash(secret) }, claimed = await exclusiveJson(claimPath, claim);
+    if (!claimed) { const existing = await readJson(claimPath); if (existing?.authority_hash !== claim.authority_hash) throw new Error("R3 source-open receipt issuer authority mismatch"); }
+    const sourceOpenReceiptIssuer = Object.freeze({ issue: (receipt) => store.#issueR3SourceOpenReceipt(receipt) });
+    return { store, sourceOpenReceiptIssuer };
+  }
   #inside(rel) { return resolveInsideMemoryRoot(this.dataRoot, rel); }
   #index(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.objectIndex}/${safeId(id, "object ID")}.json`); }
   #life(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.lifecycle}/${safeId(id, "object ID")}.json`); }
@@ -213,7 +223,7 @@ export class M1MemoryStore {
     return out.sort((a, b) => a.event_id.localeCompare(b.event_id));
   }
 
-  async issueR3SourceOpenReceipt(receipt) {
+  async #issueR3SourceOpenReceipt(receipt) {
     const bodyInput = structuredClone(receipt), receiptId = `m3.receipt.${integrityHash(bodyInput).slice(0, 40)}`, body = { ...bodyInput, kind: "r3_source_open_receipt", receipt_id: receiptId }, value = { ...body, integrity: integrityHash(body) }, target = this.#r3SourceOpenReceipt(receiptId), created = await exclusiveJson(target, value);
     if (created) return { receipt_id: receiptId };
     const prior = await readJson(target), { integrity, ...priorBody } = prior ?? {};

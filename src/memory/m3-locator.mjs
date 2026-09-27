@@ -155,9 +155,9 @@ export function validateHistoryTrigger(trigger, controlledFlows = new Set()) {
 }
 
 export class M3Recall {
-  constructor({ store, locatorArtifactId, aliases, controlledFlows = [], now = () => new Date() }) {
+  constructor({ store, locatorArtifactId, aliases, controlledFlows = [], sourceOpenReceiptIssuer = null, now = () => new Date() }) {
     if (!store?.readDerived || !store?.readCanonical || !store?.eligibility) fail("M3 recall requires the M1 memory store");
-    this.store = store; this.locatorArtifactId = text(locatorArtifactId, "locator artifact ID"); this.aliases = normalizeAliasConfig(aliases); this.controlledFlows = new Set(controlledFlows.map((flow) => text(flow, "controlled flow ID"))); this.now = now;
+    this.store = store; this.locatorArtifactId = text(locatorArtifactId, "locator artifact ID"); this.aliases = normalizeAliasConfig(aliases); this.controlledFlows = new Set(controlledFlows.map((flow) => text(flow, "controlled flow ID"))); this.sourceOpenReceiptIssuer = sourceOpenReceiptIssuer; this.now = now;
   }
 
   validateTrigger(trigger) {
@@ -299,11 +299,11 @@ export class M3Recall {
       range_token: this.rangeToken(loaded.payload, first, last), can_expand_previous: first > 0, can_expand_next: last < entries.length - 1,
     };
     if (sourceOpen !== null) {
-      if (!this.store.issueR3SourceOpenReceipt) fail("R3 source-open correlation requires an issuer-backed store");
+      if (!this.sourceOpenReceiptIssuer?.issue) fail("R3 source-open correlation requires M3 issuer authority");
       const correlation = object(sourceOpen, "R3 source-open correlation");
       for (const key of Object.keys(correlation)) if (!new Set(["delivery_id", "candidate_id"]).has(key)) fail(`R3 source-open correlation contains forbidden field: ${key}`);
       const body = { delivery_id: text(correlation.delivery_id, "delivery ID"), candidate_id: text(correlation.candidate_id, "candidate ID"), trigger: acceptedTrigger, request_ref: acceptedTrigger.request_ref, canonical_object_id: loaded.canonical.object_id, canonical_revision: loaded.canonical.revision, sealed_handoff_id: loaded.payload.sealed_handoff_id, actual_locator_ids: [...result.locator_ids], actual_range: structuredClone(result.bounded_range), read_success: true, opened_at: this.now().toISOString() };
-      result.source_open_receipt = await this.store.issueR3SourceOpenReceipt(body);
+      result.source_open_receipt = await this.sourceOpenReceiptIssuer.issue(body);
     }
     return result;
   }
