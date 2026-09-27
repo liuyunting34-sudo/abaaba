@@ -6,8 +6,8 @@
 
 ## 记忆系统
 
-- 当前状态：**M6_CHANGES_REQUIRED_2 / 首轮返修通过；补 M2/M5 整链证据，人工 E2E 继续暂缓**
-- from → to：**Sol → 栖迟 / M6 二轮整链补项**
+- 当前状态：**M6_AUTO_PASS / 自动工程门通过；猫又亭人工 E2E 已放行**
+- from → to：**Sol → 青翎 / M6 猫又亭人工 E2E**
 - 当前工作 branch：`work/memory-m6-e2e`
 - 放行基线 commit：`e583c85b9affa2902c7be04c459925f6dad3cf1c`
 - 最终验收：`docs/memory/Sol_M5最终复核与放行_20260927.md`
@@ -23,8 +23,10 @@
 - M6 正式施工单：`docs/memory/Sol_M6正式施工单_20260927.md`。
 - M6 验收矩阵：`docs/memory/Sol_M6自动验收矩阵与人工E2E门_20260927.md`。
 - Sol 首轮复核：`docs/memory/Sol_M6首轮代码复核与返修单_20260927.md`。首轮返修已由二轮复核确认通过：真实 memory RP、pending/terminal crash recovery、fresh official Memory、cleanup failure、provenance、epoch 与 R0 reconciliation 均已关闭。
-- Sol 二轮复核：`docs/memory/Sol_M6二轮代码复核与整链补项_20260927.md`。当前只剩整链定义漏项：M2 仍被手工 SEALED handoff 绕过，M5 尚未进入 M6 test world；人工 RP audit 还需补 trigger / provenance 最小摘要。
-- next action：栖迟继续在 `work/memory-m6-e2e` 做最小补项：新增 M2→M3 integrated + interruption/version 证据、M5 private-delivery integrated 证据、RP audit trigger/provenance。自动门全绿后再交回 Sol；人工猫又亭 E2E 在此之前不开始。
+- Sol 二轮复核：`docs/memory/Sol_M6二轮代码复核与整链补项_20260927.md`。对应补项已经完成并通过三轮复核。
+- Sol 三轮复核与人工放行：`docs/memory/Sol_M6三轮代码复核与人工E2E放行_20260927.md`。M1→M2→M3 integrated、M5 private delivery integrated、RP trigger/provenance audit 均已确认，自动工程门 PASS。
+- 当前证据：M6 `22/22`；全仓 `163/163`；无新的 engineering blocker。
+- next action：在 `work/memory-m6-e2e` 启动 `npm run start:memory-m6-rp`，由青翎执行十张导演提示卡 + 一个受控收尾专场。人工 E2E 无未解释重大异常后，由 Sol 发布 M6 最终验收与关账文。
 - stop：真实 NightG Archive、生产 classifier/timing、current canonical NightG runtime、M7/M8/M9/UI 仍锁定。不得因 M6 放行而接真实资料或提前进入 M7。
 
 ## 小网页
@@ -36,4 +38,4 @@
 ---
 
 更新时间：2026-09-27  
-更新者：Sol（M6 二轮代码复核；首轮返修通过，补 M2/M5 整链证据，人工 E2E 暂缓）
+更新者：Sol（M6 三轮代码复核；自动门通过，猫又亭人工 E2E 正式放行）
