@@ -6,8 +6,8 @@
 
 ## 记忆系统
 
-- 当前状态：**M6_CHANGES_REQUIRED / 首轮代码复核已完成；猫又亭人工 E2E 暂缓**
-- from → to：**Sol → 栖迟 / M6 首轮返修**
+- 当前状态：**M6_REVIEW_2 / 首轮返修完成，等待 Sol 二轮复核；猫又亭人工 E2E 仍暂缓**
+- from → to：**栖迟 → Sol / M6 二轮代码复核与自动门确认**
 - 当前工作 branch：`work/memory-m6-e2e`
 - 放行基线 commit：`e583c85b9affa2902c7be04c459925f6dad3cf1c`
 - 最终验收：`docs/memory/Sol_M5最终复核与放行_20260927.md`
@@ -23,7 +23,9 @@
 - M6 正式施工单：`docs/memory/Sol_M6正式施工单_20260927.md`。
 - M6 验收矩阵：`docs/memory/Sol_M6自动验收矩阵与人工E2E门_20260927.md`。
 - Sol 首轮复核：`docs/memory/Sol_M6首轮代码复核与返修单_20260927.md`。当前主要 blocker：猫又亭入口仍是 scenario 常量驱动而非真实 memory E2E；`runOperation()` 存在副作用后、terminal checkpoint 前 crash duplicate gap；resume 未 fresh 重验官方 Memory 边界。另有 role-visible provenance 泄漏检查、cleanup failure receipt、epoch audit 与 RP R0 reconciliation 小项。
-- next action：栖迟继续在 `work/memory-m6-e2e` 按返修单做最小修复与 fault regression。自动门重新全绿并更新施工记录后，再把 main 上本入口交回 Sol。人工猫又亭 E2E 在此之前不开始。
+- 首轮返修：提交 `31dd344`。猫又亭入口现实际 seed M1 canonical/derived，并调用 M3 R0/R1/R3、M4 R2、实际 lifecycle 与 foreground；删除 locator 后场景 fail closed。operation 新增 pending/terminal + fact recovery；resume fresh 重验官方 Memory；cleanup failure / provenance / epoch / RP R0 小项已补齐。
+- 返修证据：M6 `19/19`；全仓 `160/160`；真实 memory RP、side-effect crash gap、fresh Memory 失效、cleanup failure+retry、provenance leak、epoch、R0 reconciliation 定向测试通过；HTTP 冒烟完成 R0/R3/pause/resume/reconcile/cleanup。
+- next action：Sol 复核 `work/memory-m6-e2e` 的返修提交与更新后的 `docs/memory/栖迟_M6施工交接与本机证据_20260927.md`。Sol 确认自动门后再组织青翎执行猫又亭人工 E2E。
 - stop：真实 NightG Archive、生产 classifier/timing、current canonical NightG runtime、M7/M8/M9/UI 仍锁定。不得因 M6 放行而接真实资料或提前进入 M7。
 
 ## 小网页
@@ -35,4 +37,4 @@
 ---
 
 更新时间：2026-09-27  
-更新者：Sol（M6 首轮代码复核；返修中，人工 E2E 暂缓，M7 继续锁定）
+更新者：栖迟（M6 首轮返修完成并交回 Sol 二轮复核；人工 E2E 暂缓，M7 继续锁定）
