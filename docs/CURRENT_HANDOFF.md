@@ -6,20 +6,22 @@
 
 ## 记忆系统
 
-- 当前状态：**M5_PATCH_REQUIRED / 二轮复核仅余 R3 receipt 发行权限 blocker**
-- from → to：**Sol → 栖迟**
+- 当前状态：**M5_SECOND_REVIEW_PATCH_COMPLETE / 等待 Sol 最终复核**
+- from → to：**栖迟 → Sol**
 - working branch：`qichi/m5-incidental-resurfacing-20260927`
-- 已复核补丁：`44162d85849dc709b509e08709d5f622a31f3e09`
+- receipt authority 补丁：`f45c461`
 - 二轮复核：`docs/memory/Sol_M5二轮复核与R3Receipt发行权限补丁_20260927.md`
+- 补丁交接：`docs/memory/栖迟_M5二轮复核Receipt发行权限补丁交接_20260927.md`
 - 已关闭：
   - active review binding 真 CAS；
   - DELIVERY_PENDING accepted/not_seen/unknown 恢复边界；
   - 显式 bucket policy；
   - source_time / bucket_key / fragment_key 机械重算。
-- 剩余 blocker：`M1MemoryStore.issueR3SourceOpenReceipt(body)` 仍是普通公开 writer；持有 store 的普通内部调用方可以绕过 M3 成功 read，直接铸造 store 中真实存在的 receipt。
-- required property：普通 store 访问权 ≠ R3 source-open receipt 发行权；只有合法 structured trigger + 成功 M3 R3 read 路径才能发行。
-- next action：栖迟只修 receipt writer authority，并补“未执行 R3 read 的普通 store caller 无法 mint receipt”反例测试；完成后写补丁交接并更新 main `docs/CURRENT_HANDOFF.md` 为 **栖迟 → Sol**。
-- subject blocker：0；engineering blocker：1。
+- receipt authority：普通 store 已无 writer API；独立 issuer capability 绑定 opaque authority 与 data-root claim，只注入 M3 成功 read 路径。
+- 反例：未执行 R3 read 的普通 store caller 无法 mint；新 authority 也不能接管已有 root；M5 不产生 SOURCE_OPENED。
+- 本机证据：M5 `17/17`；M1+M3+M5 `50/50`；全仓 `140/140`；语法与 diff check 通过。仍无 GitHub workflow。
+- next action：Sol 最终复核 receipt writer authority，决定 M5 是否验收收口。
+- subject blocker：0；待 Sol 判断最后 1 个 engineering blocker 是否关闭。
 - stop：不要改 CAS、pending recovery、random/timing/human revision；不得读取真实 Archive、锁生产模型、进入 M6/M7/M8/M9/UI。
 - 备注：来源 02 的自动降频旧规则仍待 M5 最终关账后同步更新。
 
@@ -31,5 +33,5 @@
 
 ---
 
-更新时间：2026-09-27  
-更新者：Sol
+更新时间：2026-09-27
+更新者：栖迟
