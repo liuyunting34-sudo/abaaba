@@ -6,22 +6,22 @@
 
 ## 记忆系统
 
-- 当前状态：**M5_FIRST_REVIEW_PATCH_COMPLETE / 等待 Sol 复核**
-- from → to：**栖迟 → Sol**
+- 当前状态：**M5_PATCH_REQUIRED / 二轮复核仅余 R3 receipt 发行权限 blocker**
+- from → to：**Sol → 栖迟**
 - working branch：`qichi/m5-incidental-resurfacing-20260927`
-- 补丁代码提交：`44162d8`
-- 正式施工单：`docs/memory/Sol_M5正式施工单_20260926.md`
-- 首轮复核：`docs/memory/Sol_M5首轮复核与权限恢复完整性补丁_20260927.md`
-- 补丁交接：`docs/memory/栖迟_M5首轮复核补丁交接与本机证据_20260927.md`
-- blocker A：已用 M5 专用 exclusive head lock 将 compare + write 串行化；并发 human EXCLUDE 至多一个成功，另一方明确 CAS conflict。
-- blocker B：已改为 M3 成功路径持久化 issuer receipt；M5 只接受 store 中存在的 `receipt_id`。
-- blocker C：sink 新增 delivery status lookup；accepted 按 pending snapshot 补事实，not_seen 先重验，unknown/error fail closed。
-- 同批收紧：bucket policy 已显式版本化；pool resolver 重算 source_time / bucket_key / fragment_key。
-- 本机证据：M5 `16/16`；M1+M3+M5 `49/49`；全仓 `139/139`；语法与 diff check 通过。仓库无 GitHub workflow，仍只有本机 non-model 证据。
-- next action：Sol 复核补丁代码提交 `44162d8` 与补丁交接，决定验收或提出后续窄修订。
-- subject blocker：0；待 Sol 复核 engineering blocker 收口。
-- stop：不得读取真实 NightG Archive、锁生产模型、接 current NightG runtime、进入 M6/M7/M8/M9/UI，不得扩成通用 auth/transaction/workflow framework。
-- 备注：来源 02 的“连续多次未展开可自动降频”仍等待 M5 最终收口后同步更新。
+- 已复核补丁：`44162d85849dc709b509e08709d5f622a31f3e09`
+- 二轮复核：`docs/memory/Sol_M5二轮复核与R3Receipt发行权限补丁_20260927.md`
+- 已关闭：
+  - active review binding 真 CAS；
+  - DELIVERY_PENDING accepted/not_seen/unknown 恢复边界；
+  - 显式 bucket policy；
+  - source_time / bucket_key / fragment_key 机械重算。
+- 剩余 blocker：`M1MemoryStore.issueR3SourceOpenReceipt(body)` 仍是普通公开 writer；持有 store 的普通内部调用方可以绕过 M3 成功 read，直接铸造 store 中真实存在的 receipt。
+- required property：普通 store 访问权 ≠ R3 source-open receipt 发行权；只有合法 structured trigger + 成功 M3 R3 read 路径才能发行。
+- next action：栖迟只修 receipt writer authority，并补“未执行 R3 read 的普通 store caller 无法 mint receipt”反例测试；完成后写补丁交接并更新 main `docs/CURRENT_HANDOFF.md` 为 **栖迟 → Sol**。
+- subject blocker：0；engineering blocker：1。
+- stop：不要改 CAS、pending recovery、random/timing/human revision；不得读取真实 Archive、锁生产模型、进入 M6/M7/M8/M9/UI。
+- 备注：来源 02 的自动降频旧规则仍待 M5 最终关账后同步更新。
 
 ## 小网页
 
@@ -31,5 +31,5 @@
 
 ---
 
-更新时间：2026-09-27
-更新者：栖迟
+更新时间：2026-09-27  
+更新者：Sol
