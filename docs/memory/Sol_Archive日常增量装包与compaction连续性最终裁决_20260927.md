@@ -1,87 +1,119 @@
-# Sol：Archive 日常增量装包与 compaction 连续性最终裁决（2026-09-27）
+# Sol：Archive 日常增量装包与手动增量处理最终裁决（2026-09-27）
 
 > 状态：青翎确认后的长期稳态规则。
 >
-> 本文补充 `Sol_Archive持续增量与共同起点切换最终裁决_20260927.md`。共同起点 cutover 规则继续有效；本文件解决“长期日常新增如何装包、何时允许短包、40k/5k 是否为硬限制”。
+> 本文补充 `Sol_Archive持续增量与共同起点切换最终裁决_20260927.md`。共同起点 cutover 规则继续有效；本文件覆盖此前“自动检测 compaction / continuity trigger”的思路。长期日常处理改为**青翎手动决定处理时机，工具只做机械增量同步与切包**。
 
 ## 1. 40k / 5k 的定位
 
 约 40k CORE + 约 5k halo 是历史回填和正常批量处理时的效率目标，不是绝对字数门槛、最低字数门槛或不可突破的硬上限。
 
-完整 message 边界、语义连续性、compaction / thread continuity 边界和正式 cutover 边界优先于机械凑字数。
+工具不等待“凑满 40k”才允许处理，也不因为检测到 compaction 自动开工。
 
-## 2. 两种长期装包场景
+## 2. 日常操作模型
 
-### 2.1 历史回填 / backlog
+长期稳态下，青翎决定什么时候处理新增历史。
 
-对封闭历史或大规模旧历史 backlog，优先继续使用约 40k CORE + 两侧最多约 5k halo，以减少人工模型调用次数并提高切分效率。
+面板只需要一个明确的手动动作，例如：
 
-### 2.2 稳态活跃来源
+`同步新增并生成待处理包`
 
-对持续增长的 Codex / Web 正式主线，package 由双触发产生：
+按下后程序机械执行：
 
-1. 体量触发：未处理 live tail 接近约 40k CORE 时，可以形成正常 package；
-2. 连续性触发：发生 compaction、手动换框 / thread rollover、正式 cutover 追平或其它会让当前自然上下文出现明确断层的事件时，当前未处理增量即使明显小于 40k，也允许形成 continuity package。
+1. 读取上一 verified stop / high-water；
+2. 找到该点之后新增的 canonical visible-mainline records；
+3. 只同步新增 delta，不重新提取旧历史；
+4. 统计本次新增体量；
+5. 按约 40k CORE 的软目标自动切成一个或多个 package；
+6. 本次最后不足 40k 的完整剩余也可以形成短尾 package，因为青翎已经明确选择“现在处理到当前点”；
+7. 已完成或已开始处理的旧 package 不重新编号、不重排、不 silent repack。
 
-谁先发生就先触发，不为了凑满 40k 延迟 compaction 后需要补入长期记忆流水线的历史。
+系统不需要检测 compaction、thread rollover 或其它“断点”，也不需要判断什么时候“应该”处理。
 
-因此一天只有 8k、15k、20k 对话但当天发生 compaction 时，可以当天形成短包；若 3 到 5 天才 compaction，而中途累计已经接近 40k，则可以先由体量触发形成正常包，compaction 时再封剩余短尾。
+## 3. 最小切包单位是完整对话交换
 
-## 3. halo 也是软目标
+NightG 当前正式主线按稳定结构运行：
 
-约 5k halo 是大包常用的边界上下文目标，不要求每个短包机械凑满。
+`青翎发起一段 → NightG 回复一段`
 
-稳态短包只使用机械可得、足以帮助边界判断的相邻上下文，最多约 5k；不能为了等待右侧 halo 而把 compaction continuity package 延迟数日。
+因此机械切包不只保护单条 message，还保护完整 exchange。
 
-如果当前 frontier 暂时没有右侧上下文，后续新 package 到来时可以利用新包的 left halo 完成跨 frontier seam 判断；不得因此重新处理旧 CORE 或改变旧消息身份。
+一个 exchange 定义为：
 
-## 4. compaction 是长期生产事件，不是测试事件
+- 从一条 user 可见主线消息开始；
+- 包含其后属于该次回复的 assistant 可见主线消息；
+- 在下一条 user 消息开始前结束。
 
-提取、增量同步和预处理是 NightG 长期运行的一部分，不只服务 M7。
+切包规则：
 
-每次 compaction / 明确 thread continuity 断层后，系统都应能够：
+- 不切断单条消息；
+- CORE 不得结束在 user 消息后、assistant 回复前；
+- CORE 边界优先落在完整 exchange 结束后；
+- 如果同步时最末尾只有 user 消息、NightG 还没有完成回复，该未完成 exchange 留到下次同步，不进入本次 package；
+- 若遇到不符合既定 user→assistant 主线结构、且无法机械归属的记录，停止该异常范围并显式报错，不猜测归并。
 
-- 从上一 verified extracted / processed high-water 继续；
-- 只形成本次新增 delta 对应的 package；
-- 不重新提取或重新编号旧历史；
-- 不重新调用模型处理已经完成的旧 CORE；
-- 通过 seam / halo 与上一稳定历史连续连接；
-- 更新 locator / index 等派生层时只处理受影响范围。
+这条规则同时适用于 Chat、Codex 和后续 Web 的 normalized visible-mainline stream。
 
-## 5. 与认知连续性的关系
+## 4. halo 也是软目标，并保持 exchange 完整
 
-本规则的目的不是让 Archive 每天机械归档，而是避免“上下文已经 compaction，但最近几天历史仍因未满 40k 而迟迟没有进入记忆生产线”的长期灰区。
+约 5k halo 是边界上下文目标，不要求恰好 5000 字。
 
-因此不使用固定日历触发：没有 compaction、没有 thread 断层、live tail 又很小的时候，不要求为了“每天一包”强制调用模型。
+halo：
 
-真正的长期原则是：
+- 只使用已有相邻 canonical 历史；
+- 以完整 exchange 为单位扩展；
+- 不为了凑字数切断消息或 user→assistant exchange；
+- 因完整 exchange 超过目标而略大于 5k 可以接受；
+- 不为了等待未来右侧内容而阻塞青翎已经主动发起的本次处理。
 
-> 体量够大时为效率成包；连续性即将断裂时为记忆连续性成包。
+后续 package 仍可通过 left halo + seam 与前一稳定历史连接，不重新处理旧 CORE。
 
-## 6. M7 / M8 / M9 / 稳态共用
+## 5. 日常与正式 cutover 使用同一手动同步能力
 
-M7 前的 backlog 追平、M8 pilot 激活、M9 production cutover 和以后任何版本迁移，都继续复用同一装包规则。
+普通日常维护、M7 追平、M8 激活、M9 正式切换和以后版本迁移，都复用同一增量同步 / 切包能力。
 
-共同起点 cutover 时，最后不足 40k 的 delta 可以形成稳定短尾包；切换之后的新历史从下一 package 开始，旧短尾不回头重拼。
+区别只在于：
+
+- 普通日常：青翎什么时候想处理就什么时候按按钮；
+- 正式 cutover：先把 backlog 追到很小，再进入短 barrier；barrier 内再次手动同步到当前最后一个完整 exchange，处理完最后 delta，并让各水位汇合到同一 identity。
+
+不需要另造“compaction 模式”或自动 continuity detector。
+
+## 6. 与认知连续性的关系
+
+认知连续性不是靠后台自动判断“刚发生了 compaction”来保证，而是靠：
+
+- 增量历史永远从 verified stop point 往后接；
+- 青翎可以在自己认为合适的时机处理最近新增；
+- 40k 只是效率目标，不阻止短包；
+- 正式切换前可以把最后短 delta 完整追平；
+- 旧历史永不因为新消息增长而全量返工。
+
+这比让面板监控 runtime 事件更简单，也减少错误面。
 
 ## 7. 对 M2 面板的最低要求
 
-面板不需要重做核心切分算法，但必须能区分并支持：
+面板不需要自动监控 compaction，也不需要复杂状态机。
 
-- normal / backlog package；
-- continuity short package；
-- live tail；
-- size-triggered release；
-- continuity-triggered release；
-- package 的 source high-water / processed-through identity。
+只需支持：
 
-界面不要求青翎手工输入字符阈值。触发类型和当前 live-tail 体量由程序显示即可。
+- 显示当前来源及上次 verified stop / processed-through；
+- 一个“同步新增并生成待处理包”动作；
+- 自动计算本次新增字符量；
+- 按约 40k 软目标、完整 exchange 边界生成 package；
+- 允许最终短尾 package；
+- 显示已有待处理 package；
+- 保留 source high-water / processed-through identity；
+- 给 Gemini / GLM 的原始资料继续按现行一次 Gemini + 一次 GLM 流程处理。
+
+不要求青翎手工填写字符阈值或告诉系统“刚刚发生了 compaction”。
 
 ## 8. 不做
 
-- 不把 40k 变成固定最小值；
-- 不把 40k 变成绝对最大值；
-- 不要求 halo 永远恰好 5000；
+- 不自动检测 compaction / thread rollover 来决定是否成包；
+- 不自动调用 Gemini / GLM；
 - 不按自然日强制成包；
-- 不因为短包而增加每包一次 Gemini + 一次 GLM 以外的普通人工模型调用；
+- 不把 40k 变成固定最小值或绝对最大值；
+- 不要求 halo 恰好 5000；
+- 不在 user 发言与 NightG 对应回复之间断包；
 - 不因新消息到来重跑旧包。
