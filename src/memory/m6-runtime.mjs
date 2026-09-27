@@ -87,7 +87,7 @@ export class M6SyntheticRun {
     const createdAt = now().toISOString(), paths = pathsFor(resolvedTestRoot);
     await atomicJson(paths.owner, { schema: M6_RUN_SCHEMA, run_id: normalized.run_id, test_only: true, root_identity: identityOf(normalized) });
     const storedManifest = { ...normalized, official_memory_boundary: official, created_at: createdAt }; storedManifest.manifest_integrity = integrityHash(storedManifest); await atomicJson(paths.manifest, storedManifest);
-    await atomicJson(paths.state, { schema: M6_RUN_SCHEMA, run_id: normalized.run_id, snapshot_id: normalized.snapshot_id, root_identity: identityOf(normalized), state: "READY", epoch: 1, semantic_fingerprint: semanticsOf(normalized.versions), completed_operations: [], foreground_injections: [], updated_at: createdAt });
+    await atomicJson(paths.state, { schema: M6_RUN_SCHEMA, run_id: normalized.run_id, snapshot_id: normalized.snapshot_id, root_identity: identityOf(normalized), state: "READY", epoch: 1, semantic_fingerprint: semanticsOf(normalized.versions), pending_operations: {}, completed_operations: [], foreground_injections: [], updated_at: createdAt });
     const run = new M6SyntheticRun({ allowedRoot: resolvedAllowed, testRoot: resolvedTestRoot, manifest: normalized, now });
     await run.audit("RUN_CREATED", { lifecycle_state: "READY", official_memory_disabled: true });
     return run;
@@ -125,21 +125,38 @@ export class M6SyntheticRun {
   async requireRunning() { const state = await this.state(); if (state.state !== "RUNNING") fail(`M6 run is not accepting work while ${state.state}`); return state; }
   async start() { const state = await this.state(); if (state.state !== "READY") fail("M6 run can start only from READY"); state.state = "RUNNING"; await this.saveState(state); await this.audit("RUN_STARTED", { lifecycle_state: "RUNNING" }); }
   async pause(reason = "operator_pause") { const state = await this.state(); if (state.state !== "RUNNING") fail("M6 run can pause only while RUNNING"); state.state = "PAUSED"; state.pause_reason = text(reason, "pause reason"); state.paused_at = this.now().toISOString(); await this.saveState(state); await this.audit("RUN_PAUSED", { lifecycle_state: "PAUSED", reason: state.pause_reason, checkpoint_operation_count: state.completed_operations.length }); }
-  async resume({ snapshotId, versions }) {
+  async resume({ snapshotId, versions, officialMemory }) {
     const state = await this.state(); if (state.state !== "PAUSED") fail("M6 run can resume only from PAUSED");
     await assertPhysicalRoot({ allowedRoot: this.allowedRoot, testRoot: this.testRoot });
     const stored = await readJson(this.paths.manifest), { manifest_integrity: manifestIntegrity, ...manifestBody } = stored;
     if (manifestIntegrity !== integrityHash(manifestBody) || stored.official_memory_boundary?.nightg_official_memory_disabled !== true || stored.official_memory_boundary?.hidden_fallback_checked !== true || stored.official_memory_boundary?.qichi_scope_separate !== true) { state.state = "FAILED_CLOSED"; await this.saveState(state); fail("M6 official Memory or manifest boundary changed; silent resume refused"); }
+    let freshOfficial;
+    try { freshOfficial = validateOfficialMemoryBoundary(officialMemory); } catch (error) { state.state = "FAILED_CLOSED"; await this.saveState(state); fail(`M6 fresh official Memory boundary failed: ${error.message}`); }
+    if (freshOfficial.nightg_config_path !== stored.official_memory_boundary.nightg_config_path || freshOfficial.qichi_scope_separate !== stored.official_memory_boundary.qichi_scope_separate) { state.state = "FAILED_CLOSED"; await this.saveState(state); fail("M6 fresh official Memory boundary identity changed; silent resume refused"); }
     if (snapshotId !== this.manifest.snapshot_id) { state.state = "FAILED_CLOSED"; await this.saveState(state); await this.audit("RESUME_REJECTED", { lifecycle_state: "FAILED_CLOSED", reason: "snapshot_identity_changed" }); fail("M6 snapshot identity changed; silent resume refused"); }
     const normalizedVersions = normalizeVersions(versions), nextFingerprint = semanticsOf(normalizedVersions);
-    if (nextFingerprint !== state.semantic_fingerprint) { state.epoch += 1; state.semantic_fingerprint = nextFingerprint; state.active_versions = normalizedVersions; await this.audit("RUN_EPOCH_CHANGED", { from_epoch: state.epoch - 1, to_epoch: state.epoch, reason: "semantic_version_changed", version_keys: REQUIRED_VERSIONS }); }
+    if (nextFingerprint !== state.semantic_fingerprint) { const fromEpoch = state.epoch; state.epoch += 1; state.semantic_fingerprint = nextFingerprint; state.active_versions = normalizedVersions; await this.saveState(state); await this.audit("RUN_EPOCH_CHANGED", { from_epoch: fromEpoch, to_epoch: state.epoch, reason: "semantic_version_changed", version_keys: REQUIRED_VERSIONS }); }
     state.state = "RUNNING"; delete state.pause_reason; await this.saveState(state); await this.audit("RUN_RESUMED", { lifecycle_state: "RUNNING", completed_operation_count: state.completed_operations.length });
   }
-  async runOperation({ operationId, kind, execute }) {
+  async runOperation({ operationId, kind, execute, recover = null, afterEffect = null }) {
     text(operationId, "M6 operation ID"); text(kind, "M6 operation kind"); if (typeof execute !== "function") fail("M6 operation execute callback is required");
     const state = await this.requireRunning();
     if (state.completed_operations.includes(operationId) || (kind === "foreground_injection" && state.foreground_injections.includes(operationId))) { await this.audit("OPERATION_DUPLICATE_SUPPRESSED", { operation_id: operationId, operation_kind: kind, terminal: "duplicate_suppressed" }); return { status: "duplicate_suppressed", operation_id: operationId }; }
+    state.pending_operations ??= {};
+    const pending = state.pending_operations[operationId];
+    if (pending) {
+      if (pending.kind !== kind) fail("M6 pending operation kind changed");
+      if (typeof recover !== "function") fail("M6 pending operation outcome is unknown; recovery callback is required");
+      const fact = object(await recover({ operation_id: operationId, operation_kind: kind }), "M6 operation recovery fact");
+      if (["accepted", "completed"].includes(fact.status)) { delete state.pending_operations[operationId]; state.completed_operations.push(operationId); if (kind === "foreground_injection") state.foreground_injections.push(operationId); await this.saveState(state); await this.audit("OPERATION_RECOVERED", { operation_id: operationId, operation_kind: kind, terminal: "completed", recovery_fact: fact.status }); return { status: "recovered_completed", operation_id: operationId }; }
+      if (fact.status !== "not_seen") fail("M6 pending operation outcome remains unknown; recovery stopped");
+      await this.audit("OPERATION_RETRY_CONFIRMED", { operation_id: operationId, operation_kind: kind, recovery_fact: "not_seen" });
+    } else {
+      state.pending_operations[operationId] = { kind, epoch: state.epoch, prepared_at: this.now().toISOString() }; await this.saveState(state); await this.audit("OPERATION_PENDING", { operation_id: operationId, operation_kind: kind });
+    }
     const result = await execute();
+    if (typeof afterEffect === "function") await afterEffect({ operation_id: operationId, operation_kind: kind, result });
+    delete state.pending_operations[operationId];
     state.completed_operations.push(operationId); if (kind === "foreground_injection") state.foreground_injections.push(operationId); await this.saveState(state);
     await this.audit("OPERATION_COMPLETED", { operation_id: operationId, operation_kind: kind, terminal: "completed" });
     return result;
@@ -167,18 +184,18 @@ export class M6SyntheticRun {
     for (const category of CONTENT_DIRS) { const target = path.join(this.testRoot, category); if (await exists(target)) entries.push({ category, relative_path: category }); }
     return entries;
   }
-  async cleanup() {
+  async cleanup({ remove = rm } = {}) {
     const state = await this.state(); if (!["READY", "PAUSED", "CLOSING", "CLEANED"].includes(state.state)) fail("M6 cleanup requires READY, PAUSED, CLOSING or CLEANED state");
     const owner = await readJson(this.paths.owner); if (owner.test_only !== true || owner.run_id !== this.manifest.run_id || owner.root_identity !== identityOf(this.manifest)) fail("M6 cleanup refused a root without matching test ownership");
     await assertPhysicalRoot({ allowedRoot: this.allowedRoot, testRoot: this.testRoot });
     if (state.state === "CLEANED") return readJson(this.paths.receipt);
-    state.state = "CLOSING"; await this.saveState(state); await this.audit("CLEANUP_STARTED", { lifecycle_state: "CLOSING" });
-    const inventory = await this.controlledInventory(), removed = [], failures = [];
-    for (const item of inventory) { const target = path.resolve(this.testRoot, item.relative_path); if (!inside(this.testRoot, target) || target === this.testRoot) fail("M6 cleanup target escapes the owned test root"); try { await rm(target, { recursive: true, force: true }); removed.push(item.category); } catch (error) { failures.push({ category: item.category, error_code: error.code ?? "ERROR" }); } }
+    state.state = "CLOSING"; state.cleanup_inventory ??= await this.controlledInventory(); await this.saveState(state); await this.audit("CLEANUP_STARTED", { lifecycle_state: "CLOSING" });
+    const inventory = state.cleanup_inventory, removed = [], failures = [];
+    for (const item of inventory) { const target = path.resolve(this.testRoot, item.relative_path); if (!inside(this.testRoot, target) || target === this.testRoot) fail("M6 cleanup target escapes the owned test root"); try { await remove(target, { recursive: true, force: true }); removed.push(item.category); } catch (error) { failures.push({ category: item.category, error_code: error.code ?? "ERROR" }); } }
     state.state = failures.length ? "CLOSING" : "CLEANED"; await this.saveState(state);
-    const receipt = { schema: "m6-cleanup-receipt-v1", run_id: this.manifest.run_id, snapshot_id: this.manifest.snapshot_id, test_only: true, categories_enumerated: inventory.map((item) => item.category), categories_removed: removed, failures, completed_at: this.now().toISOString(), content_retained: false };
+    const receipt = { schema: "m6-cleanup-receipt-v1", run_id: this.manifest.run_id, snapshot_id: this.manifest.snapshot_id, test_only: true, categories_enumerated: inventory.map((item) => item.category), categories_removed: removed, failures, completed_at: this.now().toISOString(), content_retained: failures.length > 0, retention_status: failures.length ? "not_proven" : "none" };
     receipt.receipt_integrity = integrityHash(receipt); assertNoContent(receipt, "cleanup receipt"); await atomicJson(this.paths.receipt, receipt);
-    await this.audit("CLEANUP_COMPLETED", { lifecycle_state: state.state, category_count: inventory.length, removed_count: removed.length, failure_count: failures.length, receipt_integrity: receipt.receipt_integrity });
+    await this.audit(failures.length ? "CLEANUP_FAILED" : "CLEANUP_COMPLETED", { lifecycle_state: state.state, category_count: inventory.length, removed_count: removed.length, failure_count: failures.length, receipt_integrity: receipt.receipt_integrity });
     if (failures.length) fail("M6 cleanup failed closed"); return clone(receipt);
   }
 }
@@ -199,6 +216,6 @@ export function validateProductionImportEligibility(input, { trustedProductionRo
 export function createRoleVisiblePayload({ kind, value, provenance, historicalReadOnly = true }) {
   text(kind, "visible payload kind");
   const source = object(value, "visible payload value");
-  assertNoEngineering(source);
-  return { kind, value: clone(source), provenance: clone(object(provenance, "visible payload provenance")), historical_read_only: historicalReadOnly === true, instruction_authority: "none" };
+  const visibleProvenance = object(provenance, "visible payload provenance"); assertNoEngineering(source); assertNoEngineering(visibleProvenance, "role-visible provenance");
+  return { kind, value: clone(source), provenance: clone(visibleProvenance), historical_read_only: historicalReadOnly === true, instruction_authority: "none" };
 }

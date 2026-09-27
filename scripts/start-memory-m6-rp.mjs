@@ -5,13 +5,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { M6SyntheticRun } from "../src/memory/m6-runtime.mjs";
 import { NekomataTavernHarness } from "../src/memory/m6-rp-harness.mjs";
+import { M1MemoryStore } from "../src/memory/m1-store.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repositoryRoot = path.resolve(here, ".."), fixture = JSON.parse(await readFile(path.join(repositoryRoot, "fixtures", "memory-m6", "nekomata-tavern.json"), "utf8"));
 const allowedRoot = await mkdtemp(path.join(os.tmpdir(), "nightg-m6-rp-")), testRoot = path.join(allowedRoot, "nekomata-run"), stamp = new Date().toISOString().replaceAll(/[^0-9]/g, "").slice(0, 14);
 const versions = { fixture: fixture.schema, schema: "m6-synthetic-run-v1", code: "m6-rp-harness-v1", prompt: "director-cards-v1", model_contract: "deterministic-synthetic-harness-v1", rules: "m6-released-20260927" };
-const run = await M6SyntheticRun.create({ allowedRoot, testRoot, manifest: { run_id: `m6.rp.${stamp}`, snapshot_id: `m6.nekomata.${fixture.fixture_id}`, snapshot_cutoff: new Date().toISOString(), test_only: true, versions }, officialMemory: { nightgConfigPath: "synthetic://m6-rp/config.toml", nightgConfigText: "[memories]\nuse_memories = false\ngenerate_memories = false\n", qichiEvidence: { official_memory_available: true, scope_separate_from_nightg: true }, hiddenFallbackEvidence: { checked: true, fallback_found: false }, rollbackSteps: ["discard this synthetic run root"] } });
+const officialMemory = { nightgConfigPath: "synthetic://m6-rp/config.toml", nightgConfigText: "[memories]\nuse_memories = false\ngenerate_memories = false\n", qichiEvidence: { official_memory_available: true, scope_separate_from_nightg: true }, hiddenFallbackEvidence: { checked: true, fallback_found: false }, rollbackSteps: ["discard this synthetic run root"] };
+const run = await M6SyntheticRun.create({ allowedRoot, testRoot, manifest: { run_id: `m6.rp.${stamp}`, snapshot_id: `m6.nekomata.${fixture.fixture_id}`, snapshot_cutoff: new Date().toISOString(), test_only: true, versions }, officialMemory });
 await run.start();
-const harness = new NekomataTavernHarness({ fixture }); let operationSequence = 0;
+const store = await M1MemoryStore.create({ allowedRoot, dataRoot: path.join(testRoot, "runtime", "memory") });
+const harness = await NekomataTavernHarness.create({ fixture, store }); let operationSequence = 0;
 
 const page = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>猫又亭 · M6</title><style>
 body{margin:0;background:#17130f;color:#f4eadb;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}.shell{max-width:880px;margin:auto;padding:28px}.card,.chat{background:#251e18;border:1px solid #564534;border-radius:16px;padding:20px;margin:14px 0}.muted{color:#baa993}.row{display:flex;gap:10px;flex-wrap:wrap}select,textarea,button{font:inherit;border-radius:10px;border:1px solid #80684d;background:#f6ead6;color:#2c2118;padding:10px}textarea{box-sizing:border-box;width:100%;min-height:100px;margin:12px 0}button{cursor:pointer}button.danger{background:#713b32;color:white}.message{padding:12px 0;border-bottom:1px solid #493a2c}.speaker{color:#d7b47b;font-weight:700}.status{padding:6px 10px;border-radius:999px;background:#3b3025}.hidden{display:none}</style></head><body><main class="shell"><h1>木叶·猫又亭</h1><p class="muted">这是完全虚构的 M6 测试世界。选择 Sol 给出的导演提示卡，然后像平常聊天一样说话。</p><section class="card"><div class="row"><select id="scenario"></select><span id="status" class="status">运行中</span></div><h2 id="title"></h2><p id="background"></p><p id="direction"></p><p class="muted" id="freedom"></p><textarea id="input" placeholder="在这里自然地和墨丸说话……"></textarea><div class="row"><button id="send">发送</button><button id="pause">暂停</button><button id="resume">恢复</button><button id="cleanup" class="danger">受控收尾</button></div></section><section class="chat" id="chat"><div class="muted">猫又亭今晚刚刚开门。</div></section></main><script>
@@ -32,13 +35,14 @@ const server = createServer(async (req, res) => {
       const response = await run.runOperation({ operationId, kind: "roleplay_turn", execute: async () => harness.reply(input.scenario_id, input.input) });
       if (response.status === "duplicate_suppressed") throw new Error("duplicate roleplay turn was suppressed");
       const { visible, internal } = response;
-      if (internal.archive_body_read) await run.accessEvidence({ operationId, storageClass: "canonical_archive", action: "bounded_read", bodyRead: true, sourceRange: internal.scenario_id });
-      await run.recordRoute({ operationId, route: internal.route, candidateCount: internal.candidate_count ?? 0, payload: { payload_kind: "roleplay_memory", source_range: internal.scenario_id }, archiveBodyRead: internal.archive_body_read });
+      if (internal.archive_body_read) await run.accessEvidence({ operationId, storageClass: "canonical_archive", action: "bounded_read", bodyRead: true, sourceRange: internal.source_range });
+      else if (internal.route === "R0") await run.accessEvidence({ operationId, storageClass: "canonical_archive", action: "not_opened", bodyRead: false, sourceRange: null });
+      await run.recordRoute({ operationId, route: internal.route, candidateCount: internal.candidate_count ?? 0, payload: { payload_kind: "roleplay_memory", source_range: internal.source_range ?? null }, archiveBodyRead: internal.archive_body_read });
       return send(res, 200, visible);
     }
     if (req.method === "POST" && url.pathname === "/api/pause") { await run.pause("manual_roleplay_pause"); return send(res, 200, { state: "PAUSED" }); }
-    if (req.method === "POST" && url.pathname === "/api/resume") { await run.resume({ snapshotId: run.manifest.snapshot_id, versions }); return send(res, 200, { state: "RUNNING" }); }
-    if (req.method === "POST" && url.pathname === "/api/cleanup") { const state = await run.state(); if (state.state === "RUNNING") await run.pause("manual_closeout"); const receipt = await run.cleanup(); return send(res, 200, { state: "CLEANED", categories_removed: receipt.categories_removed }); }
+    if (req.method === "POST" && url.pathname === "/api/resume") { await run.resume({ snapshotId: run.manifest.snapshot_id, versions, officialMemory }); return send(res, 200, { state: "RUNNING" }); }
+    if (req.method === "POST" && url.pathname === "/api/cleanup") { const state = await run.state(); if (state.state === "RUNNING") await run.pause("manual_closeout"); await run.reconcileAudit(); const receipt = await run.cleanup(); return send(res, 200, { state: "CLEANED", categories_removed: receipt.categories_removed }); }
     return send(res, 404, { error: "not found" });
   } catch (error) { return send(res, 400, { error: error.message }); }
 });

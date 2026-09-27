@@ -39,9 +39,29 @@ test("M6 Nekomata Tavern fixture is mechanically complete and keeps every critic
 });
 
 test("M6 roleplay harness exposes all ten cards plus closeout without leaking engineering metadata", async () => {
-  const value = await fixture(), harness = new NekomataTavernHarness({ fixture: value }), cards = harness.cards();
-  assert.equal(cards.length, 11); assert.deepEqual(cards.slice(0, 10).map((item) => item.id), value.scenario_ids); assert.equal(cards.at(-1).id, value.closeout_scenario);
-  for (const card of cards) { const result = harness.reply(card.id, card.id === "rain-selected-r3" ? "我想听十二年前那次" : "墨丸，和我说说吧"); assertRoleReplyIsClean(result.visible); assert.equal(result.internal.scenario_id, card.id); assert(!("internal" in result.visible)); }
+  await withRun(async ({ allowedRoot, testRoot }) => {
+    const value = await fixture(), store = await M1MemoryStore.create({ allowedRoot, dataRoot: path.join(testRoot, "runtime", "memory"), now: NOW }), harness = await NekomataTavernHarness.create({ fixture: value, store, now: NOW }), cards = harness.cards();
+    assert.equal(cards.length, 11); assert.deepEqual(cards.slice(0, 10).map((item) => item.id), value.scenario_ids); assert.equal(cards.at(-1).id, value.closeout_scenario);
+    for (const card of cards) { const result = await harness.reply(card.id, card.id === "rain-selected-r3" ? "我想听十二年前那次" : "墨丸，和我说说吧"); assertRoleReplyIsClean(result.visible); assert.equal(result.internal.scenario_id, card.id); assert(!("internal" in result.visible)); }
+  });
+});
+
+test("M6 roleplay answers follow the seeded memory chain and fail when the locator is removed", async () => {
+  await withRun(async ({ allowedRoot, testRoot }) => {
+    const value = await fixture(), store = await M1MemoryStore.create({ allowedRoot, dataRoot: path.join(testRoot, "runtime", "memory"), now: NOW }), harness = await NekomataTavernHarness.create({ fixture: value, store, now: NOW });
+    const answer = await harness.reply("rain-selected-r3", "我想听十二年前那次"); assert.match(answer.visible.reply, /联络铃.*废弃驿站/);
+    await store.deleteDerived("sealed_locator", harness.seeded.archive.locator_artifact_id);
+    await assert.rejects(() => harness.reply("rain-broad-r1", "以前是不是遇到过大雨"), /locator is missing or deleted/);
+  });
+});
+
+test("M6 roleplay R0 writes no-read storage evidence and passes audit reconciliation", async () => {
+  await withRun(async ({ run, allowedRoot, testRoot }) => {
+    const value = await fixture(), store = await M1MemoryStore.create({ allowedRoot, dataRoot: path.join(testRoot, "runtime", "memory"), now: NOW }), harness = await NekomataTavernHarness.create({ fixture: value, store, now: NOW }); await run.start();
+    const operationId = "rp-r0-proof", response = await run.runOperation({ operationId, kind: "roleplay_turn", execute: async () => harness.reply("iron-country-r0", "铁之国的鱼干怎么样？") });
+    await run.accessEvidence({ operationId, storageClass: "canonical_archive", action: "not_opened", bodyRead: false, sourceRange: null }); await run.recordRoute({ operationId, route: response.internal.route, candidateCount: 0, payload: { payload_kind: "roleplay_memory", source_range: null }, archiveBodyRead: false });
+    const summary = await run.reconcileAudit(); assert.equal(summary.r0_body_read_violations, 0); assert.equal(summary.r0_access_evidence_missing, 0);
+  });
 });
 
 test("M6 creates an explicit owned test root, full manifest and isolated official-Memory evidence", async () => {
@@ -74,7 +94,7 @@ test("M6 pause blocks new work and restart resumes without duplicate delivery or
     await run.pause("synthetic_restart");
     await assert.rejects(() => run.runOperation({ operationId: "delivery-2", kind: "delivery", execute: async () => ({}) }), /not accepting work/);
     const reopened = await M6SyntheticRun.open({ allowedRoot, testRoot, now: NOW });
-    await reopened.resume({ snapshotId: "m6.snapshot.001", versions: VERSIONS });
+    await reopened.resume({ snapshotId: "m6.snapshot.001", versions: VERSIONS, officialMemory: OFFICIAL });
     assert.equal((await reopened.runOperation({ operationId: "delivery-1", kind: "delivery", execute: async () => { deliveries++; } })).status, "duplicate_suppressed");
     assert.equal((await reopened.runOperation({ operationId: "foreground-1", kind: "foreground_injection", execute: async () => { injections++; } })).status, "duplicate_suppressed");
     assert.equal(deliveries, 1); assert.equal(injections, 1);
@@ -84,9 +104,30 @@ test("M6 pause blocks new work and restart resumes without duplicate delivery or
 test("M6 resume rejects snapshot drift and records semantic version changes as a new epoch", async () => {
   await withRun(async ({ run }) => {
     await run.start(); await run.pause();
-    await run.resume({ snapshotId: run.manifest.snapshot_id, versions: { ...VERSIONS, prompt: "m6-prompt-v2" } });
-    assert.equal((await run.state()).epoch, 2); assert((await run.auditEvents()).some((event) => event.event_type === "RUN_EPOCH_CHANGED"));
-    await run.pause(); await assert.rejects(() => run.resume({ snapshotId: "changed", versions: VERSIONS }), /snapshot identity changed/); assert.equal((await run.state()).state, "FAILED_CLOSED");
+    await run.resume({ snapshotId: run.manifest.snapshot_id, versions: { ...VERSIONS, prompt: "m6-prompt-v2" }, officialMemory: OFFICIAL });
+    assert.equal((await run.state()).epoch, 2); const changed = (await run.auditEvents()).find((event) => event.event_type === "RUN_EPOCH_CHANGED"); assert.equal(changed.epoch, 2); assert.equal(changed.to_epoch, 2);
+    await run.pause(); await assert.rejects(() => run.resume({ snapshotId: "changed", versions: VERSIONS, officialMemory: OFFICIAL }), /snapshot identity changed/); assert.equal((await run.state()).state, "FAILED_CLOSED");
+  });
+});
+
+test("M6 resume freshly revalidates official Memory and fails closed when it becomes enabled", async () => {
+  await withRun(async ({ run }) => {
+    await run.start(); await run.pause();
+    const enabled = { ...OFFICIAL, nightgConfigText: "[memories]\nuse_memories = true\ngenerate_memories = false\n" };
+    await assert.rejects(() => run.resume({ snapshotId: run.manifest.snapshot_id, versions: VERSIONS, officialMemory: enabled }), /fresh official Memory boundary failed/);
+    assert.equal((await run.state()).state, "FAILED_CLOSED");
+  });
+});
+
+test("M6 pending operation fails closed after a side effect crash and recovers from sink fact without replay", async () => {
+  await withRun(async ({ run, allowedRoot, testRoot }) => {
+    await run.start(); let effects = 0;
+    await assert.rejects(() => run.runOperation({ operationId: "delivery-crash", kind: "delivery", execute: async () => ({ accepted: true, effect_count: ++effects }), afterEffect: async () => { throw new Error("crash before terminal checkpoint"); } }), /crash before terminal/);
+    const reopened = await M6SyntheticRun.open({ allowedRoot, testRoot, now: NOW });
+    await assert.rejects(() => reopened.runOperation({ operationId: "delivery-crash", kind: "delivery", execute: async () => { effects++; } }), /recovery callback is required/);
+    const recovered = await reopened.runOperation({ operationId: "delivery-crash", kind: "delivery", execute: async () => { effects++; }, recover: async () => ({ status: "accepted" }) });
+    assert.equal(recovered.status, "recovered_completed"); assert.equal(effects, 1);
+    assert.equal((await reopened.runOperation({ operationId: "delivery-crash", kind: "delivery", execute: async () => { effects++; } })).status, "duplicate_suppressed"); assert.equal(effects, 1);
   });
 });
 
@@ -107,6 +148,7 @@ test("M6 role-visible payload contains memory provenance but rejects engineering
   assert.equal(payload.historical_read_only, true); assert.equal(payload.instruction_authority, "none"); assert.doesNotMatch(JSON.stringify(payload), /block|seam|review|resolution|run_audit/);
   assert.throws(() => createRoleVisiblePayload({ kind: "x", value: { route: "R3" }, provenance: {} }), /engineering metadata/);
   assert.throws(() => createRoleVisiblePayload({ kind: "x", value: { nested: { review: "hidden" } }, provenance: {} }), /engineering metadata/);
+  assert.throws(() => createRoleVisiblePayload({ kind: "x", value: {}, provenance: { source_range: "x", model_contract: "hidden" } }), /role-visible provenance contains engineering metadata/);
 });
 
 test("M6 production-import guard rejects test lineage, missing provenance and forged production labels", () => {
@@ -129,6 +171,16 @@ test("M6 cleanup enumerates controlled content, refuses unowned roots and leaves
     const decoy = path.join(allowedRoot, "decoy-production"); await import("node:fs/promises").then(({ mkdir }) => mkdir(decoy));
     await writeFile(path.join(decoy, ".m6-run-owner.json"), JSON.stringify({ test_only: false, run_id: "production" }), "utf8");
     await assert.rejects(() => M6SyntheticRun.open({ allowedRoot, testRoot: decoy }), /ENOENT|ownership|manifest/);
+  });
+});
+
+test("M6 cleanup failure reports retained content and a retry completes the original inventory", async () => {
+  await withRun(async ({ run, testRoot }) => {
+    await writeFile(path.join(testRoot, "cache", "retry.txt"), "synthetic content", "utf8"); let failed = false;
+    const injectedRemove = async (target, options) => { if (!failed && target.endsWith(`${path.sep}cache`)) { failed = true; const error = new Error("synthetic remove failure"); error.code = "EIO"; throw error; } return rm(target, options); };
+    await assert.rejects(() => run.cleanup({ remove: injectedRemove }), /cleanup failed closed/);
+    const failedReceipt = JSON.parse(await readFile(run.paths.receipt, "utf8")); assert.equal(failedReceipt.content_retained, true); assert.equal(failedReceipt.retention_status, "not_proven"); assert(failedReceipt.failures.some((item) => item.category === "cache")); assert.equal((await run.state()).state, "CLOSING");
+    const success = await run.cleanup(); assert.equal(success.content_retained, false); assert.equal(success.retention_status, "none"); assert.equal(success.failures.length, 0); assert(success.categories_enumerated.includes("cache"));
   });
 });
 

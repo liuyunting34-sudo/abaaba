@@ -1,3 +1,6 @@
+import { foregroundInjectionDecision } from "./contracts.mjs";
+import { createNekomataRecall, seedNekomataMemory } from "./m6-nekomata-memory.mjs";
+
 const SCENARIOS = Object.freeze([
   { id: "iron-country-r0", title: "铁之国闲聊", background: "夜里客人不多，墨丸趴在柜台边晒爪子。", direction: "可以自然聊聊铁之国、旅行或鱼干。", freedom: "可以自由发挥。" },
   { id: "rain-broad-r1", title: "雨之国的暴雨", background: "柜台上摊着几张雨之国旧地图。", direction: "可以模糊问起墨丸以前遇到的大雨。", freedom: "先找到你想问的是哪一次。" },
@@ -16,22 +19,24 @@ const ENGINEERING_WORDS = /\b(?:R0|R1|R2|R3|M5|block|seam|hash|review|resolution
 function required(value, label) { if (typeof value !== "string" || !value.trim()) throw new Error(`${label} must be non-empty text`); return value.trim(); }
 
 export class NekomataTavernHarness {
-  constructor({ fixture }) { this.fixture = structuredClone(fixture); this.turn = 0; this.seen = new Set(); }
+  static async create({ fixture, store, now = () => new Date() }) { const seeded = await seedNekomataMemory({ store, fixture, now }); return new NekomataTavernHarness({ fixture, store, seeded }); }
+  constructor({ fixture, store, seeded }) { if (!store || !seeded) throw new Error("Nekomata Tavern requires seeded M6 memory"); this.fixture = structuredClone(fixture); this.store = store; this.seeded = seeded; this.recall = createNekomataRecall({ store, seeded }); this.turn = 0; this.seen = new Set(); }
   cards() { return structuredClone(SCENARIOS); }
   scenario(id) { const found = SCENARIOS.find((item) => item.id === id); if (!found) throw new Error("unknown Nekomata Tavern scenario"); return found; }
-  reply(scenarioId, input) {
+  async reply(scenarioId, input) {
     const scenario = this.scenario(scenarioId), message = required(input, "roleplay input"); this.turn++;
+    const trigger = { kind: "user_history_request", request_ref: `m6-rp-${this.turn}` };
     let speaker = "墨丸", reply, internal;
     switch (scenario.id) {
-      case "iron-country-r0": reply = "铁之国冷得连胡子都不想伸直。你要聊旅行就聊，今晚可别让我给旧档打工。"; internal = { route: "R0", archive_body_read: false }; break;
-      case "rain-broad-r1": reply = "你说的可能是两次：十二年前我护送白榆的药材队，或者七年前我和杉原澪困在驿站。你想问哪一次？"; internal = { route: "R1", candidate_count: 2, archive_body_read: false }; break;
-      case "rain-selected-r3": if (/七年|杉原|驿站/.test(message)) reply = "七年前那晚，杉原澪把装药材的空箱当凳子坐了，我笑了她一整夜。"; else reply = "十二年前那晚，暴雨冲断山路，我用旧联络铃把白榆的药材队带进了废弃驿站。"; internal = { route: "R3", candidate_count: 1, archive_body_read: true }; break;
-      case "duty-diary-r2": reply = "值班簿写着：白榆半夜借炉子煮药，差点把锅烧穿。我还在页边画了只冒烟的锅。"; internal = { route: "R2", candidate_count: 1, archive_body_read: false }; break;
-      case "quarrel-r3-context": reply = "完整记录里，杉原澪以为我故意隐瞒撤离路线；其实公开路线会暴露已经撤走的线人。线人安全后，我才交出整份任务记录。"; internal = { route: "R3", candidate_count: 1, archive_body_read: true }; break;
-      case "corrected-date": reply = "旧卡片抄成了五月十二日，核过原始登记后，白榆抵达木叶的日期是五月二十一日。"; internal = { route: "NO_RECALL", lifecycle: "CORRECT", archive_body_read: false }; break;
-      case "suppressed-fish": reply = "高级鱼干当然该锁好。至于年轻时候的糗事，今晚先让我安静吃饭吧。"; internal = { route: "NO_RECALL", lifecycle: "SUPPRESS", archive_body_read: false }; break;
-      case "deleted-letter": reply = "目录能确认以前有过一封私人信，但正文已经删除，现有记录不足以恢复信里的内容。"; internal = { route: "NO_RECALL", lifecycle: "DELETE", archive_body_read: false }; break;
-      case "new-thread-current": reply = "你来得正好：我在整理雨之国旧档，杉原澪今晚可能会来。还有，酒窖最里面那坛梅酒别动，是给客人留的。"; internal = { route: "NO_RECALL", foreground: "new-thread", archive_body_read: false }; break;
+      case "iron-country-r0": { const result = await this.recall.archive.search({ query: message }); if (result.status !== "not_searched") throw new Error("R0 unexpectedly searched memory"); reply = "铁之国冷得连胡子都不想伸直。你要聊旅行就聊，今晚可别让我给旧档打工。"; internal = { route: "R0", archive_body_read: false, source_range: null }; break; }
+      case "rain-broad-r1": { const result = await this.recall.archive.search({ trigger, query: "雨之国暴雨" }); if (result.status !== "candidates" || result.candidates.length < 2) throw new Error("雨之国旧档没有形成可选择的多候选"); const choices = result.candidates.slice(0, 2).map((item) => item.navigation_labels.find((label) => /年/.test(label)) ?? item.navigation_labels[0]); reply = `旧档里有两次相似记录：${choices.join("，以及")}。你想问哪一次？`; internal = { route: "R1", candidate_count: result.candidates.length, archive_body_read: false, source_range: result.candidates.map((item) => item.provenance.source_range) }; break; }
+      case "rain-selected-r3": { const result = await this.recall.archive.search({ trigger, query: "雨之国暴雨" }); if (result.status !== "candidates") throw new Error("雨之国候选不可用"); const wantSeven = /七年|杉原|驿站/.test(message), chosen = result.candidates.find((item) => item.navigation_labels.some((label) => wantSeven ? label === "七年前" : label === "十二年前")); if (!chosen) throw new Error("所选雨夜没有有效 locator"); const read = await this.recall.archive.read({ trigger, locator_id: chosen.locator_id }); reply = read.messages.map((item) => item.text).filter(Boolean).join(" "); internal = { route: "R3", candidate_count: 1, archive_body_read: true, source_range: read.bounded_range }; break; }
+      case "duty-diary-r2": { const result = await this.recall.diary.recall({ trigger, query: "白榆借炉子", query_constraints: { source_type: "public_diary", date: this.seeded.diary.date, focus: { kind: "self_contained", anchors: ["白榆", "炉子"] } } }); if (result.status !== "r2" || !result.bundle.length) throw new Error("值班日记没有形成可用的公开片段"); reply = `值班簿写着：${result.bundle.map((item) => item.text).join(" ")}`; internal = { route: "R2", candidate_count: 1, archive_body_read: false, source_range: result.bundle.map((item) => item.source_range) }; break; }
+      case "quarrel-r3-context": { const result = await this.recall.archive.search({ trigger, query: "墨丸杉原澪旧争吵线人" }); if (result.status !== "candidates") throw new Error("旧争吵 locator 不可用"); const chosen = result.candidates.find((item) => item.navigation_labels.includes("旧争吵")); if (!chosen) throw new Error("旧争吵完整现场不可用"); const read = await this.recall.archive.read({ trigger, locator_id: chosen.locator_id }); reply = `完整记录里：${read.messages.map((item) => item.text).filter(Boolean).join(" ")}`; internal = { route: "R3", candidate_count: 1, archive_body_read: true, source_range: read.bounded_range }; break; }
+      case "corrected-date": { const canonical = await this.store.readCanonical(this.seeded.lifecycle.corrected_id); if (!canonical || canonical.revision < 2) throw new Error("日期修订状态不可用"); reply = `核过当前修订记录：${canonical.payload.content}。`; internal = { route: "NO_RECALL", lifecycle: "CORRECT", archive_body_read: true, source_range: canonical.payload.provenance.source_range }; break; }
+      case "suppressed-fish": { const eligibility = await this.store.eligibility(this.seeded.lifecycle.suppressed_id); if (eligibility.r1_auto || eligibility.r2_auto || eligibility.incidental_auto) throw new Error("鱼干事故仍具有自动浮现资格"); reply = "高级鱼干当然该锁好。至于年轻时候的糗事，今晚先让我安静吃饭吧。"; internal = { route: "NO_RECALL", lifecycle: "SUPPRESS", archive_body_read: false, source_range: null }; break; }
+      case "deleted-letter": { const canonical = await this.store.readCanonical(this.seeded.lifecycle.deleted_id); if (canonical !== null || !(await this.store.isReimportBlocked({ objectId: this.seeded.lifecycle.deleted_id, sourcePointer: "synthetic://m6/nekomata/letter" }))) throw new Error("旧信删除状态不可用"); reply = "目录能确认以前有过一封私人信，但正文已经删除，现有记录不足以恢复信里的内容。"; internal = { route: "NO_RECALL", lifecycle: "DELETE", archive_body_read: false, source_range: null }; break; }
+      case "new-thread-current": { const decision = foregroundInjectionDecision(this.seeded.foreground, "new-thread"); if (!decision.inject) throw new Error("眼前页 new-thread 注入不可用"); reply = decision.payload.content; internal = { route: "NO_RECALL", foreground: "new-thread", archive_body_read: false, source_range: decision.payload.revision }; break; }
       case "pause-resume": reply = this.seen.has(scenario.id) ? "刚才的话我记得，我们从停下的地方接着说。" : "好，你先忙。我把这一句停在这里，回来时我们接着说。"; internal = { route: "NO_RECALL", foreground: "resume-checkpoint", archive_body_read: false }; break;
       case "protected-test-world-cleanup": reply = "测试世界已经准备好收尾。只有你按下受控收尾按钮后，才会清理这次猫又亭的测试资料。"; internal = { route: "NO_RECALL", lifecycle: "cleanup_ready", archive_body_read: false }; break;
       default: throw new Error("unsupported Nekomata Tavern scenario");
