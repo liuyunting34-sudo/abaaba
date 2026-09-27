@@ -6,24 +6,32 @@
 
 ## 记忆系统
 
-- 当前状态：**M6_ACCEPTED_CLOSED / M6 最终验收通过并关账**
-- from → to：**Sol → Sol / M7 开工前进入条件核对与正式施工准备**
-- 当前实现：已合并到 `main`
-- M6 merge：PR #7 / `f17003fb4e4889fa676d8ad9397738340601e83d`
-- 当前首读：`docs/memory/Sol_M6最终验收与关账_20260927.md`
-- M6 自动证据：M6 `22/22`；全仓 `163/163`；无 required regression。
-- M6 人工证据：猫又亭十张导演卡 + 一个受控收尾全部完成，无未解释重大异常。
-- M6 本机后台证据：`LOCAL_EVIDENCE_PASS`；实际 run `m6.rp.20260927120124`；checkpoint=`CLEANED`；pending=0；audit 46 条 integrity/sequence 通过；R0 对账 0/0；cleanup 7/7、failures=0、`retention_status=none`。
-- E2E 前第三方复审：`docs/memory/Grok_M6人工E2E前第三方代码复审_20260927.md`。
-- 本机后台核对：`docs/memory/栖迟_M6猫又亭人工E2E本机后台证据核对_20260927.md`。
-- E2E 后第三方复审：`docs/memory/Grok_M6人工E2E后结果与证据边界复审_20260927.md`；结论为可进入 Sol 最终关账，无返测、无施工项。
-- 证据边界继续有效：人工猫又亭没有现场重跑 M2 pipeline / M2 crash-resume、M5 偶然浮现、orphan CLAIMED recovery、真实 NightG hidden fallback 或杀进程再拉起；这些不能写成人工亲验。
-- 非阻塞观察：`&#x20;` 显示痕迹没有证据证明来自页面实际渲染；checkpoint `foreground injection IDs = 0` 不构成场景 9 失败。
-- M7-M9 最终收口入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。
+- 当前阶段基线：**M6_ACCEPTED_CLOSED**。M6 merge：PR #7 / `f17003fb4e4889fa676d8ad9397738340601e83d`。
+- M6 最终验收：`docs/memory/Sol_M6最终验收与关账_20260927.md`。
+- M7～M9 设计入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。
 - M7 的 M6-specific prerequisite：**CLEARED**。
-- M7 当前状态：**NOT YET RELEASED**。M6 通过不等于自动开始 M7。
-- Project 来源 02：**已由青翎重新上传并同步为当前版本**；orphan `CLAIMED` 崩溃恢复语义已作为稳定运行规则进入现行方案。\n- M7 开工前准入核对：`docs/memory/Sol_M7开工前准入核对与本机资料盘点任务_20260927.md`。来源 02 的三项进入条件中，M6-specific prerequisite 已满足；全量历史预处理完成度与本次 snapshot/source/version 冻结条件仍需本机事实核对。\n- 当前状态：**M7_PREENTRY_INVENTORY_REQUIRED / M7 尚未放行**。\n- from → to：**Sol → 栖迟 / M7 开工前本机资料盘点**。\n- next action：栖迟只读核对当前 Chat/Codex/实际存在的 Web-era canonical source 范围、Chat provisional staging 完成度、Codex/Web adapter 现实缺口，以及 M7 版本冻结字段是否可机械取得；写 `docs/memory/栖迟_M7开工前本机资料盘点_20260927.md`，结论只用 `M7_DATA_READY` / `M7_DATA_NOT_READY` / `M7_DATA_GAP`。
-- stop：在 M7 正式施工单发布前，不接真实 NightG 快照，不把 M6 synthetic runtime 直接升级为 M7，不开始 M8/M9。
+- M7 当前状态：**M7_DATA_NOT_READY / NOT RELEASED**。M6 通过不等于自动开始 M7。
+- 青翎已确认当前资料事实：
+  - Chat：四份旧合同 JSONL 已存在，但人工 provisional preprocessing 完成包数为 **0**；
+  - Codex：历史对话尚未提取；
+  - Web：当前没有正式 Web-era 历史，`web_current_history = none`。
+- M7 准入事实记录：`docs/memory/Sol_M7准入事实澄清与并行准备裁决_20260927.md`。此前 `Sol_M7开工前准入核对与本机资料盘点任务_20260927.md` 已被青翎直接提供的事实替代，不执行。
+- Archive 最新设计裁决：`docs/memory/Sol_Archive附件占位符与活跃来源增量入口裁决_20260927.md`。
+  - 附件长期只保留类型占位符与原始出现顺序；
+  - 不把 filename / size / width / height / path / URL / asset ID 当长期 Archive 必需信息；
+  - Chat 需要按新版合同从原始导出重新清洗；
+  - M2 面板只调整 ingress 与给 Gemini / GLM 的资料呈现，不重写 CORE / halo / seam 主算法；
+  - Codex 必须支持“首次全量基线 + 后续增量同步 + high-water mark / snapshot cutoff”，不能因新增消息从头重做；
+  - M7 只冻结一个精确 cutoff，主线可在 cutoff 后继续增长。
+- Project 来源 02：orphan `CLAIMED` 已同步；但附件长期语义与活跃来源增量 high-water 规则是刚确认的新设计，**等待青翎替换为最新来源 02 更新稿**。
+- from → to：**Sol → 青翎 / 同步 Project 来源 02；随后 Sol 发布合并后的正式施工单**。
+- 来源同步后，栖迟的正式施工范围应合并为：
+  1. 新版 Chat cleaner + 四份 JSONL / manifest 重生成与机械对账；
+  2. M2 面板支持结构化附件类型，并在模型资料中渲染 `[图片]/[视频]/[音频]/[文件]/[附件]`；
+  3. Codex 最小真实格式探测后，实现首次全量 + 后续增量 + stable identity / high-water mark 的 normalized Archive ingress；
+  4. 不批量调用 Gemini / GLM，不开始 M7。
+- 青翎人工处理顺序仍为：**Chat 先，Codex 后**。工程能力无需等 Chat 全部处理完才开始准备 Codex 增量入口。
+- stop：在来源 02 同步与 Sol 新正式施工单发布前，不让栖迟按旧 Codex-only 任务开工；不接真实 NightG M7 snapshot；不开始 M8/M9。
 
 ## 小网页
 
@@ -34,4 +42,4 @@
 ---
 
 更新时间：2026-09-27  
-更新者：Sol（M6 最终验收通过并关账；M7 仅清除 M6 前置门，尚未释放）
+更新者：Sol（M6 已关账；M7 因历史资料尚未准备完成而未放行；Archive 附件与活跃来源增量规则待同步来源 02）
