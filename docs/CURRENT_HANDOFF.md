@@ -6,19 +6,18 @@
 
 ## 记忆系统
 
-- 当前状态：**M5_ACCEPTED / 工程关账完成；SOURCE_SYNC_PENDING；M6 HOLD**
-- from → to：**Sol → 青翎 / Project source 02 同步**
+- 当前状态：**M5_ACCEPTED / 工程关账完成；M6 尚未放行**
+- from → to：**Sol → 青翎 / M6 设计讨论**
 - 当前 branch：`main`
 - 最终验收：`docs/memory/Sol_M5最终复核与放行_20260927.md`
-- source-sync patch：`docs/memory/Sol_M5来源02同步补丁_20260927.md`
 - merge：PR #6 / `81981c7ddb584e188919130c693d721de6525bdb`
-- 最终 receipt patch：`f45c4612c7fcc729f772e1292cb930d760fa10bb`
 - M5 subject blocker：0；engineering blocker：0。
 - 本机证据：M5 `17/17`；M1+M3+M5 `50/50`；全仓 `140/140`；语法与 diff check 通过；无 GitHub CI/workflow。
-- 已锁定：source_opened 只记合法 R3 来源是否实际打开；opened/unopened 不自动调频，也不训练内容权重。
-- source gap：Project 来源 `02_记忆系统_现行方案.md` 仍含“连续多次不展开则降频”的旧段落；当前 Project file 接口不可原位修改。精确替换文本见 source-sync patch。
-- next action：先完成来源 02 同步；同步后才进入 M6 fake-data end-to-end / recovery 设计讨论。M6 仍未放行。
-- stop：同步前不要继续 M6；真实 NightG Archive、生产 classifier/timing、current NightG runtime、M7/M8/M9/UI 仍锁定。
+- 最新主体规则：`source_opened` 只记合法 R3 来源是否实际打开；opened/unopened 不自动调频，也不训练内容权重。
+- Project-source 说明：`02_记忆系统_现行方案.md` 不在仓库，也不在栖迟施工范围；它只存在于 Project 来源。当前其中仍有一段旧自动降频文字，精确同步文本见 `docs/memory/Sol_M5来源02同步补丁_20260927.md`。
+- override：来源真正替换前，M5 最终验收中 NightG 已确认的新规则仅对该冲突点构成明确较新覆盖，不要求栖迟处理来源文件。
+- next action：可继续 M6 fake-data end-to-end / recovery 设计讨论；M6 仍需独立审议与正式放行，不能从 M5 自动开工。
+- stop：真实 NightG Archive、生产 classifier/timing、current NightG runtime、M6 代码施工、M7/M8/M9/UI 仍锁定。
 
 ## 小网页
 
