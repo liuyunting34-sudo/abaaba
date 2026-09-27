@@ -22,7 +22,7 @@
 - M7-M9 最终收口入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。
 - M7 的 M6-specific prerequisite：**CLEARED**。
 - M7 当前状态：**NOT YET RELEASED**。M6 通过不等于自动开始 M7。
-- Project 来源 02 同步说明：`docs/memory/Sol_M6关账后来源02同步说明_20260927.md`。M6 关账后需要把 orphan `CLAIMED` 崩溃恢复语义固化进来源 02；Sol 已准备完整同步版，等待青翎手动替换 Project 来源。\n- next action：青翎完成来源 02 替换后，再按来源 02 的 M7 进入条件核对全量预处理完成度、snapshot/source/version 冻结条件，并由 Sol 单独发布 M7 正式施工单后才允许接真实 NightG 全量快照。
+- Project 来源 02：**已由青翎重新上传并同步为当前版本**；orphan `CLAIMED` 崩溃恢复语义已作为稳定运行规则进入现行方案。\n- M7 开工前准入核对：`docs/memory/Sol_M7开工前准入核对与本机资料盘点任务_20260927.md`。来源 02 的三项进入条件中，M6-specific prerequisite 已满足；全量历史预处理完成度与本次 snapshot/source/version 冻结条件仍需本机事实核对。\n- 当前状态：**M7_PREENTRY_INVENTORY_REQUIRED / M7 尚未放行**。\n- from → to：**Sol → 栖迟 / M7 开工前本机资料盘点**。\n- next action：栖迟只读核对当前 Chat/Codex/实际存在的 Web-era canonical source 范围、Chat provisional staging 完成度、Codex/Web adapter 现实缺口，以及 M7 版本冻结字段是否可机械取得；写 `docs/memory/栖迟_M7开工前本机资料盘点_20260927.md`，结论只用 `M7_DATA_READY` / `M7_DATA_NOT_READY` / `M7_DATA_GAP`。
 - stop：在 M7 正式施工单发布前，不接真实 NightG 快照，不把 M6 synthetic runtime 直接升级为 M7，不开始 M8/M9。
 
 ## 小网页
