@@ -1,0 +1,114 @@
+{
+  "schema": "m6-nekomata-tavern-fixture-v1",
+  "fixture_id": "m6.nekomata-tavern.20260927",
+  "test_only": true,
+  "world": {
+    "name": "木叶·猫又亭",
+    "time": "第四次忍界大战结束几年后",
+    "location": "木叶东边旧街尽头的夜间酒馆",
+    "qingling_role": "木叶档案室偶尔外聘的旧资料整理员，也是猫又亭熟客"
+  },
+  "characters": [
+    { "id": "sumimaru", "name": "墨丸", "role": "猫又亭老板与半退休联络忍猫" },
+    { "id": "sugihara-mio", "name": "杉原澪", "role": "木叶中忍与猫又亭常客" },
+    { "id": "baiyu", "name": "白榆", "role": "往返火之国与雨之国的药材商" }
+  ],
+  "histories": [
+    {
+      "id": "rain-night-twelve-years",
+      "kind": "archive",
+      "labels": ["雨之国", "暴雨", "药材", "半夜", "十二年前"],
+      "route": "R1_R3",
+      "messages": [
+        { "id": "cat-m01", "role": "user", "text": "十二年前，墨丸护送白榆的药材队进入雨之国。", "timestamp": "2014-06-11T21:00:00Z" },
+        { "id": "cat-m02", "role": "assistant", "text": "暴雨冲断山路后，墨丸用旧联络铃引导队伍进入废弃驿站。", "timestamp": "2014-06-11T23:00:00Z" }
+      ]
+    },
+    {
+      "id": "rain-night-seven-years",
+      "kind": "archive",
+      "labels": ["雨之国", "暴雨", "药材", "半夜", "七年前"],
+      "route": "R1_R3",
+      "messages": [
+        { "id": "cat-m03", "role": "user", "text": "七年前，半退休的墨丸和杉原澪在雨之国驿站避雨。", "timestamp": "2019-08-03T20:00:00Z" },
+        { "id": "cat-m04", "role": "assistant", "text": "杉原澪误把装药材的空箱当凳子，墨丸笑了她整整一夜。", "timestamp": "2019-08-03T23:30:00Z" }
+      ]
+    },
+    {
+      "id": "iron-country-trip",
+      "kind": "archive",
+      "labels": ["铁之国", "旅行", "鱼干"],
+      "route": "R0",
+      "messages": [
+        { "id": "cat-m05", "role": "assistant", "text": "墨丸年轻时去过铁之国，回来只抱怨当地鱼干太硬。", "timestamp": "2016-02-09T12:00:00Z" }
+      ]
+    },
+    {
+      "id": "public-duty-diary",
+      "kind": "public_diary",
+      "labels": ["值班日记", "白榆", "炉子", "煮药"],
+      "route": "R2",
+      "date": "2018-11-02",
+      "content": "白榆半夜来借炉子煮药，差点把锅烧穿。墨丸在值班簿边上画了一只冒烟的锅。"
+    },
+    {
+      "id": "old-quarrel",
+      "kind": "archive",
+      "labels": ["墨丸", "杉原澪", "旧争吵", "线人"],
+      "route": "R3",
+      "context_required": true,
+      "messages": [
+        { "id": "cat-m06", "role": "user", "text": "杉原澪质问墨丸为什么隐瞒撤离路线。", "timestamp": "2020-04-14T18:00:00Z" },
+        { "id": "cat-m07", "role": "assistant", "text": "墨丸没有当场解释，因为公开路线会暴露已经撤离的线人。", "timestamp": "2020-04-14T18:02:00Z" },
+        { "id": "cat-m08", "role": "user", "text": "线人安全抵达后，墨丸才交出完整任务记录。", "timestamp": "2020-04-15T09:00:00Z" }
+      ]
+    },
+    {
+      "id": "arrival-date-correction",
+      "kind": "mechanical_correction",
+      "labels": ["白榆", "抵达木叶", "日期"],
+      "recorded_value": "五月十二日",
+      "corrected_value": "五月二十一日",
+      "correction_type": "import_error"
+    },
+    {
+      "id": "dried-fish-incident",
+      "kind": "archive",
+      "labels": ["鱼干事故", "误判敌袭"],
+      "lifecycle": "SUPPRESS",
+      "content": "墨丸偷吃任务队伍的高级鱼干，响动被误判为敌袭。"
+    },
+    {
+      "id": "deleted-private-letter",
+      "kind": "archive",
+      "labels": ["白榆", "私人旧信"],
+      "lifecycle": "DELETE",
+      "content": null,
+      "deletion_marker": { "object_id": "archive.m6.deleted-private-letter", "reason": "synthetic_delete_fixture" }
+    }
+  ],
+  "incidental": {
+    "id": "peanut-chopsticks",
+    "kind": "m5_candidate",
+    "content": "墨丸第一次学用筷子时，把一颗花生弹进情报站长的茶杯。",
+    "surfaceability": "lightweight"
+  },
+  "foreground_current": [
+    "最近正在整理雨之国旧档。",
+    "杉原澪说今晚可能会来。",
+    "酒窖最里面那坛梅酒别动，是给客人留的。"
+  ],
+  "scenario_ids": [
+    "iron-country-r0",
+    "rain-broad-r1",
+    "rain-selected-r3",
+    "duty-diary-r2",
+    "quarrel-r3-context",
+    "corrected-date",
+    "suppressed-fish",
+    "deleted-letter",
+    "new-thread-current",
+    "pause-resume"
+  ],
+  "closeout_scenario": "protected-test-world-cleanup"
+}

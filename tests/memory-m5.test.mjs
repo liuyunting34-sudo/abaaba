@@ -221,6 +221,35 @@ test("M5 concurrent active-day claims permit only one opportunity draw and deliv
   });
 });
 
+test("M5 restart recovery terminalizes an orphan CLAIMED without redraw, delivery, cooldown or catch-up", async () => {
+  await withStore(async ({ store, now }) => {
+    let deliveries = 0;
+    const random = rng([0]);
+    const runtime = new m5.M5IncidentalRuntime({
+      store,
+      config: runtimeConfig({ opportunity_chance: { numerator: 0, denominator: 1 } }),
+      timingGate: allowTiming,
+      rng: random,
+      privateSink: makeSink({ async deliver() { deliveries++; return { accepted: true }; } }),
+      now,
+    });
+    const opportunityId = runtime.opportunityId("2026-04-06");
+    await store.appendIncidentalEvent({ eventId: `${opportunityId}.claimed`, event: { event_type: "CLAIMED", opportunity_id: opportunityId, local_date: "2026-04-06", calendar_policy_version: "calendar-v1", timezone: "Asia/Shanghai", opportunity_policy_version: "opportunity-v1", claimed_at: now().toISOString() } });
+    assert.equal((await runtime.recoverOrphanClaim({ localDate: "2026-04-06" })).status, "interrupted");
+    assert.equal((await runtime.recoverOrphanClaim({ localDate: "2026-04-06" })).status, "interrupted");
+    assert.equal((await runtime.runActiveDay({ localDate: "2026-04-06", runtimeState: {} })).status, "interrupted");
+    const events = await runtime.events(opportunityId);
+    assert.equal(events.filter((event) => event.event_type === "CLAIMED").length, 1);
+    assert.equal(events.filter((event) => event.event_type === "INTERRUPTED").length, 1);
+    assert.equal(events.filter((event) => event.event_type === "DELIVERED").length, 0);
+    assert.equal(events.find((event) => event.event_type === "INTERRUPTED").cooldown_applied, false);
+    assert.equal(deliveries, 0);
+    assert.deepEqual(random.limits, []);
+    assert.equal((await runtime.runActiveDay({ localDate: "2026-04-07", runtimeState: {} })).status, "missed");
+    assert.deepEqual(random.limits, [1]);
+  });
+});
+
 test("M5 CORRECT, SUPPRESS and DELETE reuse M1 lifecycle and fail closed", async () => {
   await withStore(async ({ store, now }) => {
     const base = await fixture(store); await review(store, base); await store.suppressCanonical({ objectId: base.canonical.object_id });
