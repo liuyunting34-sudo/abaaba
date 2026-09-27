@@ -19,7 +19,7 @@
 - M5 subject blocker：0；engineering blocker：0。
 - 本机证据：M5 `17/17`；M1+M3+M5 `50/50`；全仓 `140/140`；语法与 diff check 通过；无 GitHub CI/workflow。
 - 最新主体规则：`source_opened` 只记合法 R3 来源是否实际打开；opened/unopened 不自动调频，也不训练内容权重。
-- 仓库自包含规则：Project 来源正文不默认对树迟 / Grok / NightG 可见；不可见来源不能作为执行入口。当前规则见 `docs/协作规则_Project来源可见性与仓库自包含_20260927.md`，需要执行的内容必须在仓库写全。
+- 仓库自包含规则：Project 来源正文不默认对&#x6816;迟 / Grok / NightG 可见；不可见来源不能作为执行入口。当前规则见 `docs/协作规则_Project来源可见性与仓库自包含_20260927.md`，需要执行的内容必须在仓库写全。
 - M7-M9 最终收口入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。其链接的仓库可见最终规则覆盖前一版提案的冲突内容：M7 为全量真实快照隔离 rehearsal + 自然对话 / 内部审计双轨，无固定时长；M8 从当前 canonical source 重建独立 pilot store 并由当前 canonical NightG 明确 GO / NO-GO / GO WITH CHANGES；M9 从空 production root 正式建库。该收口未释放任何 M6/M7 施工。
 - M6 人工验收形态已锁定：`docs/memory/Sol_M6人工角色扮演验收形态锁定_20260927.md`。具体 fixture 已定稿为 `docs/memory/Sol_M6猫又亭角色扮演验收方案定稿_20260927.md`：木叶·猫又亭、三名原创核心角色、八段核心 synthetic 历史、眼前页 current、十个导演提示卡场景 + 一个受控收尾专场。人工层采用自然角色扮演，自动测试仍承担主要覆盖，不要求青&#x7FDE;做长周期开放式测试。
 - M6 正式施工单：`docs/memory/Sol_M6正式施工单_20260927.md`。
