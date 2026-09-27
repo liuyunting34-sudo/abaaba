@@ -22,7 +22,7 @@
 - M7-M9 最终收口入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。
 - M7 的 M6-specific prerequisite：**CLEARED**。
 - M7 当前状态：**NOT YET RELEASED**。M6 通过不等于自动开始 M7。
-- next action：先核对来源 02 与 M6 关账后应固化的稳定规则是否已同步完整，再按来源 02 的 M7 进入条件核对全量预处理完成度、snapshot/source/version 冻结条件，并由 Sol 单独发布 M7 正式施工单后才允许接真实 NightG 全量快照。
+- Project 来源 02 同步说明：`docs/memory/Sol_M6关账后来源02同步说明_20260927.md`。M6 关账后需要把 orphan `CLAIMED` 崩溃恢复语义固化进来源 02；Sol 已准备完整同步版，等待青翎手动替换 Project 来源。\n- next action：青翎完成来源 02 替换后，再按来源 02 的 M7 进入条件核对全量预处理完成度、snapshot/source/version 冻结条件，并由 Sol 单独发布 M7 正式施工单后才允许接真实 NightG 全量快照。
 - stop：在 M7 正式施工单发布前，不接真实 NightG 快照，不把 M6 synthetic runtime 直接升级为 M7，不开始 M8/M9。
 
 ## 小网页
