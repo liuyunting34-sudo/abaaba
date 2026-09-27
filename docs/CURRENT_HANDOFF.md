@@ -6,24 +6,24 @@
 
 ## 记忆系统
 
-- 当前状态：**M5_SECOND_REVIEW_PATCH_COMPLETE / 等待 Sol 最终复核**
-- from → to：**栖迟 → Sol**
-- working branch：`qichi/m5-incidental-resurfacing-20260927`
-- receipt authority 补丁：`f45c461`
-- 二轮复核：`docs/memory/Sol_M5二轮复核与R3Receipt发行权限补丁_20260927.md`
-- 补丁交接：`docs/memory/栖迟_M5二轮复核Receipt发行权限补丁交接_20260927.md`
+- 当前状态：**M5_ACCEPTED / synthetic 偶然浮现已验收关账；M6 尚未放行**
+- from → to：**Sol → 青翎 / 后续 M6 设计讨论**
+- 当前 branch：`main`
+- 最终验收：`docs/memory/Sol_M5最终复核与放行_20260927.md`
+- merge：PR #6 / `81981c7ddb584e188919130c693d721de6525bdb`
+- 最终 receipt patch：`f45c4612c7fcc729f772e1292cb930d760fa10bb`
 - 已关闭：
   - active review binding 真 CAS；
   - DELIVERY_PENDING accepted/not_seen/unknown 恢复边界；
   - 显式 bucket policy；
-  - source_time / bucket_key / fragment_key 机械重算。
-- receipt authority：普通 store 已无 writer API；独立 issuer capability 绑定 opaque authority 与 data-root claim，只注入 M3 成功 read 路径。
-- 反例：未执行 R3 read 的普通 store caller 无法 mint；新 authority 也不能接管已有 root；M5 不产生 SOURCE_OPENED。
-- 本机证据：M5 `17/17`；M1+M3+M5 `50/50`；全仓 `140/140`；语法与 diff check 通过。仍无 GitHub workflow。
-- next action：Sol 最终复核 receipt writer authority，决定 M5 是否验收收口。
-- subject blocker：0；待 Sol 判断最后 1 个 engineering blocker 是否关闭。
-- stop：不要改 CAS、pending recovery、random/timing/human revision；不得读取真实 Archive、锁生产模型、进入 M6/M7/M8/M9/UI。
-- 备注：来源 02 的自动降频旧规则仍待 M5 最终关账后同步更新。
+  - source_time / bucket_key / fragment_key 机械重算；
+  - ordinary store consumer 不具备 R3 receipt 发行权。
+- 本机证据：M5 `17/17`；M1+M3+M5 `50/50`；全仓 `140/140`；语法与 diff check 通过；无 GitHub CI/workflow。
+- NightG 最新主体规则：`source_opened` 只记是否实际打开来源；opened/unopened 不自动调频，也不训练内容权重。
+- next action：如继续记忆系统，回到 Project 来源 02 的 M6 fake-data end-to-end / recovery 蓝图讨论并单独放行；不得从 M5 自动续建。
+- blocker：无 M5 blocker。
+- stop：真实 NightG Archive、生产 classifier/timing、current NightG runtime、M6/M7/M8/M9/UI 仍锁定。
+- source sync：来源 02 中“连续多次未展开可自动降频”的旧句需要同步为 NightG 2026-09-26 的最新规则。
 
 ## 小网页
 
@@ -33,5 +33,5 @@
 
 ---
 
-更新时间：2026-09-27
-更新者：栖迟
+更新时间：2026-09-27  
+更新者：Sol
