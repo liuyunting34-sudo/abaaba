@@ -2,20 +2,19 @@
 
 This repository is the shared engineering and review workspace for NightG's small-web and custom-memory projects.
 
-It is **not** the authoritative source for the current product design. The current design and stable end-to-end phase blueprints live in the Project source documents:
+It is **not** the authoritative source for the current product design. The Project source documents remain 青翎 + Sol's current design source, but they are **not assumed to be directly visible to 栖迟, Grok, NightG, or other repository collaborators**.
 
-- `00_README_来源导航.md`
-- `01_小网页_现行方案.md`
-- `02_记忆系统_现行方案.md`
-- `03_项目协作与执行规则.md`
+Therefore this repository must be self-contained for engineering and review: any current rule that another collaborator is expected to review, implement, verify, or follow must be written out in the repository. A Project-source filename may be cited as provenance, but it is never an instruction to guess unseen content.
 
-The repository keeps the discussion, implementation, review, test evidence, stage handoffs, failures, and historical decisions that explain how the project moves. Stable collaboration and execution rules live in `03_项目协作与执行规则.md` in Project sources; this repository keeps the dated evidence and current coordination that apply those rules.
+See: `docs/协作规则_Project来源可见性与仓库自包含_20260927.md`.
+
+The repository keeps the discussion, implementation, review, test evidence, stage handoffs, failures, historical decisions, and the **repo-visible operative restatement** of current rules needed by collaborators.
 
 ## Current coordination
 
 **Fixed handoff entrypoint:** `docs/CURRENT_HANDOFF.md`
 
-When 青翎 says only “去仓库看看”, treat that as sufficient handoff notice: after the required Project sources and this README, read `docs/CURRENT_HANDOFF.md`, then follow its exact branch / commit / detailed-record pointer. Do not ask 青翎 to relay filenames, commit SHAs, or long technical summaries.
+When 青翎 says only “去仓库看看”, treat that as sufficient handoff notice. Repository collaborators read this README, then `docs/CURRENT_HANDOFF.md`, then follow its exact branch / commit / detailed-record pointer. Sol separately reads the Project sources available in his Project context. Do not ask 青翎 to relay filenames, commit SHAs, source-file contents, or long technical summaries.
 
 The handoff convention is recorded in `docs/协作交接固定入口规则_20260926.md`. A technical handoff is not complete until the detailed record exists **and** the fixed CURRENT_HANDOFF pointer is updated.
 
@@ -60,8 +59,9 @@ Important:
 - M3 is **accepted and closed** under `docs/memory/Sol_M3最终复核与放行_20260926.md`; PR #4 is merged into `main`. The accepted scope is synthetic Locator + R0/R1/R3, including explicit trigger authority on every R3 read/expansion. R2, embeddings, live NightG wiring, real-history integration, incidental resurfacing and formal backfill remain locked pending their own stages;
 - M4 is **accepted and closed** under `docs/memory/Sol_M4最终复核与放行_20260926.md`; PR #5 is merged into `main` at `485f233173043bf6046371912c2172bf21b19803`. Synthetic public-diary canonical/span/parent-locator/R2/explicit-read contracts are accepted, including parent accessibility under derived failure and full index↔span R2-driving metadata validation. Real diary access, production span-model selection, live wiring, M5/M8/M9 and UI remain locked pending their own stages;
 - M5 is **accepted and closed** under `docs/memory/Sol_M5最终复核与放行_20260927.md`; PR #6 is merged into `main` at `81981c7ddb584e188919130c693d721de6525bdb`. Synthetic incidental resurfacing now includes constrained eligibility review, time-balanced random selection, conservative-only human exclusion, true review-head CAS, crash-safe pending delivery recovery, and issuer-separated R3 source-open receipts. Opened/unopened behavior does not adapt frequency or content weights. Real Archive access, production models, current NightG runtime, M6/M7/M8/M9 and UI remain locked pending their own stages;
-- Grok's post-closeout M4/M5 source review is triaged under `docs/memory/Sol_M4_M5关账后第三方复审归属裁决_20260927.md`: M4/M5 remain closed; orphan M5 `CLAIMED` recovery is assigned to M6 as conservative terminalization with no redraw or catch-up; M4 true-CAS is a prerequisite only before future concurrent diary writers; same-SEALED M5 context loss is an M7 real-canary observation item;
+- Grok's post-closeout M4/M5 source review is triaged under `docs/memory/Sol_M4_M5关账后第三方复审归属裁决_20260927.md`: M4/M5 remain closed; orphan M5 `CLAIMED` recovery is assigned to M6 as conservative terminalization with no redraw or catch-up; M4 true-CAS is a prerequisite only before future concurrent diary writers; same-SEALED M5 context loss will be observed in the revised M7 full-snapshot audit;
 - M5 Project-source synchronization is **complete**: `02_记忆系统_现行方案.md` sections 6.8, 13.5, and 13.6 now consistently define `source_opened` as a factual source-open state only; opened/unopened does not automatically change resurfacing frequency and does not train time-bucket, candidate, or content weights. M6 design discussion may proceed, but M6 implementation still requires its own review and release;
+- M7-M9 have a newer 青翎 + Sol confirmed redesign in `docs/memory/Sol_M7_M9全量快照测试重构提案_20260927.md`: M7 becomes a full-real-snapshot isolated disposable rehearsal with natural-life + internal-audit dual evidence and no fixed duration; M8 narrows to current-NightG personal confirmation; M9 becomes spec freeze + formal full build from the body's canonical truth. This is not a construction release; M6 remains the current design discussion stage;
 - Chat-era archive source ingress is accepted under `docs/memory/Sol_Chat入口最终复核与放行_20260926.md`; PR #3 is merged into `main`. 青翎 may now continue long-running Chat provisional preprocessing through the M2 panel. This does **not** release M3, formal import, SEALED runtime data, or full Codex/Web adapters;
 - W7 is now released under `docs/stage7/Sol_W7正式施工单_20260921.md`: sandbox/fake life capabilities, tool surfaces, and memory-provider hooks only; W8 and all real NightG data/formal runtime gates remain locked until Sol accepts W7;
 - M1 must not resume the old archive/backfill experiments as if they were current implementation progress;
