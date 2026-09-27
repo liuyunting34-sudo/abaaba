@@ -11,9 +11,9 @@
 - M7～M9 设计入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。
 - M7 的 M6-specific prerequisite：**CLEARED**。
 - M7 当前状态：**M7_DATA_NOT_READY / NOT RELEASED**。M6 通过不等于自动开始 M7。
-- 青翎已确认当前资料事实：
-  - Chat：四份旧合同 JSONL 已存在，但人工 provisional preprocessing 完成包数为 **0**；
-  - Codex：历史对话尚未提取；
+- 当前资料事实：
+  - Chat：新版 v2 四份 JSONL + manifest 已从原始导出重生成并完成机械对账；人工 Gemini / GLM provisional preprocessing 完成包数仍为 **0**；
+  - Codex：正式 stable-identity / baseline+delta ingress 尚未实现，历史 backlog 尚未进入 Archive 预处理；
   - Web：当前没有正式 Web-era 历史，`web_current_history = none`。
 - M7 准入事实记录：`docs/memory/Sol_M7准入事实澄清与并行准备裁决_20260927.md`。此前 `Sol_M7开工前准入核对与本机资料盘点任务_20260927.md` 已被青翎直接提供的事实替代，不执行。
 - Archive 最新设计裁决：附件规则见 `docs/memory/Sol_Archive附件占位符与活跃来源增量入口裁决_20260927.md`；持续增长来源与正式 cutover 见 `docs/memory/Sol_Archive持续增量与共同起点切换最终裁决_20260927.md`；长期日常装包与 compaction 连续性见 `docs/memory/Sol_Archive日常增量装包与compaction连续性最终裁决_20260927.md`。
@@ -29,12 +29,19 @@
 - Project 来源 02：**已由青翎重新上传为当前版本**；orphan `CLAIMED`、附件类型占位符、持续增量 high-water、共同起点 cutover、手动日常增量处理，以及 §3.1 当前 CORE / halo 软目标与完整 exchange 规则均已进入现行来源。
 - 当前正式施工单：`docs/memory/Sol_Chat重清洗_M2面板与持续增量入口正式施工单_20260927.md`。
 - 施工单 commit：`34848e25bb340f10b2d3071241b54178ad167c95`。
-- from → to：**Sol → 栖迟 / Chat 重清洗 + M2 面板修改 + Codex 持续增量入口底座**。
+- 最新审核：`docs/memory/Sol_Chat重清洗_M2面板与Codex增量入口审核_20260928.md`。
+- 审核结论：**RETURN FOR MINIMAL FIX**。
+- working branch：`qichi/archive-ingress-v2-20260927`；已审核 head：`062a5503a4ad3d5fad5437332373c0829b1d417a`。
+- 已接受子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
+- 唯一阻塞项：Codex stable identity / baseline + delta / high-water 入口与真实格式 smoke 尚未完成。
+- from → to：**Sol → 栖迟 / 只完成 Codex 持续增量入口最小返修**。
 - 栖迟当前正式施工范围：
-  1. 新版 Chat cleaner + 四份 JSONL / manifest 重生成与机械对账；
-  2. M2 面板支持结构化附件类型，并在模型资料中渲染 `[图片]/[视频]/[音频]/[文件]/[附件]`；面板保持简单，只提供手动增量同步/切包动作，不自动检测 compaction；切包按完整 user→assistant exchange，40k / 5k 仅为软目标；
-  3. Codex 最小真实格式探测后，实现首次全量 + 后续增量 + stable identity / high-water mark 的 normalized Archive ingress，并能对账 canonical_head / extracted_head / processed_head；
-  4. 不批量调用 Gemini / GLM，不开始 M7。
+  1. 不回头重写已接受的 Chat v2 cleaner / Chat 对账 / M2 主合同，除非 Codex 接线暴露直接集成 bug；
+  2. 对当前 NightG Codex-era 正式历史做只读最小真实格式探测；
+  3. 实现 stable thread / message / event identity、visible-mainline 过滤、首次 baseline + 后续 delta、verified high-water；
+  4. 重扫幂等；旧记录修改 / 删除 / 重排 fail closed；不用文本相似度或模糊时间去重；
+  5. 机械对账 canonical_head / extracted_head / processed_head，并保留未来 store_head / cutover 的同 identity 合同；
+  6. 完成定向测试与真实格式 read-only smoke；不批量释放完整 Codex backlog，不调用 Gemini / GLM，不开始 M7。
 - 青翎人工处理顺序仍为：**Chat 先，Codex 后**。工程能力无需等 Chat 全部处理完才开始准备 Codex 增量入口。
 - stop：旧 `Sol_Archive三入口长期预处理与Chat全量入口施工单_20260926.md` 仍保留历史价值，但冲突内容不得作为当前执行规则；不批量调用 Gemini / GLM；不接真实 NightG M7 snapshot；不开始 M8/M9。
 
@@ -46,5 +53,5 @@
 
 ---
 
-更新时间：2026-09-27  
-更新者：Sol（来源 02 已同步；已发布 Chat 重清洗 + M2 面板 + Codex 持续增量入口正式施工单；M7 继续未放行）
+更新时间：2026-09-28  
+更新者：Sol（Chat v2 与 M2 子项审核通过；整张施工单因 Codex 增量入口未完成退回最小返修；M7 继续未放行）
