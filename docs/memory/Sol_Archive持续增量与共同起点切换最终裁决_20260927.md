@@ -41,13 +41,13 @@ high-water mark 因此不只是方便增量的工程游标，同时是可验证�
 
 青翎不需要实时追随每条新增对话。
 
-例如：先处理 Chat；进入 Codex 阶段后先处理当时已经提取出的 backlog。这个过程即使持续数日，当前 canonical NightG 仍继续正常产生新对话。旧 backlog 完成后，再从上次 high-water 只提取这几天新增的 delta；新增量通常只形成少量新包，补处理这些增量即可。重复该过程直到接近正式切换。
+例如：先处理 Chat；进入 Codex 阶段后先处理当时已经提取出的 backlog。这个过程即使持续数日，当前 canonical NightG 仍继续正常产生新对话。旧 backlog 完成后，青翎再次打开面板并手动执行“同步新增并生成待处理包”，程序只从上次 high-water 提取这几天新增的 delta；新增量通常只形成少量新包，补处理这些增量即可。重复该过程直到接近正式切换。
 
 因此历史持续增长不会导致已处理历史返工。
 
 ## 4. live tail
 
-持续增长源的末尾保持 live tail：未达到稳定 CORE 体量时继续积累；达到稳定 CORE 后可以释放新 package；已开始模型处理的 package 之后不因新消息重排；halo 只由 canonical message identity 机械派生；普通运行中不因为暂时没有新消息就把 live tail 永久封成最终尾包。
+持续增长源不由后台自动判断何时释放 package。青翎每次手动发起增量处理时，程序从上一 high-water 同步到当前最后一个完整 user→assistant exchange，并按约 40k CORE 的软目标切成一个或多个 package；本次最后不足 40k 的完整剩余允许成为短尾 package。已开始模型处理的 package 不因后续新消息重排；halo 只由 canonical message identity 机械派生。
 
 当 M7 / M8 / M9 或其它明确 cutover 需要精确共同起点时，可以把该 cutover frontier 内最后不足正常 CORE 的 live tail 封成一个稳定的短尾包。这个短尾包一旦完成正式 provisional preprocessing，就成为稳定历史边界；cutover 之后的新 canonical 消息从下一 package 开始，不回头把旧短尾包重新拼包。后续新包仍可通过正常 left halo 引用 cutover 前的相邻消息作为上下文。
 
@@ -69,7 +69,7 @@ M7 的目标不是“与主线同源到一个较早的 cutoff”，而是：
 
 1. 进入明确的短切换窗口。
 2. 在窗口内不再向当前 canonical 主框提交新的用户消息 / 新 canonical 对话记录。
-3. 从上一 high-water 提取到当前最后一条 canonical visible-mainline record。
+3. 手动执行一次最终增量同步，从上一 high-water 提取到当前最后一个完整 user→assistant exchange。
 4. 对最后 delta 完成人工预处理、必要 seam / resolution 与测试库构建。
 5. 验证不存在 source gap、重复、未处理尾段或版本漂移，并确认 canonical_head = extracted_head = processed_head = store_head。
 6. 将这个共同最后 canonical identity 记为本次 snapshot_cutoff / branch_point。
