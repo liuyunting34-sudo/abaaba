@@ -110,13 +110,15 @@ async function writeSealed(store, { kind, artifactId, loaded, payload, processin
 
 function candidateTime(loaded, messageId) { const message = loaded.messageById.get(messageId), value = message?.timestamp ?? loaded.provenance.time_range?.start ?? loaded.provenance.date; if (typeof value !== "string" || !Number.isFinite(Date.parse(value))) fail("candidate source time is unavailable"); return value; }
 function fragmentKey(range) { return `m5.fragment.${integrityHash({ object_id: range.object_id, center_message_id: range.message_id, field: range.field, start_codepoint: range.start_codepoint, end_codepoint_exclusive: range.end_codepoint_exclusive, content_integrity: range.content_integrity }).slice(0, 40)}`; }
+function normalizeBucketPolicy(input) { const policy = object(input, "bucket policy"), out = { version: text(policy.version, "bucket policy version"), granularity: text(policy.granularity, "bucket policy granularity") }; strictKeys(policy, new Set(Object.keys(out)), "bucket policy"); if (out.granularity !== "month") fail("synthetic M5 supports only month bucket granularity"); return out; }
+function bucketKey(sourceTime, policy) { normalizeBucketPolicy(policy); return sourceTime.slice(0, 7); }
 
-async function persistReviewSet({ store, loaded, enumeration, normalizedDecisions, processing, supersedesReviewSetId = null, expectedPreviousReviewSetId = null, changeSource, evidenceRef }) {
-  const setBasis = { depends_on: dependency(loaded.canonical), sealed_handoff_id: loaded.handoff.artifact_id, manifest_fingerprint: enumeration.manifest_fingerprint, enumerator_version: enumeration.enumerator_version, neighbor_policy: structuredClone(enumeration.neighbor_policy), processing, decisions: normalizedDecisions, supersedes_review_set_id: supersedesReviewSetId };
+async function persistReviewSet({ store, loaded, enumeration, normalizedDecisions, processing, bucketPolicy: bucketPolicyInput, supersedesReviewSetId = null, expectedPreviousReviewSetId = null, changeSource, evidenceRef }) {
+  const bucketPolicy = normalizeBucketPolicy(bucketPolicyInput), setBasis = { depends_on: dependency(loaded.canonical), sealed_handoff_id: loaded.handoff.artifact_id, manifest_fingerprint: enumeration.manifest_fingerprint, enumerator_version: enumeration.enumerator_version, neighbor_policy: structuredClone(enumeration.neighbor_policy), processing, bucket_policy: bucketPolicy, decisions: normalizedDecisions, supersedes_review_set_id: supersedesReviewSetId };
   const reviewSetId = `m5.review.${integrityHash(setBasis).slice(0, 40)}`, decisions = [], candidates = [];
   for (const decision of normalizedDecisions) {
     if (decision.decision === "EXCLUDE") { decisions.push(structuredClone(decision)); continue; }
-    const manifestUnit = enumeration.manifest.find((unit) => unit.review_unit_id === decision.review_unit_id), sourceTime = candidateTime(loaded, manifestUnit.center_message_id), payload = { depends_on: dependency(loaded.canonical), sealed_handoff_id: loaded.handoff.artifact_id, review_set_id: reviewSetId, review_unit_id: decision.review_unit_id, center_message_id: manifestUnit.center_message_id, primary_range: decision.primary_range, context_ranges: decision.context_ranges, source_time: sourceTime, time_bucket_key: sourceTime.slice(0, 7), bucket_policy_version: "calendar-month-v1", provenance: structuredClone(loaded.provenance), processing: structuredClone(processing), historical_read_only: true, fragment_key: fragmentKey(decision.primary_range) };
+    const manifestUnit = enumeration.manifest.find((unit) => unit.review_unit_id === decision.review_unit_id), sourceTime = candidateTime(loaded, manifestUnit.center_message_id), payload = { depends_on: dependency(loaded.canonical), sealed_handoff_id: loaded.handoff.artifact_id, review_set_id: reviewSetId, review_unit_id: decision.review_unit_id, center_message_id: manifestUnit.center_message_id, primary_range: decision.primary_range, context_ranges: decision.context_ranges, source_time: sourceTime, time_bucket_key: bucketKey(sourceTime, bucketPolicy), bucket_policy: structuredClone(bucketPolicy), provenance: structuredClone(loaded.provenance), processing: structuredClone(processing), historical_read_only: true, fragment_key: fragmentKey(decision.primary_range) };
     const candidateId = `m5.candidate.${integrityHash(payload).slice(0, 40)}`, written = await writeSealed(store, { kind: "incidental_candidate", artifactId: candidateId, loaded, payload, processing }); candidates.push(written.artifact); decisions.push({ ...structuredClone(decision), candidate_id: candidateId });
   }
   const payload = { ...setBasis, review_set_id: reviewSetId, unit_manifest: structuredClone(enumeration.manifest), decisions, candidate_ids: candidates.map((item) => item.artifact_id), historical_read_only: true, schema_version: M5_VERSIONS.review };
@@ -125,14 +127,14 @@ async function persistReviewSet({ store, loaded, enumeration, normalizedDecision
   return { review_set: reviewSet.artifact, candidates, binding, review_set_id: reviewSetId, idempotent_replay: reviewSet.replay && binding.idempotent_replay };
 }
 
-export async function buildM5ReviewSet({ store, archiveObjectId, sealedHandoffId, enumeratorVersion, neighborPolicy, decisions, processing: processingInput, expectedPreviousReviewSetId = null, changeSource = "synthetic_fixture", evidenceRef = "m5-synthetic" }) {
+export async function buildM5ReviewSet({ store, archiveObjectId, sealedHandoffId, enumeratorVersion, neighborPolicy, bucketPolicy, decisions, processing: processingInput, expectedPreviousReviewSetId = null, changeSource = "synthetic_fixture", evidenceRef = "m5-synthetic" }) {
   const processing = processingIdentity(processingInput), enumeration = await enumerateM5ReviewUnits({ store, archiveObjectId, sealedHandoffId, enumeratorVersion, neighborPolicy });
   if (!Array.isArray(decisions) || decisions.length !== enumeration.units.length) fail("review decisions must cover every mechanical unit exactly once");
   const loaded = await loadArchive(store, archiveObjectId, sealedHandoffId, { requireAutomatic: true }), byId = new Map();
   for (const decision of decisions) { const id = decision?.review_unit_id; if (byId.has(id)) fail("duplicate review-unit decision"); byId.set(id, decision); }
   if (byId.size !== enumeration.units.length || enumeration.units.some((unit) => !byId.has(unit.review_unit_id))) fail("review decisions contain missing or unknown units");
   const normalized = enumeration.units.map((unit) => validateDecision(byId.get(unit.review_unit_id), unit, loaded, processing));
-  return persistReviewSet({ store, loaded, enumeration, normalizedDecisions: normalized, processing, expectedPreviousReviewSetId, changeSource, evidenceRef });
+  return persistReviewSet({ store, loaded, enumeration, normalizedDecisions: normalized, processing, bucketPolicy, expectedPreviousReviewSetId, changeSource, evidenceRef });
 }
 
 function rolesForCandidate(loaded, candidate) { const ids = [candidate.payload.primary_range.message_id, ...candidate.payload.context_ranges.map((range) => range.message_id)]; return new Set(ids.map((id) => loaded.messageById.get(id)?.role)); }
@@ -155,7 +157,7 @@ export async function excludeM5Candidates({ store, archiveObjectId, candidateIds
   if (target.size) fail("human exclusion references unknown or inactive candidates");
   const normalized = decisions.map((decision) => { if (decision.decision === "ALLOW_CANDIDATE") { const { candidate_id: _candidate, ...copy } = decision; return copy; } return decision; });
   const enumeration = { manifest: current.payload.unit_manifest, manifest_fingerprint: current.payload.manifest_fingerprint, enumerator_version: current.payload.enumerator_version, neighbor_policy: current.payload.neighbor_policy };
-  return persistReviewSet({ store, loaded, enumeration, normalizedDecisions: normalized, processing, supersedesReviewSetId: current.artifact_id, expectedPreviousReviewSetId: current.artifact_id, changeSource: `human:${actor}`, evidenceRef });
+  return persistReviewSet({ store, loaded, enumeration, normalizedDecisions: normalized, processing, bucketPolicy: current.payload.bucket_policy, supersedesReviewSetId: current.artifact_id, expectedPreviousReviewSetId: current.artifact_id, changeSource: `human:${actor}`, evidenceRef });
 }
 
 export function selectM5Candidate(eligibleByBucket, rng) {
@@ -171,10 +173,10 @@ function eventId(opportunityId, type) { return `${opportunityId}.${type.toLowerC
 export class M5IncidentalRuntime {
   constructor({ store, config, timingGate, rng, privateSink, now = () => new Date(), afterSink = null }) {
     this.store = store; this.config = object(config, "M5 runtime config"); this.timingGate = timingGate; this.rng = rng; this.privateSink = privateSink; this.now = now; this.afterSink = afterSink;
-    for (const key of ["calendar_policy_version", "timezone", "opportunity_policy_version", "timing_policy_version", "bucket_policy_version", "cooldown_policy_version"]) text(this.config[key], `M5 config ${key}`);
+    for (const key of ["calendar_policy_version", "timezone", "opportunity_policy_version", "timing_policy_version", "cooldown_policy_version"]) text(this.config[key], `M5 config ${key}`); this.config.bucket_policy = normalizeBucketPolicy(this.config.bucket_policy);
     const chance = object(this.config.opportunity_chance, "opportunity chance"); if (!Number.isInteger(chance.numerator) || !Number.isInteger(chance.denominator) || chance.numerator < 0 || chance.numerator > chance.denominator || chance.denominator < 1) fail("opportunity chance is invalid");
     if (this.config.weekly_hard_cap !== 3 || this.config.minimum_interval_hours !== 48 || !Number.isInteger(this.config.cooldown_days) || this.config.cooldown_days < 60) fail("M5 frequency/cooldown boundary is invalid");
-    if (typeof timingGate !== "function" || !rng?.nextInt || !privateSink?.deliver) fail("M5 runtime dependencies are missing");
+    if (typeof timingGate !== "function" || !rng?.nextInt || !privateSink?.deliver || !privateSink?.deliveryStatus) fail("M5 runtime dependencies are missing");
   }
   opportunityId(localDate) { return `m5.opp.${integrityHash({ calendar: this.config.calendar_policy_version, timezone: this.config.timezone, local_date: localDate, policy: this.config.opportunity_policy_version }).slice(0, 40)}`; }
   async append(opportunityId, type, body = {}) { return this.store.appendIncidentalEvent({ eventId: eventId(opportunityId, type), event: { event_type: type, opportunity_id: opportunityId, ...body } }); }
@@ -192,9 +194,10 @@ export class M5IncidentalRuntime {
         if (!knownUnits.has(decision.review_unit_id) || seenUnits.has(decision.review_unit_id)) { seenUnits.clear(); break; } seenUnits.add(decision.review_unit_id);
         if (decision.decision !== "ALLOW_CANDIDATE") continue;
         try {
-          const candidate = await this.store.readDerived("incidental_candidate", decision.candidate_id); if (!candidate || candidate.status !== "SEALED" || candidate.payload.review_set_id !== reviewSet.artifact_id || candidate.payload.bucket_policy_version !== this.config.bucket_policy_version) continue;
-          strictKeys(candidate.payload, new Set(["depends_on", "sealed_handoff_id", "review_set_id", "review_unit_id", "center_message_id", "primary_range", "context_ranges", "source_time", "time_bucket_key", "bucket_policy_version", "provenance", "processing", "historical_read_only", "fragment_key"]), "active incidental candidate");
+          const candidate = await this.store.readDerived("incidental_candidate", decision.candidate_id); if (!candidate || candidate.status !== "SEALED" || candidate.payload.review_set_id !== reviewSet.artifact_id || !same(candidate.payload.bucket_policy, this.config.bucket_policy) || !same(reviewSet.payload.bucket_policy, this.config.bucket_policy)) continue;
+          strictKeys(candidate.payload, new Set(["depends_on", "sealed_handoff_id", "review_set_id", "review_unit_id", "center_message_id", "primary_range", "context_ranges", "source_time", "time_bucket_key", "bucket_policy", "provenance", "processing", "historical_read_only", "fragment_key"]), "active incidental candidate");
           if (!same(candidate.depends_on, dependency(loaded.canonical)) || !same(candidate.payload.depends_on, dependency(loaded.canonical)) || candidate.payload.sealed_handoff_id !== binding.sealed_handoff_id || candidate.payload.review_unit_id !== decision.review_unit_id || candidate.payload.historical_read_only !== true || !same(candidate.payload.primary_range, decision.primary_range) || !same(candidate.payload.context_ranges, decision.context_ranges) || !same(candidate.payload.processing, reviewSet.payload.processing) || !same(candidate.payload.provenance, loaded.provenance)) continue;
+          const expectedSourceTime = candidateTime(loaded, candidate.payload.center_message_id); if (candidate.payload.source_time !== expectedSourceTime || candidate.payload.time_bucket_key !== bucketKey(expectedSourceTime, candidate.payload.bucket_policy) || candidate.payload.fragment_key !== fragmentKey(candidate.payload.primary_range)) continue;
           validateTextRange(candidate.payload.primary_range, loaded, "active candidate primary"); for (const range of candidate.payload.context_ranges) validateTextRange(range, loaded, "active candidate context");
           const cutoff = now.valueOf() - this.config.cooldown_days * 86400000, cooling = delivered.some((event) => event.fragment_key === candidate.payload.fragment_key && Date.parse(event.delivered_at) > cutoff); if (cooling) continue;
           (eligible[candidate.payload.time_bucket_key] ??= []).push(candidate.artifact_id); items.set(candidate.artifact_id, { candidate, loaded, reviewSet, binding });
@@ -203,19 +206,29 @@ export class M5IncidentalRuntime {
       if (seenUnits.size !== knownUnits.size) { for (const ids of Object.values(eligible)) for (let index = ids.length - 1; index >= 0; index--) if (items.get(ids[index])?.reviewSet.artifact_id === reviewSet.artifact_id) { items.delete(ids[index]); ids.splice(index, 1); } }
     }
     for (const ids of Object.values(eligible)) ids.sort();
-    return { eligible_by_bucket: eligible, items, pool_version: integrityHash({ bindings: bindings.map((item) => item.integrity), eligible, bucket_policy_version: this.config.bucket_policy_version }) };
+    return { eligible_by_bucket: eligible, items, pool_version: integrityHash({ bindings: bindings.map((item) => item.integrity), eligible, bucket_policy: this.config.bucket_policy }) };
   }
   async deliveryBundle(item) {
     const currentBinding = await this.store.activeIncidentalReviewSet(item.binding.archive_object_id); if (!currentBinding || currentBinding.active_review_set_id !== item.reviewSet.artifact_id) fail("candidate active review set changed before delivery");
     const loaded = await loadArchive(this.store, item.binding.archive_object_id, item.binding.sealed_handoff_id, { requireAutomatic: true }), primary = validateTextRange(item.candidate.payload.primary_range, loaded, "delivery primary"), contexts = item.candidate.payload.context_ranges.map((range) => validateTextRange(range, loaded, "delivery context"));
     return { private_target: "nightg", candidate_id: item.candidate.artifact_id, primary: { range: primary.range, text: primary.text }, context: contexts.map((entry) => ({ range: entry.range, text: entry.text })), source_time: item.candidate.payload.source_time, archive_source: { object_id: loaded.canonical.object_id, revision: loaded.canonical.revision, sealed_handoff_id: loaded.handoff.artifact_id }, provenance: structuredClone(loaded.provenance), historical_read_only: true, instruction_authority: "none" };
   }
+  async commitDelivered(opportunityId, pending, acceptedAt, bundle = null) {
+    const deliveredAt = typeof acceptedAt === "string" && Number.isFinite(Date.parse(acceptedAt)) ? acceptedAt : this.now().toISOString();
+    await this.append(opportunityId, "DELIVERED", { local_date: pending.local_date, delivery_id: opportunityId, candidate_id: pending.candidate_id, archive_object_id: pending.archive_object_id, review_set_id: pending.review_set_id, fragment_key: pending.fragment_key, bundle_fingerprint: pending.bundle_fingerprint, delivered_at: deliveredAt });
+    return { status: "delivered", opportunity_id: opportunityId, delivery_id: opportunityId, ...(bundle ? { bundle } : {}) };
+  }
   async resumePending(opportunityId, pending) {
-    const pool = await this.buildPool(this.now()), item = pool.items.get(pending.candidate_id); if (!item) { await this.append(opportunityId, "SELECTION_FAILED", { local_date: pending.local_date, reason: "candidate_revalidation_failed" }); return { status: "selection_failed", opportunity_id: opportunityId }; }
-    const bundle = await this.deliveryBundle(item), result = await this.privateSink.deliver({ delivery_id: opportunityId, bundle }); if (this.afterSink) await this.afterSink({ opportunity_id: opportunityId, bundle, result });
+    for (const key of ["candidate_id", "archive_object_id", "review_set_id", "fragment_key", "bundle_fingerprint"]) text(pending[key], `pending ${key}`);
+    const rawStatus = await this.privateSink.deliveryStatus(opportunityId), status = typeof rawStatus === "string" ? { status: rawStatus } : object(rawStatus, "private delivery status");
+    if (status.status === "accepted") return this.commitDelivered(opportunityId, pending, status.accepted_at);
+    if (status.status !== "not_seen") fail("private delivery status is unknown; recovery stopped");
+    const pool = await this.buildPool(this.now()), item = pool.items.get(pending.candidate_id);
+    if (!item || item.binding.archive_object_id !== pending.archive_object_id || item.reviewSet.artifact_id !== pending.review_set_id || item.candidate.payload.fragment_key !== pending.fragment_key) { await this.append(opportunityId, "DELIVERY_FAILED", { local_date: pending.local_date, candidate_id: pending.candidate_id, reason: "candidate_revalidation_failed", failed_at: this.now().toISOString() }); return { status: "delivery_failed", opportunity_id: opportunityId }; }
+    const bundle = await this.deliveryBundle(item); if (integrityHash(bundle) !== pending.bundle_fingerprint) fail("pending delivery bundle fingerprint changed");
+    const result = await this.privateSink.deliver({ delivery_id: opportunityId, bundle }); if (this.afterSink) await this.afterSink({ opportunity_id: opportunityId, bundle, result });
     if (!result?.accepted) { await this.append(opportunityId, "DELIVERY_FAILED", { local_date: pending.local_date, candidate_id: pending.candidate_id, failed_at: this.now().toISOString() }); return { status: "delivery_failed", opportunity_id: opportunityId }; }
-    const deliveredAt = this.now().toISOString(); await this.append(opportunityId, "DELIVERED", { local_date: pending.local_date, delivery_id: opportunityId, candidate_id: item.candidate.artifact_id, archive_object_id: item.binding.archive_object_id, review_set_id: item.reviewSet.artifact_id, fragment_key: item.candidate.payload.fragment_key, delivered_at: deliveredAt });
-    return { status: "delivered", opportunity_id: opportunityId, delivery_id: opportunityId, bundle };
+    return this.commitDelivered(opportunityId, pending, result.accepted_at, bundle);
   }
   async runActiveDay({ localDate, runtimeState }) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(localDate)) fail("active local date must be YYYY-MM-DD");
@@ -234,15 +247,18 @@ export class M5IncidentalRuntime {
     if (timing.decision === "DEFER") { if (!TIMING_DEFER.has(timing.gate_code)) fail("timing DEFER gate code is invalid"); await this.append(opportunityId, "DEFERRED", { local_date: localDate, gate_code: timing.gate_code }); return { status: "deferred", opportunity_id: opportunityId }; }
     if (timing.decision !== "ALLOW" || timing.gate_code !== "ordinary_free_moment") fail("timing ALLOW decision is invalid");
     const pool = await this.buildPool(this.now()), selected = selectM5Candidate(pool.eligible_by_bucket, this.rng); if (!selected) { await this.append(opportunityId, "SELECTION_FAILED", { local_date: localDate, reason: "empty_eligible_pool", pool_version: pool.pool_version }); return { status: "selection_failed", opportunity_id: opportunityId }; }
-    const pending = await this.append(opportunityId, "DELIVERY_PENDING", { local_date: localDate, candidate_id: selected.candidate_id, pool_version: pool.pool_version, bucket_keys: selected.bucket_keys, selected_bucket: selected.bucket_key, selected_bucket_index: selected.bucket_index, candidate_ids: selected.candidate_ids, selected_candidate_index: selected.candidate_index, rng_version: text(this.config.rng_version, "RNG version") });
+    const item = pool.items.get(selected.candidate_id), bundle = await this.deliveryBundle(item);
+    const pending = await this.append(opportunityId, "DELIVERY_PENDING", { local_date: localDate, candidate_id: selected.candidate_id, archive_object_id: item.binding.archive_object_id, review_set_id: item.reviewSet.artifact_id, fragment_key: item.candidate.payload.fragment_key, bundle_fingerprint: integrityHash(bundle), pool_version: pool.pool_version, bucket_keys: selected.bucket_keys, selected_bucket: selected.bucket_key, selected_bucket_index: selected.bucket_index, candidate_ids: selected.candidate_ids, selected_candidate_index: selected.candidate_index, rng_version: text(this.config.rng_version, "RNG version") });
     return this.resumePending(opportunityId, pending);
   }
-  async recordSourceOpened(receipt) {
-    const value = object(receipt, "R3 source-open receipt"), { integrity, ...body } = value; if (integrity !== integrityHash(body) || value.kind !== "r3_source_open_receipt" || value.read_success !== true) fail("R3 source-open receipt integrity failed");
+  async recordSourceOpened(receiptHandle) {
+    const handle = object(receiptHandle, "R3 source-open receipt handle"); strictKeys(handle, new Set(["receipt_id"]), "R3 source-open receipt handle");
+    const value = await this.store.r3SourceOpenReceipt(text(handle.receipt_id, "R3 source-open receipt ID")); if (!value || value.kind !== "r3_source_open_receipt" || value.read_success !== true) fail("R3 source-open issuer record is missing or invalid");
+    const { integrity } = value;
     const delivered = (await this.events(value.delivery_id)).find((event) => event.event_type === "DELIVERED"); if (!delivered || delivered.candidate_id !== value.candidate_id) fail("R3 source-open receipt does not match a delivered candidate");
     const candidate = await this.store.readDerived("incidental_candidate", value.candidate_id); if (!candidate || candidate.payload.depends_on.object_id !== value.canonical_object_id || candidate.payload.depends_on.revision !== value.canonical_revision || candidate.payload.sealed_handoff_id !== value.sealed_handoff_id) fail("R3 source-open receipt source identity is stale or mismatched");
     const loaded = await loadArchive(this.store, value.canonical_object_id, value.sealed_handoff_id), start = loaded.ids.indexOf(value.actual_range?.start_id), end = loaded.ids.indexOf(value.actual_range?.end_id), primary = loaded.ids.indexOf(candidate.payload.primary_range.message_id);
     if (start < 0 || end < start || primary < start || primary > end) fail("R3 source-open receipt does not cover the delivered fragment source");
-    const id = `${value.delivery_id}.source_opened.${integrity.slice(0, 16)}`; return this.store.appendIncidentalEvent({ eventId: id, event: { event_type: "SOURCE_OPENED", opportunity_id: value.delivery_id, delivery_id: value.delivery_id, candidate_id: value.candidate_id, opened_at: value.opened_at, receipt_integrity: integrity } });
+    const id = `${value.delivery_id}.source_opened.${integrity.slice(0, 16)}`; return this.store.appendIncidentalEvent({ eventId: id, event: { event_type: "SOURCE_OPENED", opportunity_id: value.delivery_id, delivery_id: value.delivery_id, candidate_id: value.candidate_id, opened_at: value.opened_at, receipt_id: value.receipt_id, receipt_integrity: integrity } });
   }
 }

@@ -169,7 +169,7 @@ const REQUIRED_BY_KIND = Object.freeze({
   diary_segmentation_binding: ["diary_object_id", "canonical_revision", "active_segmentation_set_id", "active_span_index_locator_id", "status"],
   incidental_review_binding: ["archive_object_id", "canonical_revision", "sealed_handoff_id", "active_review_set_id", "status"],
   incidental_event: ["event_id", "event_type", "opportunity_id"],
-  r3_source_open_receipt: ["delivery_id", "candidate_id", "canonical_revision", "sealed_handoff_id", "read_success"],
+  r3_source_open_receipt: ["receipt_id", "delivery_id", "candidate_id", "canonical_revision", "sealed_handoff_id", "read_success"],
 });
 
 export function validateM1Object(kind, value) {

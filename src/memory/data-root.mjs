@@ -23,6 +23,7 @@ export const MEMORY_DATA_LAYOUT = Object.freeze({
     diaryActiveSegmentation: "control/diary-active-segmentation",
     incidentalActiveReview: "control/incidental-active-review",
     incidentalEvents: "control/incidental-events",
+    r3SourceOpenReceipts: "control/r3-source-open-receipts",
   }),
   syntheticReplicas: Object.freeze({
     backup: "synthetic-replicas/backup",

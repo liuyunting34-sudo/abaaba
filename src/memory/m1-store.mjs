@@ -27,7 +27,9 @@ export class M1MemoryStore {
   #life(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.lifecycle}/${safeId(id, "object ID")}.json`); }
   #diaryBinding(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.diaryActiveSegmentation}/${safeId(id, "object ID")}.json`); }
   #incidentalBinding(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.incidentalActiveReview}/${safeId(id, "object ID")}.json`); }
+  #incidentalBindingLock(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.incidentalActiveReview}/${safeId(id, "object ID")}.lock`); }
   #incidentalEvent(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.incidentalEvents}/${safeId(id, "incidental event ID")}.json`); }
+  #r3SourceOpenReceipt(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.r3SourceOpenReceipts}/${safeId(id, "R3 source-open receipt ID")}.json`); }
   #dir(kind, id) { return this.#inside(`${bucket(kind)}/${safeId(id, "object ID")}`); }
   #rev(kind, id, revision) { return path.join(this.#dir(kind, id), `r${revision}.json`); }
 
@@ -166,12 +168,16 @@ export class M1MemoryStore {
     if (!handoff || handoff.status !== "SEALED" || handoff.depends_on.object_id !== objectId || handoff.depends_on.revision !== canonicalRevision) throw new Error("active incidental binding requires a current SEALED handoff");
     if (!reviewSet || reviewSet.status !== "SEALED" || reviewSet.depends_on.object_id !== objectId || reviewSet.depends_on.revision !== canonicalRevision || reviewSet.payload?.sealed_handoff_id !== handoffId) throw new Error("active incidental binding requires a matching SEALED review set");
     if (typeof changeSource !== "string" || !changeSource.trim() || typeof evidenceRef !== "string" || !evidenceRef.trim()) throw new Error("active incidental binding requires change source and evidence ref");
-    const current = await readJson(this.#incidentalBinding(objectId));
-    if (current?.status === "active" && current.active_review_set_id === setId && current.sealed_handoff_id === handoffId && current.canonical_revision === canonicalRevision) return { ...structuredClone(current), idempotent_replay: true };
-    const previous = current?.active_review_set_id ?? null;
-    if (previous !== expectedPreviousReviewSetId) throw new Error("active incidental review-set CAS mismatch");
-    const body = { kind: "incidental_review_binding", archive_object_id: objectId, canonical_revision: canonicalRevision, sealed_handoff_id: handoffId, active_review_set_id: setId, previous_active_review_set_id: previous, activated_at: this.now().toISOString(), change_source: changeSource, evidence_ref: evidenceRef, status: "active" };
-    const binding = { ...body, integrity: integrityHash(body) }; await atomicJson(this.#incidentalBinding(objectId), binding); return { ...structuredClone(binding), idempotent_replay: false };
+    const lockPath = this.#incidentalBindingLock(objectId), lockBody = { owner: randomUUID(), acquired_at: this.now().toISOString() };
+    if (!await exclusiveJson(lockPath, lockBody)) throw new Error("active incidental review-set CAS conflict; retry required");
+    try {
+      const current = await readJson(this.#incidentalBinding(objectId));
+      if (current?.status === "active" && current.active_review_set_id === setId && current.sealed_handoff_id === handoffId && current.canonical_revision === canonicalRevision) return { ...structuredClone(current), idempotent_replay: true };
+      const previous = current?.active_review_set_id ?? null;
+      if (previous !== expectedPreviousReviewSetId) throw new Error("active incidental review-set CAS mismatch; retry required");
+      const body = { kind: "incidental_review_binding", archive_object_id: objectId, canonical_revision: canonicalRevision, sealed_handoff_id: handoffId, active_review_set_id: setId, previous_active_review_set_id: previous, activated_at: this.now().toISOString(), change_source: changeSource, evidence_ref: evidenceRef, status: "active" };
+      const binding = { ...body, integrity: integrityHash(body) }; await atomicJson(this.#incidentalBinding(objectId), binding); return { ...structuredClone(binding), idempotent_replay: false };
+    } finally { await rm(lockPath, { force: true }); }
   }
   async activeIncidentalReviewSet(archiveObjectId) {
     const objectId = safeId(archiveObjectId, "archive object ID"), binding = await readJson(this.#incidentalBinding(objectId));
@@ -205,6 +211,17 @@ export class M1MemoryStore {
     const root = this.#inside(MEMORY_DATA_LAYOUT.control.incidentalEvents), out = [];
     for (const file of await readdir(root)) { if (!file.endsWith(".json")) continue; const value = await this.incidentalEvent(file.slice(0, -5)); if (value) out.push(value); }
     return out.sort((a, b) => a.event_id.localeCompare(b.event_id));
+  }
+
+  async issueR3SourceOpenReceipt(receipt) {
+    const bodyInput = structuredClone(receipt), receiptId = `m3.receipt.${integrityHash(bodyInput).slice(0, 40)}`, body = { ...bodyInput, kind: "r3_source_open_receipt", receipt_id: receiptId }, value = { ...body, integrity: integrityHash(body) }, target = this.#r3SourceOpenReceipt(receiptId), created = await exclusiveJson(target, value);
+    if (created) return { receipt_id: receiptId };
+    const prior = await readJson(target), { integrity, ...priorBody } = prior ?? {};
+    if (integrityHash(priorBody) !== integrity || JSON.stringify(priorBody) !== JSON.stringify(body)) throw new Error("R3 source-open receipt idempotency conflict");
+    return { receipt_id: receiptId };
+  }
+  async r3SourceOpenReceipt(receiptId) {
+    const value = await readJson(this.#r3SourceOpenReceipt(receiptId)); if (!value) return null; const { integrity, ...body } = value; if (integrityHash(body) !== integrity) throw new Error("R3 source-open receipt integrity failed"); return structuredClone(value);
   }
 
   async writeSyntheticReplica({ replicaKind, objectId, content }) { const k = replicaKind === "backup" ? "backup" : replicaKind === "historical-copy" ? "historicalCopy" : null; if (!k) throw new Error("unsupported synthetic replica kind"); if (!await this.readCanonical(objectId)) throw new Error("synthetic replica requires an active canonical object"); const target = this.#inside(`${MEMORY_DATA_LAYOUT.syntheticReplicas[k]}/${safeId(objectId, "object ID")}.json`); await atomicJson(target, { object_id: objectId, content, synthetic_replica: replicaKind }); return target; }
