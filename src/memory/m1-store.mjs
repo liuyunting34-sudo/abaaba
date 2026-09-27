@@ -10,6 +10,8 @@ const safeId = (v, label = "ID") => { const s = String(v ?? ""); if (!ID_RE.test
 const exists = async (p) => { try { await stat(p); return true; } catch (e) { if (e.code === "ENOENT") return false; throw e; } };
 const readJson = async (p, fallback = null) => { try { return JSON.parse(await readFile(p, "utf8")); } catch (e) { if (e.code === "ENOENT") return fallback; throw e; } };
 async function atomicJson(file, value) { await mkdir(path.dirname(file), { recursive: true }); const tmp = `${file}.${process.pid}.${randomUUID()}.tmp`; await writeFile(tmp, `${JSON.stringify(value, null, 2)}\n`, { encoding: "utf8", flag: "wx" }); await rename(tmp, file); }
+async function exclusiveJson(file, value) { await mkdir(path.dirname(file), { recursive: true }); try { await writeFile(file, `${JSON.stringify(value, null, 2)}\n`, { encoding: "utf8", flag: "wx" }); return true; } catch (error) { if (error.code === "EEXIST") return false; throw error; } }
+function incidentalReplayEquivalent(left, right) { const volatile = new Set(["claimed_at", "delivered_at", "failed_at"]), normalize = (value) => Object.fromEntries(Object.entries(value).filter(([key]) => !volatile.has(key))); return JSON.stringify(normalize(left)) === JSON.stringify(normalize(right)); }
 const opId = (key) => createHash("sha256").update(`operation:${key}`).digest("hex");
 const sourceIdentity = (sourcePointer) => createHash("sha256").update(`source:${sourcePointer}`).digest("hex");
 function bucket(kind) {
@@ -24,6 +26,8 @@ export class M1MemoryStore {
   #index(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.objectIndex}/${safeId(id, "object ID")}.json`); }
   #life(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.lifecycle}/${safeId(id, "object ID")}.json`); }
   #diaryBinding(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.diaryActiveSegmentation}/${safeId(id, "object ID")}.json`); }
+  #incidentalBinding(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.incidentalActiveReview}/${safeId(id, "object ID")}.json`); }
+  #incidentalEvent(id) { return this.#inside(`${MEMORY_DATA_LAYOUT.control.incidentalEvents}/${safeId(id, "incidental event ID")}.json`); }
   #dir(kind, id) { return this.#inside(`${bucket(kind)}/${safeId(id, "object ID")}`); }
   #rev(kind, id, revision) { return path.join(this.#dir(kind, id), `r${revision}.json`); }
 
@@ -102,6 +106,8 @@ export class M1MemoryStore {
     await atomicJson(this.#rev(index.kind, objectId, revision), next); await atomicJson(this.#index(objectId), { ...index, current_revision: revision }); await this.markDerivedForRebuild(objectId, `CORRECT:${correctionType}`);
     const binding = await readJson(this.#diaryBinding(objectId));
     if (binding) { const stale = { ...binding, status: "stale", stale_reason: `CORRECT:${correctionType}`, invalidated_at: this.now().toISOString() }; const { integrity: _bindingIntegrity, ...bindingBody } = stale; stale.integrity = integrityHash(bindingBody); await atomicJson(this.#diaryBinding(objectId), stale); }
+    const incidentalBinding = await readJson(this.#incidentalBinding(objectId));
+    if (incidentalBinding) { const stale = { ...incidentalBinding, status: "stale", stale_reason: `CORRECT:${correctionType}`, invalidated_at: this.now().toISOString() }; const { integrity: _incidentalIntegrity, ...incidentalBody } = stale; stale.integrity = integrityHash(incidentalBody); await atomicJson(this.#incidentalBinding(objectId), stale); }
     return structuredClone(next);
   }
   async suppressCanonical({ objectId, allowExplicitR3 = false, allowExplicitDiaryRead = false, reason = null }) {
@@ -151,6 +157,56 @@ export class M1MemoryStore {
     return out.sort((a, b) => a.diary_object_id.localeCompare(b.diary_object_id));
   }
 
+  async activateIncidentalReviewSet({ archiveObjectId, canonicalRevision, sealedHandoffId, reviewSetId, expectedPreviousReviewSetId = null, changeSource, evidenceRef }) {
+    const objectId = safeId(archiveObjectId, "archive object ID"), handoffId = safeId(sealedHandoffId, "SEALED handoff ID"), setId = safeId(reviewSetId, "review set ID");
+    const index = await readJson(this.#index(objectId));
+    if (!index || index.state !== "active" || index.kind !== "archive_record" || index.current_revision !== canonicalRevision) throw new Error("active incidental binding requires the current archive revision");
+    if ((await readJson(this.#life(objectId)))?.state === "suppressed") throw new Error("suppressed archive cannot activate an incidental review set");
+    const handoff = await this.readDerived("sealed_archive_handoff", handoffId), reviewSet = await this.readDerived("incidental_review_set", setId);
+    if (!handoff || handoff.status !== "SEALED" || handoff.depends_on.object_id !== objectId || handoff.depends_on.revision !== canonicalRevision) throw new Error("active incidental binding requires a current SEALED handoff");
+    if (!reviewSet || reviewSet.status !== "SEALED" || reviewSet.depends_on.object_id !== objectId || reviewSet.depends_on.revision !== canonicalRevision || reviewSet.payload?.sealed_handoff_id !== handoffId) throw new Error("active incidental binding requires a matching SEALED review set");
+    if (typeof changeSource !== "string" || !changeSource.trim() || typeof evidenceRef !== "string" || !evidenceRef.trim()) throw new Error("active incidental binding requires change source and evidence ref");
+    const current = await readJson(this.#incidentalBinding(objectId));
+    if (current?.status === "active" && current.active_review_set_id === setId && current.sealed_handoff_id === handoffId && current.canonical_revision === canonicalRevision) return { ...structuredClone(current), idempotent_replay: true };
+    const previous = current?.active_review_set_id ?? null;
+    if (previous !== expectedPreviousReviewSetId) throw new Error("active incidental review-set CAS mismatch");
+    const body = { kind: "incidental_review_binding", archive_object_id: objectId, canonical_revision: canonicalRevision, sealed_handoff_id: handoffId, active_review_set_id: setId, previous_active_review_set_id: previous, activated_at: this.now().toISOString(), change_source: changeSource, evidence_ref: evidenceRef, status: "active" };
+    const binding = { ...body, integrity: integrityHash(body) }; await atomicJson(this.#incidentalBinding(objectId), binding); return { ...structuredClone(binding), idempotent_replay: false };
+  }
+  async activeIncidentalReviewSet(archiveObjectId) {
+    const objectId = safeId(archiveObjectId, "archive object ID"), binding = await readJson(this.#incidentalBinding(objectId));
+    if (!binding) return null;
+    const { integrity, ...body } = binding; if (integrityHash(body) !== integrity) throw new Error("incidental active binding integrity failed");
+    if (binding.status !== "active") throw new Error("incidental active binding is stale");
+    const index = await readJson(this.#index(objectId));
+    if (!index || index.state !== "active" || index.kind !== "archive_record" || index.current_revision !== binding.canonical_revision) throw new Error("incidental active binding revision is stale");
+    const reviewSet = await this.readDerived("incidental_review_set", binding.active_review_set_id);
+    if (!reviewSet || reviewSet.status !== "SEALED" || reviewSet.depends_on.object_id !== objectId || reviewSet.depends_on.revision !== binding.canonical_revision || reviewSet.payload?.sealed_handoff_id !== binding.sealed_handoff_id) throw new Error("incidental active binding target is stale");
+    return structuredClone(binding);
+  }
+  async listActiveIncidentalReviewSets() {
+    const root = this.#inside(MEMORY_DATA_LAYOUT.control.incidentalActiveReview), out = [];
+    for (const file of await readdir(root)) { if (!file.endsWith(".json")) continue; try { const value = await this.activeIncidentalReviewSet(file.slice(0, -5)); if (value) out.push(value); } catch { /* stale bindings are not active runtime inputs */ } }
+    return out.sort((a, b) => a.archive_object_id.localeCompare(b.archive_object_id));
+  }
+  async appendIncidentalEvent({ eventId, event }) {
+    const id = safeId(eventId, "incidental event ID"), body = { ...structuredClone(event), kind: "incidental_event", event_id: id };
+    if (typeof body.event_type !== "string" || !body.event_type || typeof body.opportunity_id !== "string" || !body.opportunity_id) throw new Error("incidental event requires type and opportunity ID");
+    const value = { ...body, integrity: integrityHash(body) }, target = this.#incidentalEvent(id), created = await exclusiveJson(target, value);
+    if (created) return { ...structuredClone(value), idempotent_replay: false };
+    const prior = await readJson(target), { integrity, ...priorBody } = prior ?? {};
+    if (integrityHash(priorBody) !== integrity || !incidentalReplayEquivalent(priorBody, body)) throw new Error("incidental event idempotency conflict");
+    return { ...structuredClone(prior), idempotent_replay: true };
+  }
+  async incidentalEvent(eventId) {
+    const value = await readJson(this.#incidentalEvent(eventId)); if (!value) return null; const { integrity, ...body } = value; if (integrityHash(body) !== integrity) throw new Error("incidental event integrity failed"); return structuredClone(value);
+  }
+  async listIncidentalEvents() {
+    const root = this.#inside(MEMORY_DATA_LAYOUT.control.incidentalEvents), out = [];
+    for (const file of await readdir(root)) { if (!file.endsWith(".json")) continue; const value = await this.incidentalEvent(file.slice(0, -5)); if (value) out.push(value); }
+    return out.sort((a, b) => a.event_id.localeCompare(b.event_id));
+  }
+
   async writeSyntheticReplica({ replicaKind, objectId, content }) { const k = replicaKind === "backup" ? "backup" : replicaKind === "historical-copy" ? "historicalCopy" : null; if (!k) throw new Error("unsupported synthetic replica kind"); if (!await this.readCanonical(objectId)) throw new Error("synthetic replica requires an active canonical object"); const target = this.#inside(`${MEMORY_DATA_LAYOUT.syntheticReplicas[k]}/${safeId(objectId, "object ID")}.json`); await atomicJson(target, { object_id: objectId, content, synthetic_replica: replicaKind }); return target; }
   async syntheticReplicaExists(replicaKind, objectId) { const k = replicaKind === "backup" ? "backup" : replicaKind === "historical-copy" ? "historicalCopy" : null; if (!k) throw new Error("unsupported synthetic replica kind"); return exists(this.#inside(`${MEMORY_DATA_LAYOUT.syntheticReplicas[k]}/${safeId(objectId, "object ID")}.json`)); }
   async deleteCanonical({ objectId }) {
@@ -166,6 +222,7 @@ export class M1MemoryStore {
     await rm(this.#dir(index.kind, objectId), { recursive: true, force: true }); for (const e of await this.#dependentDerived(objectId)) await rm(e.path, { force: true });
     for (const k of ["backup", "historicalCopy"]) await rm(this.#inside(`${MEMORY_DATA_LAYOUT.syntheticReplicas[k]}/${objectId}.json`), { force: true });
     await rm(this.#diaryBinding(objectId), { force: true });
+    await rm(this.#incidentalBinding(objectId), { force: true });
     await atomicJson(this.#index(objectId), { object_id: objectId, kind: index.kind, classification: "canonical", state: "deleted", deletion_marker: marker.marker_id }); await atomicJson(this.#life(objectId), { object_id: objectId, state: "deleted", deleted_at: marker.deleted_at }); return marker;
   }
   async deletionMarker(objectId) { return readJson(this.#inside(`${MEMORY_DATA_LAYOUT.control.deletionMarkers}/${safeId(objectId, "object ID")}.json`)); }
