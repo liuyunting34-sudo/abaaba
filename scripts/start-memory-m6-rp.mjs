@@ -37,7 +37,8 @@ const server = createServer(async (req, res) => {
       const { visible, internal } = response;
       if (internal.archive_body_read) await run.accessEvidence({ operationId, storageClass: "canonical_archive", action: "bounded_read", bodyRead: true, sourceRange: internal.source_range });
       else if (internal.route === "R0") await run.accessEvidence({ operationId, storageClass: "canonical_archive", action: "not_opened", bodyRead: false, sourceRange: null });
-      await run.recordRoute({ operationId, route: internal.route, candidateCount: internal.candidate_count ?? 0, payload: { payload_kind: "roleplay_memory", source_range: internal.source_range ?? null }, archiveBodyRead: internal.archive_body_read });
+      else if (internal.route === "R2") await run.accessEvidence({ operationId, storageClass: "public_diary", action: "bounded_read", bodyRead: true, sourceRange: internal.source_range });
+      await run.recordRoute({ operationId, route: internal.route, trigger: internal.trigger ?? null, candidateCount: internal.candidate_count ?? 0, payload: { payload_kind: "roleplay_memory", source_range: internal.source_range ?? null, provenance: internal.provenance ?? null }, archiveBodyRead: internal.archive_body_read });
       return send(res, 200, visible);
     }
     if (req.method === "POST" && url.pathname === "/api/pause") { await run.pause("manual_roleplay_pause"); return send(res, 200, { state: "PAUSED" }); }

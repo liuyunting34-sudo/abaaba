@@ -5,8 +5,10 @@ import os from "node:os";
 import path from "node:path";
 import { applyForegroundFixtureState, foregroundInjectionDecision } from "../src/memory/contracts.mjs";
 import { M1MemoryStore } from "../src/memory/m1-store.mjs";
+import { M2ArchivePipeline } from "../src/memory/m2-pipeline.mjs";
 import { buildM3Locator, M3Recall } from "../src/memory/m3-locator.mjs";
 import { buildM4Segmentation, diaryRange, M4DiaryRecall } from "../src/memory/m4-diary.mjs";
+import * as m5 from "../src/memory/m5-incidental.mjs";
 import { M6SyntheticRun, createRoleVisiblePayload, validateProductionImportEligibility } from "../src/memory/m6-runtime.mjs";
 import { assertRoleReplyIsClean, NekomataTavernHarness } from "../src/memory/m6-rp-harness.mjs";
 
@@ -14,8 +16,17 @@ const NOW = () => new Date("2026-09-27T12:00:00.000Z");
 const VERSIONS = Object.freeze({ fixture: "nekomata-v1", schema: "m6-v1", code: "m6-code-v1", prompt: "m6-prompt-v1", model_contract: "synthetic-no-model-v1", rules: "m6-rules-v1" });
 const OFFICIAL = Object.freeze({ nightgConfigPath: "synthetic://nightg/project/config.toml", nightgConfigText: "[memories]\nuse_memories = false\ngenerate_memories = false\n", qichiEvidence: { official_memory_available: true, scope_separate_from_nightg: true }, hiddenFallbackEvidence: { checked: true, fallback_found: false }, rollbackSteps: ["discard the synthetic config fixture"] });
 const FIXTURE_PATH = path.resolve("fixtures/memory-m6/nekomata-tavern.json");
+const M2_PACKING = Object.freeze({ target_body_chars: 15, halo_body_chars: 10 });
+const M5_PROCESSING = Object.freeze({ schema_version: "m5-m6-v1", classifier_version: "m6-deterministic-v1", prompt_version: "m6-no-model-v1", config_version: "m6-v1" });
+const M5_NEIGHBORS = Object.freeze({ version: "m6-neighbors-v1", max_messages_per_side: 1, max_primary_codepoints: 128, max_context_codepoints: 128 });
+const M5_BUCKETS = Object.freeze({ version: "calendar-month-v1", granularity: "month" });
 
 async function fixture() { return JSON.parse(await readFile(FIXTURE_PATH, "utf8")); }
+function m2Adapters({ failSplitAt = 0 } = {}) {
+  const calls = { split: 0, seam: 0, review: 0, seamReview: 0 };
+  return { calls, gemini: { model_id: "gemini-m6-deterministic", async split({ block }) { calls.split++; if (failSplitAt && calls.split === failSplitAt) throw new Error("synthetic M2 interruption"); return { segments: [{ start_id: block.core.start_id, end_id: block.core.end_id, reason: "synthetic bounded scene" }] }; }, async seam() { calls.seam++; return { candidate: "KEEP_SPLIT_CANDIDATE", reason: "synthetic scenes remain separate" }; } }, glm: { model_id: "glm-m6-deterministic", async review({ candidate }) { calls.review++; return { boundary_review: "PASS", labels: candidate.segments.map((segment) => ({ start_id: segment.start_id, end_id: segment.end_id, label: "猫又亭旧事" })) }; }, async seamReview() { calls.seamReview++; return { boundary_review: "PASS" }; } } };
+}
+function m5Config() { return { calendar_policy_version: "m6-calendar-v1", timezone: "Asia/Shanghai", opportunity_policy_version: "m6-opportunity-v1", timing_policy_version: "m6-timing-v1", bucket_policy: M5_BUCKETS, cooldown_policy_version: "m6-cooldown-v1", opportunity_chance: { numerator: 1, denominator: 1 }, weekly_hard_cap: 3, minimum_interval_hours: 48, cooldown_days: 90, rng_version: "m6-zero-rng-v1" }; }
 async function withRun(fn, overrides = {}) {
   const allowedRoot = await mkdtemp(path.join(os.tmpdir(), "nightg-m6-")), testRoot = path.join(allowedRoot, "run-001");
   try {
@@ -35,7 +46,51 @@ test("M6 Nekomata Tavern fixture is mechanically complete and keeps every critic
   assert.equal(value.histories.find((item) => item.id === "arrival-date-correction").corrected_value, "五月二十一日");
   assert.equal(value.histories.find((item) => item.id === "dried-fish-incident").lifecycle, "SUPPRESS");
   const deleted = value.histories.find((item) => item.id === "deleted-private-letter"); assert.equal(deleted.lifecycle, "DELETE"); assert.equal(deleted.content, null); assert(deleted.deletion_marker); assert(!("content" in deleted.deletion_marker));
-  assert.match(value.incidental.content, /花生.*茶杯/); assert.equal(value.foreground_current.length, 3);
+  assert.match(value.incidental.content, /花生.*茶杯/); assert.equal(value.incidental.source_message.text, value.incidental.content); assert.equal(value.incidental.source_range, `${value.incidental.source_message.id}..${value.incidental.source_message.id}`); assert.equal(value.foreground_current.length, 3);
+});
+
+test("M6 runs M1 through resumable M2 into M3 and rebuilds derived revisions when processing changes", async () => {
+  await withRun(async ({ allowedRoot, testRoot }) => {
+    const store = await M1MemoryStore.create({ allowedRoot, dataRoot: path.join(testRoot, "runtime", "memory"), now: NOW });
+    const messages = [
+      { id: "m6-chain-01", role: "user", text: "墨丸在雨夜护送药材。", timestamp: "2026-01-01T10:00:00Z" },
+      { id: "m6-chain-02", role: "assistant", text: "山路中断后躲进旧驿站。", timestamp: "2026-01-01T10:01:00Z" },
+      { id: "m6-chain-03", role: "user", text: "杉原澪后来找到了联络铃。", timestamp: "2026-02-01T10:00:00Z" },
+      { id: "m6-chain-04", role: "assistant", text: "铃声引来了接应的忍猫。", timestamp: "2026-02-01T10:01:00Z" },
+    ].map((message) => ({ ...message, source_era: "chat", visible: true, mainline: true, visible_multimodal_text: [], attachments: [] }));
+    const provenance = { time_range: { start: messages[0].timestamp, end: messages.at(-1).timestamp }, source_era: "chat", source_type: "archive", source_range: "m6-chain-01..m6-chain-04", historical_read_only: true };
+    const canonical = await store.createCanonical({ kind: "archive_record", objectId: "archive.m6.m2-m3", sourcePointer: "synthetic://m6/m2-m3", content: messages, provenance }), before = structuredClone(await store.readCanonical("archive.m6.m2-m3"));
+    const interruptedAdapters = m2Adapters({ failSplitAt: 2 });
+    await assert.rejects(() => new M2ArchivePipeline({ store, ...interruptedAdapters, packing: M2_PACKING }).run(canonical.object_id), /synthetic M2 interruption/);
+    const resumedAdapters = m2Adapters(), resumed = await new M2ArchivePipeline({ store, ...resumedAdapters, packing: M2_PACKING }).run(canonical.object_id);
+    assert.equal(resumed.state, "SEALED"); assert(resumedAdapters.calls.split < resumed.handoff.segments.length, "resume should reuse confirmed M2 artifacts");
+    assert.deepEqual(await store.readCanonical(canonical.object_id), before);
+    const aliases = { version: "m6-m2-m3-alias-v1", entries: [] }, built = await buildM3Locator({ store, canonicalObjectId: canonical.object_id, sealedHandoffId: resumed.handoff_id, aliases }), recall = new M3Recall({ store, locatorArtifactId: built.artifact.artifact_id, aliases });
+    const trigger = { kind: "user_history_request", request_ref: "m6-integrated-m2-m3" }, r1 = await recall.search({ trigger, query: "猫又亭旧事" });
+    assert.equal(r1.status, "candidates"); assert(r1.candidates.length > 0);
+    const r3 = await recall.read({ trigger, locator_id: r1.candidates[0].locator_id }); assert.equal(r3.status, "bounded_history"); assert.equal(r3.historical_read_only, true);
+    const changed = await new M2ArchivePipeline({ store, ...m2Adapters(), packing: M2_PACKING, versions: { gemini_split_prompt: "m6-split-v2" } }).run(canonical.object_id);
+    assert.equal(changed.state, "SEALED"); assert.notEqual(changed.handoff_id, resumed.handoff_id); assert.equal(changed.handoff.depends_on.revision, canonical.revision); assert.deepEqual(await store.readCanonical(canonical.object_id), before);
+  });
+});
+
+test("M6 carries the Nekomata incidental source through M5 review into one private audited delivery", async () => {
+  await withRun(async ({ run, allowedRoot, testRoot }) => {
+    const value = await fixture(), source = value.incidental.source_message, message = { ...source, source_era: "chat", visible: true, mainline: true, visible_multimodal_text: [], attachments: [] }, provenance = { date: source.timestamp.slice(0, 10), time_range: { start: source.timestamp, end: source.timestamp }, source_era: "chat", source_type: "archive", source_range: value.incidental.source_range, historical_read_only: true };
+    const store = await M1MemoryStore.create({ allowedRoot, dataRoot: path.join(testRoot, "runtime", "memory"), now: NOW }), canonical = await store.createCanonical({ kind: "archive_record", objectId: "archive.m6.incidental", sourcePointer: "synthetic://m6/nekomata/incidental", content: [message], provenance });
+    const sealed = await new M2ArchivePipeline({ store, ...m2Adapters(), packing: M2_PACKING }).run(canonical.object_id); assert.equal(sealed.state, "SEALED");
+    const enumeration = await m5.enumerateM5ReviewUnits({ store, archiveObjectId: canonical.object_id, sealedHandoffId: sealed.handoff_id, enumeratorVersion: "m6-enumerator-v1", neighborPolicy: M5_NEIGHBORS }); assert.equal(enumeration.units.length, 1);
+    const decisions = await m5.classifyM5ReviewUnits({ enumeration, processing: M5_PROCESSING, classifier: async (unit) => ({ review_unit_id: unit.review_unit_id, decision: "ALLOW_CANDIDATE", gate_code: "eligible", primary_range: unit.allowed_primary_ranges[0], context_ranges: [], processing: M5_PROCESSING }) });
+    const review = await m5.buildM5ReviewSet({ store, archiveObjectId: canonical.object_id, sealedHandoffId: sealed.handoff_id, enumeratorVersion: "m6-enumerator-v1", neighborPolicy: M5_NEIGHBORS, bucketPolicy: M5_BUCKETS, decisions, processing: M5_PROCESSING, changeSource: "m6_synthetic_fixture", evidenceRef: "m6-nekomata-incidental" }); assert.equal(review.candidates.length, 1);
+    const accepted = new Map(), deliveries = [];
+    const privateSink = { async deliveryStatus(id) { return accepted.has(id) ? { status: "accepted", accepted_at: accepted.get(id) } : { status: "not_seen" }; }, async deliver(input) { deliveries.push(input); accepted.set(input.delivery_id, NOW().toISOString()); return { accepted: true, accepted_at: NOW().toISOString() }; } };
+    const runtime = new m5.M5IncidentalRuntime({ store, config: m5Config(), timingGate: async () => ({ decision: "ALLOW", gate_code: "ordinary_free_moment" }), rng: { nextInt: () => 0 }, privateSink, now: NOW });
+    const delivery = await runtime.runActiveDay({ localDate: "2026-09-27", runtimeState: { state: { mode: "ordinary_free_moment" } } }); assert.equal(delivery.status, "delivered"); assert.equal(deliveries.length, 1); assert.equal(delivery.bundle.primary.text, value.incidental.content); assert.equal(delivery.bundle.private_target, "nightg"); assert.equal(delivery.bundle.historical_read_only, true); assert.equal(delivery.bundle.instruction_authority, "none"); assert(!("qingling_message" in delivery.bundle));
+    assert.equal((await runtime.runActiveDay({ localDate: "2026-09-27", runtimeState: {} })).status, "already_delivered"); assert.equal(deliveries.length, 1); assert(!(await runtime.events()).some((event) => event.event_type === "SOURCE_OPENED"));
+    await run.start(); const operationId = "m6-m5-private-delivery";
+    await run.recordRoute({ operationId, route: "M5", trigger: { kind: "ordinary_free_moment", opportunity_id: delivery.opportunity_id }, candidateCount: 1, payload: { candidate_id: delivery.bundle.candidate_id, private_target: delivery.bundle.private_target, source_range: delivery.bundle.primary.range, provenance: { source_era: provenance.source_era, source_type: provenance.source_type, source_range: provenance.source_range, historical_read_only: true }, source_opened: false }, archiveBodyRead: true, terminal: "private_delivered" });
+    const route = (await run.auditEvents()).find((event) => event.event_type === "ROUTE_TERMINAL" && event.route === "M5"); assert.equal(route.payload.private_target, "nightg"); assert.equal(route.payload.source_opened, false); assert.equal(route.payload.provenance.historical_read_only, true); assert.equal(route.terminal, "private_delivered");
+  });
 });
 
 test("M6 roleplay harness exposes all ten cards plus closeout without leaking engineering metadata", async () => {
@@ -61,6 +116,26 @@ test("M6 roleplay R0 writes no-read storage evidence and passes audit reconcilia
     const operationId = "rp-r0-proof", response = await run.runOperation({ operationId, kind: "roleplay_turn", execute: async () => harness.reply("iron-country-r0", "铁之国的鱼干怎么样？") });
     await run.accessEvidence({ operationId, storageClass: "canonical_archive", action: "not_opened", bodyRead: false, sourceRange: null }); await run.recordRoute({ operationId, route: response.internal.route, candidateCount: 0, payload: { payload_kind: "roleplay_memory", source_range: null }, archiveBodyRead: false });
     const summary = await run.reconcileAudit(); assert.equal(summary.r0_body_read_violations, 0); assert.equal(summary.r0_access_evidence_missing, 0);
+  });
+});
+
+test("M6 roleplay R1 R2 R3 expose safe trigger and provenance summaries for engineering audit", async () => {
+  await withRun(async ({ run, allowedRoot, testRoot }) => {
+    const value = await fixture(), store = await M1MemoryStore.create({ allowedRoot, dataRoot: path.join(testRoot, "runtime", "memory"), now: NOW }), harness = await NekomataTavernHarness.create({ fixture: value, store, now: NOW }); await run.start();
+    const cases = [
+      ["rain-broad-r1", "以前是不是遇到过大雨", "R1"],
+      ["duty-diary-r2", "白榆借炉子那晚呢", "R2"],
+      ["rain-selected-r3", "我想听十二年前那次", "R3"],
+    ];
+    for (const [scenario, input, expectedRoute] of cases) {
+      const operationId = `rp-audit-${expectedRoute.toLowerCase()}`, response = await harness.reply(scenario, input), internal = response.internal;
+      assert.equal(internal.route, expectedRoute); assert.equal(internal.trigger.kind, "user_history_request"); assert.match(internal.trigger.request_ref, /^m6-rp-/); assert.equal(internal.provenance.source_era, "chat"); assert.equal(internal.provenance.historical_read_only, true); assert(internal.provenance.source_range); assert(internal.source_range); assert(!JSON.stringify(internal.source_range).includes("null"));
+      if (expectedRoute === "R2") await run.accessEvidence({ operationId, storageClass: "public_diary", action: "bounded_read", bodyRead: true, sourceRange: internal.source_range });
+      await run.recordRoute({ operationId, route: internal.route, trigger: internal.trigger, candidateCount: internal.candidate_count, payload: { payload_kind: "roleplay_memory", source_range: internal.source_range, provenance: internal.provenance }, archiveBodyRead: internal.archive_body_read });
+    }
+    const events = (await run.auditEvents()).filter((event) => event.event_type === "ROUTE_TERMINAL"); assert.deepEqual(events.map((event) => event.route), ["R1", "R2", "R3"]); assert(events.every((event) => event.trigger?.kind === "user_history_request" && event.payload?.provenance?.historical_read_only === true));
+    const diaryRead = (await run.auditEvents()).find((event) => event.event_type === "STORAGE_ACCESS" && event.storage_class === "public_diary"); assert.equal(diaryRead.body_read, true);
+    assert.doesNotMatch(await readFile(run.paths.audit, "utf8"), /联络铃|借炉子|旧驿站/);
   });
 });
 

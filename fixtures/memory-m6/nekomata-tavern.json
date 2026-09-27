@@ -91,6 +91,13 @@
     "id": "peanut-chopsticks",
     "kind": "m5_candidate",
     "content": "墨丸第一次学用筷子时，把一颗花生弹进情报站长的茶杯。",
+    "source_message": {
+      "id": "cat-incidental-m01",
+      "role": "assistant",
+      "text": "墨丸第一次学用筷子时，把一颗花生弹进情报站长的茶杯。",
+      "timestamp": "2017-03-18T19:30:00Z"
+    },
+    "source_range": "cat-incidental-m01..cat-incidental-m01",
     "surfaceability": "lightweight"
   },
   "foreground_current": [
