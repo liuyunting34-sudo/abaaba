@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { integrityHash, normalizeVisibleMainlineRecord } from "./contracts.mjs";
 import {
   createBoundaryResolution, createCandidateRevision, createGlmReview, createSeamArtifact,
-  createSeamResolution, packArchiveMessages, parseGeminiSeamCandidate,
+  analyzeArchiveExchanges, archiveMessageBodyChars, createSeamResolution, packArchiveMessageRange, packArchiveMessages, parseGeminiSeamCandidate,
 } from "./m2-archive.mjs";
 import { geminiSeamPrompt, geminiSplitPrompt, glmReviewPrompt, glmSeamPrompt, M2_GEMINI_MODEL, M2_GLM_MODEL } from "./m2-adapters.mjs";
 import {
@@ -13,7 +13,7 @@ import {
 } from "./m2-manual-files.mjs";
 
 export const PROVISIONAL_VERSIONS = Object.freeze({
-  schema: "m2-provisional-v3", packing: "m2-packing-v1", workflow: "manual-two-step-v1", gemini_model: M2_GEMINI_MODEL,
+  schema: "m2-provisional-v4", packing: "m2-packing-v2", workflow: "manual-two-step-v1", gemini_model: M2_GEMINI_MODEL,
   gemini_route: "antigravity-desktop-project", gemini_reasoning: "high",
   gemini_agents: NIGHTG_ANTIGRAVITY_RULES.agents, gemini_agents_sha256: NIGHTG_ANTIGRAVITY_RULES.agents_sha256,
   gemini_skill: NIGHTG_ANTIGRAVITY_RULES.skill, gemini_skill_sha256: NIGHTG_ANTIGRAVITY_RULES.skill_sha256,
@@ -87,11 +87,37 @@ function normalizeCopy(copy) {
     if (JSON.stringify(ids) !== JSON.stringify(copy.regression_core.message_ids)) fail("regression CORE message IDs do not match source order");
     regressionCore = { start_id: ids[0], end_id: ids.at(-1), message_ids: ids };
   }
-  return { copy_kind: copy.copy_kind, source_object_id: sourceObjectId, source_date: sourceDate, source_era: copy.source_era, closed_copy: copy.closed_copy === true, regression_core: regressionCore, original_input_fingerprint: copy.original_input_fingerprint ?? null, ingress_summary: copy.ingress_summary ? structuredClone(copy.ingress_summary) : null, messages };
+  const packingMode = copy.packing_mode ?? "legacy_auto_message";
+  if (!new Set(["legacy_auto_message", "closed_message_manual", "complete_exchange_manual"]).has(packingMode)) fail("unsupported packing_mode");
+  return { copy_kind: copy.copy_kind, source_object_id: sourceObjectId, source_date: sourceDate, source_era: copy.source_era, closed_copy: copy.closed_copy === true, packing_mode: packingMode, regression_core: regressionCore, original_input_fingerprint: copy.original_input_fingerprint ?? null, ingress_summary: copy.ingress_summary ? structuredClone(copy.ingress_summary) : null, messages };
 }
 function activeCount(state) { return state.packages.filter((pkg) => pkg.status !== "provisional-complete" && pkg.status !== "abandoned").length; }
 function allIds(packages) { return packages.flatMap((pkg) => pkg.block.core.message_ids); }
-function bodyChars(message) { return [...message.text, ...message.visible_multimodal_text.join("")].length; }
+function bodyChars(message) { return archiveMessageBodyChars(message); }
+function rangeSummary(messages) { return messages.length ? { start_id: messages[0].id, end_id: messages.at(-1).id, message_count: messages.length } : null; }
+function manualProgress(snapshot, releasedCount) {
+  if (snapshot.packing_mode === "closed_message_manual") {
+    const complete = snapshot.messages.slice(releasedCount);
+    return {
+      complete_after: snapshot.messages.length,
+      delta_message_count: complete.length,
+      delta_exchange_count: 0,
+      delta_rendered_chars: complete.reduce((sum, message) => sum + bodyChars(message), 0),
+      incomplete_tail: null,
+    };
+  }
+  const analysis = analyzeArchiveExchanges(snapshot.messages);
+  if (releasedCount > analysis.complete_after) fail("queue cursor extends beyond the last complete exchange");
+  const complete = snapshot.messages.slice(releasedCount, analysis.complete_after);
+  const exchangeCount = analysis.units.filter(([first]) => first >= releasedCount).length;
+  return {
+    complete_after: analysis.complete_after,
+    delta_message_count: complete.length,
+    delta_exchange_count: exchangeCount,
+    delta_rendered_chars: complete.reduce((sum, message) => sum + bodyChars(message), 0),
+    incomplete_tail: analysis.incomplete_tail.message_ids.length ? { ...analysis.incomplete_tail, message_count: analysis.incomplete_tail.message_ids.length, state: "awaiting_assistant" } : null,
+  };
+}
 function provisionalRecord(pkg, now) {
   const activeResolutionIds = Object.values(pkg.resolutions).filter(Boolean).map((item) => item.resolution_id);
   const supersededResolutionIds = (pkg.superseded_resolutions ?? []).map((item) => item.resolution_id);
@@ -162,7 +188,7 @@ export class M2ProvisionalQueue {
     const state = await this.state();
     const old = await this.snapshot();
     if (old) {
-      if (old.source_object_id !== normalized.source_object_id || old.copy_kind !== normalized.copy_kind || old.source_era !== normalized.source_era || old.source_date !== normalized.source_date) fail("new scan does not match the staged source");
+      if (old.source_object_id !== normalized.source_object_id || old.copy_kind !== normalized.copy_kind || old.source_era !== normalized.source_era || old.source_date !== normalized.source_date || old.packing_mode !== normalized.packing_mode) fail("new scan does not match the staged source");
       if ((old.original_input_fingerprint ?? null) !== normalized.original_input_fingerprint) fail("original input fingerprint changed on rescan");
       if (integrityHash(old.ingress_summary ?? null) !== integrityHash(normalized.ingress_summary)) fail("source ingress summary changed on rescan");
       if (JSON.stringify(old.regression_core) !== JSON.stringify(normalized.regression_core)) fail("regression CORE changed on rescan");
@@ -188,10 +214,58 @@ export class M2ProvisionalQueue {
       if (old.closed_copy && normalized.messages.length !== old.messages.length) fail("closed copy cannot grow");
       if (old.closed_copy && !normalized.closed_copy) fail("closed copy cannot reopen");
     }
+    if (normalized.packing_mode !== "legacy_auto_message") manualProgress(normalized, state.released_count);
     const snapshot = { ...normalized, source_fingerprint: integrityHash(normalized.messages), scanned_at: new Date().toISOString() };
     await save(this.snapshotFile, snapshot);
-    state.source = { copy_kind: normalized.copy_kind, source_object_id: normalized.source_object_id, source_era: normalized.source_era, source_fingerprint: snapshot.source_fingerprint, source_count: normalized.messages.length, closed_copy: normalized.closed_copy, ingress_summary: normalized.ingress_summary };
-    this.release(state, snapshot);
+    state.source = { copy_kind: normalized.copy_kind, source_object_id: normalized.source_object_id, source_era: normalized.source_era, packing_mode: normalized.packing_mode, source_fingerprint: snapshot.source_fingerprint, source_count: normalized.messages.length, closed_copy: normalized.closed_copy, ingress_summary: normalized.ingress_summary };
+    if (normalized.packing_mode !== "legacy_auto_message") this.refreshManualState(state, snapshot);
+    else this.release(state, snapshot);
+    await save(this.stateFile, state);
+    return this.summary(state);
+  }
+  refreshManualState(state, snapshot) {
+    const progress = manualProgress(snapshot, state.released_count);
+    const processedPackages = state.packages.filter((pkg) => pkg.status === "provisional-complete");
+    state.high_water = {
+      canonical: snapshot.messages.at(-1)?.id ?? null,
+      extracted: progress.complete_after ? snapshot.messages[progress.complete_after - 1]?.id ?? null : null,
+      processed: processedPackages.at(-1)?.source_range?.end_id ?? null,
+    };
+    state.pending_delta = {
+      message_count: progress.delta_message_count,
+      exchange_count: progress.delta_exchange_count,
+      rendered_chars: progress.delta_rendered_chars,
+    };
+    state.incomplete_tail = progress.incomplete_tail;
+    const remaining = snapshot.messages.slice(state.released_count, progress.complete_after);
+    state.tail = remaining.length ? { ...rangeSummary(remaining), state: activeCount(state) >= 3 ? "awaiting_queue_slot" : "ready_for_manual_sync" } : progress.incomplete_tail;
+  }
+  async syncIncremental() {
+    await this.assertRules();
+    const state = await this.state(), snapshot = await this.snapshot();
+    if (!snapshot || snapshot.packing_mode === "legacy_auto_message") fail("current source does not use manual sync");
+    const source = sourceFrom(snapshot), syncStart = state.released_count, packageStart = state.packages.length, progress = manualProgress(snapshot, state.released_count);
+    if (progress.complete_after > state.released_count) {
+      const boundaryMode = snapshot.packing_mode === "complete_exchange_manual" ? "complete_exchange" : "message";
+      const blocks = packArchiveMessageRange(source, { ...this.packing, boundary_mode: boundaryMode }, { start_index: state.released_count, end_index: progress.complete_after });
+      for (const block of blocks) {
+        if (activeCount(state) >= 3) break;
+        const first = source.messages.findIndex((message) => message.id === block.core.start_id);
+        if (first !== state.released_count) fail("manual sync would skip messages");
+        this.addPackage(state, snapshot, source, { ...block, ordinal: state.packages.length }, first + block.core.message_ids.length);
+      }
+    }
+    const synced = source.messages.slice(syncStart, state.released_count);
+    const generatedPackageCount = state.packages.length - packageStart;
+    state.last_sync = {
+      at: new Date().toISOString(), source_fingerprint: snapshot.source_fingerprint, released_count: state.released_count,
+      message_count: synced.length,
+      exchange_count: snapshot.packing_mode === "complete_exchange_manual" ? synced.filter((message) => message.role === "user").length : 0,
+      rendered_chars: synced.reduce((sum, message) => sum + bodyChars(message), 0),
+      generated_package_count: generatedPackageCount,
+      result: generatedPackageCount ? "packages_generated" : progress.complete_after === syncStart ? "no_new_complete_exchange" : "awaiting_queue_slot",
+    };
+    this.refreshManualState(state, snapshot);
     await save(this.stateFile, state);
     return this.summary(state);
   }
@@ -248,7 +322,7 @@ export class M2ProvisionalQueue {
       state.released_count = releasedCount;
   }
   summary(state) {
-    return { classification: state.classification, source: state.source, released_count: state.released_count, tail: state.tail, in_flight: activeCount(state), packages: state.packages.map((pkg) => ({ package_id: pkg.package_id, source_range: pkg.source_range, source_era: pkg.source_era, source_frames: pkg.source_frames, status: pkg.status, stage: pkgStage(state, pkg), input_fingerprint: pkg.input_fingerprint, attempts: pkg.attempts.length })) };
+    return { classification: state.classification, source: state.source, released_count: state.released_count, high_water: state.high_water ?? null, pending_delta: state.pending_delta ?? null, incomplete_tail: state.incomplete_tail ?? null, last_sync: state.last_sync ?? null, tail: state.tail, in_flight: activeCount(state), packages: state.packages.map((pkg) => ({ package_id: pkg.package_id, source_range: pkg.source_range, source_era: pkg.source_era, source_frames: pkg.source_frames, status: pkg.status, stage: pkgStage(state, pkg), input_fingerprint: pkg.input_fingerprint, attempts: pkg.attempts.length })) };
   }
   async list() { return this.summary(await this.state()); }
   async package(packageId) {
@@ -406,6 +480,7 @@ export class M2ProvisionalQueue {
     pkg.completed_at = now;
     pkg.provisional_record = provisionalRecord(pkg, now);
     const snapshot = await this.snapshot();
-    if (snapshot) this.release(state, snapshot);
+    if (snapshot?.packing_mode !== "legacy_auto_message") this.refreshManualState(state, snapshot);
+    else if (snapshot) this.release(state, snapshot);
   }
 }

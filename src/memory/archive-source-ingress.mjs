@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { integrityHash, normalizeVisibleMainlineRecord } from "./contracts.mjs";
 
-const CHAT_MANIFEST_SCHEMA = "nightg-chat-era-manifest-v1";
-const CHAT_RECORD_SCHEMA = "nightg-chat-visible-v1";
-const CHAT_SOURCE_OBJECT_ID = "nightg-chat-era-visible-v1";
+const CHAT_MANIFEST_SCHEMA = "nightg-chat-era-manifest-v2";
+const CHAT_RECORD_SCHEMA = "nightg-chat-visible-v2";
+const CHAT_SOURCE_OBJECT_ID = "nightg-chat-era-visible-v2";
+const ATTACHMENT_KINDS = new Set(["image", "video", "audio", "file", "unknown"]);
 const ERAS = new Set(["chat", "codex", "web"]);
 
 function fail(message) { throw new Error(message); }
@@ -12,6 +13,12 @@ function text(value, label) { return typeof value === "string" && value.length ?
 function integer(value, label) { return Number.isInteger(value) && value > 0 ? value : fail(`${label} must be a positive integer`); }
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
 function unicodeChars(value) { return [...value].length; }
+function normalizedKindCounts(value, label) {
+  const source = object(value, label);
+  const counts = {};
+  for (const kind of ATTACHMENT_KINDS) counts[kind] = Number.isInteger(source[kind]) && source[kind] >= 0 ? source[kind] : fail(`${label}.${kind} must be a non-negative integer`);
+  return counts;
+}
 
 export function canonicalArchiveMessageId(sourceEra, sourceContainerId, sourceMessageId) {
   if (!ERAS.has(sourceEra)) fail("invalid source era");
@@ -56,9 +63,10 @@ export function normalizeArchiveIngress({ source_era: sourceEra, records }) {
     const original = byId.get(canonicalId);
     if (!original) fail(`context replay references unknown canonical message ID: ${canonicalId}`);
     if (typeof record.text === "string" && record.text !== original.text) fail(`context replay content mismatch for ${canonicalId}`);
-    if (typeof record.content_fingerprint === "string" && record.content_fingerprint !== integrityHash({ text: original.text, visible_multimodal_text: original.visible_multimodal_text, attachments: original.attachments })) fail(`context replay content fingerprint mismatch for ${canonicalId}`);
+    if (typeof record.content_fingerprint === "string" && record.content_fingerprint !== integrityHash({ text: original.text, visible_multimodal_text: original.visible_multimodal_text, attachments: original.attachments, attachment_kinds: original.attachment_kinds })) fail(`context replay content fingerprint mismatch for ${canonicalId}`);
     if (Array.isArray(record.visible_multimodal_text) && JSON.stringify(record.visible_multimodal_text) !== JSON.stringify(original.visible_multimodal_text)) fail(`context replay content mismatch for ${canonicalId}`);
     if (Array.isArray(record.attachments) && integrityHash(record.attachments) !== integrityHash(original.attachments)) fail(`context replay content mismatch for ${canonicalId}`);
+    if (Array.isArray(record.attachment_kinds) && integrityHash(record.attachment_kinds) !== integrityHash(original.attachment_kinds)) fail(`context replay content mismatch for ${canonicalId}`);
     const replayId = text(record.replay_id, `replay ${index + 1} ID`);
     if (replayIds.has(replayId)) fail(`duplicate context replay ID: ${replayId}`);
     replayIds.add(replayId);
@@ -107,6 +115,7 @@ export function buildChatCorpus({ manifest: manifestInput, files }) {
 
   const ingressRecords = [], frames = [];
   let expectedGlobalSeq = 1, totalTextChars = 0, totalAttachments = 0;
+  const attachmentKindCounts = { image: 0, video: 0, audio: 0, file: 0, unknown: 0 };
   for (let frameIndex = 0; frameIndex < entries.length; frameIndex++) {
     const entry = object(entries[frameIndex], `manifest conversation ${frameIndex + 1}`);
     const file = object(files[frameIndex], `Chat file ${frameIndex + 1}`);
@@ -116,32 +125,33 @@ export function buildChatCorpus({ manifest: manifestInput, files }) {
     const records = parseJsonl(content, file.name);
     if (records.length !== entry.exported_visible_record_count) fail(`${file.name} record count does not match manifest`);
     let frameChars = 0, frameAttachments = 0;
+    const frameKindCounts = { image: 0, video: 0, audio: 0, file: 0, unknown: 0 };
     for (let index = 0; index < records.length; index++) {
       const source = object(records[index], `${file.name} record ${index + 1}`);
       if (source.schema_version !== CHAT_RECORD_SCHEMA || source.source_system !== "chatgpt" || source.source_era !== "chat") fail(`${file.name} record ${index + 1} has an invalid Chat record contract`);
       if (source.conversation_order !== frameIndex + 1 || source.conversation_id !== entry.conversation_id || source.conversation_title !== entry.title) fail(`${file.name} record ${index + 1} conversation provenance does not match manifest`);
       if (source.seq !== expectedGlobalSeq) fail(`${file.name} source sequence is missing, duplicated, or reordered at ${expectedGlobalSeq}`);
       if (source.conversation_seq !== index + 1) fail(`${file.name} conversation sequence is missing, duplicated, or reordered at ${index + 1}`);
-      if (!new Set(["text", "multimodal_text"]).has(source.source_content_type)) fail(`${file.name} record ${index + 1} is not visible Chat text`);
-      const attachments = (source.attachments ?? []).map((attachment) => ({
-        id: text(attachment.asset_id, `${file.name} attachment asset ID`),
-        name: typeof attachment.original_filename === "string" ? attachment.original_filename : null,
-        mime_type: null,
-        size_bytes: Number.isInteger(attachment.size_bytes) ? attachment.size_bytes : null,
-        width: Number.isInteger(attachment.width) ? attachment.width : null,
-        height: Number.isInteger(attachment.height) ? attachment.height : null,
-      }));
+      if (!new Set(["text", "attachment_placeholder", "text_with_attachment_placeholders"]).has(source.source_content_type)) fail(`${file.name} record ${index + 1} is not visible Chat text or an attachment placeholder record`);
+      if (source.attachments !== undefined) fail(`${file.name} record ${index + 1} contains legacy attachment metadata; v2 accepts attachment_kinds only`);
+      if (!Array.isArray(source.attachment_kinds)) fail(`${file.name} record ${index + 1} requires ordered attachment_kinds`);
+      const attachmentKinds = source.attachment_kinds.map((kind) => {
+        if (!ATTACHMENT_KINDS.has(kind)) fail(`${file.name} record ${index + 1} has unsupported attachment kind: ${kind}`);
+        attachmentKindCounts[kind]++; frameKindCounts[kind]++;
+        return kind;
+      });
       ingressRecords.push({
         record_kind: "original_visible_message", source_container_id: source.conversation_id,
         source_message_id: source.source_message_id, source_frame: source.conversation_title,
         source_order: source.seq, timestamp: source.timestamp_utc, role: source.role,
-        visible: true, mainline: true, text: source.text, visible_multimodal_text: [], attachments,
+        visible: true, mainline: true, text: source.text, visible_multimodal_text: [], attachments: [], attachment_kinds: attachmentKinds,
         source_record_fingerprint: integrityHash(source),
       });
-      frameChars += unicodeChars(source.text); frameAttachments += attachments.length; expectedGlobalSeq++;
+      frameChars += unicodeChars(source.text); frameAttachments += attachmentKinds.length; expectedGlobalSeq++;
     }
     if (frameChars !== entry.exported_text_char_count) fail(`${file.name} text character count does not match manifest`);
     if (frameAttachments !== entry.attachment_reference_count) fail(`${file.name} attachment count does not match manifest`);
+    if (integrityHash(frameKindCounts) !== integrityHash(normalizedKindCounts(entry.attachment_kind_counts, `${file.name} attachment kind counts`))) fail(`${file.name} attachment kind distribution does not match manifest`);
     totalTextChars += frameChars; totalAttachments += frameAttachments;
     frames.push({
       conversation_order: frameIndex + 1, source_frame: entry.title, source_container_id: entry.conversation_id,
@@ -152,14 +162,16 @@ export function buildChatCorpus({ manifest: manifestInput, files }) {
     });
   }
   if (manifest.totals?.exported_visible_record_count !== ingressRecords.length || manifest.totals?.exported_text_char_count !== totalTextChars || manifest.totals?.attachment_reference_count !== totalAttachments) fail("Chat corpus totals do not match manifest");
+  if (integrityHash(attachmentKindCounts) !== integrityHash(normalizedKindCounts(manifest.totals?.attachment_kind_counts, "Chat corpus attachment kind counts"))) fail("Chat corpus attachment kind distribution does not match manifest");
   const normalized = normalizeArchiveIngress({ source_era: "chat", records: ingressRecords });
   const manifestFingerprint = integrityHash(manifest);
   const originalInputFingerprint = integrityHash({ manifest: manifestFingerprint, files: frames.map(({ filename, fingerprint }) => ({ filename, fingerprint })) });
   return {
     copy_kind: "isolated_history_copy", source_object_id: CHAT_SOURCE_OBJECT_ID,
     source_date: String(entries[0].create_time_utc).slice(0, 10), source_era: "chat", closed_copy: true,
+    packing_mode: "closed_message_manual",
     original_input_fingerprint: originalInputFingerprint, messages: normalized.messages,
-    ingress_summary: { adapter: "chat-manifest-v1", frame_count: frames.length, message_count: normalized.messages.length, text_char_count: totalTextChars, attachment_reference_count: totalAttachments, input_fingerprint: originalInputFingerprint, frames },
+    ingress_summary: { adapter: "chat-manifest-v2", frame_count: frames.length, message_count: normalized.messages.length, text_char_count: totalTextChars, attachment_reference_count: totalAttachments, attachment_kind_counts: attachmentKindCounts, input_fingerprint: originalInputFingerprint, frames },
   };
 }
 

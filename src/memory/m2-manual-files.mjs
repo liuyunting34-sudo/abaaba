@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { integrityHash } from "./contracts.mjs";
+import { renderArchiveMessageBody } from "./m2-archive.mjs";
 
 export const M2_MANUAL_GEMINI_PROMPT = "m2-manual-gemini-v1";
 export const M2_MANUAL_GLM_PROMPT = "m2-manual-glm-v2";
@@ -44,8 +45,7 @@ function context(source, ids) {
 }
 function messageText(message) {
   const frame = message.source_frame ? `[SOURCE_FRAME:${message.source_frame}]` : "";
-  const visible = message.visible_multimodal_text?.length ? `\n[VISIBLE_MULTIMODAL_TEXT]\n${message.visible_multimodal_text.join("\n")}` : "";
-  return `[${message.id}][${message.role}]${frame}\n${message.text}${visible}`;
+  return `[${message.id}][${message.role}]${frame}\n${renderArchiveMessageBody(message)}`;
 }
 function section(name, messages) { return `<<< ${name} START >>>\n${messages.map(messageText).join("\n\n")}\n<<< ${name} END >>>`; }
 
