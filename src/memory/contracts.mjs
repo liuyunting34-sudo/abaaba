@@ -20,6 +20,7 @@ export const DERIVED_KINDS = Object.freeze(new Set([
   "sealed_locator",
   "diary_span",
   "diary_locator",
+  "incidental_review_set",
   "incidental_candidate",
   "cache",
 ]));
@@ -33,6 +34,9 @@ export const CONTROL_KINDS = Object.freeze(new Set([
   "deletion_marker",
   "operation_checkpoint",
   "diary_segmentation_binding",
+  "incidental_review_binding",
+  "incidental_event",
+  "r3_source_open_receipt",
 ]));
 
 export const FOREGROUND_ALLOWED_TRIGGERS = Object.freeze(new Set([
@@ -150,7 +154,8 @@ const REQUIRED_BY_KIND = Object.freeze({
   sealed_locator: ["depends_on", "navigation"],
   diary_span: ["diary_object_id", "source_range", "context_required"],
   diary_locator: ["diary_object_id", "span_id", "navigation"],
-  incidental_candidate: ["depends_on", "fragment"],
+  incidental_review_set: ["depends_on", "sealed_handoff_id", "decisions"],
+  incidental_candidate: ["depends_on", "sealed_handoff_id", "review_set_id", "primary_range"],
   agents_update_proposal: ["current_revision", "proposed_text", "basis", "source_pointer", "status"],
   foreground_current: ["page_id", "revision", "visibility", "content"],
   foreground_revision: ["page_id", "revision", "visibility", "content", "revision_time", "author"],
@@ -162,6 +167,9 @@ const REQUIRED_BY_KIND = Object.freeze({
   deletion_marker: ["marker_id", "object_id", "deleted_at", "source_identity"],
   operation_checkpoint: ["operation_id", "status", "checkpoint"],
   diary_segmentation_binding: ["diary_object_id", "canonical_revision", "active_segmentation_set_id", "active_span_index_locator_id", "status"],
+  incidental_review_binding: ["archive_object_id", "canonical_revision", "sealed_handoff_id", "active_review_set_id", "status"],
+  incidental_event: ["event_id", "event_type", "opportunity_id"],
+  r3_source_open_receipt: ["receipt_id", "delivery_id", "candidate_id", "canonical_revision", "sealed_handoff_id", "read_success"],
 });
 
 export function validateM1Object(kind, value) {

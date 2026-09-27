@@ -155,9 +155,9 @@ export function validateHistoryTrigger(trigger, controlledFlows = new Set()) {
 }
 
 export class M3Recall {
-  constructor({ store, locatorArtifactId, aliases, controlledFlows = [] }) {
+  constructor({ store, locatorArtifactId, aliases, controlledFlows = [], sourceOpenReceiptIssuer = null, now = () => new Date() }) {
     if (!store?.readDerived || !store?.readCanonical || !store?.eligibility) fail("M3 recall requires the M1 memory store");
-    this.store = store; this.locatorArtifactId = text(locatorArtifactId, "locator artifact ID"); this.aliases = normalizeAliasConfig(aliases); this.controlledFlows = new Set(controlledFlows.map((flow) => text(flow, "controlled flow ID")));
+    this.store = store; this.locatorArtifactId = text(locatorArtifactId, "locator artifact ID"); this.aliases = normalizeAliasConfig(aliases); this.controlledFlows = new Set(controlledFlows.map((flow) => text(flow, "controlled flow ID"))); this.sourceOpenReceiptIssuer = sourceOpenReceiptIssuer; this.now = now;
   }
 
   validateTrigger(trigger) {
@@ -262,8 +262,8 @@ export class M3Recall {
 
   rangeToken(payload, first, last) { return token({ first_locator_id: payload.navigation[first].locator_id, last_locator_id: payload.navigation[last].locator_id }, M3_VERSIONS.range); }
 
-  async read({ trigger = null, locator_id: locatorId, range_token: rangeToken = null, expansion = null } = {}) {
-    if (!this.validateTrigger(trigger)) fail("R3 requires an explicit history trigger");
+  async read({ trigger = null, locator_id: locatorId, range_token: rangeToken = null, expansion = null, source_open: sourceOpen = null } = {}) {
+    const acceptedTrigger = this.validateTrigger(trigger); if (!acceptedTrigger) fail("R3 requires an explicit history trigger");
     const loaded = await this.load({ explicitR3: true });
     if (loaded.suppressed && !loaded.eligibility.explicit_r3) fail("suppressed archive does not allow explicit R3");
     if (!loaded.suppressed && !loaded.eligibility.explicit_r3) fail("archive is not eligible for explicit R3");
@@ -289,7 +289,7 @@ export class M3Recall {
     if (!Number.isInteger(start) || !Number.isInteger(end) || start > end) fail("R3 range is absent from canonical source");
     const messages = canonicalMessages.slice(start, end + 1).map((message) => ({ id: message.id, role: message.role, text: typeof message.text === "string" ? message.text : "", visible_multimodal_text: structuredClone(message.visible_multimodal_text ?? []), attachments: structuredClone(message.attachments ?? []), timestamp: typeof message.timestamp === "string" ? message.timestamp : null }));
     const timeRange = { start: selected[0].segment_time_range.start, end: selected.at(-1).segment_time_range.end };
-    return {
+    const result = {
       status: "bounded_history", locator_ids: selected.map((entry) => entry.locator_id),
       bounded_range: { start_id: selected[0].segment_start_id, end_id: selected.at(-1).segment_end_id },
       messages, segment_time_range: timeRange, source_era: loaded.canonical.payload.provenance.source_era,
@@ -298,5 +298,13 @@ export class M3Recall {
       instruction_authority: "none", factual_scope: "recorded_conversation_only",
       range_token: this.rangeToken(loaded.payload, first, last), can_expand_previous: first > 0, can_expand_next: last < entries.length - 1,
     };
+    if (sourceOpen !== null) {
+      if (!this.sourceOpenReceiptIssuer?.issue) fail("R3 source-open correlation requires M3 issuer authority");
+      const correlation = object(sourceOpen, "R3 source-open correlation");
+      for (const key of Object.keys(correlation)) if (!new Set(["delivery_id", "candidate_id"]).has(key)) fail(`R3 source-open correlation contains forbidden field: ${key}`);
+      const body = { delivery_id: text(correlation.delivery_id, "delivery ID"), candidate_id: text(correlation.candidate_id, "candidate ID"), trigger: acceptedTrigger, request_ref: acceptedTrigger.request_ref, canonical_object_id: loaded.canonical.object_id, canonical_revision: loaded.canonical.revision, sealed_handoff_id: loaded.payload.sealed_handoff_id, actual_locator_ids: [...result.locator_ids], actual_range: structuredClone(result.bounded_range), read_success: true, opened_at: this.now().toISOString() };
+      result.source_open_receipt = await this.sourceOpenReceiptIssuer.issue(body);
+    }
+    return result;
   }
 }
