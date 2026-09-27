@@ -6,8 +6,8 @@
 
 ## 记忆系统
 
-- 当前状态：**M6_CHANGES_REQUIRED_2 / 首轮返修通过；补 M2/M5 整链证据，人工 E2E 继续暂缓**
-- from → to：**Sol → 栖迟 / M6 二轮整链补项**
+- 当前状态：**M6 二轮整链补项完成 / 自动门全绿，交回 Sol 三轮复核；人工 E2E 继续暂缓**
+- from → to：**栖迟 → Sol / M6 三轮代码复核**
 - 当前工作 branch：`work/memory-m6-e2e`
 - 放行基线 commit：`e583c85b9affa2902c7be04c459925f6dad3cf1c`
 - 最终验收：`docs/memory/Sol_M5最终复核与放行_20260927.md`
@@ -24,7 +24,9 @@
 - M6 验收矩阵：`docs/memory/Sol_M6自动验收矩阵与人工E2E门_20260927.md`。
 - Sol 首轮复核：`docs/memory/Sol_M6首轮代码复核与返修单_20260927.md`。首轮返修已由二轮复核确认通过：真实 memory RP、pending/terminal crash recovery、fresh official Memory、cleanup failure、provenance、epoch 与 R0 reconciliation 均已关闭。
 - Sol 二轮复核：`docs/memory/Sol_M6二轮代码复核与整链补项_20260927.md`。当前只剩整链定义漏项：M2 仍被手工 SEALED handoff 绕过，M5 尚未进入 M6 test world；人工 RP audit 还需补 trigger / provenance 最小摘要。
-- next action：栖迟继续在 `work/memory-m6-e2e` 做最小补项：新增 M2→M3 integrated + interruption/version 证据、M5 private-delivery integrated 证据、RP audit trigger/provenance。自动门全绿后再交回 Sol；人工猫又亭 E2E 在此之前不开始。
+- 栖迟二轮补项：`af05de3`。已新增真实 M2→M3 integrated、中断恢复与 processing-version derived rebuild 证据；M5 canonical→review→timing→selection→NightG private delivery 整链；RP R1/R2/R3 trigger + provenance，R2 `public_diary body_read=true` access evidence。详细证据见 `docs/memory/栖迟_M6施工交接与本机证据_20260927.md` 第 8 节。
+- 最新本机证据：M6 `22/22`；全仓 `163/163`；语法与 diff check 通过；实际 HTTP 冒烟确认 R1/R2/R3 trigger/provenance 与 R2 非空 codepoint source range。
+- next action：Sol 复核提交 `af05de3` 与最新证据；Sol 明确放行后才能开始猫又亭人工 E2E。
 - stop：真实 NightG Archive、生产 classifier/timing、current canonical NightG runtime、M7/M8/M9/UI 仍锁定。不得因 M6 放行而接真实资料或提前进入 M7。
 
 ## 小网页
@@ -36,4 +38,4 @@
 ---
 
 更新时间：2026-09-27  
-更新者：Sol（M6 二轮代码复核；首轮返修通过，补 M2/M5 整链证据，人工 E2E 暂缓）
+更新者：栖迟（M6 二轮整链补项完成，交回 Sol 三轮复核；人工 E2E 暂缓）
