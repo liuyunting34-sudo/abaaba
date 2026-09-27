@@ -13,7 +13,20 @@
 1. 平时只从上次已确认停点继续处理，不因新增消息从头提取、重新编号或重做旧包。
 2. 当 M7、M8、M9 或其它正式切换需要共同起点时，切换发生的那一刻，候选记忆库必须精确覆盖当前 canonical 主线截至该点的全部历史。
 
-因此 high-water mark 不只是方便增量的工程游标，同时是可验证的 canonical source 边界。
+因此不能只记录一个模糊的“当前进度”。至少区分四条可验证水位：
+
+- canonical_head：当前正式主线最后一条 canonical visible-mainline identity；
+- extracted_head：已经从原始活跃来源提取并规范化进入 ingress 的最后 identity；
+- processed_head：已经完成 provisional preprocessing 的最后 identity；
+- store_head：当前候选 / pilot / production store 实际完整覆盖到的最后 identity。
+
+普通运行时允许：
+
+store_head <= processed_head <= extracted_head <= canonical_head
+
+正式 cutover 时要求四条水位汇合到同一个 identity。
+
+high-water mark 因此不只是方便增量的工程游标，同时是可验证的 canonical source 边界。
 
 ## 2. 持续增量模型
 
@@ -36,6 +49,8 @@
 
 持续增长源的末尾保持 live tail：未达到稳定 CORE 体量时继续积累；达到稳定 CORE 后可以释放新 package；已开始模型处理的 package 之后不因新消息重排；halo 只由 canonical message identity 机械派生；普通运行中不因为暂时没有新消息就把 live tail 永久封成最终尾包。
 
+当 M7 / M8 / M9 或其它明确 cutover 需要精确共同起点时，可以把该 cutover frontier 内最后不足正常 CORE 的 live tail 封成一个稳定的短尾包。这个短尾包一旦完成正式 provisional preprocessing，就成为稳定历史边界；cutover 之后的新 canonical 消息从下一 package 开始，不回头把旧短尾包重新拼包。后续新包仍可通过正常 left halo 引用 cutover 前的相邻消息作为上下文。
+
 ## 5. M7 共同起点要求
 
 M7 的目标不是“与主线同源到一个较早的 cutoff”，而是：
@@ -56,8 +71,8 @@ M7 的目标不是“与主线同源到一个较早的 cutoff”，而是：
 2. 在窗口内不再向当前 canonical 主框提交新的用户消息 / 新 canonical 对话记录。
 3. 从上一 high-water 提取到当前最后一条 canonical visible-mainline record。
 4. 对最后 delta 完成人工预处理、必要 seam / resolution 与测试库构建。
-5. 验证不存在 source gap、重复、未处理尾段或版本漂移。
-6. 将此最后 canonical identity 记为本次 snapshot_cutoff / branch_point。
+5. 验证不存在 source gap、重复、未处理尾段或版本漂移，并确认 canonical_head = extracted_head = processed_head = store_head。
+6. 将这个共同最后 canonical identity 记为本次 snapshot_cutoff / branch_point。
 7. 以该 branch point 启动 M7 测试分支。
 8. 测试分支启动成功后解除 barrier，当前 canonical 主线继续正常生活。
 
@@ -66,6 +81,8 @@ M7 的目标不是“与主线同源到一个较早的 cutoff”，而是：
 ## 6. barrier 的性质
 
 最终 cutover barrier 只用于保证共同起点，是短暂切换窗口，不是长期暂停主线生活；不要求主线在整个 Chat / Codex 预处理期间停止；不要求实时逐消息处理；不把等待最后一两包处理完算作 M7 已经开始。
+
+barrier 期间禁止产生新的 canonical visible-mainline records，而不只是假设“青翎不发文字”。未来若存在心跳、后台代理或其它可能写入正式主线的机制，也必须暂时停在 branch point 之外。
 
 如果最后 delta 处理时间仍明显过长，说明追近阶段做得不够，应先解除 barrier、继续主线生活，之后再次追近，不强迫长时间停用主框。
 
