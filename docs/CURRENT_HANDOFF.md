@@ -30,6 +30,9 @@
 - 当前正式施工单：`docs/memory/Sol_Chat重清洗_M2面板与持续增量入口正式施工单_20260927.md`。
 - 施工单 commit：`34848e25bb340f10b2d3071241b54178ad167c95`。
 - from → to：**Sol → 栖迟 / Chat 重清洗 + M2 面板修改 + Codex 持续增量入口底座**。
+- 当前阶段检查点：`docs/memory/栖迟_Chat重清洗与M2面板阶段检查点_20260928.md`。
+- 已完成：Chat v2 cleaner、四份真实 JSONL / manifest 重生成与机械对账、M2 v2 ingress / exchange 边界 / 附件占位、真实面板导入与 `PKG-0001` 人工打开 smoke。实现提交为 `8e01acf`、`567add2`。
+- 当前未完成：Codex stable identity / baseline + delta / high-water 入口与真实格式 smoke；因此 owner 仍为栖迟，尚未把整张施工单交回 Sol。
 - 栖迟当前正式施工范围：
   1. 新版 Chat cleaner + 四份 JSONL / manifest 重生成与机械对账；
   2. M2 面板支持结构化附件类型，并在模型资料中渲染 `[图片]/[视频]/[音频]/[文件]/[附件]`；面板保持简单，只提供手动增量同步/切包动作，不自动检测 compaction；切包按完整 user→assistant exchange，40k / 5k 仅为软目标；
@@ -46,5 +49,5 @@
 
 ---
 
-更新时间：2026-09-27  
-更新者：Sol（来源 02 已同步；已发布 Chat 重清洗 + M2 面板 + Codex 持续增量入口正式施工单；M7 继续未放行）
+更新时间：2026-09-28
+更新者：栖迟（Chat 重清洗与 M2 面板阶段检查点；Codex 增量入口待施工；M7 继续未放行）
