@@ -1,0 +1,93 @@
+{
+  "format": "nightg-chat-pkg-canary-result-v1",
+  "source_object_id": "nightg-chat-era-visible-v2",
+  "package_id": "PKG-0007",
+  "block_id": "m2.block.a276534b0a26806670eb0df07e3c693f",
+  "source_range": {
+    "start_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:6f6b8d65-8624-4200-b5fb-24e35dc5c33f",
+    "end_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:24adb29c-565c-43a8-bedb-d8320714c261",
+    "message_count": 93
+  },
+  "input_fingerprint": "e513d52f75a78cb06291909fa90d47ede40da10e7f84b4d59d209e1f2f6e5cde",
+  "versions": {
+    "gemini_model": "gemini-3.8-flash-high",
+    "gemini_split_prompt": "m2-manual-gemini-v2",
+    "glm_model": "glm-5.3",
+    "glm_review_prompt": "m2-manual-glm-v3",
+    "gemini_seam_prompt": "derived-from-two-step-output-v2",
+    "glm_seam_prompt": "derived-from-two-step-output-v2"
+  },
+  "attempts": [
+    {
+      "kind": "gemini_split",
+      "valid": true,
+      "projection": "manual-two-step-json",
+      "warnings": [],
+      "json_fingerprint": "acc07645a98f4917332104e08dc2f6126fe4df01ee36ee3d09016196e0a07211"
+    },
+    {
+      "kind": "glm_review",
+      "valid": true,
+      "projection": "manual-two-step-json",
+      "warnings": [],
+      "json_fingerprint": "c86a7741f03f047964750927991226802d47d89391d253639a159d9ab8045e54"
+    }
+  ],
+  "candidate": {
+    "revision_id": "m2.revision.54d67685f894e7ceec92c7acba9b976d",
+    "segment_count": 5,
+    "left_boundary_open": true,
+    "right_boundary_open": true
+  },
+  "review": {
+    "review_id": "m2.review.0f23e832fccbd960f5864a8d6570343d",
+    "boundary_review": "PASS",
+    "navigation_fingerprint": "59d64223379735cae0522fdfce664d29f6b7fdd1f7f572ee46d6b68436abe0fc",
+    "navigation_slice_count": 5,
+    "boundary_issue_counts": {
+      "none": 3,
+      "left_may_continue": 1,
+      "right_may_continue": 1,
+      "both_sides_may_continue": 0,
+      "internal_topic_mixture": 0
+    },
+    "suggested_cut_count": 0
+  },
+  "left_seam": {
+    "seam_id": "m2.seam.a74a294eba3819b5acb9b366e9c78d20",
+    "left_block": "m2.block.d88da74ffed9e9b54805a3a5993bfef7",
+    "right_block": "m2.block.a276534b0a26806670eb0df07e3c693f",
+    "left_candidate_revision_id": "m2.revision.6d06a12c41d68d18ca0b4b5f4376b970",
+    "right_candidate_revision_id": "m2.revision.54d67685f894e7ceec92c7acba9b976d",
+    "decision": "MERGE_ACROSS_BLOCK",
+    "signal_context": {
+      "version": "m2-seam-derived-v2",
+      "left_has_cross_seam_right_halo": true,
+      "right_has_cross_seam_left_halo": true,
+      "gemini_votes": {
+        "left": "merge",
+        "right": "merge"
+      },
+      "glm_votes": {
+        "left": "merge",
+        "right": "merge"
+      },
+      "conflicts": []
+    }
+  },
+  "status": "provisional-complete",
+  "pending_human_boundary_resolution": false,
+  "pending_human_seam_resolution": false,
+  "next_packages": {
+    "PKG-0008": {
+      "stage": "awaiting_canary_release",
+      "attempt_count": 0
+    },
+    "PKG-0009": {
+      "stage": "awaiting_canary_release",
+      "attempt_count": 0
+    }
+  },
+  "contains_private_text": false,
+  "omits_navigation_content": true
+}
