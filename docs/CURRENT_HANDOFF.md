@@ -32,9 +32,10 @@
 - 最新审核：`docs/memory/Sol_Chat重清洗_M2面板与Codex增量入口审核_20260928.md`。
 - Chat 真实生产 canary 新阻塞：栖迟记录 `docs/memory/栖迟_Chat前六包异常密度与裁决流程阻塞_20260928.md`（worker branch head `e3fdf6cbc0ccaf370ae417463bddb63b0630c60a`）。
 - Sol 最新阻塞裁决：`docs/memory/Sol_Chat前六包高密度FLAGGED阻塞裁决_20260928.md`。
+- Sol A/B/C/D 集中语义裁决：`docs/memory/Sol_Chat前六包A_B_C_D集中语义裁决_20260928.md`（commit `d3f50c9ff618b9f665b76f55ee18b655c00893e4`）。
 - 栖迟窄施工交接：`docs/memory/栖迟_Chat前六包薄审查包与frontier_seam修正交接_20260928.md`；实现 commit `bbeb17c`，repo-safe 清单为 `docs/memory/Chat_PK0001-0006_FLAGGED_review_manifest_20260928.json`。
-- 当前 Chat canary 结论：**PAUSED**。前六包中 5/6 需要人工裁决，已不符合 FLAGGED / NEEDS_REVIEW 稀疏异常假设；`PKG-0007`～`PKG-0009` 暂停送模型。
-- 当前 from → to：**栖迟 → Sol / 读取前六包 local-only 薄审查包，按 A/B/C/D 标准作一次集中语义裁决**。frontier seam 的“无跨 seam halo 不得算反对票”机械语义已修正；当前六包四个 FLAGGED seam 均有双侧真实 halo，既有结论未被改绿。
+- 当前 Chat canary 结论：**PAUSED / ROOT CAUSE CLASSIFIED**。14 个 mixture 建议切点中 A=8、B=6；SEAM-001/002/004 判 C 并应 MERGE，SEAM-003 判 D 暂保留人工 seam。
+- 当前 from → to：**Sol → 栖迟 / 执行 A/B/C/D 最小 canary 修复**：GLM prompt 收紧 mixture，Gemini prompt 补持续新事件拆分，seam-derived 升 v2；对 0001/0002/0005 写 Sol-approved REPLACE_SEGMENTS，对 0003 写 ACCEPT_SEGMENTS；补 SEAM-003 精确 core 边界 ID 后交 Sol 完成唯一 D 类 seam。完成前不送 0007。
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
 - working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`0e5671e`，实现 commit：`bbeb17c`。此前 Chat v2 / M2 代码审核基线 head 为 `062a5503a4ad3d5fad5437332373c0829b1d417a`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
