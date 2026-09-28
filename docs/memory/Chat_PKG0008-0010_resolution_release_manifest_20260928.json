@@ -1,0 +1,61 @@
+{
+  "format": "nightg-chat-pkg8-pkg10-resolution-release-manifest-v1",
+  "generated_at": "2026-09-28T16:42:40.2516543+08:00",
+  "source_object_id": "nightg-chat-era-visible-v2",
+  "decision_path": "docs/memory/Sol_Chat_PKG0008_0009稀疏FLAGGED裁决与Gemini_v3最小修正_20260928.md",
+  "resolved_packages": [
+    {
+      "package_id": "PKG-0008",
+      "input_fingerprint": "12bb121b4b64191b231b32a4245da663b173ab0a9c3b126f6ba01ffd828ed5d2",
+      "block_id": "m2.block.01f198e9d334dcf0c0377fea0668a16e",
+      "frozen_gemini_prompt": "m2-manual-gemini-v2",
+      "frozen_glm_prompt": "m2-manual-glm-v3",
+      "valid_attempt_count": 2,
+      "warning_count": 0,
+      "resolution_id": "m2.boundary-resolution.5a0ffd9d2cf1e66e8c6e3512a80e3cab",
+      "resolution_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 7,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0009",
+      "input_fingerprint": "8e979109f93f1af83301ae489dcaa608cd627168dcd77786c4669a2dfb03a67c",
+      "block_id": "m2.block.2dc414bc23a94aa6826e17c2d33421b6",
+      "frozen_gemini_prompt": "m2-manual-gemini-v2",
+      "frozen_glm_prompt": "m2-manual-glm-v3",
+      "valid_attempt_count": 2,
+      "warning_count": 0,
+      "resolution_id": "m2.boundary-resolution.ad2f00e3db9d00844ad93cc81f65487b",
+      "resolution_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 11,
+      "status": "provisional-complete"
+    }
+  ],
+  "released_canary": {
+    "package_id": "PKG-0010",
+    "input_fingerprint": "3bc56b1ce4977c5194b383a1f73925af394ee019d9f279fbe2106b85121e3de6",
+    "block_id": "m2.block.eb79a87d3c8ef7d2e7f8717eed880a2c",
+    "stage": "gemini_split",
+    "valid_attempt_count": 0,
+    "gemini_prompt": "m2-manual-gemini-v3",
+    "glm_prompt": "m2-manual-glm-v3",
+    "gemini_seam_prompt": "derived-from-two-step-output-v2",
+    "glm_seam_prompt": "derived-from-two-step-output-v2",
+    "original_file_fingerprint": "a6c5e2c0ec4abea080a855744dced881de8574566fdfc798f6b0cbf284919672",
+    "original_file_bytes": 151387,
+    "gemini_instruction_fingerprint": "02ed4e409603d8384879114e5f59d2a6a2a17362a4ea590e2ce1e243dbdf5114",
+    "gemini_instruction_bytes": 2895,
+    "later_materialized_packages": []
+  },
+  "model_calls_performed_by_construction": 0,
+  "raw_outputs_preserved": true,
+  "navigation_content_omitted": true,
+  "private_text_omitted": true,
+  "verification": {
+    "targeted_test": "node --test tests/memory-m2-provisional.test.mjs",
+    "targeted_result": "18/18 pass",
+    "full_non_model_test": "npm test",
+    "full_non_model_result": "174/174 pass",
+    "panel_http_check": "PKG-0010 gemini_split / Gemini v3 / GLM v3 / seam v2 / v3 rule present"
+  }
+}
