@@ -8,6 +8,7 @@ import { Readable } from "node:stream";
 import { M2ProvisionalQueue } from "../src/memory/m2-provisional.mjs";
 import { parseShadowSampleTxt } from "../src/memory/m2-shadow-txt.mjs";
 import { readJsonBody } from "../src/memory/m2-panel-http.mjs";
+import { integrityHash } from "../src/memory/contracts.mjs";
 
 function copy(count, { closed = true, text = "熊熊熊熊熊" } = {}) {
   return { copy_kind: "synthetic_fixture", source_object_id: "m2-test-copy", source_date: "2026-09-24", source_era: "codex", closed_copy: closed,
@@ -343,4 +344,25 @@ test("M2 restart preserves superseded evidence and returns to two-step Gemini st
   assert.equal(restarted.attempts.length, 0);
   assert.equal(restarted.superseded_runs.length, 1);
   assert.equal(typeof restarted.superseded_runs[0].raw_outputs.gemini_split, "string");
+}));
+
+test("M2 holds untouched old-prompt packages until explicit canary release", async () => withQueue(async (queue) => {
+  await queue.scan(copy(2));
+  const statePath = path.join(queue.root, "state.json"), stored = JSON.parse(await readFile(statePath, "utf8"));
+  const { integrity, ...state } = stored;
+  state.packages[0].versions.gemini_split_prompt = "m2-manual-gemini-v1";
+  state.packages[0].versions.glm_review_prompt = "m2-manual-glm-v2";
+  await writeFile(statePath, `${JSON.stringify({ ...state, integrity: integrityHash(state) }, null, 2)}\n`, "utf8");
+
+  assert.equal((await queue.list()).packages[0].stage, "awaiting_canary_release");
+  const held = await queue.package("PKG-0001");
+  assert.equal(held.stage, "awaiting_canary_release");
+  assert.equal(held.output_kind, null);
+  assert.equal(held.instruction, null);
+  await assert.rejects(() => queue.file("PKG-0001", "original"), /waiting for explicit canary release/);
+
+  const released = await queue.restartPackage("PKG-0001", "single-package canary release");
+  assert.equal(released.stage, "gemini_split");
+  assert.equal(released.versions.gemini_split_prompt, "m2-manual-gemini-v2");
+  assert.equal(released.versions.glm_review_prompt, "m2-manual-glm-v3");
 }));

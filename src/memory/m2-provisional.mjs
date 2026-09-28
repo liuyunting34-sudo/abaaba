@@ -91,7 +91,10 @@ function normalizeCopy(copy) {
   if (!new Set(["legacy_auto_message", "closed_message_manual", "complete_exchange_manual"]).has(packingMode)) fail("unsupported packing_mode");
   return { copy_kind: copy.copy_kind, source_object_id: sourceObjectId, source_date: sourceDate, source_era: copy.source_era, closed_copy: copy.closed_copy === true, packing_mode: packingMode, regression_core: regressionCore, original_input_fingerprint: copy.original_input_fingerprint ?? null, ingress_summary: copy.ingress_summary ? structuredClone(copy.ingress_summary) : null, messages };
 }
-function activeCount(state) { return state.packages.filter((pkg) => pkg.status !== "provisional-complete" && pkg.status !== "abandoned" && !pkgStage(state, pkg).startsWith("needs_sol_")).length; }
+function activeCount(state) {
+  const count = state.packages.filter((pkg) => pkg.status !== "provisional-complete" && pkg.status !== "abandoned" && !pkgStage(state, pkg).startsWith("needs_sol_")).length;
+  return state.packages.some((pkg) => pkgStage(state, pkg) === "awaiting_canary_release") ? Math.max(3, count) : count;
+}
 function pendingReviewCount(state) { return state.packages.filter((pkg) => pkg.status !== "abandoned" && pkgStage(state, pkg).startsWith("needs_sol_")).length; }
 function allIds(packages) { return packages.flatMap((pkg) => pkg.block.core.message_ids); }
 function bodyChars(message) { return archiveMessageBodyChars(message); }
@@ -145,6 +148,9 @@ function modelJson(raw, kind) {
 }
 function pkgStage(state, pkg) {
   if (pkg.versions?.workflow === "manual-two-step-v1") {
+    const untouched = !pkg.candidate && !pkg.attempts?.length && !Object.keys(pkg.raw_outputs ?? {}).length;
+    const stalePrompt = pkg.versions.gemini_split_prompt !== PROVISIONAL_VERSIONS.gemini_split_prompt || pkg.versions.glm_review_prompt !== PROVISIONAL_VERSIONS.glm_review_prompt;
+    if (untouched && stalePrompt) return "awaiting_canary_release";
     if (!pkg.candidate) return "gemini_split";
     const previous = state.packages[pkg.ordinal - 1];
     if (!pkg.review) return "glm_review";
@@ -443,6 +449,7 @@ export class M2ProvisionalQueue {
     if (!pkg) fail("unknown package ID");
     this.assertPackageRules(pkg);
     if (pkg.versions?.workflow !== "manual-two-step-v1") fail("package does not use the two-step file workflow");
+    if (pkgStage(state, pkg) === "awaiting_canary_release") fail("package is waiting for explicit canary release");
     const snapshot = await this.snapshot();
     if (!snapshot) fail("source snapshot missing");
     const file = manualFileManifest(sourceFrom(snapshot), pkg)[key];
