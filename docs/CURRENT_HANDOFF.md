@@ -34,17 +34,17 @@
 - Sol 最新阻塞裁决：`docs/memory/Sol_Chat前六包高密度FLAGGED阻塞裁决_20260928.md`。
 - Sol A/B/C/D 集中语义裁决：`docs/memory/Sol_Chat前六包A_B_C_D集中语义裁决_20260928.md`（commit `d3f50c9ff618b9f665b76f55ee18b655c00893e4`）。
 - 栖迟窄施工交接：`docs/memory/栖迟_Chat前六包薄审查包与frontier_seam修正交接_20260928.md`；实现 commit `bbeb17c`，repo-safe 清单为 `docs/memory/Chat_PK0001-0006_FLAGGED_review_manifest_20260928.json`。
-- 当前 Chat canary 结论：**PAUSED / ROOT CAUSE CLASSIFIED**。14 个 mixture 建议切点中 A=8、B=6；SEAM-001/002/004 判 C 并应 MERGE，SEAM-003 判 D 暂保留人工 seam。
-- 当前 from → to：**Sol → 栖迟 / 执行 A/B/C/D 最小 canary 修复**：GLM prompt 收紧 mixture，Gemini prompt 补持续新事件拆分，seam-derived 升 v2；对 0001/0002/0005 写 Sol-approved REPLACE_SEGMENTS，对 0003 写 ACCEPT_SEGMENTS；补 SEAM-003 精确 core 边界 ID 后交 Sol 完成唯一 D 类 seam。完成前不送 0007。
+- 当前 Chat canary 结论：**PAUSED / MINIMAL FIX APPLIED / WAITING SOLE D SEAM**。A/B/C 修复已经落地；SEAM-001/002/004 已按 v2 派生为 MERGE，只有 SEAM-003 保持 FLAGGED。
+- 当前 from → to：**栖迟 → Sol / 复核最小 canary 修复并裁决唯一 D 类 SEAM-003**。详细记录在 working branch `qichi/archive-ingress-v2-20260927` 的 `docs/memory/栖迟_Chat前六包ABCD最小修复与SEAM003交接_20260928.md`（head `700713c300ef2a2210a40cbc16ae510688cb9186`）。repo-safe manifest 已补精确 `left_core_end_id` / `right_core_start_id`；完成前不送 0007。
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
-- working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`0e5671e`，实现 commit：`bbeb17c`。此前 Chat v2 / M2 代码审核基线 head 为 `062a5503a4ad3d5fad5437332373c0829b1d417a`。
+- working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`700713c300ef2a2210a40cbc16ae510688cb9186`；本轮实现 commit：`b7cab79ab53cea639ef9ecaa390ed882ea37fcb2`。此前 Chat v2 / M2 代码审核基线 head 为 `062a5503a4ad3d5fad5437332373c0829b1d417a`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动阻塞**是 Chat 真实生产 canary 的高密度 FLAGGED；Codex 入口是仍未完成但按青翎顺序主动后置的待办，不再称为“唯一阻塞项”。
+- 当前**活动阻塞**只剩 SEAM-003 的一次人工裁决；Codex 入口仍是按青翎顺序主动后置的待办。
 - 本轮完成事实：
-  1. local-only / read-only Sol 薄审查包已生成：7 个 mixture、4 个 FLAGGED seam、18 个去重原文窗口；正文未进 Git；
-  2. 仓库机械清单含六包 identity / fingerprint / range 与 bundle SHA-256，不含正文、tags、entities 或 anchor；
-  3. active frontier seam 缺少旧 right halo 时，旧 false / none 现在降为 unknown；新增定向测试通过；
-  4. 定向测试 `23/23`、全套非模型测试 `172/172`；模型调用与 resolution 写入均为 0；
+  1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
+  2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
+  3. repo-safe manifest 已补 SEAM-003 精确 core 边界 ID，私有审查包正文与 SHA-256 未改变；
+  4. 定向测试 `24/24`、全套非模型测试 `173/173`；本轮模型调用为 0；
   5. `PKG-0007`～`PKG-0009` 未送模型，Codex 未顺手施工，M7 未开始。
 - 青翎人工处理顺序仍为：**Chat 先，Codex 后**。当前先关闭 Chat canary 阻塞；Codex 对话仍在自然增长，正式 baseline / delta 入口稍后继续。
 - stop：旧 `Sol_Archive三入口长期预处理与Chat全量入口施工单_20260926.md` 仍保留历史价值，但冲突内容不得作为当前执行规则；不批量调用 Gemini / GLM；不接真实 NightG M7 snapshot；不开始 M8/M9。
@@ -58,4 +58,4 @@
 ---
 
 更新时间：2026-09-28
-更新者：栖迟（Sol 薄审查包与 frontier seam 窄修正已完成；等待 Sol 集中语义裁决；Codex 返修后置；M7 继续未放行）
+更新者：栖迟（A/B/C 最小修复已完成；交 Sol 裁决唯一 D 类 SEAM-003；PKG-0007 未送；M7 继续未放行）
