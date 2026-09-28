@@ -36,12 +36,13 @@
 - 栖迟窄施工交接：`docs/memory/栖迟_Chat前六包薄审查包与frontier_seam修正交接_20260928.md`；实现 commit `bbeb17c`，repo-safe 清单为 `docs/memory/Chat_PK0001-0006_FLAGGED_review_manifest_20260928.json`。
 - Sol SEAM-003 最终裁决：`docs/memory/Sol_Chat_SEAM003最终裁决与PKG0007单包canary放行_20260928.md`（commit `a2c99acd70dcf9f2f634d7e7f0132d23850ec0d9`）。精确边界确认是 user turn → 其直接 NightG reply，最终 **MERGE_ACROSS_BLOCK**；这不是封闭 Chat backlog 的 packer bug。
 - Sol PKG-0007 canary 复核：`docs/memory/Sol_Chat_PKG0007_canary复核与0008_0009有限并行放行_20260928.md`（commit `9ae2aa1024179aa247466c1933878436f661858d`）。
-- 当前 Chat canary 结论：**PKG-0008 / 0009 VALID RESULTS / SPARSE FLAGGED / WAITING SOL REVIEW**。这不是提交顺序问题：两包各有且仅有 2 个 valid attempts、warning 0；0007→0008 与 0008→0009 seam 均自动 `MERGE_ACROSS_BLOCK`、`conflicts=[]`。0008 为 9 slices、mixture 1、suggested cut 1；0009 为 11 slices、mixture 1、suggested cuts 2。
-- 当前 from → to：**栖迟 → Sol：复核 PKG-0008 / 0009 的 7 个局部 FLAGGED 点，判定普通内容相关稀疏出口或系统性回归，并给出可机械落盘的 resolution 与后续放行范围**。工作分支交接为 `docs/memory/栖迟_Chat_PKG0008_0009_FLAGGED结果与薄审查包交接_20260928.md`，repo-safe 清单为 `docs/memory/Chat_PKG0008-0009_FLAGGED_review_manifest_20260928.json`（head `8a9df911610ccb88b6ef9d02e4079e5ec2458059`）。私有薄审查包由青翎从本机提供给 Sol：`C:\Users\86130\Documents\黑风寨养熊基地\abaaba\.local\chat-v2-20260928\sol-review\Sol_Chat_PKG0008-0009_FLAGGED_review_bundle.txt`，SHA-256 `e9b2e941542a0f003cb8f1e48e27f34769564518bdc9ba107fedd9ae7607acc5`，37172 bytes。
+- Sol PKG-0008 / 0009 稀疏 FLAGGED 裁决：`docs/memory/Sol_Chat_PKG0008_0009稀疏FLAGGED裁决与Gemini_v3最小修正_20260928.md`（commit `2d57910c0571731023644f43ff4ce4537d70da55`）。
+- 当前 Chat canary 结论：**OLD SYSTEMIC REGRESSION NOT REPRODUCED / GEMINI v2 LIGHT OVER-SPLIT FOUND / GEMINI v3 MINIMAL RETUNE REQUIRED**。7 个局部点最终为：F001、F005 真 cut；F006 reject cut；F002/F003/F004/F007 均为 true continuation merge。GLM v3 与 seam-derived v2 继续接受。
+- 当前 from → to：**Sol → 栖迟：按 Sol 裁决写入 PKG-0008 / 0009 `REPLACE_SEGMENTS`，其中 0008 期望 7 resolved segments、0009 期望 11；仅 Gemini manual prompt 升 `m2-manual-gemini-v3`，GLM v3 与 seam v2 不动；机械验证正常后只放 PKG-0010 单包 canary**。PKG-0010 用 Gemini v3 一次 + GLM v3 一次；若 PASS 或仅一个孤立普通 FLAGGED 且不再出现成串过切，则自动解除 Chat canary throttle，恢复普通流水线。
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
 - working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`8a9df911610ccb88b6ef9d02e4079e5ec2458059`；PKG-0008 / 0009 FLAGGED 结果 commit：`8a9df911610ccb88b6ef9d02e4079e5ec2458059`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是 Sol 对 PKG-0008 / 0009 做稀疏边界复核；两包不重跑，后续 Chat package 暂停，Codex 入口仍后置。
+- 当前**活动动作**是栖迟落盘 PKG-0008 / 0009 resolution，并做 Gemini v3 最小反过切修正；完成后只放 PKG-0010。Codex 入口仍后置。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
