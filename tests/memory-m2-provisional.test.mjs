@@ -170,6 +170,26 @@ test("M2 manual files finish one package in exactly one Gemini and one GLM inter
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
 
+test("M2 exposes three GLM tasks together and reconciles adjacent seams after out-of-order returns", async () => withQueue(async (queue) => {
+  await queue.scan(copy(6));
+  for (const id of ["PKG-0001", "PKG-0002", "PKG-0003"]) await geminiAnswer(queue, id);
+  for (const id of ["PKG-0001", "PKG-0002", "PKG-0003"]) assert.equal((await queue.package(id)).stage, "glm_review");
+
+  let third = await glmAnswer(queue, "PKG-0003");
+  assert.equal(third.stage, "waiting_previous_review");
+  let second = await glmAnswer(queue, "PKG-0002");
+  assert.equal(second.stage, "waiting_previous_review");
+  third = await queue.package("PKG-0003");
+  assert.equal(third.stage, "provisional-complete");
+  assert.ok(third.seam);
+
+  await glmAnswer(queue, "PKG-0001");
+  second = await queue.package("PKG-0002");
+  assert.equal(second.stage, "provisional-complete");
+  assert.ok(second.seam);
+  assert.deepEqual((await queue.list()).packages.map((pkg) => pkg.stage), ["provisional-complete", "provisional-complete", "provisional-complete"]);
+}));
+
 test("M2 GLM thin contract enforces counts and per-item character limits", async () => withQueue(async (queue) => {
   await queue.scan(copy(2));
   const pkg = await geminiAnswer(queue, "PKG-0001");

@@ -83,6 +83,40 @@ test("M2 manual sync pauses an unanswered trailing user and keeps released packa
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
 
+test("M2 closed manual backlog refills model slots while sparse human reviews accumulate separately", async () => {
+  const parent = await mkdtemp(path.join(os.tmpdir(), "m2-closed-refill-"));
+  try {
+    const queue = await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { targetBodyChars: 30, haloBodyChars: 5, antigravityRules: await rules(parent) });
+    const messages = [];
+    for (let i = 1; i <= 5; i++) messages.push(message(`u${i}`, "user", "问".repeat(20)), message(`a${i}`, "assistant", "答".repeat(20)));
+    await queue.scan({ ...copy(messages), closed_copy: true });
+    let state = await queue.syncIncremental();
+    assert.deepEqual(state.packages.map((pkg) => pkg.package_id), ["PKG-0001", "PKG-0002", "PKG-0003"]);
+
+    let pkg = await queue.package("PKG-0001");
+    const identity = { sample_id: pkg.source_object_id, package_id: pkg.package_id, block_id: pkg.block.block_id };
+    pkg = await queue.submit("PKG-0001", "gemini_split", JSON.stringify({ ...identity, left_boundary_open: false, right_boundary_open: false, slices: [{ start: pkg.block.core.start_id, end: pkg.block.core.end_id }] }));
+    await queue.submit("PKG-0001", "glm_review", JSON.stringify({ ...identity, reviewer_role: "navigation_and_boundary_review", slices: pkg.candidate.segments.map((segment) => ({ start: segment.start_id, end: segment.end_id, tags: ["合成"], entities: [], anchor: null, boundary_issue: "none", suggested_cuts: [] })) }));
+
+    state = await queue.list();
+    assert.deepEqual(state.packages.map((item) => item.package_id), ["PKG-0001", "PKG-0002", "PKG-0003", "PKG-0004"]);
+    assert.equal(state.in_flight, 3);
+    assert.equal(state.pending_review, 0);
+
+    pkg = await queue.package("PKG-0002");
+    const secondIdentity = { sample_id: pkg.source_object_id, package_id: pkg.package_id, block_id: pkg.block.block_id };
+    pkg = await queue.submit("PKG-0002", "gemini_split", JSON.stringify({ ...secondIdentity, left_boundary_open: false, right_boundary_open: false, slices: [{ start: pkg.block.core.start_id, end: pkg.block.core.end_id }] }));
+    pkg = await queue.submit("PKG-0002", "glm_review", JSON.stringify({ ...secondIdentity, reviewer_role: "navigation_and_boundary_review", slices: pkg.candidate.segments.map((segment) => ({ start: segment.start_id, end: segment.end_id, tags: ["合成"], entities: [], anchor: null, boundary_issue: "internal_topic_mixture", suggested_cuts: [{ after: segment.start_id, reason: "topic_shift" }] })) }));
+    assert.equal(pkg.stage, "needs_sol_boundary_resolution");
+
+    state = await queue.list();
+    assert.deepEqual(state.packages.map((item) => item.package_id), ["PKG-0001", "PKG-0002", "PKG-0003", "PKG-0004", "PKG-0005"]);
+    assert.equal(state.in_flight, 3);
+    assert.equal(state.pending_review, 1);
+    assert.equal(state.pending_delta.message_count, 0);
+  } finally { await rm(parent, { recursive: true, force: true }); }
+});
+
 test("M2 manual source fails closed on assistant-first and consecutive unanswered users", async () => {
   const parent = await mkdtemp(path.join(os.tmpdir(), "m2-manual-invalid-"));
   try {

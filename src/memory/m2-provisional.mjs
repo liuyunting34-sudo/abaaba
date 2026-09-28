@@ -91,7 +91,8 @@ function normalizeCopy(copy) {
   if (!new Set(["legacy_auto_message", "closed_message_manual", "complete_exchange_manual"]).has(packingMode)) fail("unsupported packing_mode");
   return { copy_kind: copy.copy_kind, source_object_id: sourceObjectId, source_date: sourceDate, source_era: copy.source_era, closed_copy: copy.closed_copy === true, packing_mode: packingMode, regression_core: regressionCore, original_input_fingerprint: copy.original_input_fingerprint ?? null, ingress_summary: copy.ingress_summary ? structuredClone(copy.ingress_summary) : null, messages };
 }
-function activeCount(state) { return state.packages.filter((pkg) => pkg.status !== "provisional-complete" && pkg.status !== "abandoned").length; }
+function activeCount(state) { return state.packages.filter((pkg) => pkg.status !== "provisional-complete" && pkg.status !== "abandoned" && !pkgStage(state, pkg).startsWith("needs_sol_")).length; }
+function pendingReviewCount(state) { return state.packages.filter((pkg) => pkg.status !== "abandoned" && pkgStage(state, pkg).startsWith("needs_sol_")).length; }
 function allIds(packages) { return packages.flatMap((pkg) => pkg.block.core.message_ids); }
 function bodyChars(message) { return archiveMessageBodyChars(message); }
 function rangeSummary(messages) { return messages.length ? { start_id: messages[0].id, end_id: messages.at(-1).id, message_count: messages.length } : null; }
@@ -146,9 +147,9 @@ function pkgStage(state, pkg) {
   if (pkg.versions?.workflow === "manual-two-step-v1") {
     if (!pkg.candidate) return "gemini_split";
     const previous = state.packages[pkg.ordinal - 1];
-    if (previous && (!previous.candidate || !previous.review)) return "waiting_previous_package";
     if (!pkg.review) return "glm_review";
     if (pkg.review.boundary_review === "FLAGGED" && !pkg.resolutions.boundary) return "needs_sol_boundary_resolution";
+    if (previous && (!previous.review || !pkg.seam)) return "waiting_previous_review";
     if (pkg.seam && ["FLAGGED", "NEEDS_REVIEW"].includes(pkg.seam.decision) && !pkg.resolutions.seam) return "needs_sol_seam_resolution";
     return "provisional-complete";
   }
@@ -161,6 +162,21 @@ function pkgStage(state, pkg) {
   if (pkg.review.boundary_review === "FLAGGED" && !pkg.resolutions.boundary) return "needs_sol_boundary_resolution";
   if (pkg.seam && ["FLAGGED", "NEEDS_REVIEW"].includes(pkg.seam.decision) && !pkg.resolutions.seam) return "needs_sol_seam_resolution";
   return "provisional-complete";
+}
+
+function reconcileManualSeams(state, ordinal) {
+  const affected = [];
+  for (const rightOrdinal of new Set([ordinal, ordinal + 1])) {
+    if (rightOrdinal < 1) continue;
+    const previous = state.packages[rightOrdinal - 1], pkg = state.packages[rightOrdinal];
+    if (!pkg || pkg.versions?.workflow !== "manual-two-step-v1" || pkg.seam) continue;
+    if (!previous?.candidate || !previous.review || !pkg.candidate || !pkg.review) continue;
+    const evidence = deriveSeamEvidence(previous.candidate, pkg.candidate, previous.review, pkg.review);
+    pkg.gemini_seam = evidence.gemini;
+    pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, evidence.gemini, evidence.glm, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
+    affected.push(pkg);
+  }
+  return affected;
 }
 
 export class M2ProvisionalQueue {
@@ -225,7 +241,11 @@ export class M2ProvisionalQueue {
   }
   refreshManualState(state, snapshot) {
     const progress = manualProgress(snapshot, state.released_count);
-    const processedPackages = state.packages.filter((pkg) => pkg.status === "provisional-complete");
+    const processedPackages = [];
+    for (const pkg of state.packages) {
+      if (pkg.status !== "provisional-complete") break;
+      processedPackages.push(pkg);
+    }
     state.high_water = {
       canonical: snapshot.messages.at(-1)?.id ?? null,
       extracted: progress.complete_after ? snapshot.messages[progress.complete_after - 1]?.id ?? null : null,
@@ -240,11 +260,9 @@ export class M2ProvisionalQueue {
     const remaining = snapshot.messages.slice(state.released_count, progress.complete_after);
     state.tail = remaining.length ? { ...rangeSummary(remaining), state: activeCount(state) >= 3 ? "awaiting_queue_slot" : "ready_for_manual_sync" } : progress.incomplete_tail;
   }
-  async syncIncremental() {
-    await this.assertRules();
-    const state = await this.state(), snapshot = await this.snapshot();
-    if (!snapshot || snapshot.packing_mode === "legacy_auto_message") fail("current source does not use manual sync");
-    const source = sourceFrom(snapshot), syncStart = state.released_count, packageStart = state.packages.length, progress = manualProgress(snapshot, state.released_count);
+  fillManualSlots(state, snapshot) {
+    const source = sourceFrom(snapshot), progress = manualProgress(snapshot, state.released_count);
+    const packageStart = state.packages.length;
     if (progress.complete_after > state.released_count) {
       const boundaryMode = snapshot.packing_mode === "complete_exchange_manual" ? "complete_exchange" : "message";
       const blocks = packArchiveMessageRange(source, { ...this.packing, boundary_mode: boundaryMode }, { start_index: state.released_count, end_index: progress.complete_after });
@@ -255,8 +273,15 @@ export class M2ProvisionalQueue {
         this.addPackage(state, snapshot, source, { ...block, ordinal: state.packages.length }, first + block.core.message_ids.length);
       }
     }
+    return state.packages.length - packageStart;
+  }
+  async syncIncremental() {
+    await this.assertRules();
+    const state = await this.state(), snapshot = await this.snapshot();
+    if (!snapshot || snapshot.packing_mode === "legacy_auto_message") fail("current source does not use manual sync");
+    const source = sourceFrom(snapshot), syncStart = state.released_count, progress = manualProgress(snapshot, state.released_count);
+    const generatedPackageCount = this.fillManualSlots(state, snapshot);
     const synced = source.messages.slice(syncStart, state.released_count);
-    const generatedPackageCount = state.packages.length - packageStart;
     state.last_sync = {
       at: new Date().toISOString(), source_fingerprint: snapshot.source_fingerprint, released_count: state.released_count,
       message_count: synced.length,
@@ -322,7 +347,7 @@ export class M2ProvisionalQueue {
       state.released_count = releasedCount;
   }
   summary(state) {
-    return { classification: state.classification, source: state.source, released_count: state.released_count, high_water: state.high_water ?? null, pending_delta: state.pending_delta ?? null, incomplete_tail: state.incomplete_tail ?? null, last_sync: state.last_sync ?? null, tail: state.tail, in_flight: activeCount(state), packages: state.packages.map((pkg) => ({ package_id: pkg.package_id, source_range: pkg.source_range, source_era: pkg.source_era, source_frames: pkg.source_frames, status: pkg.status, stage: pkgStage(state, pkg), input_fingerprint: pkg.input_fingerprint, attempts: pkg.attempts.length })) };
+    return { classification: state.classification, source: state.source, released_count: state.released_count, high_water: state.high_water ?? null, pending_delta: state.pending_delta ?? null, incomplete_tail: state.incomplete_tail ?? null, last_sync: state.last_sync ?? null, tail: state.tail, in_flight: activeCount(state), pending_review: pendingReviewCount(state), packages: state.packages.map((pkg) => ({ package_id: pkg.package_id, source_range: pkg.source_range, source_era: pkg.source_era, source_frames: pkg.source_frames, status: pkg.status, stage: pkgStage(state, pkg), input_fingerprint: pkg.input_fingerprint, attempts: pkg.attempts.length })) };
   }
   async list() { return this.summary(await this.state()); }
   async package(packageId) {
@@ -355,15 +380,14 @@ export class M2ProvisionalQueue {
     if (!pkg) fail("unknown package ID");
     this.assertPackageRules(pkg);
     if (kind !== pkgStage(state, pkg)) fail(`package is waiting for ${pkgStage(state, pkg)}`);
-    const previous = state.packages[pkg.ordinal - 1];
     const snapshot = await this.snapshot();
     if (!snapshot) fail("source snapshot missing");
     const now = new Date().toISOString();
+    const twoStep = pkg.versions?.workflow === "manual-two-step-v1";
     try {
       const prepared = modelJson(raw, kind);
       let parsed;
       try { parsed = JSON.parse(prepared.json); } catch { parsed = null; }
-      const twoStep = pkg.versions?.workflow === "manual-two-step-v1";
       let contractWarnings = [];
       if (kind === "gemini_split" && twoStep) {
         const validated = validateManualGemini(parsed, pkg);
@@ -380,11 +404,6 @@ export class M2ProvisionalQueue {
         pkg.review = { ...createGlmReview(pkg.candidate, { boundary_review: boundaryReview, labels }, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.glm_review_prompt, model_version: pkg.versions.glm_model }), navigation_slices: validated.navigation, navigation_fingerprint: validated.fingerprint };
         pkg.accepted_json ??= {};
         pkg.accepted_json.glm_review = prepared.json;
-        if (previous) {
-          const evidence = deriveSeamEvidence(previous.candidate, pkg.candidate, previous.review, pkg.review);
-          pkg.gemini_seam = evidence.gemini;
-          pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, evidence.gemini, evidence.glm, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
-        }
       } else if (kind === "glm_review") pkg.review = createGlmReview(pkg.candidate, prepared.json, { schema_version: pkg.versions.schema, prompt_version: pkg.versions.glm_review_prompt, model_version: pkg.versions.glm_model });
       if (kind === "glm_seam") pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, pkg.gemini_seam, prepared.json, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
       pkg.accepted_projection ??= {};
@@ -397,7 +416,13 @@ export class M2ProvisionalQueue {
     }
     pkg.raw_outputs[kind] = raw;
     pkg.attempts.push({ kind, raw, valid: true, projection: pkg.accepted_projection[kind].kind, warnings: pkg.accepted_projection[kind].warnings, at: now });
-    await this.finishIfReady(state, pkg, now);
+    const completionCandidates = [pkg];
+    if (kind === "glm_review" && twoStep) completionCandidates.push(...reconcileManualSeams(state, pkg.ordinal));
+    for (const candidate of [...new Map(completionCandidates.map((item) => [item.package_id, item])).values()].sort((a, b) => a.ordinal - b.ordinal)) await this.finishIfReady(state, candidate, now);
+    if (snapshot.closed_copy && snapshot.packing_mode !== "legacy_auto_message" && !snapshot.regression_core) {
+      this.fillManualSlots(state, snapshot);
+      this.refreshManualState(state, snapshot);
+    }
     await save(this.stateFile, state);
     return await this.package(packageId);
   }
@@ -446,6 +471,11 @@ export class M2ProvisionalQueue {
     else if (stage === "needs_sol_seam_resolution") pkg.resolutions.seam = createSeamResolution(pkg.seam, input);
     else fail("package is not waiting for a human resolution");
     await this.finishIfReady(state, pkg, new Date().toISOString());
+    const snapshot = await this.snapshot();
+    if (snapshot?.closed_copy && snapshot.packing_mode !== "legacy_auto_message" && !snapshot.regression_core) {
+      this.fillManualSlots(state, snapshot);
+      this.refreshManualState(state, snapshot);
+    }
     await save(this.stateFile, state);
     return await this.package(packageId);
   }
