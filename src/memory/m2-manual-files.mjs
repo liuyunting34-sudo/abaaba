@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { integrityHash } from "./contracts.mjs";
 import { renderArchiveMessageBody } from "./m2-archive.mjs";
 
-export const M2_MANUAL_GEMINI_PROMPT = "m2-manual-gemini-v4";
+export const M2_MANUAL_GEMINI_PROMPT = "m2-manual-gemini-v4.1";
 export const M2_MANUAL_GLM_PROMPT = "m2-manual-glm-v3";
 export const NIGHTG_ANTIGRAVITY_RULES = Object.freeze({
   agents: "nightg-archive-agents-20260924",
@@ -56,7 +56,7 @@ export function manualOriginalFile(source, pkg) {
 
 export function manualGeminiInstruction(pkg) {
   const sample = sampleId(pkg.source_object_id);
-  return `你负责当前资料包的 Archive 自然语义切分。请读取本消息末尾给出的本机原始资料文件路径，并遵守当前 Antigravity Project 中 NightG 编写的 AGENTS.md 与 archive-semantic-split Skill。两者是本任务唯一的语义判断规则；本指令只规定本包身份和输出合同。\n\n回复必须且只能是一个 JSON 对象：第一个字符必须是 {，最后一个字符必须是 }。不要输出 Markdown 代码块或 JSON 之外的任何文字。\n\n根据 halo 判断 left_boundary_open / right_boundary_open：true 表示该侧明显仍在继续同一交流中心，false 表示自然闭合或明显切换。slices 只覆盖 CORE。\n\n无法确认输入、身份或完整覆盖时，只返回：\n{"status":"INVALID_INPUT","reason":"简短机械原因"}\n\n正常时严格使用以下结构，identity 必须与资料文件一致：\n{"sample_id":"${sample}","package_id":"${pkg.package_id}","block_id":"${pkg.block.block_id}","left_boundary_open":true,"right_boundary_open":false,"slices":[{"start":"${pkg.block.core.start_id}","end":"${pkg.block.core.end_id}"}]}\n`;
+  return `你负责当前资料包的 Archive 自然语义切分。请读取本消息末尾给出的本机原始资料文件路径，并遵守当前 Antigravity Project 中的 AGENTS.md 与 archive-semantic-split Skill。两者是本任务唯一的语义判断规则；本指令只规定本包身份和输出合同。\n\n回复必须且只能是一个 JSON 对象：第一个字符必须是 {，最后一个字符必须是 }。不要输出 Markdown 代码块或 JSON 之外的任何文字。\n\n根据 halo 判断 left_boundary_open / right_boundary_open：true 表示该侧明显仍在继续同一交流中心，false 表示自然闭合或明显切换。slices 只覆盖 CORE。\n\n无法确认输入、身份或完整覆盖时，只返回：\n{"status":"INVALID_INPUT","reason":"简短机械原因"}\n\n正常时严格使用以下结构，identity 必须与资料文件一致：\n{"sample_id":"${sample}","package_id":"${pkg.package_id}","block_id":"${pkg.block.block_id}","left_boundary_open":true,"right_boundary_open":false,"slices":[{"start":"${pkg.block.core.start_id}","end":"${pkg.block.core.end_id}"}]}\n`;
 }
 
 export function manualGlmInstruction(pkg) {

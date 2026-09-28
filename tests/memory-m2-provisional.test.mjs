@@ -111,6 +111,8 @@ test("M2 old shadow TXT importer preserves declared CORE, halos and human-readab
   assert.match(pkg.instruction, /本机原始资料文件路径/);
   assert.doesNotMatch(pkg.instruction, /随本指令上传/);
   assert.match(pkg.instruction, /唯一的语义判断规则；本指令只规定本包身份和输出合同/);
+  assert.match(pkg.instruction, /Antigravity Project 中的 AGENTS\.md/);
+  assert.doesNotMatch(pkg.instruction, /NightG 编写/);
   assert.match(pkg.instruction, /第一个字符必须是 \{/);
   assert.doesNotMatch(pkg.instruction, /新的、持续发展的事件/);
   assert.doesNotMatch(pkg.instruction, /抽象分析转成/);
@@ -367,6 +369,6 @@ test("M2 holds untouched old-prompt packages until explicit canary release", asy
 
   const released = await queue.restartPackage("PKG-0001", "single-package canary release");
   assert.equal(released.stage, "gemini_split");
-  assert.equal(released.versions.gemini_split_prompt, "m2-manual-gemini-v4");
+  assert.equal(released.versions.gemini_split_prompt, "m2-manual-gemini-v4.1");
   assert.equal(released.versions.glm_review_prompt, "m2-manual-glm-v3");
 }));
