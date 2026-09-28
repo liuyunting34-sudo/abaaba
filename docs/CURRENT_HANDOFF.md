@@ -11,9 +11,9 @@
 - M7～M9 设计入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。
 - M7 的 M6-specific prerequisite：**CLEARED**。
 - M7 当前状态：**M7_DATA_NOT_READY / NOT RELEASED**。M6 通过不等于自动开始 M7。
-- 青翎已确认当前资料事实：
-  - Chat：四份旧合同 JSONL 已存在，但人工 provisional preprocessing 完成包数为 **0**；
-  - Codex：历史对话尚未提取；
+- 当前资料事实：
+  - Chat：新版 v2 四份 JSONL + manifest 已从原始导出重生成并完成机械对账；人工 Gemini / GLM provisional preprocessing 完成包数仍为 **0**；
+  - Codex：正式 stable-identity / baseline+delta ingress 尚未实现，历史 backlog 尚未进入 Archive 预处理；
   - Web：当前没有正式 Web-era 历史，`web_current_history = none`。
 - M7 准入事实记录：`docs/memory/Sol_M7准入事实澄清与并行准备裁决_20260927.md`。此前 `Sol_M7开工前准入核对与本机资料盘点任务_20260927.md` 已被青翎直接提供的事实替代，不执行。
 - Archive 最新设计裁决：附件规则见 `docs/memory/Sol_Archive附件占位符与活跃来源增量入口裁决_20260927.md`；持续增长来源与正式 cutover 见 `docs/memory/Sol_Archive持续增量与共同起点切换最终裁决_20260927.md`；长期日常装包与 compaction 连续性见 `docs/memory/Sol_Archive日常增量装包与compaction连续性最终裁决_20260927.md`。
@@ -29,17 +29,21 @@
 - Project 来源 02：**已由青翎重新上传为当前版本**；orphan `CLAIMED`、附件类型占位符、持续增量 high-water、共同起点 cutover、手动日常增量处理，以及 §3.1 当前 CORE / halo 软目标与完整 exchange 规则均已进入现行来源。
 - 当前正式施工单：`docs/memory/Sol_Chat重清洗_M2面板与持续增量入口正式施工单_20260927.md`。
 - 施工单 commit：`34848e25bb340f10b2d3071241b54178ad167c95`。
-- from → to：**Sol → 栖迟 / Chat 重清洗 + M2 面板修改 + Codex 持续增量入口底座**。
-- 当前阶段检查点：`docs/memory/栖迟_Chat重清洗与M2面板阶段检查点_20260928.md`。
-- 当前真实处理阻塞：`docs/memory/栖迟_Chat前六包异常密度与裁决流程阻塞_20260928.md`。前六包 `5/6` 等待人工裁决，已不符合稀疏异常假设；`PKG-0007`～`PKG-0009` 暂不送模型，等待 Sol 裁决薄合同 / seam 规则或批量审查路线。
-- 已完成：Chat v2 cleaner、四份真实 JSONL / manifest 重生成与机械对账、M2 v2 ingress / exchange 边界 / 附件占位、真实面板导入与 `PKG-0001` 人工打开 smoke。实现提交为 `8e01acf`、`567add2`。
-- 当前未完成：Codex stable identity / baseline + delta / high-water 入口与真实格式 smoke；因此 owner 仍为栖迟，尚未把整张施工单交回 Sol。
-- 栖迟当前正式施工范围：
-  1. 新版 Chat cleaner + 四份 JSONL / manifest 重生成与机械对账；
-  2. M2 面板支持结构化附件类型，并在模型资料中渲染 `[图片]/[视频]/[音频]/[文件]/[附件]`；面板保持简单，只提供手动增量同步/切包动作，不自动检测 compaction；切包按完整 user→assistant exchange，40k / 5k 仅为软目标；
-  3. Codex 最小真实格式探测后，实现首次全量 + 后续增量 + stable identity / high-water mark 的 normalized Archive ingress，并能对账 canonical_head / extracted_head / processed_head；
-  4. 不批量调用 Gemini / GLM，不开始 M7。
-- 青翎人工处理顺序仍为：**Chat 先，Codex 后**。工程能力无需等 Chat 全部处理完才开始准备 Codex 增量入口。
+- 最新审核：`docs/memory/Sol_Chat重清洗_M2面板与Codex增量入口审核_20260928.md`。
+- Chat 真实生产 canary 新阻塞：栖迟记录 `docs/memory/栖迟_Chat前六包异常密度与裁决流程阻塞_20260928.md`（worker branch head `e3fdf6cbc0ccaf370ae417463bddb63b0630c60a`）。
+- Sol 最新阻塞裁决：`docs/memory/Sol_Chat前六包高密度FLAGGED阻塞裁决_20260928.md`。
+- 当前 Chat canary 结论：**PAUSED**。前六包中 5/6 需要人工裁决，已不符合 FLAGGED / NEEDS_REVIEW 稀疏异常假设；`PKG-0007`～`PKG-0009` 暂停送模型。
+- 当前 from → to：**Sol → 栖迟 / 只生成前六包 local-only 薄审查包，并修正 frontier seam 中“无跨 seam halo 不得算反对票”的机械语义**。本轮不重跑 Gemini / GLM，不批量裁决，不改 mixture / seam 语义合同，不开始 M7。
+- 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
+- working branch：`qichi/archive-ingress-v2-20260927`；当前已观察 head：`e3fdf6cbc0ccaf370ae417463bddb63b0630c60a`。此前 Chat v2 / M2 代码审核基线 head 为 `062a5503a4ad3d5fad5437332373c0829b1d417a`。
+- 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
+- 当前**活动阻塞**是 Chat 真实生产 canary 的高密度 FLAGGED；Codex 入口是仍未完成但按青翎顺序主动后置的待办，不再称为“唯一阻塞项”。
+- 栖迟本次只做：
+  1. 从现有 `PKG-0001`～`PKG-0006` 生成 local-only / read-only 的 Sol 薄审查包；不把历史正文提交仓库；
+  2. 仓库只记录 range / identity / fingerprints / bundle hash 等机械清单；
+  3. 修正 active frontier seam：旧包若当时没有实际跨 seam right halo，其旧边界信号不得作为明确 split 反对票；两侧都有真实跨 seam 上下文的现有 seam 暂不放宽；
+  4. 不重跑 Gemini / GLM，不批量写 resolution，不处理 `PKG-0007`～`PKG-0009`，不顺手做 Codex，不开始 M7。
+- 青翎人工处理顺序仍为：**Chat 先，Codex 后**。当前先关闭 Chat canary 阻塞；Codex 对话仍在自然增长，正式 baseline / delta 入口稍后继续。
 - stop：旧 `Sol_Archive三入口长期预处理与Chat全量入口施工单_20260926.md` 仍保留历史价值，但冲突内容不得作为当前执行规则；不批量调用 Gemini / GLM；不接真实 NightG M7 snapshot；不开始 M8/M9。
 
 ## 小网页
@@ -50,5 +54,5 @@
 
 ---
 
-更新时间：2026-09-28
-更新者：栖迟（Chat 重清洗与 M2 面板阶段检查点；Codex 增量入口待施工；M7 继续未放行）
+更新时间：2026-09-28  
+更新者：Sol（Chat v2 / M2 基础仍已接受；真实 Chat canary 因高密度 FLAGGED 暂停并进入薄证据审查；Codex 返修后置；M7 继续未放行）
