@@ -1,0 +1,230 @@
+{
+  "format": "nightg-chat-flagged-review-manifest-v1",
+  "generated_at": "2026-09-28T12:39:00.760Z",
+  "source_object_id": "nightg-chat-era-visible-v2",
+  "source_fingerprint": "91e968130cb2c10ae9f90eb31925e598033f73b1b36f9215081b7fc03c0533f7",
+  "packages": [
+    {
+      "package_id": "PKG-0011",
+      "input_fingerprint": "3dc5e749c9212b1d2f4cf0619172bbaaa0cf9c15e971a8e812c880e0d0cc0b76",
+      "block_id": "m2.block.7f7b765e002ab97cd091efa89384503a",
+      "candidate_revision_id": "m2.revision.da1880140e603d4fe166121e951043ef",
+      "review_id": "m2.review.111c51ff3311036b4e74cff7a3106778",
+      "seam_id": "m2.seam.27993304cf7fb96c5e17999ba2402ef8"
+    },
+    {
+      "package_id": "PKG-0012",
+      "input_fingerprint": "67eb946eb771deeab25e5f2af90932aa364d5e07566b4a5e646209e23e2bedd8",
+      "block_id": "m2.block.ab723ddd0b1724560941865ab03db3a2",
+      "candidate_revision_id": "m2.revision.101527e665bb80f863ddffa6ebefaf42",
+      "review_id": "m2.review.7ceaf8170434ea8463d578f6e29548bd",
+      "seam_id": "m2.seam.371a763d6fa2334481784a87040c7481"
+    },
+    {
+      "package_id": "PKG-0013",
+      "input_fingerprint": "27bc0119f70446174b2a71db23eceff4740211f36c1a0d8d13420d0f0f4a3412",
+      "block_id": "m2.block.ba6efed49275c572671de3e386d0770d",
+      "candidate_revision_id": "m2.revision.454282340ad0a7c42cc4305471d62e04",
+      "review_id": "m2.review.ff09c697ede4796c02fd5425d01738c9",
+      "seam_id": "m2.seam.1c61983ad572f24bd76c6ff0fc28d1cc"
+    }
+  ],
+  "mixture_entries": [
+    {
+      "entry_id": "MIX-001",
+      "package_id": "PKG-0011",
+      "slice": {
+        "start_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:ab12ee48-e3da-4cab-83ab-8bdb1e590809",
+        "end_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21d8b-f026-4ad2-abd7-63132bdde4af"
+      },
+      "cuts": [
+        {
+          "after_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:ed4dc1d0-40a9-4b15-84a3-26da4dc3cd66",
+          "reason": "topic_shift",
+          "window_id": "W001"
+        },
+        {
+          "after_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:818cf69c-c94a-4585-b99b-466e67cb8036",
+          "reason": "topic_shift",
+          "window_id": "W002"
+        },
+        {
+          "after_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:01efaa49-7697-49c8-bc1a-65b60d152296",
+          "reason": "topic_shift",
+          "window_id": "W003"
+        }
+      ],
+      "input_fingerprint": "3dc5e749c9212b1d2f4cf0619172bbaaa0cf9c15e971a8e812c880e0d0cc0b76",
+      "candidate_revision_id": "m2.revision.da1880140e603d4fe166121e951043ef",
+      "review_id": "m2.review.111c51ff3311036b4e74cff7a3106778",
+      "prompt_version": "m2-manual-glm-v3",
+      "model_version": "glm-5.3"
+    },
+    {
+      "entry_id": "MIX-002",
+      "package_id": "PKG-0012",
+      "slice": {
+        "start_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21cdc-2e0e-4ad5-80a2-f7900c3cf1d6",
+        "end_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21d5f-718e-4c4d-8b25-2ee818a4fd1c"
+      },
+      "cuts": [
+        {
+          "after_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:3cd8632b-40be-4840-bd60-d7f1de98f420",
+          "reason": "topic_shift",
+          "window_id": "W004"
+        },
+        {
+          "after_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:148e68bf-6815-40d0-a4be-0c2fd353b1a6",
+          "reason": "topic_shift",
+          "window_id": "W005"
+        },
+        {
+          "after_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:8a383a42-5b61-45be-8a2e-ebdab7322c4d",
+          "reason": "topic_shift",
+          "window_id": "W006"
+        }
+      ],
+      "input_fingerprint": "67eb946eb771deeab25e5f2af90932aa364d5e07566b4a5e646209e23e2bedd8",
+      "candidate_revision_id": "m2.revision.101527e665bb80f863ddffa6ebefaf42",
+      "review_id": "m2.review.7ceaf8170434ea8463d578f6e29548bd",
+      "prompt_version": "m2-manual-glm-v3",
+      "model_version": "glm-5.3"
+    },
+    {
+      "entry_id": "MIX-003",
+      "package_id": "PKG-0013",
+      "slice": {
+        "start_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:63503a14-715d-468c-bc37-c9ed46a62f1f",
+        "end_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:10bb8d5b-4c42-4694-830d-9a455ff0fc4e"
+      },
+      "cuts": [
+        {
+          "after_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:6157ba99-7ac2-450a-b08e-9bddeee7b611",
+          "reason": "topic_shift",
+          "window_id": "W007"
+        }
+      ],
+      "input_fingerprint": "27bc0119f70446174b2a71db23eceff4740211f36c1a0d8d13420d0f0f4a3412",
+      "candidate_revision_id": "m2.revision.454282340ad0a7c42cc4305471d62e04",
+      "review_id": "m2.review.ff09c697ede4796c02fd5425d01738c9",
+      "prompt_version": "m2-manual-glm-v3",
+      "model_version": "glm-5.3"
+    }
+  ],
+  "seam_entries": [],
+  "windows": [
+    {
+      "window_id": "W001",
+      "start_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb214d0-ff68-4dbd-907a-bf102145cadf",
+      "end_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bfb93c6d-41f4-412e-a3a4-0d10cdedd7fd",
+      "message_ids": [
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb214d0-ff68-4dbd-907a-bf102145cadf",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:5e61f106-e216-42d9-add1-30bb1f60ffb3",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21fd8-fe29-40d6-8c84-dc0e3c6691fa",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:ed4dc1d0-40a9-4b15-84a3-26da4dc3cd66",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21487-145f-4a69-b33b-dc0262bdb916",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:e73daf0e-978f-4b04-acc4-4b6d27b2fa5f",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21948-3f6b-4231-a044-9780d5e56171",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bfb93c6d-41f4-412e-a3a4-0d10cdedd7fd"
+      ]
+    },
+    {
+      "window_id": "W002",
+      "start_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb2115d-84fe-4f83-ab2a-1c1c9d4cb173",
+      "end_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:a489428f-e9b4-488d-bef8-720cb14de22f",
+      "message_ids": [
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb2115d-84fe-4f83-ab2a-1c1c9d4cb173",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bd88e16d-0d0f-4a4c-b213-c557a9dd864c",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21427-067b-420e-bdfa-9259b52a6a06",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:818cf69c-c94a-4585-b99b-466e67cb8036",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21ca0-3dd4-4eb5-9fa2-f9718a6213b7",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:fcfe947c-c0e7-4990-97d9-7a88723a2217",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21d6b-99de-4284-b7b8-632c181c3e18",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:a489428f-e9b4-488d-bef8-720cb14de22f"
+      ]
+    },
+    {
+      "window_id": "W003",
+      "start_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21ebe-5008-4401-8957-c4c8cafa0f34",
+      "end_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:addedac3-7530-4784-9ffc-b5b1382321ba",
+      "message_ids": [
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21ebe-5008-4401-8957-c4c8cafa0f34",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:5a8eef3e-95e5-4026-a3b5-6a420cef8eaf",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb2117b-dc95-418a-a71f-050fba19961f",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:01efaa49-7697-49c8-bc1a-65b60d152296",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21b6b-be0d-478f-9665-8f9196103eb2",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:0eae274f-590c-4b26-8405-fcf6e126a7f7",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb2128e-3ca8-411b-9c3f-b1d632128832",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:addedac3-7530-4784-9ffc-b5b1382321ba"
+      ]
+    },
+    {
+      "window_id": "W004",
+      "start_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb2175b-a3e2-48e3-aa13-85c23ddab653",
+      "end_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:e6c8981c-bc92-44b9-8651-e6183622a55a",
+      "message_ids": [
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb2175b-a3e2-48e3-aa13-85c23ddab653",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:e276c14e-3e51-43e4-9669-b32698e6d858",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21051-18ab-436a-bf3e-328f9f216160",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:3cd8632b-40be-4840-bd60-d7f1de98f420",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb211a0-9da9-4a36-8d5f-ed1c120ccbbf",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:1f917f4f-c022-4917-a9ca-afd6774a4c96",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21c58-12de-4ad5-9d6c-170035d25d82",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:e6c8981c-bc92-44b9-8651-e6183622a55a"
+      ]
+    },
+    {
+      "window_id": "W005",
+      "start_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21663-5a56-4ee5-9715-230ba6a33196",
+      "end_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:23338357-fe23-4027-aa5d-b456e6332ab7",
+      "message_ids": [
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21663-5a56-4ee5-9715-230ba6a33196",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:460cf047-930f-439f-bd1b-bc5cc089b280",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21570-fb4e-4c90-91c9-e6d47a857dee",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:148e68bf-6815-40d0-a4be-0c2fd353b1a6",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21ca8-f086-4656-803d-841e02c00a23",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:61d6dc59-6afe-491b-8236-6dd22c642ff3",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21497-e4f4-4fae-80ef-f921fb2aad2f",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:23338357-fe23-4027-aa5d-b456e6332ab7"
+      ]
+    },
+    {
+      "window_id": "W006",
+      "start_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb216c5-fc8e-401a-957c-378c013abe63",
+      "end_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:18f202e2-e65c-4969-affd-7c52ab59252c",
+      "message_ids": [
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb216c5-fc8e-401a-957c-378c013abe63",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:8f5c8d4c-680b-40cb-8282-c2d7a55fe891",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21707-b834-4e05-981a-48231a85ecbb",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:8a383a42-5b61-45be-8a2e-ebdab7322c4d",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb213d2-0863-4019-90cb-84489c61c9d8",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:e81dd04e-9df1-486a-8dfa-de78728429a6",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21346-0000-4e93-86f2-9fc7cd94764c",
+        "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:18f202e2-e65c-4969-affd-7c52ab59252c"
+      ]
+    },
+    {
+      "window_id": "W007",
+      "start_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:bbb21031-af51-4bca-981a-ffb862f58753",
+      "end_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:ef2a60f9-e4b0-4802-9423-9c49fb8d7178",
+      "message_ids": [
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:bbb21031-af51-4bca-981a-ffb862f58753",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:cd191260-54bb-4fd7-b712-52126aa9b27a",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:bbb2135b-4c20-4ed7-9ca4-b429b2eb4586",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:6157ba99-7ac2-450a-b08e-9bddeee7b611",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:bbb21dc1-3f11-4a32-aa14-76a20d53514f",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:2a188926-09f4-4779-a05f-12e6bbf22f0c",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:bbb219b5-b56a-44e3-a3bf-0373d2cb746d",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:ef2a60f9-e4b0-4802-9423-9c49fb8d7178"
+      ]
+    }
+  ],
+  "bundle": {
+    "filename": "Sol_Chat_PKG-0011-0013_FLAGGED_review_bundle.txt",
+    "sha256": "471008da0c0024f1b1427c423546436976cdbfcb3981602a4dba73caa63ae409",
+    "bytes": 33603,
+    "contains_private_text": true,
+    "local_only": true,
+    "read_only": true
+  }
+}

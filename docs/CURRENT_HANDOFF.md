@@ -39,13 +39,14 @@
 - Sol PKG-0008 / 0009 稀疏 FLAGGED 裁决：`docs/memory/Sol_Chat_PKG0008_0009稀疏FLAGGED裁决与Gemini_v3最小修正_20260928.md`（commit `2d57910c0571731023644f43ff4ce4537d70da55`）。
 - Sol PKG-0010 Gemini v4 复核：`docs/memory/Sol_Chat_PKG0010_Gemini_v4复核与canary节流解除_20260928.md`（commit `32751b01d8bfc0f921767e7d98b4d418561172dd`）。
 - Sol PKG-0011～0013 Gemini 工具授权异常裁决：`docs/memory/Sol_Chat_PKG0011_0013_Gemini工具授权异常裁决与v5最小护栏_20260928.md`（commit `b6b0dd8e6fdab82358d065e4d31d21d09731743f`）。
-- 当前 Chat 结论：**V4 SEMANTICS REMAIN ACCEPTED / TOOL-USE GAP FOUND / GEMINI v5 MINIMAL OPERATIONAL GUARD REQUIRED**。0011 与 0013 自述使用 terminal / script 做后置机械校验，属流程越界但当前不足以判语义 candidate 作废；0012 仅多次只读 `view_file`，语义与权限范围合规，但此前未出现的授权行为需继续观察。
+- 青翎后续决定与栖迟交接：`docs/memory/栖迟_Chat_PKG0011_0013无脚本重跑与集中裁决请求_20260928.md`；repo-safe 清单为 `docs/memory/Chat_PKG0011-0013_FLAGGED_review_manifest_20260928.json`。该决定明确替代 Sol 上述文件中“不重跑、task prompt 升 v5、Skill 不改”的执行路线：task prompt 保持 v4，Skill 改为全程只读查看且禁止终端 / 代码 / 脚本 / 环境探测，0011～0013 已统一重跑。
+- 当前 Chat 结论：**SCRIPT-FREE SKILL RERUN COMPLETED / PKG-0011～0013 ALL REQUIRE SOL BOUNDARY RESOLUTION**。三次 Gemini 重跑均未再次出现可见的越界授权；GLM v3 分别提出 3 / 3 / 1 个 suggested cuts。
 - 栖迟施工交接：`docs/memory/栖迟_Chat_PKG0008_0009裁决落盘与PKG0010放行交接_20260928.md`；repo-safe 结果为 `docs/memory/Chat_PKG0008-0010_resolution_release_manifest_20260928.json`。0008 = 7、0009 = 11，均 `provisional-complete`。后续 v3 异常记录：`docs/memory/栖迟_Chat_PKG0010_Gemini_v3输出合同失稳分析与暂停建议_20260928.md`；v4 结果：`docs/memory/栖迟_Chat_PKG0010_Gemini_v4重测结果与Sol复核请求_20260928.md`。
-- 当前 from → to：**Sol → 栖迟 / 青翎：0011～0013 不因工具授权事件重跑 Gemini，继续正常 GLM v3 第二读；Gemini task prompt 仅补一条操作护栏升 v5，禁止 terminal / command / script / environment probe，机械完整性由提交后的程序校验；AGENTS / Skill / GLM v3 / seam v2 不改**。v5 后继续普通最多三包并行；只读 `view_file` 允许。
+- 当前 from → to：**栖迟 / 青翎 → Sol：集中审核 PKG-0011～0013 的 3 个 mixture entries、7 个 suggested cuts 与 7 个私有最小窗口，并分别给出可直接落盘的 `ACCEPT_SEGMENTS` 或 `REPLACE_SEGMENTS`**。规则文本暂不继续修改。
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
 - working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`e0dbeeb97359`；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是 0011～0013 继续 GLM v3 正常收口，同时栖迟将 Gemini task prompt 做 v5 最小工具护栏修正；之后恢复普通最多三包并行。Codex 入口仍后置。
+- 当前**活动动作**是等待 Sol 对 PKG-0011～0013 的集中边界裁决；三包暂停，后续 Chat 包暂不放行。Codex 入口仍后置。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -53,6 +54,7 @@
   4. SEAM-003 resolution 已落盘，PKG-0004 与前六包全部 `provisional-complete`；
   5. PKG-0007 的 Gemini v2 与 GLM v3 各一次均通过合同，无 warning；boundary PASS，mixture 0，suggested cut 0，左 seam 自动 MERGE；
   6. PKG-0008 / 0009 的 Sol resolution 已落盘并机械闭合；PKG-0010 的 Gemini v3 两次真实执行合同失稳已冻结并 supersede；青翎授权简化 task prompt 为 v4；0010 已完成一次 Gemini v4 + GLM v3，boundary PASS、mixture 0、suggested cuts 0、左 seam MERGE，Sol 已接受并解除 canary throttle；Codex 未施工，M7 未开始。
+  7. 青翎审核并批准新的无脚本 Skill 全文；PKG-0011～0013 已按新 Skill 重跑并完成 GLM，当前三包均为 `needs_sol_boundary_resolution`，私有审核包共 7 个去重最小窗口。
 - 青翎人工处理顺序仍为：**Chat 先，Codex 后**。当前先关闭 Chat canary 阻塞；Codex 对话仍在自然增长，正式 baseline / delta 入口稍后继续。
 - stop：旧 `Sol_Archive三入口长期预处理与Chat全量入口施工单_20260926.md` 仍保留历史价值，但冲突内容不得作为当前执行规则；不批量调用 Gemini / GLM；不接真实 NightG M7 snapshot；不开始 M8/M9。
 
@@ -65,4 +67,4 @@
 ---
 
 更新时间：2026-09-28
-更新者：Sol（0011～0013 工具授权异常已裁决；v4 语义保留，Gemini task prompt 需升 v5 增加最小操作护栏；M7 继续未放行）
+更新者：栖迟（青翎决定以无脚本 Skill 重跑 0011～0013；三包已完成 Gemini + GLM 并等待 Sol 集中边界裁决；M7 继续未放行）
