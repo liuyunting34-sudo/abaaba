@@ -9,9 +9,9 @@ export const NIGHTG_ANTIGRAVITY_RULES = Object.freeze({
   agents: "nightg-archive-agents-20260924",
   agents_path: "E:\\11223344\\AGENTS.md",
   agents_sha256: "0d3bf127a7d95c49e7fc22a089d7e69d91ecd94e0493aa38e62489d512ba4e9c",
-  skill: "nightg-archive-semantic-split-20260928",
+  skill: "nightg-archive-semantic-split-granularity-v2-20260928",
   skill_path: "E:\\11223344\\.agents\\skills\\archive-semantic-split\\SKILL.md",
-  skill_sha256: "1060c516b9a212b816e35cebd9373f170b0af7138d0a46068f4610b455903a94",
+  skill_sha256: "459bec2f6c9b9a86153c5143ae0505688643f739ca42b00b01807f878e46dc95",
 });
 
 const GLM_LIMITS = Object.freeze({ tags: 3, tagChars: 16, entities: 4, entityChars: 32, anchorChars: 48, suggestedCuts: 3 });

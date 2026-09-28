@@ -43,13 +43,14 @@
 - Sol PKG-0011～0013 集中边界裁决：`docs/memory/Sol_Chat_PKG0011_0013集中边界裁决与0014单包观察_20260928.md`（commit `3f248bcff4091d4ae5ea7d5ac7f5de1494a5ef22`）。
 - Sol PKG-0014 集中裁决：`docs/memory/Sol_Chat_PKG0014集中裁决与Gemini偏粗停线_20260928.md`（commit `0db0c8d0794efa5d73927307f455541b0aa6e81e`）。
 - 栖迟 PKG-0014 裁决落盘：`docs/memory/栖迟_Chat_PKG0014裁决落盘与粒度讨论停点_20260928.md`；repo-safe 结果为 `docs/memory/Chat_PKG0014_resolution_manifest_20260928.json`。
-- 当前 Chat 结论：**PKG-0014 RESOLVED / GEMINI SEMANTIC GRANULARITY TOO COARSE / PAUSE 0015-0016**。0014 已按 Sol 裁决 `REPLACE_SEGMENTS` 收口为 7 段并达到 `provisional-complete`；0011～0014 合计 11 个 suggested cuts 中 8 个经 Sol 确认为真，偏粗已不能视为偶发。
+- 栖迟 PKG-0015～0018 粒度修正观察：`docs/memory/栖迟_Chat_PKG0015_0018粒度修正四包观察与集中审核请求_20260929.md`；四包 repo-safe 结果为 `docs/memory/Chat_PKG0015-0018_granularity_observation_manifest_20260929.json`，FLAGGED 清单为 `docs/memory/Chat_PKG0016-0017_FLAGGED_review_manifest_20260929.json`。
+- 当前 Chat 结论：**PKG-0015 / 0018 PASS；PKG-0016 / 0017 FLAGGED；WAITING FOR SOL BATCH REVIEW**。新版粒度 Skill 下四包共 4 个 suggested cut；两包 PASS 已闭合，两包 FLAGGED 等待集中裁决。
 - 栖迟施工交接：`docs/memory/栖迟_Chat_PKG0008_0009裁决落盘与PKG0010放行交接_20260928.md`；repo-safe 结果为 `docs/memory/Chat_PKG0008-0010_resolution_release_manifest_20260928.json`。0008 = 7、0009 = 11，均 `provisional-complete`。后续 v3 异常记录：`docs/memory/栖迟_Chat_PKG0010_Gemini_v3输出合同失稳分析与暂停建议_20260928.md`；v4 结果：`docs/memory/栖迟_Chat_PKG0010_Gemini_v4重测结果与Sol复核请求_20260928.md`。
-- 当前 from → to：**栖迟 ↔ 青翎：PKG-0014 已落盘；PKG-0015 / 0016 保持 0 次模型提交。现在只讨论并试用 Skill 的最小粒度修正，未经青翎确认不推为正式规则。修好后只放 PKG-0015 canary，用 v4.1 + 新 Skill + GLM v3 各一次。**
+- 当前 from → to：**栖迟 / 青翎 → Sol：集中裁决 PKG-0016 / 0017 的 W001～W004，并判断四包结果是否已达到可接受的少量审核状态；若正常，后续改为连续处理多包后再集中审核，不再每出现一包 FLAGGED 就立即停线。**
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
 - working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`e0dbeeb97359`；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是青翎与栖迟讨论 Gemini Skill 的最小粒度规则；尚未修改 Skill 或 task prompt。Codex 入口仍后置。
+- 当前**活动动作**是等待 Sol 对 PKG-0015～0018 做集中复核；Codex 入口仍后置。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -69,4 +70,4 @@
 ---
 
 更新时间：2026-09-28
-更新者：栖迟（PKG-0014 已按 Sol 裁决落盘为 7 段并闭合；0015/0016 暂停；当前进入与青翎的 Skill 粒度讨论；M7 继续未放行）
+更新者：栖迟（粒度 Skill 已经青翎审阅并完成四包试用；0015/0018 PASS，0016/0017 共 4 个 suggested cut 等待 Sol 集中裁决；M7 继续未放行）

@@ -1,0 +1,135 @@
+{
+  "format": "nightg-chat-pkg15-pkg18-granularity-observation-v1",
+  "source_object_id": "nightg-chat-era-visible-v2",
+  "versions": {
+    "gemini_prompt": "m2-manual-gemini-v4.1",
+    "gemini_skill": "nightg-archive-semantic-split-granularity-v2-20260928",
+    "gemini_skill_sha256": "459bec2f6c9b9a86153c5143ae0505688643f739ca42b00b01807f878e46dc95",
+    "glm_prompt": "m2-manual-glm-v3",
+    "seam_prompt": "derived-from-two-step-output-v2"
+  },
+  "packages": [
+    {
+      "package_id": "PKG-0015",
+      "input_fingerprint": "93685625857de88dc3fb29ec6b2c856324fd436a0c967d213c1baad42b41c0ec",
+      "block_id": "m2.block.b2bbf90976bf0b6164b659e0e97e2387",
+      "candidate_revision_id": "m2.revision.40d1ba5a67ad0c9a988906643da62ba1",
+      "candidate_segment_count": 5,
+      "review_id": "m2.review.e9bf19e0dc406ae7f09558a875081aa1",
+      "boundary_review": "PASS",
+      "navigation_fingerprint": "424d8087694febb20156f840839ac5d03f60c2088a68b14e955100741cd8a9a6",
+      "navigation_slice_count": 5,
+      "boundary_issue_counts": {
+        "none": 3,
+        "left_may_continue": 1,
+        "right_may_continue": 1,
+        "both_sides_may_continue": 0,
+        "internal_topic_mixture": 0
+      },
+      "suggested_cut_count": 0,
+      "seam_id": "m2.seam.202c49ce1d6fd098be0247fac5ea778a",
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "seam_conflict_count": 0,
+      "valid_attempt_count": 2,
+      "warning_count": 0,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0016",
+      "input_fingerprint": "70163836e8fff9bd0ab3b3e8cb34de06b1f9f24fd3a3adac5779a47b45df5ad4",
+      "block_id": "m2.block.587f37c67926fc1bd1b0eec846a7fd3b",
+      "candidate_revision_id": "m2.revision.f4750832313156ffcd291a2e06235af1",
+      "candidate_segment_count": 6,
+      "review_id": "m2.review.285ca699c9bc43f3a6944d0fd302a9be",
+      "boundary_review": "FLAGGED",
+      "navigation_fingerprint": "6072a122eff63e86337cc34a5af7fd181b27d27e1639af593c15cb8e5e5daa98",
+      "navigation_slice_count": 6,
+      "boundary_issue_counts": {
+        "none": 3,
+        "left_may_continue": 0,
+        "right_may_continue": 1,
+        "both_sides_may_continue": 0,
+        "internal_topic_mixture": 2
+      },
+      "suggested_cut_count": 3,
+      "seam_id": "m2.seam.950fdf9998398a4f8afcc1bdb406666d",
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "seam_conflict_count": 0,
+      "valid_attempt_count": 2,
+      "warning_count": 0,
+      "status": "in-progress"
+    },
+    {
+      "package_id": "PKG-0017",
+      "input_fingerprint": "ec0bdab12ac245d4fc6d4d2bbf13a6efc1199d1ee11129b745c5449e07d26d82",
+      "block_id": "m2.block.5c3790aec5411c805fed6c583816965e",
+      "candidate_revision_id": "m2.revision.141617c782cbb31bf4e1387bbd722a9c",
+      "candidate_segment_count": 13,
+      "review_id": "m2.review.1a8157d4544615a36287f56cc8b1f85f",
+      "boundary_review": "FLAGGED",
+      "navigation_fingerprint": "b93ae146c751973199c3833b240df286ae143956031e03cc0ff2e61610dcde29",
+      "navigation_slice_count": 13,
+      "boundary_issue_counts": {
+        "none": 10,
+        "left_may_continue": 1,
+        "right_may_continue": 1,
+        "both_sides_may_continue": 0,
+        "internal_topic_mixture": 1
+      },
+      "suggested_cut_count": 1,
+      "seam_id": "m2.seam.b46b3b28520a05844bcb055cde702829",
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "seam_conflict_count": 0,
+      "valid_attempt_count": 2,
+      "warning_count": 0,
+      "status": "in-progress"
+    },
+    {
+      "package_id": "PKG-0018",
+      "input_fingerprint": "92abe6909d78e9b0a016acb1ff359f81735ca1f190913510cb4376c4207161f8",
+      "block_id": "m2.block.9d0726d18782ed8255ddc81d25e2b4f6",
+      "candidate_revision_id": "m2.revision.d2690147c151116621dfb2f261332cc2",
+      "candidate_segment_count": 5,
+      "review_id": "m2.review.83ab15432e9252a6a8f6255cab71e676",
+      "boundary_review": "PASS",
+      "navigation_fingerprint": "640e29ee32225a1aac69a0f9d2607451c4648139860d2d2b34c08a03bc70f939",
+      "navigation_slice_count": 5,
+      "boundary_issue_counts": {
+        "none": 3,
+        "left_may_continue": 1,
+        "right_may_continue": 1,
+        "both_sides_may_continue": 0,
+        "internal_topic_mixture": 0
+      },
+      "suggested_cut_count": 0,
+      "seam_id": "m2.seam.c2de161dd77b7457739e26313ebaf396",
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "seam_conflict_count": 0,
+      "valid_attempt_count": 2,
+      "warning_count": 0,
+      "status": "provisional-complete"
+    }
+  ],
+  "batch_summary": {
+    "package_count": 4,
+    "pass_count": 2,
+    "flagged_count": 2,
+    "mixture_slice_count": 3,
+    "suggested_cut_count": 4,
+    "failed_attempt_count": 0,
+    "warning_count": 0,
+    "seam_conflict_count": 0
+  },
+  "flagged_review_bundle": {
+    "filename": "Sol_Chat_PKG-0016-0017_FLAGGED_review_bundle.txt",
+    "sha256": "f3578e5a177c58d85b297099e69a360b1552cae1ac9322107a869fbebf603285",
+    "bytes": 27120,
+    "contains_private_text": true,
+    "local_only": true,
+    "read_only": true
+  },
+  "model_calls_performed_by_evidence_build": 0,
+  "raw_outputs_preserved": true,
+  "navigation_content_omitted": true,
+  "private_text_omitted": true
+}

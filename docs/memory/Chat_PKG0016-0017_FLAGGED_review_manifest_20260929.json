@@ -1,0 +1,162 @@
+{
+  "format": "nightg-chat-flagged-review-manifest-v1",
+  "generated_at": "2026-09-28T16:13:51.122Z",
+  "source_object_id": "nightg-chat-era-visible-v2",
+  "source_fingerprint": "91e968130cb2c10ae9f90eb31925e598033f73b1b36f9215081b7fc03c0533f7",
+  "packages": [
+    {
+      "package_id": "PKG-0016",
+      "input_fingerprint": "70163836e8fff9bd0ab3b3e8cb34de06b1f9f24fd3a3adac5779a47b45df5ad4",
+      "block_id": "m2.block.587f37c67926fc1bd1b0eec846a7fd3b",
+      "candidate_revision_id": "m2.revision.f4750832313156ffcd291a2e06235af1",
+      "review_id": "m2.review.285ca699c9bc43f3a6944d0fd302a9be",
+      "seam_id": "m2.seam.950fdf9998398a4f8afcc1bdb406666d"
+    },
+    {
+      "package_id": "PKG-0017",
+      "input_fingerprint": "ec0bdab12ac245d4fc6d4d2bbf13a6efc1199d1ee11129b745c5449e07d26d82",
+      "block_id": "m2.block.5c3790aec5411c805fed6c583816965e",
+      "candidate_revision_id": "m2.revision.141617c782cbb31bf4e1387bbd722a9c",
+      "review_id": "m2.review.1a8157d4544615a36287f56cc8b1f85f",
+      "seam_id": "m2.seam.b46b3b28520a05844bcb055cde702829"
+    }
+  ],
+  "mixture_entries": [
+    {
+      "entry_id": "MIX-001",
+      "package_id": "PKG-0016",
+      "slice": {
+        "start_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:7797c110-5dfe-4920-9651-fdea5b08c32b",
+        "end_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:a4173757-6729-4340-b787-ab3a33392472"
+      },
+      "cuts": [
+        {
+          "after_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:6ae3dd54-6c71-477f-b949-c567ef0f4fa6",
+          "reason": "topic_shift",
+          "window_id": "W001"
+        },
+        {
+          "after_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:dcb8eca4-ed97-48e5-886a-0a850a55dafc",
+          "reason": "topic_shift",
+          "window_id": "W002"
+        }
+      ],
+      "input_fingerprint": "70163836e8fff9bd0ab3b3e8cb34de06b1f9f24fd3a3adac5779a47b45df5ad4",
+      "candidate_revision_id": "m2.revision.f4750832313156ffcd291a2e06235af1",
+      "review_id": "m2.review.285ca699c9bc43f3a6944d0fd302a9be",
+      "prompt_version": "m2-manual-glm-v3",
+      "model_version": "glm-5.3"
+    },
+    {
+      "entry_id": "MIX-002",
+      "package_id": "PKG-0016",
+      "slice": {
+        "start_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:6905fbfc-df6d-4408-817a-c3e66b429377",
+        "end_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:c3c7b200-a992-442c-aead-41ff6e769deb"
+      },
+      "cuts": [
+        {
+          "after_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:5da408c8-99b0-4ab6-bc97-0de6c409c132",
+          "reason": "topic_shift",
+          "window_id": "W003"
+        }
+      ],
+      "input_fingerprint": "70163836e8fff9bd0ab3b3e8cb34de06b1f9f24fd3a3adac5779a47b45df5ad4",
+      "candidate_revision_id": "m2.revision.f4750832313156ffcd291a2e06235af1",
+      "review_id": "m2.review.285ca699c9bc43f3a6944d0fd302a9be",
+      "prompt_version": "m2-manual-glm-v3",
+      "model_version": "glm-5.3"
+    },
+    {
+      "entry_id": "MIX-003",
+      "package_id": "PKG-0017",
+      "slice": {
+        "start_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:bbb21bb7-63b7-451a-aaff-ad621884e073",
+        "end_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:68f77e13-20cd-430b-8893-cb8ab8b18661"
+      },
+      "cuts": [
+        {
+          "after_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:da3296cc-1875-490d-ac88-4a8b95b55f9e",
+          "reason": "topic_shift",
+          "window_id": "W004"
+        }
+      ],
+      "input_fingerprint": "ec0bdab12ac245d4fc6d4d2bbf13a6efc1199d1ee11129b745c5449e07d26d82",
+      "candidate_revision_id": "m2.revision.141617c782cbb31bf4e1387bbd722a9c",
+      "review_id": "m2.review.1a8157d4544615a36287f56cc8b1f85f",
+      "prompt_version": "m2-manual-glm-v3",
+      "model_version": "glm-5.3"
+    }
+  ],
+  "seam_entries": [],
+  "windows": [
+    {
+      "window_id": "W001",
+      "start_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:904cef2f-3047-40b1-ace6-06fcf74b8908",
+      "end_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:dcb8eca4-ed97-48e5-886a-0a850a55dafc",
+      "message_ids": [
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:904cef2f-3047-40b1-ace6-06fcf74b8908",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:50bd151a-2ded-48d7-97b5-4ae83df4c2cf",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:718e7cb9-d202-4994-80f8-9aef8c98aea8",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:6ae3dd54-6c71-477f-b949-c567ef0f4fa6",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:c6524219-4bd1-4e9a-8c85-77e1da0956f3",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:ea5f6200-1585-4d57-81e8-c9874026e664",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:f59abf3d-c70a-4659-b17a-a5c1ccb5863a",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:dcb8eca4-ed97-48e5-886a-0a850a55dafc"
+      ]
+    },
+    {
+      "window_id": "W002",
+      "start_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:c6524219-4bd1-4e9a-8c85-77e1da0956f3",
+      "end_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:a4173757-6729-4340-b787-ab3a33392472",
+      "message_ids": [
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:c6524219-4bd1-4e9a-8c85-77e1da0956f3",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:ea5f6200-1585-4d57-81e8-c9874026e664",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:f59abf3d-c70a-4659-b17a-a5c1ccb5863a",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:dcb8eca4-ed97-48e5-886a-0a850a55dafc",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:dc38c25a-d7c5-4945-a2a4-f48217246068",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:49ae14ef-9b29-437f-b77a-b43b500966ad",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:e0fc0ef7-188c-461c-97a1-fd9a46aced05",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:a4173757-6729-4340-b787-ab3a33392472"
+      ]
+    },
+    {
+      "window_id": "W003",
+      "start_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:4a1fd3f0-f6f6-4936-8ac4-e4b3392f551e",
+      "end_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:3a64c43b-8f0f-41e4-8493-6b6b0e566dd7",
+      "message_ids": [
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:4a1fd3f0-f6f6-4936-8ac4-e4b3392f551e",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:9dac07da-368c-4873-bfbe-6f3b7e0fa121",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:60da5591-9a69-4761-947e-b1c317299c33",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:5da408c8-99b0-4ab6-bc97-0de6c409c132",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:473d10a9-a3d1-4f6a-b992-af9729327ddb",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:5ccd7d8d-80e9-4a70-a8ef-bb9c46652990",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:c91960e3-2975-49ec-adda-b1f91a71da03",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:3a64c43b-8f0f-41e4-8493-6b6b0e566dd7"
+      ]
+    },
+    {
+      "window_id": "W004",
+      "start_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:bbb219ac-ac87-4a4a-8086-d04a4f3a842f",
+      "end_id": "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:19aab902-dde7-4c62-a198-4395daa02a0b",
+      "message_ids": [
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:bbb219ac-ac87-4a4a-8086-d04a4f3a842f",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:52938d2f-6695-4f4f-8d92-0f2da29bf006",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:bbb21b75-0d0d-4911-a703-932cf37e415f",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:da3296cc-1875-490d-ac88-4a8b95b55f9e",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:65f66963-9ba3-40e0-974e-6e8b45776916",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:868f5ad4-fc7f-46fb-ac61-a77be7b7fe98",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:fdab9155-c3ce-430f-92d7-e33a16b66679",
+        "chat:6a02c2cd-f9f0-83e8-86bb-4483e90c5f43:19aab902-dde7-4c62-a198-4395daa02a0b"
+      ]
+    }
+  ],
+  "bundle": {
+    "filename": "Sol_Chat_PKG-0016-0017_FLAGGED_review_bundle.txt",
+    "sha256": "f3578e5a177c58d85b297099e69a360b1552cae1ac9322107a869fbebf603285",
+    "bytes": 27120,
+    "contains_private_text": true,
+    "local_only": true,
+    "read_only": true
+  }
+}

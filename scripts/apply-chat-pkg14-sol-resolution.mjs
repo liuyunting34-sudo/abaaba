@@ -22,7 +22,7 @@ function fail(message) { throw new Error(message); }
 
 if (PROVISIONAL_VERSIONS.gemini_split_prompt !== "m2-manual-gemini-v4.1") fail("Gemini v4.1 is not the current prompt");
 if (PROVISIONAL_VERSIONS.glm_review_prompt !== "m2-manual-glm-v3") fail("GLM v3 is not active");
-if (NIGHTG_ANTIGRAVITY_RULES.skill !== "nightg-archive-semantic-split-20260928") fail("approved script-free Skill is not active");
+if (NIGHTG_ANTIGRAVITY_RULES.skill !== "nightg-archive-semantic-split-granularity-v2-20260928") fail("approved granularity Skill is not active");
 
 const reviewManifest = JSON.parse(await readFile(reviewManifestPath, "utf8"));
 const expected = reviewManifest.packages.find((item) => item.package_id === packageId);
@@ -31,7 +31,7 @@ if (reviewManifest.source_object_id !== sourceId || reviewManifest.packages.leng
 const queue = await M2ProvisionalQueue.open(queueRoot);
 let pkg = (await queue.state()).packages.find((item) => item.package_id === packageId);
 if (!pkg || pkg.input_fingerprint !== expected.input_fingerprint || pkg.candidate?.revision_id !== expected.candidate_revision_id || pkg.review?.review_id !== expected.review_id) fail("PKG-0014 no longer matches frozen review evidence");
-if (pkg.versions.gemini_split_prompt !== "m2-manual-gemini-v4" || pkg.versions.glm_review_prompt !== "m2-manual-glm-v3" || pkg.versions.gemini_skill !== NIGHTG_ANTIGRAVITY_RULES.skill) fail("PKG-0014 frozen processing identity is unexpected");
+if (pkg.versions.gemini_split_prompt !== "m2-manual-gemini-v4" || pkg.versions.glm_review_prompt !== "m2-manual-glm-v3" || pkg.versions.gemini_skill !== "nightg-archive-semantic-split-20260928") fail("PKG-0014 frozen processing identity is unexpected");
 if (pkg.review.boundary_review !== "FLAGGED" || pkg.candidate.segments.length !== 4) fail("PKG-0014 is not the expected four-slice FLAGGED candidate");
 
 const suggestedCuts = reviewManifest.mixture_entries.flatMap((entry) => entry.cuts).map((cut) => cut.after_id);
