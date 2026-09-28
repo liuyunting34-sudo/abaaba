@@ -32,17 +32,19 @@
 - 最新审核：`docs/memory/Sol_Chat重清洗_M2面板与Codex增量入口审核_20260928.md`。
 - Chat 真实生产 canary 新阻塞：栖迟记录 `docs/memory/栖迟_Chat前六包异常密度与裁决流程阻塞_20260928.md`（worker branch head `e3fdf6cbc0ccaf370ae417463bddb63b0630c60a`）。
 - Sol 最新阻塞裁决：`docs/memory/Sol_Chat前六包高密度FLAGGED阻塞裁决_20260928.md`。
+- 栖迟窄施工交接：`docs/memory/栖迟_Chat前六包薄审查包与frontier_seam修正交接_20260928.md`；实现 commit `bbeb17c`，repo-safe 清单为 `docs/memory/Chat_PK0001-0006_FLAGGED_review_manifest_20260928.json`。
 - 当前 Chat canary 结论：**PAUSED**。前六包中 5/6 需要人工裁决，已不符合 FLAGGED / NEEDS_REVIEW 稀疏异常假设；`PKG-0007`～`PKG-0009` 暂停送模型。
-- 当前 from → to：**Sol → 栖迟 / 只生成前六包 local-only 薄审查包，并修正 frontier seam 中“无跨 seam halo 不得算反对票”的机械语义**。本轮不重跑 Gemini / GLM，不批量裁决，不改 mixture / seam 语义合同，不开始 M7。
+- 当前 from → to：**栖迟 → Sol / 读取前六包 local-only 薄审查包，按 A/B/C/D 标准作一次集中语义裁决**。frontier seam 的“无跨 seam halo 不得算反对票”机械语义已修正；当前六包四个 FLAGGED seam 均有双侧真实 halo，既有结论未被改绿。
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
-- working branch：`qichi/archive-ingress-v2-20260927`；当前已观察 head：`e3fdf6cbc0ccaf370ae417463bddb63b0630c60a`。此前 Chat v2 / M2 代码审核基线 head 为 `062a5503a4ad3d5fad5437332373c0829b1d417a`。
+- working branch：`qichi/archive-ingress-v2-20260927`；当前完成 commit：`bbeb17c`。此前 Chat v2 / M2 代码审核基线 head 为 `062a5503a4ad3d5fad5437332373c0829b1d417a`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
 - 当前**活动阻塞**是 Chat 真实生产 canary 的高密度 FLAGGED；Codex 入口是仍未完成但按青翎顺序主动后置的待办，不再称为“唯一阻塞项”。
-- 栖迟本次只做：
-  1. 从现有 `PKG-0001`～`PKG-0006` 生成 local-only / read-only 的 Sol 薄审查包；不把历史正文提交仓库；
-  2. 仓库只记录 range / identity / fingerprints / bundle hash 等机械清单；
-  3. 修正 active frontier seam：旧包若当时没有实际跨 seam right halo，其旧边界信号不得作为明确 split 反对票；两侧都有真实跨 seam 上下文的现有 seam 暂不放宽；
-  4. 不重跑 Gemini / GLM，不批量写 resolution，不处理 `PKG-0007`～`PKG-0009`，不顺手做 Codex，不开始 M7。
+- 本轮完成事实：
+  1. local-only / read-only Sol 薄审查包已生成：7 个 mixture、4 个 FLAGGED seam、18 个去重原文窗口；正文未进 Git；
+  2. 仓库机械清单含六包 identity / fingerprint / range 与 bundle SHA-256，不含正文、tags、entities 或 anchor；
+  3. active frontier seam 缺少旧 right halo 时，旧 false / none 现在降为 unknown；新增定向测试通过；
+  4. 定向测试 `23/23`、全套非模型测试 `172/172`；模型调用与 resolution 写入均为 0；
+  5. `PKG-0007`～`PKG-0009` 未送模型，Codex 未顺手施工，M7 未开始。
 - 青翎人工处理顺序仍为：**Chat 先，Codex 后**。当前先关闭 Chat canary 阻塞；Codex 对话仍在自然增长，正式 baseline / delta 入口稍后继续。
 - stop：旧 `Sol_Archive三入口长期预处理与Chat全量入口施工单_20260926.md` 仍保留历史价值，但冲突内容不得作为当前执行规则；不批量调用 Gemini / GLM；不接真实 NightG M7 snapshot；不开始 M8/M9。
 
@@ -54,5 +56,5 @@
 
 ---
 
-更新时间：2026-09-28  
-更新者：Sol（Chat v2 / M2 基础仍已接受；真实 Chat canary 因高密度 FLAGGED 暂停并进入薄证据审查；Codex 返修后置；M7 继续未放行）
+更新时间：2026-09-28
+更新者：栖迟（Sol 薄审查包与 frontier seam 窄修正已完成；等待 Sol 集中语义裁决；Codex 返修后置；M7 继续未放行）

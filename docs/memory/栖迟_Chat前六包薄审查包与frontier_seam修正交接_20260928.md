@@ -6,6 +6,9 @@
 >
 > M7：**未开始**
 
+- working branch：`qichi/archive-ingress-v2-20260927`
+- implementation commit：`bbeb17c`
+
 ---
 
 ## 1. 本机 Sol 薄审查包
