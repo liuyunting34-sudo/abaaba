@@ -36,7 +36,7 @@
 - 当前 Chat canary 结论：**PAUSED**。前六包中 5/6 需要人工裁决，已不符合 FLAGGED / NEEDS_REVIEW 稀疏异常假设；`PKG-0007`～`PKG-0009` 暂停送模型。
 - 当前 from → to：**栖迟 → Sol / 读取前六包 local-only 薄审查包，按 A/B/C/D 标准作一次集中语义裁决**。frontier seam 的“无跨 seam halo 不得算反对票”机械语义已修正；当前六包四个 FLAGGED seam 均有双侧真实 halo，既有结论未被改绿。
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
-- working branch：`qichi/archive-ingress-v2-20260927`；当前完成 commit：`bbeb17c`。此前 Chat v2 / M2 代码审核基线 head 为 `062a5503a4ad3d5fad5437332373c0829b1d417a`。
+- working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`0e5671e`，实现 commit：`bbeb17c`。此前 Chat v2 / M2 代码审核基线 head 为 `062a5503a4ad3d5fad5437332373c0829b1d417a`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
 - 当前**活动阻塞**是 Chat 真实生产 canary 的高密度 FLAGGED；Codex 入口是仍未完成但按青翎顺序主动后置的待办，不再称为“唯一阻塞项”。
 - 本轮完成事实：
