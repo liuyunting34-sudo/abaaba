@@ -39,13 +39,14 @@
 - Sol PKG-0008 / 0009 稀疏 FLAGGED 裁决：`docs/memory/Sol_Chat_PKG0008_0009稀疏FLAGGED裁决与Gemini_v3最小修正_20260928.md`（commit `2d57910c0571731023644f43ff4ce4537d70da55`）。
 - Sol PKG-0010 Gemini v4 复核：`docs/memory/Sol_Chat_PKG0010_Gemini_v4复核与canary节流解除_20260928.md`（commit `32751b01d8bfc0f921767e7d98b4d418561172dd`）。
 - Sol PKG-0011～0013 Gemini 工具授权异常裁决：`docs/memory/Sol_Chat_PKG0011_0013_Gemini工具授权异常裁决与v5最小护栏_20260928.md`（commit `b6b0dd8e6fdab82358d065e4d31d21d09731743f`）。
+- Sol v5 重测放行修正：`docs/memory/Sol_Chat_PKG0011_0013_v5重测放行修正_20260928.md`（commit `9f57a68ce3c862e13d0644d9831164632716e9ac`）。青翎补充确认 0011～0013 的旧 v4 输出尚未复制进面板、尚未形成 accepted candidate / GLM，因此旧 v4 输出全部弃用，先修 v5，再三包各做一次 clean v5 重测。
 - 当前 Chat 结论：**V4 SEMANTICS REMAIN ACCEPTED / TOOL-USE GAP FOUND / GEMINI v5 MINIMAL OPERATIONAL GUARD REQUIRED**。0011 与 0013 自述使用 terminal / script 做后置机械校验，属流程越界但当前不足以判语义 candidate 作废；0012 仅多次只读 `view_file`，语义与权限范围合规，但此前未出现的授权行为需继续观察。
 - 栖迟施工交接：`docs/memory/栖迟_Chat_PKG0008_0009裁决落盘与PKG0010放行交接_20260928.md`；repo-safe 结果为 `docs/memory/Chat_PKG0008-0010_resolution_release_manifest_20260928.json`。0008 = 7、0009 = 11，均 `provisional-complete`。后续 v3 异常记录：`docs/memory/栖迟_Chat_PKG0010_Gemini_v3输出合同失稳分析与暂停建议_20260928.md`；v4 结果：`docs/memory/栖迟_Chat_PKG0010_Gemini_v4重测结果与Sol复核请求_20260928.md`。
-- 当前 from → to：**Sol → 栖迟 / 青翎：0011～0013 不因工具授权事件重跑 Gemini，继续正常 GLM v3 第二读；Gemini task prompt 仅补一条操作护栏升 v5，禁止 terminal / command / script / environment probe，机械完整性由提交后的程序校验；AGENTS / Skill / GLM v3 / seam v2 不改**。v5 后继续普通最多三包并行；只读 `view_file` 允许。
+- 当前 from → to：**Sol → 栖迟 / 青翎：先将 Gemini task prompt 做 v5 最小工具护栏修正并确认面板实际加载 v5；0011～0013 的旧 v4 外部输出全部不提交；三个新空白 Gemini 窗口分别用 v5 各跑一次，记录授权工具类型，纯 JSON 合同正常后再提交面板并各做 GLM v3 一次**。AGENTS / Skill / GLM v3 / seam v2 不改；若 terminal / script / environment probe 再出现则停该包，只有只读 `view_file` 则继续但记录为独立工具行为观察项。
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
 - working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`e0dbeeb97359`；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是 0011～0013 继续 GLM v3 正常收口，同时栖迟将 Gemini task prompt 做 v5 最小工具护栏修正；之后恢复普通最多三包并行。Codex 入口仍后置。
+- 当前**活动动作**是栖迟先完成 Gemini v5 最小工具护栏；随后青翎对 0011～0013 做三包 clean v5 重测，再进入各自 GLM v3。Codex 入口仍后置。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -65,4 +66,4 @@
 ---
 
 更新时间：2026-09-28
-更新者：Sol（0011～0013 工具授权异常已裁决；v4 语义保留，Gemini task prompt 需升 v5 增加最小操作护栏；M7 继续未放行）
+更新者：Sol（0011～0013 旧 v4 输出尚未进面板，已改为先修 v5、再三包 clean 重测；M7 继续未放行）
