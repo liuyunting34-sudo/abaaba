@@ -1,0 +1,50 @@
+{
+  "format": "nightg-chat-pkg16-pkg17-resolution-manifest-v1",
+  "source_object_id": "nightg-chat-era-visible-v2",
+  "decision_path": "docs/memory/Sol_Chat_PKG0015_0018集中复核与批量审核恢复_20260929.md",
+  "resolved_packages": [
+    {
+      "package_id": "PKG-0016",
+      "input_fingerprint": "70163836e8fff9bd0ab3b3e8cb34de06b1f9f24fd3a3adac5779a47b45df5ad4",
+      "block_id": "m2.block.587f37c67926fc1bd1b0eec846a7fd3b",
+      "candidate_revision_id": "m2.revision.f4750832313156ffcd291a2e06235af1",
+      "review_id": "m2.review.285ca699c9bc43f3a6944d0fd302a9be",
+      "resolution_id": "m2.boundary-resolution.2dc0bb02caf7692c1b82d35411807792",
+      "decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 7,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0017",
+      "input_fingerprint": "ec0bdab12ac245d4fc6d4d2bbf13a6efc1199d1ee11129b745c5449e07d26d82",
+      "block_id": "m2.block.5c3790aec5411c805fed6c583816965e",
+      "candidate_revision_id": "m2.revision.141617c782cbb31bf4e1387bbd722a9c",
+      "review_id": "m2.review.1a8157d4544615a36287f56cc8b1f85f",
+      "resolution_id": "m2.boundary-resolution.fa0af838d7d01afd599dda7003dca8f1",
+      "decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 14,
+      "status": "provisional-complete"
+    }
+  ],
+  "next_batch": [
+    {
+      "package_id": "PKG-0019",
+      "model_attempt_count": 0
+    },
+    {
+      "package_id": "PKG-0020",
+      "model_attempt_count": 0
+    },
+    {
+      "package_id": "PKG-0021",
+      "model_attempt_count": 0
+    }
+  ],
+  "review_cadence": {
+    "ordinary_batch_target_packages": 6,
+    "ordinary_flagged_stops_batch": false
+  },
+  "model_calls_performed_by_resolution": 0,
+  "raw_outputs_preserved": true,
+  "private_text_omitted": true
+}

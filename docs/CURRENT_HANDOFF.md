@@ -43,13 +43,14 @@
 - Sol PKG-0011～0013 集中边界裁决：`docs/memory/Sol_Chat_PKG0011_0013集中边界裁决与0014单包观察_20260928.md`（commit `3f248bcff4091d4ae5ea7d5ac7f5de1494a5ef22`）。
 - Sol PKG-0014 集中裁决：`docs/memory/Sol_Chat_PKG0014集中裁决与Gemini偏粗停线_20260928.md`（commit `0db0c8d0794efa5d73927307f455541b0aa6e81e`）。
 - Sol PKG-0015～0018 集中复核：`docs/memory/Sol_Chat_PKG0015_0018集中复核与批量审核恢复_20260929.md`（commit `22ef0e700d280fcb59b4f8191eebe973358f46ab`）。
-- 当前 Chat 结论：**GRANULARITY SKILL ACCEPTED FOR ORDINARY PRODUCTION / PKG-0016 REPLACE TO 7 / PKG-0017 REPLACE TO 14 / BATCH REVIEW RESTORED**。新 Skill 下 0015/0018 PASS；0016/0017 共 4 个 suggested cuts，经 Sol 判定 W001/W003 拒绝、W002/W004 接受。
+- 栖迟 PKG-0016 / 0017 裁决落盘：`docs/memory/栖迟_Chat_PKG0016_0017裁决落盘与六包批次恢复_20260929.md`；repo-safe 结果为 `docs/memory/Chat_PKG0016-0017_resolution_manifest_20260929.json`。
+- 当前 Chat 结论：**GRANULARITY SKILL ACCEPTED FOR ORDINARY PRODUCTION / PKG-0016 RESOLVED TO 7 / PKG-0017 RESOLVED TO 14 / BATCH REVIEW RESTORED**。0016 / 0017 均已达到 `provisional-complete`；当前开始约 6 包的普通批次。
 - 栖迟施工交接：`docs/memory/栖迟_Chat_PKG0008_0009裁决落盘与PKG0010放行交接_20260928.md`；repo-safe 结果为 `docs/memory/Chat_PKG0008-0010_resolution_release_manifest_20260928.json`。0008 = 7、0009 = 11，均 `provisional-complete`。后续 v3 异常记录：`docs/memory/栖迟_Chat_PKG0010_Gemini_v3输出合同失稳分析与暂停建议_20260928.md`；v4 结果：`docs/memory/栖迟_Chat_PKG0010_Gemini_v4重测结果与Sol复核请求_20260928.md`。
-- 当前 from → to：**Sol → 栖迟 / 青翎：0016 按 `REPLACE_SEGMENTS` 收口为 7 段；0017 按 `REPLACE_SEGMENTS` 收口为 14 段；0015/0018 保持 provisional-complete；不重跑、不改当前 v4.1 / granularity-v2 Skill / GLM v3 / seam v2。恢复连续处理，普通 FLAGGED 不停线，默认再处理约 6 包后集中交 Sol；只有合同失败、warning、seam conflict、工具授权异常或重新出现明显高密度 mixture 时提前停。**
+- 当前 from → to：**栖迟 → 青翎：从 PKG-0019 开始连续处理约 6 包；普通 FLAGGED 不停线，累计后集中交 Sol。当前先处理面板中的 PKG-0019～0021，完成后继续下一组三包。**
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
 - working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`e0dbeeb97359`；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是栖迟落盘 PKG-0016 / 0017 的 Sol resolution 后恢复 Chat 连续处理；普通 FLAGGED 先累积，默认约 6 包后集中交 Sol。Codex 入口仍后置。
+- 当前**活动动作**是青翎连续处理从 PKG-0019 开始的约 6 包；普通 FLAGGED 先累积，批次结束后集中交 Sol。Codex 入口仍后置。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -69,4 +70,4 @@
 ---
 
 更新时间：2026-09-28
-更新者：Sol（PKG-0015～0018 已集中复核；0016=7 段、0017=14 段；新粒度 Skill 接受进入普通生产；恢复约 6 包一批的集中审核；M7 继续未放行）
+更新者：栖迟（PKG-0016 / 0017 裁决已落盘并闭合；PKG-0019～0021 已可处理；恢复约 6 包一批的集中审核；M7 继续未放行）
