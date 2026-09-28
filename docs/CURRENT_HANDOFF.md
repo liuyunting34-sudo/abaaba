@@ -31,6 +31,7 @@
 - 施工单 commit：`34848e25bb340f10b2d3071241b54178ad167c95`。
 - from → to：**Sol → 栖迟 / Chat 重清洗 + M2 面板修改 + Codex 持续增量入口底座**。
 - 当前阶段检查点：`docs/memory/栖迟_Chat重清洗与M2面板阶段检查点_20260928.md`。
+- 当前真实处理阻塞：`docs/memory/栖迟_Chat前六包异常密度与裁决流程阻塞_20260928.md`。前六包 `5/6` 等待人工裁决，已不符合稀疏异常假设；`PKG-0007`～`PKG-0009` 暂不送模型，等待 Sol 裁决薄合同 / seam 规则或批量审查路线。
 - 已完成：Chat v2 cleaner、四份真实 JSONL / manifest 重生成与机械对账、M2 v2 ingress / exchange 边界 / 附件占位、真实面板导入与 `PKG-0001` 人工打开 smoke。实现提交为 `8e01acf`、`567add2`。
 - 当前未完成：Codex stable identity / baseline + delta / high-water 入口与真实格式 smoke；因此 owner 仍为栖迟，尚未把整张施工单交回 Sol。
 - 栖迟当前正式施工范围：
