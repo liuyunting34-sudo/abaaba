@@ -35,12 +35,13 @@
 - Sol A/B/C/D 集中语义裁决：`docs/memory/Sol_Chat前六包A_B_C_D集中语义裁决_20260928.md`（commit `d3f50c9ff618b9f665b76f55ee18b655c00893e4`）。
 - 栖迟窄施工交接：`docs/memory/栖迟_Chat前六包薄审查包与frontier_seam修正交接_20260928.md`；实现 commit `bbeb17c`，repo-safe 清单为 `docs/memory/Chat_PK0001-0006_FLAGGED_review_manifest_20260928.json`。
 - Sol SEAM-003 最终裁决：`docs/memory/Sol_Chat_SEAM003最终裁决与PKG0007单包canary放行_20260928.md`（commit `a2c99acd70dcf9f2f634d7e7f0132d23850ec0d9`）。精确边界确认是 user turn → 其直接 NightG reply，最终 **MERGE_ACROSS_BLOCK**；这不是封闭 Chat backlog 的 packer bug。
-- 当前 Chat canary 结论：**PKG-0007 COMPLETE / CLEAN CANARY / WAITING SOL DECISION**。5 个 slice，boundary PASS，`internal_topic_mixture=0`，suggested cut 0；PKG-0006→0007 seam 双模型双侧 continuation，自动 `MERGE_ACROSS_BLOCK`。
-- 当前 from → to：**栖迟 → Sol / 判断新 prompt 下异常密度，并决定是否继续 PKG-0008 / 0009**。详细记录和 repo-safe 结果清单在 working branch `qichi/archive-ingress-v2-20260927`：`docs/memory/栖迟_Chat_PKG0007单包canary结果交接_20260928.md`、`docs/memory/Chat_PKG0007_canary_result_manifest_20260928.json`（head `cbc05dfccdbb956cbaef4198cb819194000c7f6f`）。
+- Sol PKG-0007 canary 复核：`docs/memory/Sol_Chat_PKG0007_canary复核与0008_0009有限并行放行_20260928.md`（commit `9ae2aa1024179aa247466c1933878436f661858d`）。
+- 当前 Chat canary 结论：**PKG-0007 CLEAN CANARY ACCEPTED / PKG-0008+0009 LIMITED PARALLEL RELEASED**。0007 为 5 个 slice、boundary PASS、`internal_topic_mixture=0`、suggested cut 0；PKG-0006→0007 seam 双模型双侧 continuation，自动 `MERGE_ACROSS_BLOCK`。
+- 当前 from → to：**Sol → 栖迟 / 青翎：放行 PKG-0008 + PKG-0009，各一次 Gemini v2 + GLM v3；两包后由栖迟汇总 repo-safe 结果**。若两包都没有复现系统性高密度异常，则 canary throttle 自动解除，Chat 恢复普通人工流水线；若仅有孤立普通 FLAGGED，走稀疏人工出口；若高密度异常复发，停止后续包并交 Sol。0007 详细记录仍在 working branch `qichi/archive-ingress-v2-20260927`：`docs/memory/栖迟_Chat_PKG0007单包canary结果交接_20260928.md`、`docs/memory/Chat_PKG0007_canary_result_manifest_20260928.json`（head `cbc05dfccdbb956cbaef4198cb819194000c7f6f`）。
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
 - working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`cbc05dfccdbb956cbaef4198cb819194000c7f6f`；PKG-0007 结果 commit：`cbc05dfccdbb956cbaef4198cb819194000c7f6f`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是 Sol 复核 PKG-0007 repo-safe 结果并决定下一批放行方式。PKG-0008 / 0009 继续暂停；Codex 入口仍后置。
+- 当前**活动动作**是 PKG-0008 + PKG-0009 有限并行 canary；Codex 入口仍后置。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
