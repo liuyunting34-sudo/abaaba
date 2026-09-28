@@ -99,6 +99,7 @@ for (let index = 1; index < packages.length; index++) {
     entry_id: `SEAM-${String(seamEntries.length + 1).padStart(3, "0")}`,
     left_package_id: left.package_id, right_package_id: right.package_id,
     left_block_id: left.block.block_id, right_block_id: right.block.block_id,
+    left_core_end_id: left.block.core.end_id, right_core_start_id: right.block.core.start_id,
     left_candidate_revision_id: left.candidate.revision_id, right_candidate_revision_id: right.candidate.revision_id,
     window_id: reviewWindow([leftEnd, rightStart]),
     left_has_cross_seam_right_halo: left.block.right_halo.message_ids.includes(right.block.core.start_id),

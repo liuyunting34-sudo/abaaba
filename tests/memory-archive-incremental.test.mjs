@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { archiveMessageBodyChars, packArchiveMessages, renderArchiveMessageBody } from "../src/memory/m2-archive.mjs";
 import { M2ProvisionalQueue } from "../src/memory/m2-provisional.mjs";
+import { deriveSeamEvidence } from "../src/memory/m2-manual-files.mjs";
 
 const sha256 = (value) => createHash("sha256").update(value, "utf8").digest("hex");
 
@@ -156,4 +157,24 @@ test("M2 frontier seam treats a missing old right halo as unknown instead of a s
     assert.equal(pkg.seam.review_basis.gemini.signal_context.left_has_cross_seam_right_halo, false);
     assert.equal(pkg.seam.review_basis.gemini.signal_context.right_has_cross_seam_left_halo, true);
   } finally { await rm(parent, { recursive: true, force: true }); }
+});
+
+test("M2 seam v2 treats package-internal mixture as orthogonal and preserves directional conflicts", () => {
+  const candidate = (left, right) => ({ boundary: { left_open: left, right_open: right } });
+  const review = (first, last = first) => ({ navigation_slices: [{ boundary_issue: first }, { boundary_issue: last }] });
+  const context = { left_has_cross_seam_right_halo: true, right_has_cross_seam_left_halo: true };
+
+  const mixture = deriveSeamEvidence(candidate(false, true), candidate(true, false), review("none", "right_may_continue"), review("internal_topic_mixture"), context);
+  assert.equal(mixture.gemini.candidate, "MERGE_CANDIDATE");
+  assert.equal(mixture.glm.boundary_review, "PASS");
+  assert.equal(mixture.glm.signal_context.glm_votes.right, "unknown");
+
+  const asymmetric = deriveSeamEvidence(candidate(false, false), candidate(true, false), review("none"), review("left_may_continue"), context);
+  assert.equal(asymmetric.gemini.candidate, "MERGE_CANDIDATE");
+  assert.equal(asymmetric.glm.boundary_review, "PASS");
+
+  const conflict = deriveSeamEvidence(candidate(false, true), candidate(true, false), review("none", "right_may_continue"), review("none"), context);
+  assert.equal(conflict.gemini.candidate, "NEEDS_REVIEW");
+  assert.equal(conflict.glm.boundary_review, "FLAGGED");
+  assert.deepEqual(conflict.glm.signal_context.conflicts, ["right"]);
 });

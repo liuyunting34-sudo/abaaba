@@ -279,6 +279,8 @@
       "right_package_id": "PKG-0004",
       "left_block_id": "m2.block.acb58ab4653958f5035688f639bb1318",
       "right_block_id": "m2.block.f1e79e0e46f8a0c46273dd4b82d5b1a9",
+      "left_core_end_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bbb21830-e847-4df7-8d26-afc7685676b8",
+      "right_core_start_id": "chat:69fc2574-806c-83e8-ab9f-c7c06af65169:bb97cd93-5c38-44b9-9484-3ca6260d4d91",
       "left_candidate_revision_id": "m2.revision.ec5f6fb7a0aaa06a6037b4dd066c297f",
       "right_candidate_revision_id": "m2.revision.783b230b5b61c18aa321e0f2d765903d",
       "window_id": "W017",

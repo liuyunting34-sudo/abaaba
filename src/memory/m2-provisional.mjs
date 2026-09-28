@@ -17,9 +17,9 @@ export const PROVISIONAL_VERSIONS = Object.freeze({
   gemini_route: "antigravity-desktop-project", gemini_reasoning: "high",
   gemini_agents: NIGHTG_ANTIGRAVITY_RULES.agents, gemini_agents_sha256: NIGHTG_ANTIGRAVITY_RULES.agents_sha256,
   gemini_skill: NIGHTG_ANTIGRAVITY_RULES.skill, gemini_skill_sha256: NIGHTG_ANTIGRAVITY_RULES.skill_sha256,
-  gemini_split_prompt: M2_MANUAL_GEMINI_PROMPT, gemini_seam_prompt: "derived-from-two-step-output-v1",
+  gemini_split_prompt: M2_MANUAL_GEMINI_PROMPT, gemini_seam_prompt: "derived-from-two-step-output-v2",
   glm_model: M2_GLM_MODEL, glm_route: "bigmodel-web", glm_mode: "extreme",
-  glm_review_prompt: M2_MANUAL_GLM_PROMPT, glm_seam_prompt: "derived-from-two-step-output-v1",
+  glm_review_prompt: M2_MANUAL_GLM_PROMPT, glm_seam_prompt: "derived-from-two-step-output-v2",
 });
 
 function versionsFor(attestation) {
@@ -503,6 +503,40 @@ export class M2ProvisionalQueue {
     pkg.resolutions.boundary = replacement;
     pkg.updated_at = now; pkg.completed_at = now;
     pkg.provisional_record = provisionalRecord(pkg, now);
+    await save(this.stateFile, state);
+    return await this.package(packageId);
+  }
+  async rederiveManualSeam(packageId, reason = "derived seam semantics upgraded") {
+    await this.assertRules();
+    const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
+    if (state.classification !== "provisional-only" || pkg.versions?.workflow !== "manual-two-step-v1") fail("seam rederivation is limited to the provisional workflow");
+    const previous = state.packages[pkg.ordinal - 1];
+    if (!previous?.candidate || !previous.review || !pkg.candidate || !pkg.review || !pkg.seam) fail("seam rederivation requires complete original two-step evidence");
+    if (pkg.resolutions?.seam) fail("resolved seam cannot be mechanically rederived");
+    const evidence = deriveSeamEvidence(previous.candidate, pkg.candidate, previous.review, pkg.review, {
+      left_has_cross_seam_right_halo: previous.block.right_halo.message_ids.includes(pkg.block.core.start_id),
+      right_has_cross_seam_left_halo: pkg.block.left_halo.message_ids.includes(previous.block.core.end_id),
+    });
+    const replacement = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, evidence.gemini, evidence.glm, {
+      schema_version: this.versions.schema,
+      gemini_prompt_version: this.versions.gemini_seam_prompt,
+      gemini_model_version: this.versions.gemini_model,
+      glm_prompt_version: this.versions.glm_seam_prompt,
+      glm_model_version: this.versions.glm_model,
+    });
+    const now = new Date().toISOString();
+    if (replacement.seam_id !== pkg.seam.seam_id) {
+      pkg.superseded_seams ??= [];
+      pkg.superseded_seams.push({ ...structuredClone(pkg.seam), superseded_by_seam_id: replacement.seam_id, superseded_at: now, supersession_reason: text(reason, "seam supersession reason") });
+    }
+    pkg.gemini_seam = evidence.gemini;
+    pkg.seam = replacement;
+    pkg.status = "in-progress"; pkg.completed_at = null; delete pkg.provisional_record;
+    await this.finishIfReady(state, pkg, now);
+    const snapshot = await this.snapshot();
+    if (snapshot?.closed_copy && snapshot.packing_mode !== "legacy_auto_message" && !snapshot.regression_core) this.refreshManualState(state, snapshot);
     await save(this.stateFile, state);
     return await this.package(packageId);
   }

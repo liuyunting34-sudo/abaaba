@@ -81,7 +81,7 @@ test("M2 two-step validators retain failures and require sparse human resolution
   first = await queue.resolve("PKG-0001", { reviewer: "Sol", reason: "人工确认合成范围", decision: "ACCEPT_SEGMENTS" });
   assert.equal(first.stage, "provisional-complete");
   await geminiAnswer(queue, "PKG-0002", { leftOpen: true });
-  let second = await glmAnswer(queue, "PKG-0002", { issue: "left_may_continue" });
+  let second = await glmAnswer(queue, "PKG-0002", { issue: "none" });
   assert.equal(second.stage, "needs_sol_seam_resolution");
   assert.equal(second.seam.review_basis.gemini.candidate, "NEEDS_REVIEW");
   second = await queue.resolve("PKG-0002", { reviewer: "Sol", reason: "人工确认跨块连续", decision: "MERGE_ACROSS_BLOCK" });
