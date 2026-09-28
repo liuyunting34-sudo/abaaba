@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { integrityHash } from "./contracts.mjs";
 import { renderArchiveMessageBody } from "./m2-archive.mjs";
 
-export const M2_MANUAL_GEMINI_PROMPT = "m2-manual-gemini-v3";
+export const M2_MANUAL_GEMINI_PROMPT = "m2-manual-gemini-v4";
 export const M2_MANUAL_GLM_PROMPT = "m2-manual-glm-v3";
 export const NIGHTG_ANTIGRAVITY_RULES = Object.freeze({
   agents: "nightg-archive-agents-20260924",
@@ -56,7 +56,7 @@ export function manualOriginalFile(source, pkg) {
 
 export function manualGeminiInstruction(pkg) {
   const sample = sampleId(pkg.source_object_id);
-  return `你现在负责 archive semantic slicing。请直接读取我在本消息末尾给出的本机原始资料文件路径，遵守当前 Antigravity Project 中 NightG 编写的 AGENTS.md 与 archive-semantic-split Skill。\n\n本任务只做自然语义切分及本包首尾连续性判断。禁止编写、运行或调用脚本、代码、命令行、关键词统计、正则、聚类、embedding 或其他机械方法辅助决定边界。程序只会在你输出后检查 ID、顺序和覆盖。\n\n只切 CORE；LEFT_HALO / RIGHT_HALO 只帮助判断首尾，不得进入 slices。每条 CORE message 必须且只能属于一个连续 slice。不要生成标题、摘要、理由、标签、人物/关系/人格/偏好/情绪或人生意义判断。SOURCE_FRAME 不自动构成边界。短暂岔话、玩笑、接梗、澄清与自然回接优先留在同一 slice。\n\n当对话进入一个新的、持续发展的事件、任务或讨论，并且以后可以被单独检索时，应在完整 exchange 边界附近拆开；不要因为前后都属于“关系”“AI”“论坛”等宽泛大主题，就把多个独立事件粘成一个超大 slice。尤其留意：一个操作或请求结束后经过明显时间间隔进入新的严肃事件；从讨论状态转入新的外部任务；从具体身体照顾转入持续哲学讨论；现实世界突发事件打断原聊天并形成新事件。\n\n以下直接承接情形优先保留在同一 slice：同一讨论从抽象分析转成对当前同一行为的直接反馈、练习、纠正或实践；一个玩笑、比喻或暧昧 setup 在后一 exchange 被直接兑现、接梗或升级；后一 turn 明确以“例子”“比如”“刚好来了一个案例”等形式作为上一抽象原则的直接实例；仅有语气、亲密强度或角色扮演强度变化；没有继续发展为独立讨论的短暂情绪或亲密收口。新的持续事件、任务或讨论不仅要能在概念上另起标题，还必须在局部语境中有相对独立的发展轨迹；如果理解后一段明显依赖前一段的 setup、claim、joke 或 instruction，则优先保留在同一 slice。\n\nleft_boundary_open / right_boundary_open：true 表示根据 halo，该侧明显仍属于跨边界继续的话题；false 表示自然闭合或明显切换。无法可靠判断或输入不完整时，只返回 {"status":"INVALID_INPUT","reason":"简短机械原因"}。\n\n正常时只返回一个 JSON 对象，不加 Markdown 或解释，且 identity 必须与资料文件一致：\n{"sample_id":"${sample}","package_id":"${pkg.package_id}","block_id":"${pkg.block.block_id}","left_boundary_open":true,"right_boundary_open":false,"slices":[{"start":"${pkg.block.core.start_id}","end":"${pkg.block.core.end_id}"}]}\n`;
+  return `你负责当前资料包的 Archive 自然语义切分。请读取本消息末尾给出的本机原始资料文件路径，并遵守当前 Antigravity Project 中 NightG 编写的 AGENTS.md 与 archive-semantic-split Skill。两者是本任务唯一的语义判断规则；本指令只规定本包身份和输出合同。\n\n回复必须且只能是一个 JSON 对象：第一个字符必须是 {，最后一个字符必须是 }。不要输出 Markdown 代码块或 JSON 之外的任何文字。\n\n根据 halo 判断 left_boundary_open / right_boundary_open：true 表示该侧明显仍在继续同一交流中心，false 表示自然闭合或明显切换。slices 只覆盖 CORE。\n\n无法确认输入、身份或完整覆盖时，只返回：\n{"status":"INVALID_INPUT","reason":"简短机械原因"}\n\n正常时严格使用以下结构，identity 必须与资料文件一致：\n{"sample_id":"${sample}","package_id":"${pkg.package_id}","block_id":"${pkg.block.block_id}","left_boundary_open":true,"right_boundary_open":false,"slices":[{"start":"${pkg.block.core.start_id}","end":"${pkg.block.core.end_id}"}]}\n`;
 }
 
 export function manualGlmInstruction(pkg) {
