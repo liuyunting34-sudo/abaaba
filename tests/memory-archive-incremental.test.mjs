@@ -129,3 +129,31 @@ test("M2 manual source fails closed on assistant-first and consecutive unanswere
     await assert.rejects(() => second.scan(copy([message("u1", "user", "one"), message("u2", "user", "two")])), /has no assistant response/);
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
+
+test("M2 frontier seam treats a missing old right halo as unknown instead of a split vote", async () => {
+  const parent = await mkdtemp(path.join(os.tmpdir(), "m2-frontier-seam-"));
+  try {
+    const queue = await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { targetBodyChars: 50, haloBodyChars: 5, antigravityRules: await rules(parent) });
+    const firstMessages = [message("u1", "user", "问".repeat(20)), message("a1", "assistant", "答".repeat(20))];
+    await queue.scan(copy(firstMessages));
+    await queue.syncIncremental();
+    let pkg = await queue.package("PKG-0001");
+    let identity = { sample_id: pkg.source_object_id, package_id: pkg.package_id, block_id: pkg.block.block_id };
+    pkg = await queue.submit("PKG-0001", "gemini_split", JSON.stringify({ ...identity, left_boundary_open: false, right_boundary_open: false, slices: [{ start: pkg.block.core.start_id, end: pkg.block.core.end_id }] }));
+    await queue.submit("PKG-0001", "glm_review", JSON.stringify({ ...identity, reviewer_role: "navigation_and_boundary_review", slices: [{ start: pkg.block.core.start_id, end: pkg.block.core.end_id, tags: [], entities: [], anchor: null, boundary_issue: "none", suggested_cuts: [] }] }));
+    assert.equal((await queue.package("PKG-0001")).block.right_halo.message_ids.length, 0);
+
+    const appended = [...firstMessages, message("u2", "user", "续问".repeat(20)), message("a2", "assistant", "续答".repeat(20))];
+    await queue.scan(copy(appended));
+    await queue.syncIncremental();
+    pkg = await queue.package("PKG-0002");
+    identity = { sample_id: pkg.source_object_id, package_id: pkg.package_id, block_id: pkg.block.block_id };
+    pkg = await queue.submit("PKG-0002", "gemini_split", JSON.stringify({ ...identity, left_boundary_open: true, right_boundary_open: false, slices: [{ start: pkg.block.core.start_id, end: pkg.block.core.end_id }] }));
+    pkg = await queue.submit("PKG-0002", "glm_review", JSON.stringify({ ...identity, reviewer_role: "navigation_and_boundary_review", slices: [{ start: pkg.block.core.start_id, end: pkg.block.core.end_id, tags: [], entities: [], anchor: null, boundary_issue: "left_may_continue", suggested_cuts: [] }] }));
+
+    assert.equal(pkg.stage, "provisional-complete");
+    assert.equal(pkg.seam.decision, "MERGE_ACROSS_BLOCK");
+    assert.equal(pkg.seam.review_basis.gemini.signal_context.left_has_cross_seam_right_halo, false);
+    assert.equal(pkg.seam.review_basis.gemini.signal_context.right_has_cross_seam_left_halo, true);
+  } finally { await rm(parent, { recursive: true, force: true }); }
+});

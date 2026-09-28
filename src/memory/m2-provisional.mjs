@@ -171,7 +171,10 @@ function reconcileManualSeams(state, ordinal) {
     const previous = state.packages[rightOrdinal - 1], pkg = state.packages[rightOrdinal];
     if (!pkg || pkg.versions?.workflow !== "manual-two-step-v1" || pkg.seam) continue;
     if (!previous?.candidate || !previous.review || !pkg.candidate || !pkg.review) continue;
-    const evidence = deriveSeamEvidence(previous.candidate, pkg.candidate, previous.review, pkg.review);
+    const evidence = deriveSeamEvidence(previous.candidate, pkg.candidate, previous.review, pkg.review, {
+      left_has_cross_seam_right_halo: previous.block.right_halo.message_ids.includes(pkg.block.core.start_id),
+      right_has_cross_seam_left_halo: pkg.block.left_halo.message_ids.includes(previous.block.core.end_id),
+    });
     pkg.gemini_seam = evidence.gemini;
     pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, evidence.gemini, evidence.glm, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
     affected.push(pkg);

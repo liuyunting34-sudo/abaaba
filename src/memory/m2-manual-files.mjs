@@ -139,17 +139,31 @@ export function hasInternalBoundaryIssue(navigation) {
     || (index > 0 && continuesLeft(item.boundary_issue))
     || (index < navigation.length - 1 && continuesRight(item.boundary_issue)));
 }
-export function deriveSeamEvidence(previousCandidate, candidate, previousReview, review) {
+function boundaryVote(continues, hasCrossSeamContext) {
+  if (continues) return "merge";
+  return hasCrossSeamContext ? "split" : "unknown";
+}
+function combineBoundaryVotes(left, right) {
+  const known = [left, right].filter((vote) => vote !== "unknown");
+  if (!known.length) return "uncertain";
+  return known.every((vote) => vote === known[0]) ? known[0] : "uncertain";
+}
+export function deriveSeamEvidence(previousCandidate, candidate, previousReview, review, context = {}) {
   const geminiLeft = previousCandidate.boundary?.right_open === true;
   const geminiRight = candidate.boundary?.left_open === true;
   const glmLeft = continuesRight(previousReview.navigation_slices.at(-1).boundary_issue);
   const glmRight = continuesLeft(review.navigation_slices[0].boundary_issue);
-  const pair = (left, right) => left === right ? (left ? "merge" : "split") : "uncertain";
-  const gemini = pair(geminiLeft, geminiRight), glm = pair(glmLeft, glmRight);
+  const signalContext = {
+    version: "m2-frontier-seam-context-v1",
+    left_has_cross_seam_right_halo: context.left_has_cross_seam_right_halo !== false,
+    right_has_cross_seam_left_halo: context.right_has_cross_seam_left_halo !== false,
+  };
+  const gemini = combineBoundaryVotes(boundaryVote(geminiLeft, signalContext.left_has_cross_seam_right_halo), boundaryVote(geminiRight, signalContext.right_has_cross_seam_left_halo));
+  const glm = combineBoundaryVotes(boundaryVote(glmLeft, signalContext.left_has_cross_seam_right_halo), boundaryVote(glmRight, signalContext.right_has_cross_seam_left_halo));
   const candidateHint = gemini === "merge" ? "MERGE_CANDIDATE" : gemini === "split" ? "KEEP_SPLIT_CANDIDATE" : "NEEDS_REVIEW";
   return {
-    gemini: { candidate: candidateHint, reason: `boundary_open signals: left=${geminiLeft}, right=${geminiRight}` },
-    glm: { boundary_review: glm !== "uncertain" && glm === gemini ? "PASS" : "FLAGGED" },
+    gemini: { candidate: candidateHint, reason: `boundary_open signals: left=${geminiLeft}, right=${geminiRight}`, signal_context: signalContext },
+    glm: { boundary_review: glm !== "uncertain" && glm === gemini ? "PASS" : "FLAGGED", signal_context: signalContext },
   };
 }
 
