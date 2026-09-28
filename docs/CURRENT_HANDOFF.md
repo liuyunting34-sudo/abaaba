@@ -12,7 +12,7 @@
 - M7 的 M6-specific prerequisite：**CLEARED**。
 - M7 当前状态：**M7_DATA_NOT_READY / NOT RELEASED**。M6 通过不等于自动开始 M7。
 - 当前资料事实：
-  - Chat：新版 v2 四份 JSONL + manifest 已从原始导出重生成并完成机械对账；PKG-0001～0006 已完成冻结的一次 Gemini + 一次 GLM 处理与 A/B/C/D 修复，SEAM-003 的 MERGE resolution 已写入；当前只放行 PKG-0007，尚未送模型；
+  - Chat：新版 v2 四份 JSONL + manifest 已从原始导出重生成并完成机械对账；PKG-0001～0006 已完成 A/B/C/D 修复；PKG-0007 已用 Gemini v2 + GLM v3 完成单包 canary，boundary PASS、mixture 0、suggested cut 0、左 seam 自动 MERGE；PKG-0008 / 0009 未送模型；
   - Codex：正式 stable-identity / baseline+delta ingress 尚未实现，历史 backlog 尚未进入 Archive 预处理；
   - Web：当前没有正式 Web-era 历史，`web_current_history = none`。
 - M7 准入事实记录：`docs/memory/Sol_M7准入事实澄清与并行准备裁决_20260927.md`。此前 `Sol_M7开工前准入核对与本机资料盘点任务_20260927.md` 已被青翎直接提供的事实替代，不执行。
@@ -35,19 +35,19 @@
 - Sol A/B/C/D 集中语义裁决：`docs/memory/Sol_Chat前六包A_B_C_D集中语义裁决_20260928.md`（commit `d3f50c9ff618b9f665b76f55ee18b655c00893e4`）。
 - 栖迟窄施工交接：`docs/memory/栖迟_Chat前六包薄审查包与frontier_seam修正交接_20260928.md`；实现 commit `bbeb17c`，repo-safe 清单为 `docs/memory/Chat_PK0001-0006_FLAGGED_review_manifest_20260928.json`。
 - Sol SEAM-003 最终裁决：`docs/memory/Sol_Chat_SEAM003最终裁决与PKG0007单包canary放行_20260928.md`（commit `a2c99acd70dcf9f2f634d7e7f0132d23850ec0d9`）。精确边界确认是 user turn → 其直接 NightG reply，最终 **MERGE_ACROSS_BLOCK**；这不是封闭 Chat backlog 的 packer bug。
-- 当前 Chat canary 结论：**MINIMAL FIX ACCEPTED / FIRST SIX COMPLETE / PKG-0007 SINGLE CANARY RELEASED**。SEAM-001/002/003/004 最终均为 MERGE；前六包未决项为 0。
-- 当前 from → to：**栖迟 → 青翎 / 仅处理 PKG-0007：Gemini v2 一次 + GLM v3 一次**。详细记录在 working branch `qichi/archive-ingress-v2-20260927` 的 `docs/memory/栖迟_Chat_SEAM003落盘与PKG0007单包放行_20260928.md`（head `78765d1a6949287edc95afc6ffd4a3d6e547d478`）。PKG-0008 / 0009 已由 `awaiting_canary_release` 门保持不可处理。
+- 当前 Chat canary 结论：**PKG-0007 COMPLETE / CLEAN CANARY / WAITING SOL DECISION**。5 个 slice，boundary PASS，`internal_topic_mixture=0`，suggested cut 0；PKG-0006→0007 seam 双模型双侧 continuation，自动 `MERGE_ACROSS_BLOCK`。
+- 当前 from → to：**栖迟 → Sol / 判断新 prompt 下异常密度，并决定是否继续 PKG-0008 / 0009**。详细记录和 repo-safe 结果清单在 working branch `qichi/archive-ingress-v2-20260927`：`docs/memory/栖迟_Chat_PKG0007单包canary结果交接_20260928.md`、`docs/memory/Chat_PKG0007_canary_result_manifest_20260928.json`（head `cbc05dfccdbb956cbaef4198cb819194000c7f6f`）。
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
-- working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`78765d1a6949287edc95afc6ffd4a3d6e547d478`；SEAM-003 落盘脚本 commit：`eff0d9b5eba9fe080f7b3c06c23e86ad270de5b7`；单包暂停门 commit：`faaf792a00b01b8152bfa6f90d677af96898bb21`。
+- working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`cbc05dfccdbb956cbaef4198cb819194000c7f6f`；PKG-0007 结果 commit：`cbc05dfccdbb956cbaef4198cb819194000c7f6f`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是青翎只处理 PKG-0007 的 Gemini v2 + GLM v3；返回后停止，交 Sol 判断 mixture / seam 异常密度。Codex 入口仍后置。
+- 当前**活动动作**是 Sol 复核 PKG-0007 repo-safe 结果并决定下一批放行方式。PKG-0008 / 0009 继续暂停；Codex 入口仍后置。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
   3. repo-safe manifest 已补 SEAM-003 精确 core 边界 ID，私有审查包正文与 SHA-256 未改变；
   4. SEAM-003 resolution 已落盘，PKG-0004 与前六包全部 `provisional-complete`；
-  5. PKG-0007 已绑定 Gemini v2 / GLM v3，PKG-0008 / 0009 保持 `awaiting_canary_release`；
-  6. 定向测试 `25/25`、全套非模型测试 `174/174`；本轮模型调用为 0，Codex 未施工，M7 未开始。
+  5. PKG-0007 的 Gemini v2 与 GLM v3 各一次均通过合同，无 warning；boundary PASS，mixture 0，suggested cut 0，左 seam 自动 MERGE；
+  6. repo-safe 结果清单不含正文、tags、entities、anchor 或模型原答；PKG-0008 / 0009 保持 `awaiting_canary_release` 与 attempt 0；Codex 未施工，M7 未开始。
 - 青翎人工处理顺序仍为：**Chat 先，Codex 后**。当前先关闭 Chat canary 阻塞；Codex 对话仍在自然增长，正式 baseline / delta 入口稍后继续。
 - stop：旧 `Sol_Archive三入口长期预处理与Chat全量入口施工单_20260926.md` 仍保留历史价值，但冲突内容不得作为当前执行规则；不批量调用 Gemini / GLM；不接真实 NightG M7 snapshot；不开始 M8/M9。
 
@@ -60,4 +60,4 @@
 ---
 
 更新时间：2026-09-28
-更新者：栖迟（SEAM-003 MERGE 已落盘；前六包完成；只放行 PKG-0007 给青翎处理；M7 继续未放行）
+更新者：栖迟（PKG-0007 单包 canary 已完成且无异常；交 Sol 决定 0008 / 0009；M7 继续未放行）
