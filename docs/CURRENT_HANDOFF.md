@@ -34,18 +34,15 @@
 - Sol 最新阻塞裁决：`docs/memory/Sol_Chat前六包高密度FLAGGED阻塞裁决_20260928.md`。
 - 当前 Chat canary 结论：**PAUSED**。前六包中 5/6 需要人工裁决，已不符合 FLAGGED / NEEDS_REVIEW 稀疏异常假设；`PKG-0007`～`PKG-0009` 暂停送模型。
 - 当前 from → to：**Sol → 栖迟 / 只生成前六包 local-only 薄审查包，并修正 frontier seam 中“无跨 seam halo 不得算反对票”的机械语义**。本轮不重跑 Gemini / GLM，不批量裁决，不改 mixture / seam 语义合同，不开始 M7。
-- 审核结论：**RETURN FOR MINIMAL FIX**。
-- working branch：`qichi/archive-ingress-v2-20260927`；已审核 head：`062a5503a4ad3d5fad5437332373c0829b1d417a`。
-- 已接受子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 唯一阻塞项：Codex stable identity / baseline + delta / high-water 入口与真实格式 smoke 尚未完成。
-- Codex 入口仍保持上一轮 **RETURN FOR MINIMAL FIX** 状态，但按青翎当前处理顺序继续后置；本次不顺手扩做 Codex。
-- 栖迟当前正式施工范围：
-  1. 不回头重写已接受的 Chat v2 cleaner / Chat 对账 / M2 主合同，除非 Codex 接线暴露直接集成 bug；
-  2. 对当前 NightG Codex-era 正式历史做只读最小真实格式探测；
-  3. 实现 stable thread / message / event identity、visible-mainline 过滤、首次 baseline + 后续 delta、verified high-water；
-  4. 重扫幂等；旧记录修改 / 删除 / 重排 fail closed；不用文本相似度或模糊时间去重；
-  5. 机械对账 canonical_head / extracted_head / processed_head，并保留未来 store_head / cutover 的同 identity 合同；
-  6. 完成定向测试与真实格式 read-only smoke；不批量释放完整 Codex backlog，不调用 Gemini / GLM，不开始 M7。
+- 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
+- working branch：`qichi/archive-ingress-v2-20260927`；当前已观察 head：`e3fdf6cbc0ccaf370ae417463bddb63b0630c60a`。此前 Chat v2 / M2 代码审核基线 head 为 `062a5503a4ad3d5fad5437332373c0829b1d417a`。
+- 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
+- 当前**活动阻塞**是 Chat 真实生产 canary 的高密度 FLAGGED；Codex 入口是仍未完成但按青翎顺序主动后置的待办，不再称为“唯一阻塞项”。
+- 栖迟本次只做：
+  1. 从现有 `PKG-0001`～`PKG-0006` 生成 local-only / read-only 的 Sol 薄审查包；不把历史正文提交仓库；
+  2. 仓库只记录 range / identity / fingerprints / bundle hash 等机械清单；
+  3. 修正 active frontier seam：旧包若当时没有实际跨 seam right halo，其旧边界信号不得作为明确 split 反对票；两侧都有真实跨 seam 上下文的现有 seam 暂不放宽；
+  4. 不重跑 Gemini / GLM，不批量写 resolution，不处理 `PKG-0007`～`PKG-0009`，不顺手做 Codex，不开始 M7。
 - 青翎人工处理顺序仍为：**Chat 先，Codex 后**。当前先关闭 Chat canary 阻塞；Codex 对话仍在自然增长，正式 baseline / delta 入口稍后继续。
 - stop：旧 `Sol_Archive三入口长期预处理与Chat全量入口施工单_20260926.md` 仍保留历史价值，但冲突内容不得作为当前执行规则；不批量调用 Gemini / GLM；不接真实 NightG M7 snapshot；不开始 M8/M9。
 
