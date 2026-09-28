@@ -12,7 +12,7 @@
 - M7 的 M6-specific prerequisite：**CLEARED**。
 - M7 当前状态：**M7_DATA_NOT_READY / NOT RELEASED**。M6 通过不等于自动开始 M7。
 - 当前资料事实：
-  - Chat：新版 v2 四份 JSONL + manifest 已从原始导出重生成并完成机械对账；PKG-0001～0006 已完成 A/B/C/D 修复；PKG-0007 clean canary 已接受；PKG-0008 / 0009 已各完成一次 Gemini v2 + GLM v3，两包均为稀疏 `FLAGGED`，两条左 seam 均自动 MERGE 且无 conflict，等待 Sol 复核；
+  - Chat：新版 v2 四份 JSONL + manifest 已从原始导出重生成并完成机械对账；PKG-0001～0006 已完成 A/B/C/D 修复；PKG-0007 clean canary 已接受；PKG-0008 / 0009 的 7 个局部 FLAGGED 已由 Sol 裁决为 2 个真 cut、1 个 reject cut、4 个 true continuation merge；GLM v3 / seam v2 继续接受，Gemini v2 发现轻度过切，待升 v3 后只放 PKG-0010；
   - Codex：正式 stable-identity / baseline+delta ingress 尚未实现，历史 backlog 尚未进入 Archive 预处理；
   - Web：当前没有正式 Web-era 历史，`web_current_history = none`。
 - M7 准入事实记录：`docs/memory/Sol_M7准入事实澄清与并行准备裁决_20260927.md`。此前 `Sol_M7开工前准入核对与本机资料盘点任务_20260927.md` 已被青翎直接提供的事实替代，不执行。
@@ -49,7 +49,7 @@
   3. repo-safe manifest 已补 SEAM-003 精确 core 边界 ID，私有审查包正文与 SHA-256 未改变；
   4. SEAM-003 resolution 已落盘，PKG-0004 与前六包全部 `provisional-complete`；
   5. PKG-0007 的 Gemini v2 与 GLM v3 各一次均通过合同，无 warning；boundary PASS，mixture 0，suggested cut 0，左 seam 自动 MERGE；
-  6. PKG-0008 / 0009 已各完成一次 Gemini v2 + GLM v3，均为 `FLAGGED`；两包共 7 个局部复核点与 7 个原文窗口，repo-safe 清单不含正文、tags、entities、anchor 或模型原答；私有薄审查包只留本机；Codex 未施工，M7 未开始。
+  6. PKG-0008 / 0009 已各完成一次 Gemini v2 + GLM v3；7 个局部点已由 Sol 裁决，后续不重跑两包；下一施工为 resolution 落盘 + Gemini v3 最小反过切修正 + PKG-0010 单包 canary；Codex 未施工，M7 未开始。
 - 青翎人工处理顺序仍为：**Chat 先，Codex 后**。当前先关闭 Chat canary 阻塞；Codex 对话仍在自然增长，正式 baseline / delta 入口稍后继续。
 - stop：旧 `Sol_Archive三入口长期预处理与Chat全量入口施工单_20260926.md` 仍保留历史价值，但冲突内容不得作为当前执行规则；不批量调用 Gemini / GLM；不接真实 NightG M7 snapshot；不开始 M8/M9。
 
@@ -62,4 +62,4 @@
 ---
 
 更新时间：2026-09-28
-更新者：栖迟（PKG-0008 / 0009 已完成并进入稀疏 FLAGGED 复核；提交顺序非原因；M7 继续未放行）
+更新者：Sol（PKG-0008 / 0009 七点已裁决；GLM v3 / seam v2 接受；Gemini 升 v3 后只放 PKG-0010；M7 继续未放行）
