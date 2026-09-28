@@ -41,14 +41,14 @@
 - Sol PKG-0011～0013 Gemini 工具授权异常裁决：`docs/memory/Sol_Chat_PKG0011_0013_Gemini工具授权异常裁决与v5最小护栏_20260928.md`（commit `b6b0dd8e6fdab82358d065e4d31d21d09731743f`）。
 - Sol v5 重测放行修正：`docs/memory/Sol_Chat_PKG0011_0013_v5重测放行修正_20260928.md`（commit `9f57a68ce3c862e13d0644d9831164632716e9ac`）。该路线随后被青翎重新审议：不改 task prompt，改由经青翎完整审阅并批准的无脚本 Skill 承担工具边界，0011～0013 已按新 Skill clean rerun。
 - Sol PKG-0011～0013 集中边界裁决：`docs/memory/Sol_Chat_PKG0011_0013集中边界裁决与0014单包观察_20260928.md`（commit `3f248bcff4091d4ae5ea7d5ac7f5de1494a5ef22`）。
-- 栖迟裁决落盘交接：`docs/memory/栖迟_Chat_PKG0011_0013裁决落盘与PKG0014观察放行_20260928.md`。
-- 当前 Chat 结论：**PKG-0011～0013 RESOLVED / PKG-0014 READY FOR SINGLE OBSERVATION**。0011 / 0012 已按 `REPLACE_SEGMENTS` 各收口为 4 段，0013 已按 `ACCEPT_SEGMENTS` 保持 4 段；0014 等待一次 Gemini v4 + 当前无脚本 Skill + GLM v3。
+- Sol PKG-0014 集中裁决：`docs/memory/Sol_Chat_PKG0014集中裁决与Gemini偏粗停线_20260928.md`（commit `0db0c8d0794efa5d73927307f455541b0aa6e81e`）。
+- 当前 Chat 结论：**PKG-0014 REPLACE_SEGMENTS / GEMINI SEMANTIC GRANULARITY TOO COARSE / PAUSE 0015-0016**。0014 的 4 个 suggested cuts 中 W001/W002/W003 接受、W004 拒绝，最终 7 segments；0011～0014 合计 11 个 suggested cuts 中 8 个经 Sol 确认为真，偏粗已不能视为偶发。
 - 栖迟施工交接：`docs/memory/栖迟_Chat_PKG0008_0009裁决落盘与PKG0010放行交接_20260928.md`；repo-safe 结果为 `docs/memory/Chat_PKG0008-0010_resolution_release_manifest_20260928.json`。0008 = 7、0009 = 11，均 `provisional-complete`。后续 v3 异常记录：`docs/memory/栖迟_Chat_PKG0010_Gemini_v3输出合同失稳分析与暂停建议_20260928.md`；v4 结果：`docs/memory/栖迟_Chat_PKG0010_Gemini_v4重测结果与Sol复核请求_20260928.md`。
-- 当前 from → to：**栖迟 → 青翎：本轮只处理 PKG-0014，不处理面板中同时显示但尚无模型尝试的 PKG-0015 / PKG-0016**。0014 PASS / 单个普通 FLAGGED 则恢复普通最多三包并行；若再次出现一个大 slice 内多个 suggested cuts 且多数经人工确认成立，则暂停进入 Gemini 粒度讨论。
+- 当前 from → to：**Sol → 栖迟 / 青翎：先将 PKG-0014 按 Sol 裁决 `REPLACE_SEGMENTS` 收口为 7 段；PKG-0015 / 0016 保持 0 次模型提交。Gemini v4.1 去作者归因修正已接受，不追溯重跑 0014；青翎与栖迟先局部讨论并试用 Skill 的最小粒度修正，未经青翎确认不直接推为正式规则。修好后只放 PKG-0015 canary，用 v4.1 + 新 Skill + GLM v3 各一次。**
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
 - working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`e0dbeeb97359`；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是青翎处理 PKG-0014 单包观察并反馈结果；Codex 入口仍后置。
+- 当前**活动动作**是栖迟落盘 PKG-0014 的 7 段 resolution；随后青翎与栖迟局部修正并试用 Gemini Skill 粒度规则，再只放 PKG-0015 canary。Codex 入口仍后置。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -56,7 +56,6 @@
   4. SEAM-003 resolution 已落盘，PKG-0004 与前六包全部 `provisional-complete`；
   5. PKG-0007 的 Gemini v2 与 GLM v3 各一次均通过合同，无 warning；boundary PASS，mixture 0，suggested cut 0，左 seam 自动 MERGE；
   6. PKG-0008 / 0009 的 Sol resolution 已落盘并机械闭合；PKG-0010 的 Gemini v3 两次真实执行合同失稳已冻结并 supersede；青翎授权简化 task prompt 为 v4；0010 已完成一次 Gemini v4 + GLM v3，boundary PASS、mixture 0、suggested cuts 0、左 seam MERGE，Sol 已接受并解除 canary throttle；Codex 未施工，M7 未开始。
-  7. PKG-0011 / 0012 已按 Sol 裁决各收口为 4 段，PKG-0013 保持 4 段；PKG-0014 已准备为当前唯一人工处理包。
 - 青翎人工处理顺序仍为：**Chat 先，Codex 后**。当前先关闭 Chat canary 阻塞；Codex 对话仍在自然增长，正式 baseline / delta 入口稍后继续。
 - stop：旧 `Sol_Archive三入口长期预处理与Chat全量入口施工单_20260926.md` 仍保留历史价值，但冲突内容不得作为当前执行规则；不批量调用 Gemini / GLM；不接真实 NightG M7 snapshot；不开始 M8/M9。
 
@@ -69,4 +68,4 @@
 ---
 
 更新时间：2026-09-28
-更新者：栖迟（0011～0013 裁决已落盘；当前只处理 PKG-0014，暂不处理 PKG-0015 / 0016；M7 继续未放行）
+更新者：Sol（PKG-0014 四个 suggested cuts 已裁决为 3 真 1 假，最终 7 段；Gemini 偏粗停线成立；0015/0016 暂停，先修 Skill 粒度；M7 继续未放行）
