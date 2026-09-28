@@ -48,7 +48,7 @@
   3. repo-safe manifest 已补 SEAM-003 精确 core 边界 ID，私有审查包正文与 SHA-256 未改变；
   4. SEAM-003 resolution 已落盘，PKG-0004 与前六包全部 `provisional-complete`；
   5. PKG-0007 的 Gemini v2 与 GLM v3 各一次均通过合同，无 warning；boundary PASS，mixture 0，suggested cut 0，左 seam 自动 MERGE；
-  6. repo-safe 结果清单不含正文、tags、entities、anchor 或模型原答；PKG-0008 / 0009 保持 `awaiting_canary_release` 与 attempt 0；Codex 未施工，M7 未开始。
+  6. repo-safe 结果清单不含正文、tags、entities、anchor 或模型原答；Sol 已放行 PKG-0008 / 0009 有限并行，当前仍为 attempt 0，等待青翎人工处理；Codex 未施工，M7 未开始。
 - 青翎人工处理顺序仍为：**Chat 先，Codex 后**。当前先关闭 Chat canary 阻塞；Codex 对话仍在自然增长，正式 baseline / delta 入口稍后继续。
 - stop：旧 `Sol_Archive三入口长期预处理与Chat全量入口施工单_20260926.md` 仍保留历史价值，但冲突内容不得作为当前执行规则；不批量调用 Gemini / GLM；不接真实 NightG M7 snapshot；不开始 M8/M9。
 
@@ -61,4 +61,4 @@
 ---
 
 更新时间：2026-09-28
-更新者：栖迟（PKG-0007 单包 canary 已完成且无异常；交 Sol 决定 0008 / 0009；M7 继续未放行）
+更新者：Sol（PKG-0007 clean canary 已接受；放行 PKG-0008 + PKG-0009 有限并行；M7 继续未放行）
