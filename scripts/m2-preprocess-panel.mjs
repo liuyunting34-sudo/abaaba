@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,9 +31,30 @@ const panel = await readFile(path.join(repo, "public", "m2-preprocess-panel.html
 let pending = Promise.resolve();
 function serial(task) { const next = pending.then(task, task); pending = next.catch(() => {}); return next; }
 async function writeModelFile(target, content) {
-  try { if (await readFile(target, "utf8") === content) return; }
-  catch (error) { if (error.code !== "ENOENT") throw error; }
-  await writeFile(target, content, "utf8");
+  const primaryTarget = target;
+  const fallbackTarget = () => {
+    const parsed = path.parse(primaryTarget);
+    const fingerprint = createHash("sha256").update(content, "utf8").digest("hex").slice(0, 12);
+    return path.join(parsed.dir, `${parsed.name}_${fingerprint}${parsed.ext}`);
+  };
+  try { if (await readFile(target, "utf8") === content) return target; }
+  catch (error) {
+    if (error.code !== "ENOENT" && error.code !== "EPERM" && error.code !== "EACCES") throw error;
+    if (error.code === "EPERM" || error.code === "EACCES") {
+      target = fallbackTarget();
+      try { if (await readFile(target, "utf8") === content) return target; }
+      catch (fallbackError) { if (fallbackError.code !== "ENOENT") throw fallbackError; }
+    }
+  }
+  try { await writeFile(target, content, "utf8"); }
+  catch (error) {
+    if (error.code !== "EPERM" && error.code !== "EACCES") throw error;
+    target = fallbackTarget();
+    try { if (await readFile(target, "utf8") === content) return target; }
+    catch (fallbackError) { if (fallbackError.code !== "ENOENT") throw fallbackError; }
+    await writeFile(target, content, "utf8");
+  }
+  return target;
 }
 function send(res, status, value, type = "application/json; charset=utf-8") {
   res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'" });
@@ -52,8 +74,7 @@ async function presentPackage(sourceId, packageId) {
     if (!pkg.files?.[key]) continue;
     const file = await queue.file(packageId, key);
     const target = path.join(directory, file.filename);
-    await writeModelFile(target, file.content);
-    localPaths[key] = target;
+    localPaths[key] = await writeModelFile(target, file.content) || target;
   }
   const instruction = pkg.stage === "gemini_split" && localPaths.original
     ? `${pkg.instruction}\n本次原始资料文件的本机完整路径：\n${localPaths.original}\n\n请读取该文件后执行以上任务。`
