@@ -88,7 +88,7 @@ function normalizeCopy(copy) {
     regressionCore = { start_id: ids[0], end_id: ids.at(-1), message_ids: ids };
   }
   const packingMode = copy.packing_mode ?? "legacy_auto_message";
-  if (!new Set(["legacy_auto_message", "closed_message_manual", "complete_exchange_manual"]).has(packingMode)) fail("unsupported packing_mode");
+  if (!new Set(["legacy_auto_message", "closed_message_manual", "complete_exchange_manual", "complete_exchange_multi_user_manual"]).has(packingMode)) fail("unsupported packing_mode");
   return { copy_kind: copy.copy_kind, source_object_id: sourceObjectId, source_date: sourceDate, source_era: copy.source_era, closed_copy: copy.closed_copy === true, packing_mode: packingMode, regression_core: regressionCore, original_input_fingerprint: copy.original_input_fingerprint ?? null, ingress_summary: copy.ingress_summary ? structuredClone(copy.ingress_summary) : null, messages };
 }
 function activeCount(state) {
@@ -110,7 +110,7 @@ function manualProgress(snapshot, releasedCount) {
       incomplete_tail: null,
     };
   }
-  const analysis = analyzeArchiveExchanges(snapshot.messages);
+  const analysis = analyzeArchiveExchanges(snapshot.messages, { allow_consecutive_users: snapshot.packing_mode === "complete_exchange_multi_user_manual" });
   if (releasedCount > analysis.complete_after) fail("queue cursor extends beyond the last complete exchange");
   const complete = snapshot.messages.slice(releasedCount, analysis.complete_after);
   const exchangeCount = analysis.units.filter(([first]) => first >= releasedCount).length;
@@ -274,7 +274,7 @@ export class M2ProvisionalQueue {
     const source = sourceFrom(snapshot), progress = manualProgress(snapshot, state.released_count);
     const packageStart = state.packages.length;
     if (progress.complete_after > state.released_count) {
-      const boundaryMode = snapshot.packing_mode === "complete_exchange_manual" ? "complete_exchange" : "message";
+      const boundaryMode = snapshot.packing_mode === "complete_exchange_multi_user_manual" ? "complete_exchange_multi_user" : snapshot.packing_mode === "complete_exchange_manual" ? "complete_exchange" : "message";
       const blocks = packArchiveMessageRange(source, { ...this.packing, boundary_mode: boundaryMode }, { start_index: state.released_count, end_index: progress.complete_after });
       for (const block of blocks) {
         if (activeCount(state) >= this.maxInFlight) break;
@@ -295,7 +295,7 @@ export class M2ProvisionalQueue {
     state.last_sync = {
       at: new Date().toISOString(), source_fingerprint: snapshot.source_fingerprint, released_count: state.released_count,
       message_count: synced.length,
-      exchange_count: snapshot.packing_mode === "complete_exchange_manual" ? synced.filter((message) => message.role === "user").length : 0,
+      exchange_count: ["complete_exchange_manual", "complete_exchange_multi_user_manual"].includes(snapshot.packing_mode) ? analyzeArchiveExchanges(synced, { allow_consecutive_users: snapshot.packing_mode === "complete_exchange_multi_user_manual" }).units.length : 0,
       rendered_chars: synced.reduce((sum, message) => sum + bodyChars(message), 0),
       generated_package_count: generatedPackageCount,
       result: generatedPackageCount ? "packages_generated" : progress.complete_after === syncStart ? "no_new_complete_exchange" : "awaiting_queue_slot",

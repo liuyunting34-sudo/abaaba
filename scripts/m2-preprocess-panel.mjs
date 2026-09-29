@@ -8,6 +8,7 @@ import { M2ProvisionalQueue } from "../src/memory/m2-provisional.mjs";
 import { parseShadowSampleTxt } from "../src/memory/m2-shadow-txt.mjs";
 import { readJsonBody } from "../src/memory/m2-panel-http.mjs";
 import { buildChatCorpus } from "../src/memory/archive-source-ingress.mjs";
+import { CODEX_ROLLOUT_INGRESS, syncCodexRolloutIngress } from "../src/memory/codex-rollout-ingress.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const root = path.join(repo, ".local", "m2-provisional");
@@ -26,6 +27,11 @@ const port = portArgument ? Number(portArgument.slice(7)) : 4321;
 if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error("invalid panel port");
 const handoffArgument = process.argv.find((argument) => argument.startsWith("--handoff-root="));
 const handoffRoot = path.resolve(handoffArgument ? handoffArgument.slice(15) : "E:\\11223344\\NightG_M2临时包");
+const codexHandoffArgument = process.argv.find((argument) => argument.startsWith("--codex-handoff-root="));
+const codexHandoffRoot = path.resolve(codexHandoffArgument ? codexHandoffArgument.slice(21) : "E:\\11223344\\NightG_Codex_M2临时包");
+const codexThreadId = "019e58e5-58f1-7622-896c-8aebfa63f2d2";
+const codexSessionsRoot = process.env.CODEX_HOME ? path.join(process.env.CODEX_HOME, "sessions") : "C:\\Users\\86130\\.codex\\sessions";
+const codexStateRoot = path.join(root, "codex-ingress", CODEX_ROLLOUT_INGRESS.source_object_id);
 const host = "127.0.0.1";
 const panel = await readFile(path.join(repo, "public", "m2-preprocess-panel.html"), "utf8");
 let pending = Promise.resolve();
@@ -67,7 +73,7 @@ function sendFile(res, file) {
 async function presentPackage(sourceId, packageId) {
   const queue = await queueFor(sourceId);
   const pkg = await queue.package(packageId);
-  const directory = path.join(handoffRoot, sourceId);
+  const directory = path.join(pkg.source_era === "codex" ? codexHandoffRoot : handoffRoot, sourceId);
   await mkdir(directory, { recursive: true });
   const localPaths = {};
   for (const key of ["original", "gemini_result"]) {
@@ -95,7 +101,14 @@ const server = createServer(async (req, res) => {
     if (req.headers.origin !== `http://${host}:${port}`) throw new Error("request must come from the local panel");
     const input = await readJsonBody(req);
     if (url.pathname === "/api/scan") return send(res, 200, await serial(async () => (await queueFor(input.source_object_id)).scan(input)));
-    if (url.pathname === "/api/sync") return send(res, 200, await serial(async () => (await queueFor(input.source_object_id)).syncIncremental()));
+    if (url.pathname === "/api/sync") return send(res, 200, await serial(async () => {
+      const queue = await queueFor(input.source_object_id);
+      if (input.source_object_id === CODEX_ROLLOUT_INGRESS.source_object_id) {
+        const ingress = await syncCodexRolloutIngress({ sessionsRoot: codexSessionsRoot, threadId: codexThreadId, stateRoot: codexStateRoot, sourceFrame: "土匪熊低配运行-001" });
+        await queue.scan(ingress.copy);
+      }
+      return queue.syncIncremental();
+    }));
     if (url.pathname === "/api/import-chat") return send(res, 200, await serial(async () => { const copy = buildChatCorpus(input), queue = await queueFor(copy.source_object_id); await queue.scan(copy); return queue.syncIncremental(); }));
     if (url.pathname === "/api/import-shadow") return send(res, 200, await serial(async () => { const copy = parseShadowSampleTxt(input.raw); return (await queueFor(copy.source_object_id)).scan({ ...copy, repair_unstarted: true }); }));
     if (match && input.kind && typeof input.raw === "string") return send(res, 200, await serial(async () => (await queueFor(url.searchParams.get("source"))).submit(match[1], input.kind, input.raw)));

@@ -67,14 +67,16 @@ export function archiveSource(envelope) {
   return { object_id: canonical.object_id, revision: canonical.revision, source_pointer: canonical.source_pointer, provenance, messages };
 }
 
-export function analyzeArchiveExchanges(messages) {
+export function analyzeArchiveExchanges(messages, { allow_consecutive_users = false } = {}) {
   const units = [];
   let index = 0;
   while (index < messages.length) {
     if (messages[index].role !== "user") throw new Error(`exchange must start with user at message ${messages[index].id}`);
     const first = index++;
+    if (allow_consecutive_users) while (index < messages.length && messages[index].role === "user") index++;
+    const afterUsers = index;
     while (index < messages.length && messages[index].role === "assistant") index++;
-    if (index === first + 1) {
+    if (index === afterUsers) {
       if (index === messages.length) return { units, complete_after: first, incomplete_tail: range(messages.slice(first).map((message) => message.id)) };
       throw new Error(`user message ${messages[first].id} has no assistant response before the next user message`);
     }
@@ -86,6 +88,7 @@ export function analyzeArchiveExchanges(messages) {
 function packingUnits(messages, mode) {
   if (mode === "message") return messages.map((_, index) => [index, index + 1]);
   if (mode === "complete_exchange") return analyzeArchiveExchanges(messages).units;
+  if (mode === "complete_exchange_multi_user") return analyzeArchiveExchanges(messages, { allow_consecutive_users: true }).units;
   throw new Error(`unsupported boundary_mode: ${mode}`);
 }
 
