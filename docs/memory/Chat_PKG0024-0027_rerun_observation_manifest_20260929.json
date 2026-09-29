@@ -1,0 +1,178 @@
+{
+  "format": "nightg-chat-pkg24-pkg27-rerun-observation-v1",
+  "source_object_id": "nightg-chat-era-visible-v2",
+  "purpose": "distinguish one-off model behavior from package-content effects",
+  "frozen_prior_state": {
+    "local_path": ".local\\chat-v2-20260928\\reruns\\PKG-0024-0027_before-rerun_2026-09-29T03-39-42-678Z",
+    "state_sha256": "d1c15f63dc5e50d85a56a1c714778bbc4f6799bd85168813a5efbf07e67f0e73",
+    "packages": [
+      "PKG-0024",
+      "PKG-0025",
+      "PKG-0026",
+      "PKG-0027"
+    ]
+  },
+  "rerun_packages": [
+    {
+      "package_id": "PKG-0024",
+      "input_fingerprint": "798177967180f042ccc3545b01f280436dbaf3aa48dcb9a4faba4702f2d95e11",
+      "block_id": "m2.block.350e0cc424150c2d335c52f75603976c",
+      "current": {
+        "stage": "needs_sol_boundary_resolution",
+        "status": "in-progress",
+        "valid_attempt_count": 2,
+        "recorded_failed_attempt_count": 0,
+        "attempt_kinds": [
+          "gemini_split",
+          "glm_review"
+        ],
+        "candidate_revision_id": "m2.revision.7edbe83ce8803a92448c32d55a418a37",
+        "candidate_segment_count": 1,
+        "review_id": "m2.review.115e1ac4d600d8f749d3e8e71ce4db91",
+        "boundary_review": "FLAGGED",
+        "internal_topic_mixture_count": 1,
+        "suggested_cut_count": 3,
+        "seam_id": "m2.seam.ea046a06defd4ae93e1f2694ab393520",
+        "seam_decision": "MERGE_ACROSS_BLOCK"
+      },
+      "frozen_prior_run": {
+        "boundary_review": "FLAGGED",
+        "candidate_segment_count": 1,
+        "internal_topic_mixture_count": 1,
+        "suggested_cut_count": 3,
+        "valid_attempt_count": 2
+      },
+      "external_observation": null
+    },
+    {
+      "package_id": "PKG-0025",
+      "input_fingerprint": "124a97aa28994ee9376aa04b998981b76ac5af4c46698e73d734cbd258efd1de",
+      "block_id": "m2.block.a3c32b102bac2f4a355764fe88395efa",
+      "current": {
+        "stage": "needs_sol_boundary_resolution",
+        "status": "in-progress",
+        "valid_attempt_count": 2,
+        "recorded_failed_attempt_count": 0,
+        "attempt_kinds": [
+          "gemini_split",
+          "glm_review"
+        ],
+        "candidate_revision_id": "m2.revision.3d2effe16b7c8bafac259a56560e0558",
+        "candidate_segment_count": 7,
+        "review_id": "m2.review.11d33434a6a44efa648f61a21f657c91",
+        "boundary_review": "FLAGGED",
+        "internal_topic_mixture_count": 2,
+        "suggested_cut_count": 2,
+        "seam_id": "m2.seam.19b9e6b7f99001ef97156aeb783cb6d4",
+        "seam_decision": "MERGE_ACROSS_BLOCK"
+      },
+      "frozen_prior_run": {
+        "boundary_review": "PASS",
+        "candidate_segment_count": 7,
+        "internal_topic_mixture_count": 0,
+        "suggested_cut_count": 0,
+        "valid_attempt_count": 2
+      },
+      "external_observation": null
+    },
+    {
+      "package_id": "PKG-0026",
+      "input_fingerprint": "a3e618492c42385de6cd42b6a7eaed0ec24014b893f02283b67e03c3b75079cb",
+      "block_id": "m2.block.cb7b61017ed9a89245a675a67b5ca3d7",
+      "current": {
+        "stage": "glm_review",
+        "status": "in-progress",
+        "valid_attempt_count": 1,
+        "recorded_failed_attempt_count": 0,
+        "attempt_kinds": [
+          "gemini_split"
+        ],
+        "candidate_revision_id": "m2.revision.6cb2f652e977e8464104dc0daabcfd36",
+        "candidate_segment_count": 12,
+        "review_id": null,
+        "boundary_review": null,
+        "internal_topic_mixture_count": 0,
+        "suggested_cut_count": 0,
+        "seam_id": null,
+        "seam_decision": null
+      },
+      "frozen_prior_run": {
+        "boundary_review": "FLAGGED",
+        "candidate_segment_count": 10,
+        "internal_topic_mixture_count": 4,
+        "suggested_cut_count": 11,
+        "valid_attempt_count": 2
+      },
+      "external_observation": {
+        "reporter": "qingling",
+        "route": "bigmodel-web",
+        "reported_attempt_count": 3,
+        "outcome": "web_error_before_usable_answer",
+        "exact_error_text_available": false,
+        "submitted_to_panel": false,
+        "evidence_class": "user_observation"
+      }
+    },
+    {
+      "package_id": "PKG-0027",
+      "input_fingerprint": "eba41202dcfb7d8f766c2aec1202025994384da6c4bc592f05c884b506127038",
+      "block_id": "m2.block.def815de4a68a3703197abe62c02eb61",
+      "current": {
+        "stage": "needs_sol_boundary_resolution",
+        "status": "in-progress",
+        "valid_attempt_count": 2,
+        "recorded_failed_attempt_count": 0,
+        "attempt_kinds": [
+          "gemini_split",
+          "glm_review"
+        ],
+        "candidate_revision_id": "m2.revision.d3bbbe1e7f2b544a8db8360dcb4ff7dc",
+        "candidate_segment_count": 9,
+        "review_id": "m2.review.2af44862aeaec5b0b2cb7d22747ea393",
+        "boundary_review": "FLAGGED",
+        "internal_topic_mixture_count": 1,
+        "suggested_cut_count": 1,
+        "seam_id": null,
+        "seam_decision": null
+      },
+      "frozen_prior_run": {
+        "boundary_review": "FLAGGED",
+        "candidate_segment_count": 10,
+        "internal_topic_mixture_count": 4,
+        "suggested_cut_count": 7,
+        "valid_attempt_count": 2
+      },
+      "external_observation": null
+    }
+  ],
+  "completed_rerun_results": [
+    "PKG-0024",
+    "PKG-0025",
+    "PKG-0027"
+  ],
+  "incomplete_rerun_results": [
+    "PKG-0026"
+  ],
+  "completed_rerun_summary": {
+    "package_count": 3,
+    "flagged_count": 3,
+    "suggested_cut_count": 6
+  },
+  "pkg0026_state": "valid Gemini result saved; GLM result absent after three user-reported BigModel web errors",
+  "review_bundle": {
+    "filename": "Sol_Chat_PKG-0024-0027_FLAGGED_review_bundle.txt",
+    "sha256": "acbcbd02037264893eaa25327b76c7222e331b8dd0bf8cb955d1125a7d8c5361",
+    "bytes": 31155,
+    "contains_private_text": true,
+    "local_only": true,
+    "read_only": true
+  },
+  "review_bundle_packages": [
+    "PKG-0024",
+    "PKG-0025",
+    "PKG-0027"
+  ],
+  "raw_outputs_preserved_locally": true,
+  "private_text_omitted": true,
+  "interpretation_deferred": true
+}

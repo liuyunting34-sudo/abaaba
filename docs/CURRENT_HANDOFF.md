@@ -46,12 +46,15 @@
 - 栖迟 PKG-0016 / 0017 裁决落盘：`docs/memory/栖迟_Chat_PKG0016_0017裁决落盘与六包批次恢复_20260929.md`；repo-safe 结果为 `docs/memory/Chat_PKG0016-0017_resolution_manifest_20260929.json`。
 - 栖迟 PKG-0019～0027 高密度批次交接：`docs/memory/栖迟_Chat_PKG0019_0027高密度FLAGGED三部分审核交接_20260929.md`；九包 repo-safe 结果为 `docs/memory/Chat_PKG0019-0027_batch_observation_manifest_20260929.json`。
 - 当前 Chat 结论：**PKG-0019～0027 = 3 PASS / 6 FLAGGED / 29 SUGGESTED CUTS / EARLY STOP FOR SOL REVIEW**。审核材料按 11 / 11 / 7 个切点拆为三部分；PKG-0028～0030 保持 0 次提交。
+- PKG-0024～0027 已按青翎要求冻结昨夜结果并复跑，详见 `docs/memory/栖迟_Chat_PKG0024_0027复跑结果与PKG0026_GLM网页失败_20260929.md`；repo-safe 结果为 `docs/memory/Chat_PKG0024-0027_rerun_observation_manifest_20260929.json`。
+- 本次复跑：PKG-0024 = 1 段 / FLAGGED / 3 cuts，PKG-0025 = 7 段 / FLAGGED / 2 cuts，PKG-0027 = 9 段 / FLAGGED / 1 cut；PKG-0026 已保存 12 段 Gemini 结果，但青翎报告智谱网页端连续三次在给出可用 GLM 回答前报错，面板仍停在 `glm_review`。
+- 上一轮 PKG-0024～0027 结果作为冻结对照保留，不被本次复跑覆盖；本次尚未据此修改 Skill、prompt 或流程规则。
 - 栖迟施工交接：`docs/memory/栖迟_Chat_PKG0008_0009裁决落盘与PKG0010放行交接_20260928.md`；repo-safe 结果为 `docs/memory/Chat_PKG0008-0010_resolution_release_manifest_20260928.json`。0008 = 7、0009 = 11，均 `provisional-complete`。后续 v3 异常记录：`docs/memory/栖迟_Chat_PKG0010_Gemini_v3输出合同失稳分析与暂停建议_20260928.md`；v4 结果：`docs/memory/栖迟_Chat_PKG0010_Gemini_v4重测结果与Sol复核请求_20260928.md`。
-- 当前 from → to：**栖迟 / 青翎 → Sol：集中审核 PKG-0019～0027 的三个私有审核部分，逐项裁决 29 个 suggested cuts，并判断这是内容分布造成的局部高密度，还是新 Skill 再次系统性偏粗；裁决前不处理 PKG-0028～0030。**
+- 当前 from → to：**栖迟 ↔ 青翎：先讨论 PKG-0026 连续三次 GLM 网页失败以后应如何处理；讨论前不继续重试 PKG-0026，不处理 PKG-0028～0030。复跑事实已经入库，但尚未形成新的流程决定。**
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
 - working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`e0dbeeb97359`；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是等待 Sol 对 PKG-0019～0027 的三部分材料做集中裁决；Codex 入口仍后置。
+- 当前**活动动作**是讨论 PKG-0026 GLM 网页连续失败的后续处理；此前 PKG-0019～0027 三部分材料及本次复跑对照均保留，Codex 入口仍后置。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -70,5 +73,5 @@
 
 ---
 
-更新时间：2026-09-28
-更新者：栖迟（PKG-0019～0027 实际完成 9 包；3 PASS、6 FLAGGED、29 个 suggested cuts，已拆三部分等待 Sol；PKG-0028～0030 暂不处理；M7 继续未放行）
+更新时间：2026-09-29
+更新者：栖迟（PKG-0024～0027 冻结后复跑；0024/0025/0027 已完成，0026 因三次 GLM 网页报错停在 glm_review；等待与青翎讨论后续处理；PKG-0028～0030 暂不处理；M7 继续未放行）
