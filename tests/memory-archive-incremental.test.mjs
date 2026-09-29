@@ -84,13 +84,13 @@ test("M2 manual sync pauses an unanswered trailing user and keeps released packa
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
 
-test("M2 closed manual backlog refills model slots while sparse human reviews accumulate separately", async () => {
+test("M2 manual backlog refills model slots while sparse human reviews accumulate separately", async () => {
   const parent = await mkdtemp(path.join(os.tmpdir(), "m2-closed-refill-"));
   try {
     const queue = await M2ProvisionalQueue.open(path.join(parent, "m2-provisional"), { targetBodyChars: 30, haloBodyChars: 5, antigravityRules: await rules(parent) });
     const messages = [];
     for (let i = 1; i <= 5; i++) messages.push(message(`u${i}`, "user", "问".repeat(20)), message(`a${i}`, "assistant", "答".repeat(20)));
-    await queue.scan({ ...copy(messages), closed_copy: true });
+    await queue.scan(copy(messages));
     let state = await queue.syncIncremental();
     assert.deepEqual(state.packages.map((pkg) => pkg.package_id), ["PKG-0001", "PKG-0002", "PKG-0003"]);
 

@@ -429,7 +429,7 @@ export class M2ProvisionalQueue {
     const completionCandidates = [pkg];
     if (kind === "glm_review" && twoStep) completionCandidates.push(...reconcileManualSeams(state, pkg.ordinal));
     for (const candidate of [...new Map(completionCandidates.map((item) => [item.package_id, item])).values()].sort((a, b) => a.ordinal - b.ordinal)) await this.finishIfReady(state, candidate, now);
-    if (snapshot.closed_copy && snapshot.packing_mode !== "legacy_auto_message" && !snapshot.regression_core) {
+    if (snapshot.packing_mode !== "legacy_auto_message" && !snapshot.regression_core) {
       this.fillManualSlots(state, snapshot);
       this.refreshManualState(state, snapshot);
     }
