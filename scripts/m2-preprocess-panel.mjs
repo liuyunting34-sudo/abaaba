@@ -15,7 +15,7 @@ await mkdir(sourcesRoot, { recursive: true });
 const queues = new Map();
 async function queueFor(id) {
   if (typeof id !== "string" || !/^[a-zA-Z0-9._-]+$/.test(id) || id === "." || id === "..") throw new Error("invalid source ID");
-  if (!queues.has(id)) queues.set(id, await M2ProvisionalQueue.open(path.join(sourcesRoot, id, "m2-provisional")));
+  if (!queues.has(id)) queues.set(id, await M2ProvisionalQueue.open(path.join(sourcesRoot, id, "m2-provisional"), { maxInFlight: 4 }));
   return queues.get(id);
 }
 async function listSources() { return (await readdir(sourcesRoot, { withFileTypes: true })).filter((entry) => entry.isDirectory() && /^[a-zA-Z0-9._-]+$/.test(entry.name)).map((entry) => entry.name).sort(); }

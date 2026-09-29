@@ -189,16 +189,17 @@ function reconcileManualSeams(state, ordinal) {
 }
 
 export class M2ProvisionalQueue {
-  static async open(root, { targetBodyChars = 40_000, haloBodyChars = 5_000, antigravityRules = {} } = {}) {
+  static async open(root, { targetBodyChars = 40_000, haloBodyChars = 5_000, maxInFlight = 3, antigravityRules = {} } = {}) {
     if (!path.isAbsolute(root) || path.basename(root) !== "m2-provisional") fail("provisional root must be an absolute m2-provisional directory");
+    if (!Number.isInteger(maxInFlight) || maxInFlight < 1) fail("max in-flight packages must be a positive integer");
     const attestation = await verifyNightgAntigravityRules(antigravityRules);
     await mkdir(root, { recursive: true });
     if (path.normalize(await realpath(root)).toLowerCase() !== path.normalize(path.resolve(root)).toLowerCase()) fail("provisional root may not pass through a filesystem link");
-    const queue = new M2ProvisionalQueue(root, { target_body_chars: targetBodyChars, halo_body_chars: haloBodyChars, packing_version: PROVISIONAL_VERSIONS.packing }, antigravityRules, versionsFor(attestation));
+    const queue = new M2ProvisionalQueue(root, { target_body_chars: targetBodyChars, halo_body_chars: haloBodyChars, packing_version: PROVISIONAL_VERSIONS.packing }, antigravityRules, versionsFor(attestation), maxInFlight);
     if (!await load(queue.stateFile)) await save(queue.stateFile, { format: "m2-provisional-state-v1", classification: "provisional-only", source: null, released_count: 0, tail: null, packages: [] });
     return queue;
   }
-  constructor(root, packing, antigravityRules, versions) { this.root = root; this.packing = packing; this.antigravityRules = antigravityRules; this.versions = versions; this.stateFile = path.join(root, "state.json"); this.snapshotFile = path.join(root, "snapshot.json"); }
+  constructor(root, packing, antigravityRules, versions, maxInFlight) { this.root = root; this.packing = packing; this.antigravityRules = antigravityRules; this.versions = versions; this.maxInFlight = maxInFlight; this.stateFile = path.join(root, "state.json"); this.snapshotFile = path.join(root, "snapshot.json"); }
   async assertRules() { await verifyNightgAntigravityRules(this.antigravityRules); }
   assertPackageRules(pkg) {
     for (const key of ["gemini_agents", "gemini_agents_sha256", "gemini_skill", "gemini_skill_sha256"]) {
@@ -267,7 +268,7 @@ export class M2ProvisionalQueue {
     };
     state.incomplete_tail = progress.incomplete_tail;
     const remaining = snapshot.messages.slice(state.released_count, progress.complete_after);
-    state.tail = remaining.length ? { ...rangeSummary(remaining), state: activeCount(state) >= 3 ? "awaiting_queue_slot" : "ready_for_manual_sync" } : progress.incomplete_tail;
+    state.tail = remaining.length ? { ...rangeSummary(remaining), state: activeCount(state) >= this.maxInFlight ? "awaiting_queue_slot" : "ready_for_manual_sync" } : progress.incomplete_tail;
   }
   fillManualSlots(state, snapshot) {
     const source = sourceFrom(snapshot), progress = manualProgress(snapshot, state.released_count);
@@ -276,7 +277,7 @@ export class M2ProvisionalQueue {
       const boundaryMode = snapshot.packing_mode === "complete_exchange_manual" ? "complete_exchange" : "message";
       const blocks = packArchiveMessageRange(source, { ...this.packing, boundary_mode: boundaryMode }, { start_index: state.released_count, end_index: progress.complete_after });
       for (const block of blocks) {
-        if (activeCount(state) >= 3) break;
+        if (activeCount(state) >= this.maxInFlight) break;
         const first = source.messages.findIndex((message) => message.id === block.core.start_id);
         if (first !== state.released_count) fail("manual sync would skip messages");
         this.addPackage(state, snapshot, source, { ...block, ordinal: state.packages.length }, first + block.core.message_ids.length);
@@ -326,7 +327,7 @@ export class M2ProvisionalQueue {
     const already = allIds(state.packages);
     if (JSON.stringify(already) !== JSON.stringify(source.messages.slice(0, state.released_count).map((message) => message.id))) fail("queue cursor does not match stable message IDs");
     for (const block of blocks) {
-      if (activeCount(state) >= 3) break;
+      if (activeCount(state) >= this.maxInFlight) break;
       const firstIndex = source.messages.findIndex((message) => message.id === block.core.start_id);
       if (firstIndex < state.released_count) continue;
       if (firstIndex !== state.released_count) fail("queue would skip messages");
