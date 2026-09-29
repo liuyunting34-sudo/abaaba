@@ -29,6 +29,11 @@ const host = "127.0.0.1";
 const panel = await readFile(path.join(repo, "public", "m2-preprocess-panel.html"), "utf8");
 let pending = Promise.resolve();
 function serial(task) { const next = pending.then(task, task); pending = next.catch(() => {}); return next; }
+async function writeModelFile(target, content) {
+  try { if (await readFile(target, "utf8") === content) return; }
+  catch (error) { if (error.code !== "ENOENT") throw error; }
+  await writeFile(target, content, "utf8");
+}
 function send(res, status, value, type = "application/json; charset=utf-8") {
   res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'" });
   res.end(type.startsWith("application/json") ? JSON.stringify(value) : value);
@@ -47,7 +52,7 @@ async function presentPackage(sourceId, packageId) {
     if (!pkg.files?.[key]) continue;
     const file = await queue.file(packageId, key);
     const target = path.join(directory, file.filename);
-    await writeFile(target, file.content, "utf8");
+    await writeModelFile(target, file.content);
     localPaths[key] = target;
   }
   const instruction = pkg.stage === "gemini_split" && localPaths.original
