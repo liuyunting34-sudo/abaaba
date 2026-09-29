@@ -43,13 +43,19 @@
 - Sol PKG-0011～0013 集中边界裁决：`docs/memory/Sol_Chat_PKG0011_0013集中边界裁决与0014单包观察_20260928.md`（commit `3f248bcff4091d4ae5ea7d5ac7f5de1494a5ef22`）。
 - Sol PKG-0014 集中裁决：`docs/memory/Sol_Chat_PKG0014集中裁决与Gemini偏粗停线_20260928.md`（commit `0db0c8d0794efa5d73927307f455541b0aa6e81e`）。
 - Sol PKG-0015～0018 集中复核：`docs/memory/Sol_Chat_PKG0015_0018集中复核与批量审核恢复_20260929.md`（commit `22ef0e700d280fcb59b4f8191eebe973358f46ab`）。
-- 当前 Chat 结论：**GRANULARITY SKILL ACCEPTED FOR ORDINARY PRODUCTION / PKG-0016 REPLACE TO 7 / PKG-0017 REPLACE TO 14 / BATCH REVIEW RESTORED**。新 Skill 下 0015/0018 PASS；0016/0017 共 4 个 suggested cuts，经 Sol 判定 W001/W003 拒绝、W002/W004 接受。
+- 栖迟 PKG-0016 / 0017 裁决落盘：`docs/memory/栖迟_Chat_PKG0016_0017裁决落盘与六包批次恢复_20260929.md`；repo-safe 结果为 `docs/memory/Chat_PKG0016-0017_resolution_manifest_20260929.json`。
+- 栖迟 PKG-0019～0027 高密度批次交接：`docs/memory/栖迟_Chat_PKG0019_0027高密度FLAGGED三部分审核交接_20260929.md`；九包 repo-safe 结果为 `docs/memory/Chat_PKG0019-0027_batch_observation_manifest_20260929.json`。
+- 当前 Chat 结论：**PKG-0019～0027 = 3 PASS / 6 FLAGGED / 29 SUGGESTED CUTS / EARLY STOP FOR SOL REVIEW**。审核材料按 11 / 11 / 7 个切点拆为三部分；PKG-0028～0030 保持 0 次提交。
+- PKG-0024～0027 已按青翎要求冻结昨夜结果并复跑，详见 `docs/memory/栖迟_Chat_PKG0024_0027复跑结果与PKG0026_GLM网页失败_20260929.md`；repo-safe 结果为 `docs/memory/Chat_PKG0024-0027_rerun_observation_manifest_20260929.json`。
+- Sol 最新 backfill 分流：`docs/memory/Sol_Chat全量优先与重跑_复审_难包延期分流_20260929.md`（commit `cfbee168eccb3b562ebf6ec042e6dff9284d7d3f`）。当前不再约 6 包一审，也不因普通语义 FLAGGED / 单个难包中途停线；青翎先完成普通包人工处理，栖迟随后统一盘点“无需再动 / Sol 复审 / 需一次重跑 / 未完成执行”。高密度语义争议同配置最多重跑一次；重跑后能局部裁则进 Sol 复审，仍等于整包重切则难包延期；Sol 最终裁过后不再循环重跑或复审，普通复审清仓后最后处理难包。
+- 本次复跑：PKG-0024 = 1 段 / FLAGGED / 3 cuts，PKG-0025 = 7 段 / FLAGGED / 2 cuts，PKG-0027 = 9 段 / FLAGGED / 1 cut；PKG-0026 已保存 12 段 Gemini 结果，但青翎报告智谱网页端连续三次在给出可用 GLM 回答前报错，面板仍停在 `glm_review`。
+- 上一轮 PKG-0024～0027 结果作为冻结对照保留，不被本次复跑覆盖；本次尚未据此修改 Skill、prompt 或流程规则。
 - 栖迟施工交接：`docs/memory/栖迟_Chat_PKG0008_0009裁决落盘与PKG0010放行交接_20260928.md`；repo-safe 结果为 `docs/memory/Chat_PKG0008-0010_resolution_release_manifest_20260928.json`。0008 = 7、0009 = 11，均 `provisional-complete`。后续 v3 异常记录：`docs/memory/栖迟_Chat_PKG0010_Gemini_v3输出合同失稳分析与暂停建议_20260928.md`；v4 结果：`docs/memory/栖迟_Chat_PKG0010_Gemini_v4重测结果与Sol复核请求_20260928.md`。
-- 当前 from → to：**Sol → 栖迟 / 青翎：0016 按 `REPLACE_SEGMENTS` 收口为 7 段；0017 按 `REPLACE_SEGMENTS` 收口为 14 段；0015/0018 保持 provisional-complete；不重跑、不改当前 v4.1 / granularity-v2 Skill / GLM v3 / seam v2。恢复连续处理，普通 FLAGGED 不停线，默认再处理约 6 包后集中交 Sol；只有合同失败、warning、seam conflict、工具授权异常或重新出现明显高密度 mixture 时提前停。**
+- 当前 from → to：**Sol → 栖迟 / 青翎：继续完成当前 Chat 普通包人工处理，不因普通 PASS / FLAGGED 中途停线，也不再按约 6 包召回 Sol。青翎人工处理结束后，栖迟统一读取后台并整理“无需再动 / Sol 复审 / 需一次诊断性重跑 / 未完成执行”四类；需要重跑的包同配置最多重跑一次，重跑后只进入 Sol 复审或难包延期。全部可复审包连同首轮 / 复跑证据分批交 Sol；Sol 裁决后不再循环重跑或复审；最后单独清理难包。PKG-0024 已进入难包延期；0025 / 0027 进入集中 Sol 复审；0026 保留已完成的 12 段 Gemini 复跑，只待后续补缺失 GLM，不重跑 Gemini。**
 - 整张施工单上一轮审核结论仍为 **RETURN FOR MINIMAL FIX**：Chat v2 / M2 基础子项已接受，Codex stable identity / baseline + delta / high-water 入口仍未完成。
 - working branch：`qichi/archive-ingress-v2-20260927`；当前交接 head：`e0dbeeb97359`；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是栖迟落盘 PKG-0016 / 0017 的 Sol resolution 后恢复 Chat 连续处理；普通 FLAGGED 先累积，默认约 6 包后集中交 Sol。Codex 入口仍后置。
+- 当前**活动动作**是青翎继续完成剩余 Chat 普通包人工处理；栖迟暂不做逐批 Sol 交接，待青翎人工处理结束后一次性盘点并先完成必要的单次重跑，再把可复审包按批次交 Sol。普通语义难包不阻塞；Codex 入口仍后置。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -68,5 +74,5 @@
 
 ---
 
-更新时间：2026-09-28
-更新者：Sol（PKG-0015～0018 已集中复核；0016=7 段、0017=14 段；新粒度 Skill 接受进入普通生产；恢复约 6 包一批的集中审核；M7 继续未放行）
+更新时间：2026-09-29
+更新者：Sol（确认当前 backfill 改为“全量优先、未决集中”；取消约 6 包一审的临时节奏；明确重跑 / Sol 复审 / 难包延期分流；PKG-0024 延期，0025/0027 待集中复审，0026 待补 GLM；M7 继续未放行）
