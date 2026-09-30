@@ -1,0 +1,717 @@
+{
+  "format": "nightg-chat-codex-final-anomaly-fact-matrix-v1",
+  "generated_on": "2026-09-30",
+  "decision_basis": "docs/memory/Sol_CODEX_SOL_08集中语义裁决_20260930.md",
+  "package_count": 9,
+  "route_counts": {
+    "hard_deferred": 8,
+    "execution_failed": 1
+  },
+  "dependency_count": 2,
+  "packages": [
+    {
+      "source": "chat",
+      "source_object_id": "nightg-chat-era-visible-v2",
+      "package_id": "PKG-0024",
+      "ordinal": 23,
+      "input_fingerprint": "798177967180f042ccc3545b01f280436dbaf3aa48dcb9a4faba4702f2d95e11",
+      "block_id": "m2.block.350e0cc424150c2d335c52f75603976c",
+      "current_route": "hard_deferred",
+      "reason_code": "one_diagnostic_rerun_remained_whole_package_high_density",
+      "status": "in-progress",
+      "current": {
+        "candidate_exists": true,
+        "candidate_revision_id": "m2.revision.7edbe83ce8803a92448c32d55a418a37",
+        "candidate_segment_count": 1,
+        "review_exists": true,
+        "review_id": "m2.review.115e1ac4d600d8f749d3e8e71ce4db91",
+        "boundary_review": "FLAGGED",
+        "suggested_cut_count": 3,
+        "seam_exists": true,
+        "seam_id": "m2.seam.ea046a06defd4ae93e1f2694ab393520",
+        "seam_decision": "MERGE_ACROSS_BLOCK",
+        "attempts": {
+          "recorded_count": 2,
+          "valid_count": 2,
+          "by_kind": {
+            "gemini_split": {
+              "recorded": 1,
+              "valid": 1
+            },
+            "glm_review": {
+              "recorded": 1,
+              "valid": 1
+            }
+          }
+        },
+        "evidence_sha256": "c97a410dc76b2961f5475b4ff57f34df972d3015d84a09bfb746fd73a14b0f2f"
+      },
+      "boundary_resolution_exists": false,
+      "seam_resolution_exists": false,
+      "superseded_evidence_exists": true,
+      "superseded_run_count": 1,
+      "superseded_runs": [
+        {
+          "superseded_run_index": 1,
+          "reason": "qingling-requested-repeat-run-to-distinguish-randomness-from-package-content-20260929",
+          "candidate_exists": true,
+          "candidate_revision_id": "m2.revision.7edbe83ce8803a92448c32d55a418a37",
+          "candidate_segment_count": 1,
+          "review_exists": true,
+          "review_id": "m2.review.115e1ac4d600d8f749d3e8e71ce4db91",
+          "boundary_review": "FLAGGED",
+          "suggested_cut_count": 3,
+          "seam_exists": true,
+          "seam_id": "m2.seam.ea046a06defd4ae93e1f2694ab393520",
+          "seam_decision": "MERGE_ACROSS_BLOCK",
+          "attempts": {
+            "recorded_count": 2,
+            "valid_count": 2,
+            "by_kind": {
+              "gemini_split": {
+                "recorded": 1,
+                "valid": 1
+              },
+              "glm_review": {
+                "recorded": 1,
+                "valid": 1
+              }
+            }
+          },
+          "evidence_sha256": "0cbc230b0fd62beb8a0172eaab0ceb973bfda44366117625655353038df0264d"
+        }
+      ],
+      "diagnostic_rerun_allowance": {
+        "allowed": 1,
+        "used": 1,
+        "exhausted": true
+      },
+      "blocked_successors_or_seams": [],
+      "missing_capability": "whole_package_semantic_split"
+    },
+    {
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0012",
+      "ordinal": 11,
+      "input_fingerprint": "47306785d2943ce25113c3514f8a4bdc2513631337a12764919741ea1458bf7f",
+      "block_id": "m2.block.01dc4863b7d6bbbd7dfae6bed9a3da54",
+      "current_route": "hard_deferred",
+      "reason_code": "one_diagnostic_rerun_did_not_reduce_uncertainty_enough",
+      "status": "in-progress",
+      "current": {
+        "candidate_exists": true,
+        "candidate_revision_id": "m2.revision.a4c4a588690946e845f9e64c18c54c4e",
+        "candidate_segment_count": 22,
+        "review_exists": true,
+        "review_id": "m2.review.401f42de6eec6ab4c17b8ead40096f9c",
+        "boundary_review": "FLAGGED",
+        "suggested_cut_count": 9,
+        "seam_exists": true,
+        "seam_id": "m2.seam.029c2c0954d65e7f7b74c60e29aa94c4",
+        "seam_decision": "MERGE_ACROSS_BLOCK",
+        "attempts": {
+          "recorded_count": 2,
+          "valid_count": 2,
+          "by_kind": {
+            "gemini_split": {
+              "recorded": 1,
+              "valid": 1
+            },
+            "glm_review": {
+              "recorded": 1,
+              "valid": 1
+            }
+          }
+        },
+        "evidence_sha256": "e82a7ce846a93300dc920ab074836a10ac9a2bc5f171b803785ffdce26fb5dba"
+      },
+      "boundary_resolution_exists": false,
+      "seam_resolution_exists": false,
+      "superseded_evidence_exists": true,
+      "superseded_run_count": 1,
+      "superseded_runs": [
+        {
+          "superseded_run_index": 1,
+          "reason": "codex-backfill-high-density-diagnostic-rerun-20260930",
+          "candidate_exists": true,
+          "candidate_revision_id": "m2.revision.a4c4a588690946e845f9e64c18c54c4e",
+          "candidate_segment_count": 12,
+          "review_exists": true,
+          "review_id": "m2.review.401f42de6eec6ab4c17b8ead40096f9c",
+          "boundary_review": "FLAGGED",
+          "suggested_cut_count": 6,
+          "seam_exists": true,
+          "seam_id": "m2.seam.029c2c0954d65e7f7b74c60e29aa94c4",
+          "seam_decision": "MERGE_ACROSS_BLOCK",
+          "attempts": {
+            "recorded_count": 2,
+            "valid_count": 2,
+            "by_kind": {
+              "gemini_split": {
+                "recorded": 1,
+                "valid": 1
+              },
+              "glm_review": {
+                "recorded": 1,
+                "valid": 1
+              }
+            }
+          },
+          "evidence_sha256": "277f164448d58a95dbbeebbee42979e39124b0cbc0d85cb70488b79fe52800e1"
+        }
+      ],
+      "diagnostic_rerun_allowance": {
+        "allowed": 1,
+        "used": 1,
+        "exhausted": true
+      },
+      "blocked_successors_or_seams": [],
+      "missing_capability": "whole_package_semantic_split"
+    },
+    {
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0015",
+      "ordinal": 14,
+      "input_fingerprint": "64ce76e59d092f9756d1fb48418d137b55635c4b1f918083714b2b62a001d3ae",
+      "block_id": "m2.block.2d3c6457b1e893e5d389265858f34455",
+      "current_route": "hard_deferred",
+      "reason_code": "one_diagnostic_rerun_did_not_reduce_uncertainty_enough",
+      "status": "in-progress",
+      "current": {
+        "candidate_exists": true,
+        "candidate_revision_id": "m2.revision.5d4d85e88347cc5cf2e8c5551a3ad0e2",
+        "candidate_segment_count": 3,
+        "review_exists": true,
+        "review_id": "m2.review.51563b6ee2f4114caa5c8bb30db15bbe",
+        "boundary_review": "FLAGGED",
+        "suggested_cut_count": 3,
+        "seam_exists": true,
+        "seam_id": "m2.seam.492856318f50a3c76694bbcdbd031efe",
+        "seam_decision": "MERGE_ACROSS_BLOCK",
+        "attempts": {
+          "recorded_count": 2,
+          "valid_count": 2,
+          "by_kind": {
+            "gemini_split": {
+              "recorded": 1,
+              "valid": 1
+            },
+            "glm_review": {
+              "recorded": 1,
+              "valid": 1
+            }
+          }
+        },
+        "evidence_sha256": "dff8cfe4980e2ffbfc9e1e5cc213be1582112d31cea9d74846fb9a928865f4f2"
+      },
+      "boundary_resolution_exists": false,
+      "seam_resolution_exists": false,
+      "superseded_evidence_exists": true,
+      "superseded_run_count": 1,
+      "superseded_runs": [
+        {
+          "superseded_run_index": 1,
+          "reason": "codex-backfill-high-density-diagnostic-rerun-20260930",
+          "candidate_exists": true,
+          "candidate_revision_id": "m2.revision.5d4d85e88347cc5cf2e8c5551a3ad0e2",
+          "candidate_segment_count": 3,
+          "review_exists": true,
+          "review_id": "m2.review.51563b6ee2f4114caa5c8bb30db15bbe",
+          "boundary_review": "FLAGGED",
+          "suggested_cut_count": 3,
+          "seam_exists": true,
+          "seam_id": "m2.seam.492856318f50a3c76694bbcdbd031efe",
+          "seam_decision": "MERGE_ACROSS_BLOCK",
+          "attempts": {
+            "recorded_count": 2,
+            "valid_count": 2,
+            "by_kind": {
+              "gemini_split": {
+                "recorded": 1,
+                "valid": 1
+              },
+              "glm_review": {
+                "recorded": 1,
+                "valid": 1
+              }
+            }
+          },
+          "evidence_sha256": "4de1b6fbef6aa34daf68b8d8992063d27346409e17191d706f8a7122e1da16d3"
+        }
+      ],
+      "diagnostic_rerun_allowance": {
+        "allowed": 1,
+        "used": 1,
+        "exhausted": true
+      },
+      "blocked_successors_or_seams": [],
+      "missing_capability": "whole_package_semantic_split"
+    },
+    {
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0019",
+      "ordinal": 18,
+      "input_fingerprint": "1498307423282b68b0386e730443cec192a44d9c5b2b095c8b1be87fb3021f8c",
+      "block_id": "m2.block.fd25fb5f90b38760eab3a06f5001372c",
+      "current_route": "hard_deferred",
+      "reason_code": "one_diagnostic_rerun_did_not_reduce_uncertainty_enough",
+      "status": "in-progress",
+      "current": {
+        "candidate_exists": true,
+        "candidate_revision_id": "m2.revision.8e651cb328ccc5a18f4b2576d4035158",
+        "candidate_segment_count": 7,
+        "review_exists": true,
+        "review_id": "m2.review.8c66e2c03d55dd3db0edf34160765481",
+        "boundary_review": "FLAGGED",
+        "suggested_cut_count": 6,
+        "seam_exists": true,
+        "seam_id": "m2.seam.5c1d66e9566d83b2a37526c598526a44",
+        "seam_decision": "MERGE_ACROSS_BLOCK",
+        "attempts": {
+          "recorded_count": 3,
+          "valid_count": 2,
+          "by_kind": {
+            "gemini_split": {
+              "recorded": 1,
+              "valid": 1
+            },
+            "glm_review": {
+              "recorded": 2,
+              "valid": 1
+            }
+          }
+        },
+        "evidence_sha256": "c2d7ff2a8b1e330721ebd22670f588e3f3c6976f61febc693b190a5c6e46c121"
+      },
+      "boundary_resolution_exists": false,
+      "seam_resolution_exists": false,
+      "superseded_evidence_exists": true,
+      "superseded_run_count": 1,
+      "superseded_runs": [
+        {
+          "superseded_run_index": 1,
+          "reason": "codex-backfill-high-density-diagnostic-rerun-20260930",
+          "candidate_exists": true,
+          "candidate_revision_id": "m2.revision.8e651cb328ccc5a18f4b2576d4035158",
+          "candidate_segment_count": 5,
+          "review_exists": true,
+          "review_id": "m2.review.8c66e2c03d55dd3db0edf34160765481",
+          "boundary_review": "FLAGGED",
+          "suggested_cut_count": 6,
+          "seam_exists": true,
+          "seam_id": "m2.seam.5c1d66e9566d83b2a37526c598526a44",
+          "seam_decision": "MERGE_ACROSS_BLOCK",
+          "attempts": {
+            "recorded_count": 2,
+            "valid_count": 2,
+            "by_kind": {
+              "gemini_split": {
+                "recorded": 1,
+                "valid": 1
+              },
+              "glm_review": {
+                "recorded": 1,
+                "valid": 1
+              }
+            }
+          },
+          "evidence_sha256": "9be46b6d3f7f0a92403114bef497910b483f72e66063481bd5a19d7f0d91603a"
+        }
+      ],
+      "diagnostic_rerun_allowance": {
+        "allowed": 1,
+        "used": 1,
+        "exhausted": true
+      },
+      "blocked_successors_or_seams": [],
+      "missing_capability": "whole_package_semantic_split"
+    },
+    {
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0022",
+      "ordinal": 21,
+      "input_fingerprint": "1bf5d67950e4f8459b8fb347ab64cfc13a58f60a745f28d9e4d59718667d6663",
+      "block_id": "m2.block.89651d4c3fa6aceedcdcd577914c3760",
+      "current_route": "hard_deferred",
+      "reason_code": "one_diagnostic_rerun_did_not_reduce_uncertainty_enough",
+      "status": "in-progress",
+      "current": {
+        "candidate_exists": true,
+        "candidate_revision_id": "m2.revision.437202320e35918d76cdf0167bd0bed1",
+        "candidate_segment_count": 12,
+        "review_exists": true,
+        "review_id": "m2.review.5bf32749e6d324e877a7e64dadb30ac9",
+        "boundary_review": "FLAGGED",
+        "suggested_cut_count": 8,
+        "seam_exists": true,
+        "seam_id": "m2.seam.af0e9d6ab6dcc51ca0523103f0eef714",
+        "seam_decision": "KEEP_SPLIT",
+        "attempts": {
+          "recorded_count": 2,
+          "valid_count": 2,
+          "by_kind": {
+            "gemini_split": {
+              "recorded": 1,
+              "valid": 1
+            },
+            "glm_review": {
+              "recorded": 1,
+              "valid": 1
+            }
+          }
+        },
+        "evidence_sha256": "3947e5087f8e88e5dd281e2687097dcbe9b7341b3f5a9a0977784ccc9562343b"
+      },
+      "boundary_resolution_exists": false,
+      "seam_resolution_exists": false,
+      "superseded_evidence_exists": true,
+      "superseded_run_count": 1,
+      "superseded_runs": [
+        {
+          "superseded_run_index": 1,
+          "reason": "codex-backfill-high-density-diagnostic-rerun-20260930",
+          "candidate_exists": true,
+          "candidate_revision_id": "m2.revision.437202320e35918d76cdf0167bd0bed1",
+          "candidate_segment_count": 11,
+          "review_exists": true,
+          "review_id": "m2.review.5bf32749e6d324e877a7e64dadb30ac9",
+          "boundary_review": "FLAGGED",
+          "suggested_cut_count": 5,
+          "seam_exists": true,
+          "seam_id": "m2.seam.af0e9d6ab6dcc51ca0523103f0eef714",
+          "seam_decision": "KEEP_SPLIT",
+          "attempts": {
+            "recorded_count": 2,
+            "valid_count": 2,
+            "by_kind": {
+              "gemini_split": {
+                "recorded": 1,
+                "valid": 1
+              },
+              "glm_review": {
+                "recorded": 1,
+                "valid": 1
+              }
+            }
+          },
+          "evidence_sha256": "517d35903f02705a82ff0475faca733d9efef4663de319fe5dc4b632a4fec6c7"
+        }
+      ],
+      "diagnostic_rerun_allowance": {
+        "allowed": 1,
+        "used": 1,
+        "exhausted": true
+      },
+      "blocked_successors_or_seams": [],
+      "missing_capability": "whole_package_semantic_split"
+    },
+    {
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0031",
+      "ordinal": 30,
+      "input_fingerprint": "35f6f846326f517e60608f699675777853d084a52594ff364a21cea9e21164dd",
+      "block_id": "m2.block.8245139b78df6a7e080931ab02ac5b4b",
+      "current_route": "hard_deferred",
+      "reason_code": "one_diagnostic_rerun_did_not_reduce_uncertainty_enough",
+      "status": "in-progress",
+      "current": {
+        "candidate_exists": true,
+        "candidate_revision_id": "m2.revision.9f119a4cc88fc146bcd0ec7bf5617fd5",
+        "candidate_segment_count": 16,
+        "review_exists": true,
+        "review_id": "m2.review.3d68d12af3b76eb45db077a1aa346c9e",
+        "boundary_review": "FLAGGED",
+        "suggested_cut_count": 7,
+        "seam_exists": true,
+        "seam_id": "m2.seam.732102d0a8895c8f2b8a743470e5aacd",
+        "seam_decision": "MERGE_ACROSS_BLOCK",
+        "attempts": {
+          "recorded_count": 2,
+          "valid_count": 2,
+          "by_kind": {
+            "gemini_split": {
+              "recorded": 1,
+              "valid": 1
+            },
+            "glm_review": {
+              "recorded": 1,
+              "valid": 1
+            }
+          }
+        },
+        "evidence_sha256": "886fc1ad5a2365a6dc7209e59fc3f6271f0626f597a021bcef1a619dc2d9bd58"
+      },
+      "boundary_resolution_exists": false,
+      "seam_resolution_exists": false,
+      "superseded_evidence_exists": true,
+      "superseded_run_count": 1,
+      "superseded_runs": [
+        {
+          "superseded_run_index": 1,
+          "reason": "codex-backfill-high-density-diagnostic-rerun-20260930",
+          "candidate_exists": true,
+          "candidate_revision_id": "m2.revision.9f119a4cc88fc146bcd0ec7bf5617fd5",
+          "candidate_segment_count": 15,
+          "review_exists": true,
+          "review_id": "m2.review.3d68d12af3b76eb45db077a1aa346c9e",
+          "boundary_review": "FLAGGED",
+          "suggested_cut_count": 8,
+          "seam_exists": true,
+          "seam_id": "m2.seam.732102d0a8895c8f2b8a743470e5aacd",
+          "seam_decision": "FLAGGED",
+          "attempts": {
+            "recorded_count": 2,
+            "valid_count": 2,
+            "by_kind": {
+              "gemini_split": {
+                "recorded": 1,
+                "valid": 1
+              },
+              "glm_review": {
+                "recorded": 1,
+                "valid": 1
+              }
+            }
+          },
+          "evidence_sha256": "fb3338debaf878014c873c7674803ceb561804f6357b2845616f2366ff220e59"
+        }
+      ],
+      "diagnostic_rerun_allowance": {
+        "allowed": 1,
+        "used": 1,
+        "exhausted": true
+      },
+      "blocked_successors_or_seams": [],
+      "missing_capability": "whole_package_semantic_split"
+    },
+    {
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0035",
+      "ordinal": 34,
+      "input_fingerprint": "021050794452416b21cacdedda61f8e726398470831609cf3b5d30083c5c18ad",
+      "block_id": "m2.block.f8829857932847c55c7630ca0c533c5f",
+      "current_route": "hard_deferred",
+      "reason_code": "one_diagnostic_rerun_did_not_reduce_uncertainty_enough",
+      "status": "in-progress",
+      "current": {
+        "candidate_exists": true,
+        "candidate_revision_id": "m2.revision.0c2542879d4476d820dc79c04fa5ac05",
+        "candidate_segment_count": 6,
+        "review_exists": true,
+        "review_id": "m2.review.3cba9a3978a26778ce8e22cc196dc2b3",
+        "boundary_review": "FLAGGED",
+        "suggested_cut_count": 7,
+        "seam_exists": true,
+        "seam_id": "m2.seam.a43d74367b0a36d7e6c2741fe7707d16",
+        "seam_decision": "FLAGGED",
+        "attempts": {
+          "recorded_count": 2,
+          "valid_count": 2,
+          "by_kind": {
+            "gemini_split": {
+              "recorded": 1,
+              "valid": 1
+            },
+            "glm_review": {
+              "recorded": 1,
+              "valid": 1
+            }
+          }
+        },
+        "evidence_sha256": "6c2766812372f6623e5178eed18d5cffe5c50e02b1d2dfc726907746aae5ced2"
+      },
+      "boundary_resolution_exists": false,
+      "seam_resolution_exists": false,
+      "superseded_evidence_exists": true,
+      "superseded_run_count": 1,
+      "superseded_runs": [
+        {
+          "superseded_run_index": 1,
+          "reason": "codex-backfill-high-density-diagnostic-rerun-20260930",
+          "candidate_exists": true,
+          "candidate_revision_id": "m2.revision.0c2542879d4476d820dc79c04fa5ac05",
+          "candidate_segment_count": 6,
+          "review_exists": true,
+          "review_id": "m2.review.3cba9a3978a26778ce8e22cc196dc2b3",
+          "boundary_review": "FLAGGED",
+          "suggested_cut_count": 8,
+          "seam_exists": true,
+          "seam_id": "m2.seam.a43d74367b0a36d7e6c2741fe7707d16",
+          "seam_decision": "FLAGGED",
+          "attempts": {
+            "recorded_count": 2,
+            "valid_count": 2,
+            "by_kind": {
+              "gemini_split": {
+                "recorded": 1,
+                "valid": 1
+              },
+              "glm_review": {
+                "recorded": 1,
+                "valid": 1
+              }
+            }
+          },
+          "evidence_sha256": "7e6a6dd6f6891396f4a2be0e4655df5c1830fe273216c419536b49018575990e"
+        }
+      ],
+      "diagnostic_rerun_allowance": {
+        "allowed": 1,
+        "used": 1,
+        "exhausted": true
+      },
+      "blocked_successors_or_seams": [],
+      "missing_capability": "whole_package_semantic_split_and_seam"
+    },
+    {
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0062",
+      "ordinal": 61,
+      "input_fingerprint": "bb152706ea151efff245c535cc20f9b28d07d72b8de1a6345a6ea6783184fdf3",
+      "block_id": "m2.block.586ef410dba93d53cd175df0ae1d0a5d",
+      "current_route": "hard_deferred",
+      "reason_code": "one_diagnostic_rerun_did_not_reduce_uncertainty_enough",
+      "status": "in-progress",
+      "current": {
+        "candidate_exists": true,
+        "candidate_revision_id": "m2.revision.fb6964187267fa8b7aa3ba0b61d9e71d",
+        "candidate_segment_count": 6,
+        "review_exists": false,
+        "review_id": null,
+        "boundary_review": null,
+        "suggested_cut_count": null,
+        "seam_exists": false,
+        "seam_id": null,
+        "seam_decision": null,
+        "attempts": {
+          "recorded_count": 2,
+          "valid_count": 1,
+          "by_kind": {
+            "gemini_split": {
+              "recorded": 1,
+              "valid": 1
+            },
+            "glm_review": {
+              "recorded": 1,
+              "valid": 0
+            }
+          }
+        },
+        "evidence_sha256": "aeccdcd33b7912eefdb2992023e864e8baeaba6fbcde6f7bae6a7142ec8c33e9"
+      },
+      "boundary_resolution_exists": false,
+      "seam_resolution_exists": false,
+      "superseded_evidence_exists": true,
+      "superseded_run_count": 1,
+      "superseded_runs": [
+        {
+          "superseded_run_index": 1,
+          "reason": "codex-backfill-user-requested-diagnostic-rerun-20260930",
+          "candidate_exists": true,
+          "candidate_revision_id": "m2.revision.fb6964187267fa8b7aa3ba0b61d9e71d",
+          "candidate_segment_count": 7,
+          "review_exists": true,
+          "review_id": "m2.review.9180460249ed00609aa23c2d71d84bc7",
+          "boundary_review": "FLAGGED",
+          "suggested_cut_count": 1,
+          "seam_exists": true,
+          "seam_id": "m2.seam.71464af9586ec58b6ccdb3bfbde3261c",
+          "seam_decision": "KEEP_SPLIT",
+          "attempts": {
+            "recorded_count": 4,
+            "valid_count": 2,
+            "by_kind": {
+              "gemini_split": {
+                "recorded": 1,
+                "valid": 1
+              },
+              "glm_review": {
+                "recorded": 3,
+                "valid": 1
+              }
+            }
+          },
+          "evidence_sha256": "2f3ff1bc22581f8a9608471d7e8b3d6082af15a7b82dbe4c59fab7bc4867ddf2"
+        }
+      ],
+      "diagnostic_rerun_allowance": {
+        "allowed": 1,
+        "used": 1,
+        "exhausted": true
+      },
+      "blocked_successors_or_seams": [
+        {
+          "package_id": "PKG-0063",
+          "dependency": "predecessor_review_and_existing_flagged_seam",
+          "status": "OPEN"
+        }
+      ],
+      "missing_capability": "review"
+    },
+    {
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0040",
+      "ordinal": 39,
+      "input_fingerprint": "1986f9b5aae77692f668b75a015e5170b1fab46cb2ba56951bd0fbecdb3c7342",
+      "block_id": "m2.block.ce835af9f7cfdfc3c821da95e3625bf5",
+      "current_route": "execution_failed",
+      "reason_code": "glm_web_execution_failed_without_usable_answer_reason_unknown",
+      "status": "in-progress",
+      "current": {
+        "candidate_exists": true,
+        "candidate_revision_id": "m2.revision.af05c47f45fac3edcfb12d7ac59321c5",
+        "candidate_segment_count": 19,
+        "review_exists": false,
+        "review_id": null,
+        "boundary_review": null,
+        "suggested_cut_count": null,
+        "seam_exists": false,
+        "seam_id": null,
+        "seam_decision": null,
+        "attempts": {
+          "recorded_count": 1,
+          "valid_count": 1,
+          "by_kind": {
+            "gemini_split": {
+              "recorded": 1,
+              "valid": 1
+            }
+          }
+        },
+        "evidence_sha256": "5f9a608149f8774ef0ed759949b2c6cde7eb64161c23e96cf75149b588262441"
+      },
+      "boundary_resolution_exists": false,
+      "seam_resolution_exists": false,
+      "superseded_evidence_exists": false,
+      "superseded_run_count": 0,
+      "superseded_runs": [],
+      "diagnostic_rerun_allowance": {
+        "allowed": null,
+        "used": 0,
+        "exhausted": null,
+        "note": "execution_failed route had no pre-authorized diagnostic rerun"
+      },
+      "blocked_successors_or_seams": [
+        {
+          "package_id": "PKG-0041",
+          "dependency": "deferred_left_seam",
+          "status": "OPEN"
+        }
+      ],
+      "missing_capability": "execution"
+    }
+  ],
+  "facts_only": true,
+  "model_calls_performed": 0,
+  "packages_rerun": 0,
+  "raw_model_outputs_included": false,
+  "private_conversation_text_included": false
+}

@@ -1,0 +1,64 @@
+{
+  "format": "nightg-codex-sol-08-resolution-manifest-v1",
+  "generated_on": "2026-09-30",
+  "source_object_id": "nightg-codex-era-visible-v1",
+  "decision_path": "docs/memory/Sol_CODEX_SOL_08集中语义裁决_20260930.md",
+  "batch_status": "CLOSED",
+  "packages": [
+    {
+      "package_id": "PKG-0067",
+      "input_fingerprint": "ea0c54bf01b54bfdbb83f4d1122722b882119f00ec4ab5d60aee094b5a63dd09",
+      "block_id": "m2.block.04c9bacd10d8bf4b27bfe079efaa643c",
+      "candidate_revision_id": "m2.revision.9671a5dbb5a180d36595221f0a32c9cb",
+      "review_id": "m2.review.0e52ac4f7a597331c543280ed7780a9c",
+      "boundary_resolution_id": "m2.boundary-resolution.800eee33fb7fa91182be27ce11315a21",
+      "resolved_segment_count": 12,
+      "seam_resolution_id": "m2.seam-resolution.142934c82f7ef18d09fb55c04c76a6d6",
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0068",
+      "input_fingerprint": "4d56bc212ff02fdcb2e6671525e7fb739469a85fdb4a340e58a54b3a79b1f821",
+      "block_id": "m2.block.8d88cf73357983d56332839d88a23695",
+      "candidate_revision_id": "m2.revision.e266186bf7aee676e5d58c467295381a",
+      "review_id": "m2.review.79ae18988509bb4860c3194f773f2b3a",
+      "boundary_resolution_id": "m2.boundary-resolution.6e2653c21ba02fd3ed8a6aa565702570",
+      "resolved_segment_count": 14,
+      "seam_resolution_id": null,
+      "seam_decision": "KEEP_SPLIT",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0069",
+      "input_fingerprint": "83509c1a30ebb9a19b4e2c89876b32bd1c8ce6fcf779bb705093a76846e6c249",
+      "block_id": "m2.block.946bc3e1fd392d8394bb28fdfa99c6b1",
+      "candidate_revision_id": "m2.revision.f70e21ac0d6e1c8420f10f893f58bad7",
+      "review_id": "m2.review.7ccfe49e31470c71721d2f67271f8c17",
+      "boundary_resolution_id": "m2.boundary-resolution.70a88f1ffcd24d92f926160c27aa922e",
+      "resolved_segment_count": 21,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    }
+  ],
+  "sanity": {
+    "package_count": 3,
+    "continuous_coverage": true,
+    "omissions": 0,
+    "overlaps": 0,
+    "unknown_ids": 0,
+    "current_cut_accept_count": 6,
+    "current_cut_reject_count": 1,
+    "continuation_merge_count": 0,
+    "continuation_keep_count": 0,
+    "flagged_seam_merge_count": 1,
+    "flagged_seam_keep_split_count": 0,
+    "prior_deferred_left_seam_remains_open": true,
+    "prior_predecessor_dependency_remains_open": true
+  },
+  "model_calls_performed": 0,
+  "packages_rerun": 0,
+  "raw_outputs_preserved": true,
+  "private_text_omitted": true
+}
