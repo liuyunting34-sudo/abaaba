@@ -10,7 +10,7 @@
 - M6 最终验收：`docs/memory/Sol_M6最终验收与关账_20260927.md`。
 - M7～M9 设计入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。
 - M7 的 M6-specific prerequisite：**CLEARED**。
-- M7 当前状态：**M7_DATA_NOT_READY / NOT RELEASED**。M6 通过不等于自动开始 M7。
+- M7 当前状态：**M7_PRE_CUTOVER_READY / NOT STARTED**。历史 backfill preprocessing 已关账；正式 M7 启动前仍需最后 delta 追平、test store build、四水位汇合并冻结 `snapshot_cutoff / branch_point`。
 - 当前资料事实：
   - Chat：新版 v2 四份 JSONL + manifest 已完成机械对账；PKG-0001～0018 已按此前 Sol 裁决处理；PKG-0019～0035 的普通处理与一次诊断性重跑已结束，最终为 2 包当轮通过、14 包待 Sol 复审、1 包难包延期；
   - Codex：stable identity / baseline + delta / high-water 入口已经实现并接入同一 M2 面板；本轮 baseline 共 16,717 条可见消息、69 包，普通处理与一次诊断性重跑已结束，最终为 2 包当轮通过、59 包待 Sol 复审、7 包难包延期、1 包执行失败；
@@ -109,11 +109,11 @@
 - Sol 已完成窄桥静态验收与 PKG-0040 的 22 个 navigation labels：验收见 `docs/memory/Sol_FINAL_ANOMALY_manual_final窄桥验收与0040标签交付_20261001.md`（worker `39498abf500555ba5239af013ca26de1e04f31cb`；main `b281bf537a3ae702901d109a5f07754270345574`）；机器可读标签见 `docs/memory/Final_Anomaly_CODEX_PKG0040_Sol_navigation_labels_20261001.json`（worker `e3b977ee8edac3993c4fe2851858dd82ed1c4b01`；main `eb0876b32cafcf9245184e6953ba79244269dd04`）。22/22 labels 已完成，最长 29 字；八包 inherited-label preview **ACCEPTED**；manual final / seam 主体实现 **ACCEPTED WITH ONE MINIMAL FIX**。唯一当前 blocker 是 artifact `reviewer` 尚未 fail-closed 锁死为 `Sol`：package / seam 两处都需严格 `reviewer === "Sol"`，并各补一个非 Sol reviewer 负例。修复后定向测试 + 一次全仓库非模型测试通过，即可直接完成九包正式机械落盘、关闭两条依赖并做一次全历史 continuous coverage / processed high-water reconciliation，无需新的语义复审或模型调用。
 - final anomaly 九包已完成正式机械落盘：交接见 `docs/memory/栖迟_FINAL_ANOMALY九包机械落盘与全历史水位收口_20261001.md`，统一结果见 `docs/memory/Final_Anomaly_manual_semantic_final_resolution_manifest_20261001.json`。reviewer 双门禁与负例已补；定向 41/41、全仓库 184/184。九包与 11 条 manual seams 均落盘；0040→0041 `KEEP_SPLIT`、0062→0063 `MERGE_ACROSS_BLOCK` 两条依赖均关闭。Chat 35 包 / 6720 条与 Codex 69 包 / 16717 条均 continuous coverage=true、omission/overlap/unknown=0，canonical=extracted=processed，pending delta=0。model calls / reruns 均为 0。
 - Sol 已完成本轮 final-anomaly 机械落盘验收：`docs/memory/Sol_FINAL_ANOMALY九包机械落盘验收与0062_0063单点返修_20261001.md`（worker `545d686a430aa0d84a946dcb4eb1e6e29db63129`；main `5ed5ddd344afd4e45e486841b3c545a21e49e9ad`）。reviewer 门禁、九包 final、0040 labels、Chat/Codex coverage 与 high-water reconciliation 均接受；唯一 blocker 是 0062→0063 已有 SOL-07 ordinary seam + seam resolution，本轮又叠加 manual seam final，违反 sealing 的二选一 evidence contract。返修只恢复 pre-landing backup 并 corrected landing：0040→0041 继续 manual seam；0062→0063 不再写 manual seam，保留既有 `m2.seam-resolution.ab02acf88bd498079cebb4e13fc69cb9` / `MERGE_ACROSS_BLOCK`。目标 manual seam count = 10；不改 core memory code，不重跑模型，M7 继续 NOT RELEASED。
-- 当前 from → to：**Sol → 栖迟：只返修 0062→0063 seam evidence 互斥。恢复本轮 pre-landing backup，corrected landing 时不要给 PKG-0063 写 manual semantic seam final；保留并 fail-closed 核验 SOL-07 既有 ordinary seam + `m2.seam-resolution.ab02acf88bd498079cebb4e13fc69cb9` / `MERGE_ACROSS_BLOCK`。0040→0041 继续 manual seam。corrected preflight + 一次 corrected landing + postconditions 后更新 manifest（manual seam count = 10）并交 Sol 最终验收；不重开九包语义、不调用模型，M7 继续 NOT RELEASED。**
+- 当前 from → to：**Sol → 栖迟 / 青翎：历史 backfill preprocessing 已 ACCEPTED / CLOSED，不再处理旧 backlog。下一步等待青翎选择 M7 启动窗口；届时从当前 verified high-water 做最后一次增量同步与必要 seam / resolution，构建 M7 test store，机械确认 `canonical_head = extracted_head = processed_head = store_head`、无未完成 tail / omission / overlap / unknown，再冻结 `snapshot_cutoff / branch_point` 并启动 disposable M7 test branch。未完成该 cutover 前 M7 不启动。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是 final-anomaly 的 0062→0063 单点机械返修：去掉重复 manual seam 路线，恢复 SOL-07 既有 ordinary seam + Sol resolution 作为唯一 active seam evidence；随后重做一次 corrected landing / high-water reconciliation。其余九包 final 与 reviewer 门禁已接受。M7 继续 NOT RELEASED。
+- 当前**活动动作**是 M7 启动前等待窗口：旧历史 backfill 已全部关账。不要继续重审旧包；等青翎决定正式启动 M7 时，只做 verified high-water 之后的最后 delta 追平、test store build 与四水位汇合。M7 当前 NOT STARTED。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -133,4 +133,6 @@
 ---
 
 更新时间：2026-10-01
-更新者：Sol（九包机械落盘基本接受；仅退 0062→0063 active seam 双重证据，要求单点 corrected landing）
+更新者：Sol（final anomaly 与历史 backfill 最终 ACCEPTED / CLOSED；状态转 M7_PRE_CUTOVER_READY，等待正式启动窗口）
+
+- Sol 已完成 final anomaly / backfill 最终验收并正式关账：`docs/memory/Sol_FINAL_ANOMALY最终验收与Backfill关账_M7预cutover放行_20261001.md`（worker `87aadcce6d4e2f2cece81245c2470ea0b1a55fcf`；main `76c18e21a7d52b53add1a48280cec0982aabab1e`）。0062→0063 corrected landing 接受：manual seam count = 10，既有 ordinary resolved seam count = 1，0063 无 manual seam final；九包 final、0040 labels、两条依赖、Chat 35 包 / 6720 条与 Codex 69 包 / 16717 条 preprocessing 水位全部 ACCEPTED / CLOSED。当前状态从 `M7_DATA_NOT_READY` 转为 **`M7_PRE_CUTOVER_READY / NOT STARTED`**：历史 backfill 已不再阻塞 M7，但正式启动前仍必须按现行来源从 verified high-water 同步最后 delta、构建 test store、确认 `canonical_head = extracted_head = processed_head = store_head`，冻结 `snapshot_cutoff / branch_point` 后才能启动 disposable M7 branch。
