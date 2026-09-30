@@ -457,11 +457,11 @@ export class M2ProvisionalQueue {
     if (!file) fail("requested model file is not available at this stage");
     return file;
   }
-  async restartPackage(packageId, reason = "workflow superseded") {
+  async restartPackage(packageId, reason = "workflow superseded", { allowLaterWork = false } = {}) {
     await this.assertRules();
     const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
     if (!pkg) fail("unknown package ID");
-    if (state.packages.slice(pkg.ordinal + 1).some((item) => item.attempts.length || Object.keys(item.raw_outputs).length)) fail("later package model work must be resolved before restarting this package");
+    if (!allowLaterWork && state.packages.slice(pkg.ordinal + 1).some((item) => item.attempts.length || Object.keys(item.raw_outputs).length)) fail("later package model work must be resolved before restarting this package");
     pkg.superseded_runs ??= [];
     pkg.superseded_runs.push({ reason: text(reason, "restart reason"), superseded_at: new Date().toISOString(), versions: structuredClone(pkg.versions), raw_outputs: structuredClone(pkg.raw_outputs), accepted_json: structuredClone(pkg.accepted_json ?? {}), attempts: structuredClone(pkg.attempts), candidate: structuredClone(pkg.candidate), review: structuredClone(pkg.review), gemini_seam: structuredClone(pkg.gemini_seam), seam: structuredClone(pkg.seam), glm_review_parts: structuredClone(pkg.glm_review_parts ?? []), accepted_projection: structuredClone(pkg.accepted_projection ?? {}), resolutions: structuredClone(pkg.resolutions) });
     pkg.versions = structuredClone(this.versions);

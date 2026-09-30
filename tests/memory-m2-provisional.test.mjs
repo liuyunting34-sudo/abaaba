@@ -342,14 +342,17 @@ test("M2 permits sparse REPLACE_SEGMENTS audit on a completed PASS package witho
   await assert.rejects(() => staleQueue.supersedeBoundaryResolution("PKG-0001", { reviewer: "NightG", reason: "stale", decision: "REPLACE_SEGMENTS", segments, labels }), /package rule version stale; restart required/);
 }));
 
-test("M2 restart preserves superseded evidence and returns to two-step Gemini stage", async () => withQueue(async (queue) => {
-  await queue.scan(copy(2));
+test("M2 restart preserves superseded evidence and requires an explicit override when later model work exists", async () => withQueue(async (queue) => {
+  await queue.scan(copy(4));
   await geminiAnswer(queue, "PKG-0001");
-  const restarted = await queue.restartPackage("PKG-0001", "failed packet experiment");
+  await geminiAnswer(queue, "PKG-0002");
+  await assert.rejects(() => queue.restartPackage("PKG-0001", "failed packet experiment"), /later package model work/);
+  const restarted = await queue.restartPackage("PKG-0001", "failed packet experiment", { allowLaterWork: true });
   assert.equal(restarted.stage, "gemini_split");
   assert.equal(restarted.attempts.length, 0);
   assert.equal(restarted.superseded_runs.length, 1);
   assert.equal(typeof restarted.superseded_runs[0].raw_outputs.gemini_split, "string");
+  assert.equal((await queue.package("PKG-0002")).stage, "glm_review");
 }));
 
 test("M2 holds untouched old-prompt packages until explicit canary release", async () => withQueue(async (queue) => {
