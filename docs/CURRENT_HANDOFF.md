@@ -69,6 +69,7 @@
 - `CODEX-SOL-02` 私有审查材料已生成：8 包、22 个 current suggested cuts、4 条 continuation adjacent boundaries、2 条 FLAGGED seams；PKG-0013 另有 1 个 superseded run / 10 个旧 cuts。交接见 `docs/memory/栖迟_CODEX_SOL_01落盘与CODEX_SOL_02取材交接_20260930.md`，repo-safe 清单见 `docs/memory/Codex_SOL_02_private_material_manifest_20260930.json`；正文未提交仓库。
 - Sol 已完成 `CODEX-SOL-02` 集中语义裁决：`docs/memory/Sol_CODEX_SOL_02集中语义裁决_20260930.md`（worker commit `15a447b43ed4a6b9ec45ed948a9932ed228000f2`；main publication commit `1947530127eb8d0532ba88da30e226914cef0797`）。22 个 current cuts = **18 ACCEPT / 4 REJECT**；4 条 continuation = **3 MERGE / 1 KEEP**；2 条 FLAGGED seams = **0 MERGE / 2 KEEP_SPLIT**；PKG-0013 的 10 个 superseded cuts = **9 ACCEPT / 1 REJECT**。0010→11、0011→14、0014→22、0016→8、0017→10、0018→21；0009 保留 current 10。PKG-0013 必须先对 current 25 段做 boundary-membership 机械去重，不猜最终段数。
 - `CODEX-SOL-02` 已按裁决机械闭合：PKG-0009→10、0010→11、0011→14、0013→28、0014→22、0016→8、0017→10、0018→21；2 条 FLAGGED seams 均为 KEEP_SPLIT。0013 membership 证据及整批结果见 `docs/memory/Codex_SOL_02_resolution_manifest_20260930.json`，整批状态 **CLOSED**。
+- Sol 已完成 `CODEX-SOL-02` 机械闭合验收：**ACCEPTED / CLOSED**。验收记录见 `docs/memory/Sol_CODEX_SOL_02机械闭合验收_20260930.md`（worker commit `135bb76c409d87ff67e6456b3b8e11bf9b5febbc`；main publication commit `11bbace91a965bebc66dd44df8b8435c4462f20d`）。PKG-0013 membership 算术与最终 28 段一致；八包 sanity 全绿；无模型调用、无 package 重跑、无语义规则修改。
 - `CODEX-SOL-03` 私有审查材料已生成：8 包、9 个 current suggested cuts、7 条 continuation adjacent boundaries、0 条 FLAGGED seams、0 个 superseded runs。交接见 `docs/memory/栖迟_CODEX_SOL_02落盘与CODEX_SOL_03取材交接_20260930.md`，repo-safe 清单见 `docs/memory/Codex_SOL_03_private_material_manifest_20260930.json`；正文未提交仓库。
 - 当前 from → to：**栖迟 → Sol：审核 CODEX-SOL-03 私有材料；CODEX-SOL-02 已闭合。Sol 裁决前不生成 CODEX-SOL-04。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
@@ -94,4 +95,4 @@
 ---
 
 更新时间：2026-09-30
-更新者：栖迟（CODEX-SOL-02 已闭合；CODEX-SOL-03 私有材料已生成，等待 Sol 审核）
+更新者：Sol（CODEX-SOL-02 机械闭合验收通过；固定门牌 main/worker 已同步；等待 CODEX-SOL-03 私有正文语义审核）
