@@ -3,13 +3,13 @@
   "generated_on": "2026-10-01",
   "decision_basis": "docs/memory/Sol_最终九包Claude救援复核裁决_20260930.md section 10 Grok route revision",
   "actual_rescue_provider_counts": {
-    "Claude": 3,
-    "Grok": 6
+    "Claude": 2,
+    "Grok": 7
   },
   "attribution_source": "Qingling user report 2026-10-01",
   "package_count": 9,
-  "usable_candidate_count": 8,
-  "full_manual_fallback_count": 1,
+  "usable_candidate_count": 9,
+  "full_manual_fallback_count": 0,
   "batches": [
     {
       "batch_id": "HARD-SOL-CHAT-0024",
@@ -184,26 +184,26 @@
         "PKG-0031"
       ],
       "rescue_providers": {
-        "PKG-0031": "Claude"
+        "PKG-0031": "Grok"
       },
       "package_results": {
         "PKG-0031": {
-          "rescue_result": "EXECUTION_FAILED_OR_REFUSED",
-          "final_route": "sol_full_manual",
-          "rescue_segment_count": 20,
-          "complete_exchange_boundary_violation_count": 3,
-          "disagreement_boundary_count": 23
+          "rescue_result": "USABLE_CANDIDATE",
+          "final_route": "compact_sol_review",
+          "rescue_segment_count": 28,
+          "complete_exchange_boundary_violation_count": 0,
+          "disagreement_boundary_count": 26
         }
       },
-      "usable_candidate_count": 0,
-      "full_manual_fallback_count": 1,
-      "disagreement_boundary_count": 23,
-      "minimal_window_count": 25,
+      "usable_candidate_count": 1,
+      "full_manual_fallback_count": 0,
+      "disagreement_boundary_count": 26,
+      "minimal_window_count": 27,
       "private_material": {
         "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0031\\Sol_HARD-SOL-CODEX-0031_rescue_compact_review_bundle.txt",
         "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0031\\Sol_HARD-SOL-CODEX-0031_rescue_compact_review_manifest.json",
-        "sha256": "7d671413c599d6b9a468ecd7073fbdea9a84532bf7f1643313264785360129ce",
-        "bytes": 231837,
+        "sha256": "f88ae022e843bae6906c2938c971bf5ab3df0d79a3a665247137a0c1109e1e02",
+        "bytes": 95774,
         "contains_private_text": true,
         "committed_to_repository": false,
         "read_only": true
