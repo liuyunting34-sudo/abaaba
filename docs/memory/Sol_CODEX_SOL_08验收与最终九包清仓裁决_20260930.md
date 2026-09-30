@@ -48,63 +48,51 @@
 
 **裁决：不再调用 Gemini / GLM / 第三模型。改走 Sol 全包人工语义重切。**
 
-### B. current GLM review missing：Codex PKG-0062
+### B. repeated GLM no-result：Codex PKG-0062
 
 - current Gemini candidate 有效；
 - current GLM review 缺失；
 - superseded run 曾有 usable GLM review，但不能冒充 current review；
 - diagnostic rerun allowance 已用尽；
+- 青翎补充事实：该包在两天内已经多次尝试 GLM，仍未产出 usable current result；
 - 0062→0063 predecessor dependency OPEN。
 
-**裁决：只补 current GLM review 一次。**
+**裁决：不再尝试 GLM，直接进入 Sol 全包人工语义重切。**
 
-禁止重跑 Gemini；禁止把 superseded GLM 当 current。
+禁止重跑 Gemini；禁止把 superseded GLM 当 current；不再把“再补一次 GLM”当作必要前置。
 
-### C. execution_failed：Codex PKG-0040
+### C. repeated GLM execution failure：Codex PKG-0040
 
 - current Gemini candidate 有效；
 - GLM 尚无任何 usable current answer；
-- 已知事实仅为网页执行失败，原因未知；
+- 青翎补充事实：该包在两天内已经多次尝试 GLM，仍未产出 usable result；
+- 栖迟此前做过关键词层面的检查，内容审核 / 国内违规内容触发是**较高可能性的解释之一**，但没有足够证据证明具体失败原因；
+- 已确认事实仍只写作：GLM 网页执行未得到 usable answer，root cause unknown；
 - 0040→0041 `deferred_left_seam` OPEN。
 
-**裁决：只补缺失的 GLM review 一次。**
+**裁决：不再尝试 GLM，直接进入 Sol 全包人工语义重切。**
 
-这属于完成缺失步骤，不是 diagnostic rerun。禁止重跑 Gemini。
+禁止重跑 Gemini；禁止为了证明具体审核原因而继续试探网页端。
 
 ## 3. 固定施工顺序
 
-### Phase 1：补两个缺失 review
+不再存在“先补 0040 / 0062 的 GLM”阶段。九包统一进入无模型清仓。
 
-顺序：
+顺序仍按来源与 canonical 位置：
 
-1. **PKG-0040**
-2. **PKG-0062**
+1. Chat PKG-0024
+2. Codex PKG-0012
+3. Codex PKG-0015
+4. Codex PKG-0019
+5. Codex PKG-0022
+6. Codex PKG-0031
+7. Codex PKG-0035
+8. Codex PKG-0040
+9. Codex PKG-0062
 
-两包互不依赖，但 0040 是更早的 execution gap，因此先处理。
+0040 与 0062 的特殊点只是：它们缺 usable current GLM review，且各自阻塞一个后继依赖；这不再构成继续调用 GLM 的理由。
 
-每包只允许一次 current GLM review 执行，使用当前既定 GLM prompt / Skill /输入合同，不做任何修改。
-
-### usable GLM review 成功时
-
-- 冻结该 review；
-- 按现有状态机生成 / 对账 boundary review 与 seam；
-- boundary PASS + seam 非 FLAGGED：按正常机械路径闭合；
-- 局部 FLAGGED：生成最小 private Sol review material，交 Sol 裁局部边界；
-- 若仍表现为 whole-package semantic split：转入 Phase 2 的 Sol 全包人工重切；
-- 若 seam FLAGGED：只把 seam minimal window 交 Sol；
-- 0040 review 成功后必须正常 reconcile 0040→0041 的既有 `deferred_left_seam`；
-- 0062 review 成功后必须按现有 stale / identity 检查正常 reconcile 0062→0063 predecessor dependency。
-
-### GLM execution 再次失败时
-
-- 保存失败现场与可核验证据；
-- **立即停止该包的模型执行**；
-- 不连续重试、不换 prompt、不换 Skill、不重跑 Gemini；
-- 将该包直接加入 Phase 2 的 Sol 全包人工重切；
-- 不伪造 review / seam；
-- 依赖保持 OPEN，直到人工结果落盘。
-
-## 4. Phase 2：Sol 全包人工语义重切
+## 4. Sol 全包人工语义重切
 
 ### 4.1 固定顺序
 
@@ -127,7 +115,7 @@
 - `HARD-SOL-CHAT-01`：Chat PKG-0024；
 - `HARD-SOL-CODEX-01`：Codex PKG-0012 / 0015 / 0019；
 - `HARD-SOL-CODEX-02`：Codex PKG-0022 / 0031 / 0035；
-- 若 0040 / 0062 进入人工重切，再生成 `HARD-SOL-CODEX-03`，只包含实际需要人工重切的包。
+- `HARD-SOL-CODEX-03`：Codex PKG-0040 / 0062。
 
 每个包必须提供：
 
@@ -177,8 +165,8 @@ Sol 对每个 whole-package hard case 直接读取 canonical full body，给出�
 
 从本裁决开始：
 
-- 不再对 7 个 whole-package hard cases 做任何模型语义重跑；
-- 0040 / 0062 各只允许补一次缺失 current GLM review；
+- 不再对 9 个异常包做任何模型语义重跑；
+- 0040 / 0062 也不再尝试补 GLM review；
 - 不修改 Gemini / GLM prompt；
 - 不修改 Skill；
 - 不修改 packing / seam 语义；
@@ -191,4 +179,4 @@ Sol 对每个 whole-package hard case 直接读取 canonical full body，给出�
 
 ## 6. from → to
 
-**Sol → 栖迟：先补 PKG-0040、PKG-0062 各一次缺失 current GLM review；同时可无模型生成 HARD-SOL-CHAT-01 / HARD-SOL-CODEX-01 / HARD-SOL-CODEX-02 私有取材。按本裁决分流后交 Sol 做最后 whole-package 人工重切。不要生成 SOL-09，不进入 M7。**
+**Sol → 栖迟：停止 0040 / 0062 的 GLM 重试。无模型生成 HARD-SOL-CHAT-01 / HARD-SOL-CODEX-01 / HARD-SOL-CODEX-02 / HARD-SOL-CODEX-03 四份私有全包取材，九个异常包统一交 Sol 做最终人工语义重切。不要生成 SOL-09，不进入 M7。**
