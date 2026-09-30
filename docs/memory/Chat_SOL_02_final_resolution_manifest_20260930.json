@@ -1,0 +1,81 @@
+{
+  "format": "nightg-chat-sol-02-final-resolution-manifest-v1",
+  "generated_on": "2026-09-30",
+  "source_object_id": "nightg-chat-era-visible-v2",
+  "decision_path": "docs/memory/Sol_CHAT_SOL_02_PKG0031_continuation最终裁决_20260930.md",
+  "batch_status": "CLOSED",
+  "packages": [
+    {
+      "package_id": "PKG-0030",
+      "candidate_revision_id": "m2.revision.9739beeb155a3aca7cfa2d25f3c0162e",
+      "review_id": "m2.review.f77571261aa40ecd38db13d9c97f37d7",
+      "boundary_resolution_id": "m2.boundary-resolution.73e14fa9b865764ea05a4669d8c8c97e",
+      "resolved_segment_count": 14,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0031",
+      "candidate_revision_id": "m2.revision.84c5d599ec962b9bc5180751bcda48a6",
+      "review_id": "m2.review.0079c7824cd369c5ea7e5211bcd48eea",
+      "boundary_resolution_id": "m2.boundary-resolution.496282980eff358cab49834b00841996",
+      "resolved_segment_count": 7,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0032",
+      "candidate_revision_id": "m2.revision.c9a3fc8e1f4913f1afecee3fdc00a784",
+      "review_id": "m2.review.3d09a16a0eeea3010886793dfa5e3f42",
+      "boundary_resolution_id": "m2.boundary-resolution.95245e8928856d4a89869499de070de2",
+      "resolved_segment_count": 4,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0033",
+      "candidate_revision_id": "m2.revision.0d4dd6821770911721a765baac73c27f",
+      "review_id": "m2.review.b173636a3370c2ae8bfb757d96868e1d",
+      "boundary_resolution_id": "m2.boundary-resolution.1ec26fb7b934aa5bc4bce3bcc79078ae",
+      "resolved_segment_count": 11,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0034",
+      "candidate_revision_id": "m2.revision.b5f4906f9988bbb8f8192485be91a9e6",
+      "review_id": "m2.review.a0231d3d2e3c63caaca4db39bf437ea9",
+      "boundary_resolution_id": "m2.boundary-resolution.2b58e40b4642b06217ab6fbca5260bd4",
+      "resolved_segment_count": 11,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0035",
+      "candidate_revision_id": "m2.revision.4ffe62849e328b395d50d95cb4c0797d",
+      "review_id": "m2.review.08725e614ca308f10c3e542e0d56bc2a",
+      "boundary_resolution_id": "m2.boundary-resolution.0181ba68063ffae2c5c6e22a6e1b3dfa",
+      "resolved_segment_count": 8,
+      "status": "provisional-complete"
+    }
+  ],
+  "pkg0031_continuation_decisions": [
+    {
+      "entry_id": "CONT-001",
+      "after_id": "chat:6a085a48-3600-83ec-9f86-146428d5c352:21e244ff-60fb-4e3e-b376-043305c26183",
+      "decision": "MERGE_ADJACENT_SLICES"
+    },
+    {
+      "entry_id": "CONT-002",
+      "after_id": "chat:6a085a48-3600-83ec-9f86-146428d5c352:c2310ff1-68d4-4dd9-9627-2af7b15392aa",
+      "decision": "KEEP_SEPARATE"
+    }
+  ],
+  "sanity": {
+    "package_count": 6,
+    "continuous_coverage": true,
+    "omissions": 0,
+    "overlaps": 0,
+    "unknown_ids": 0
+  },
+  "model_calls_performed": 0,
+  "packages_rerun": 0,
+  "raw_outputs_preserved": true,
+  "supplement_evidence_preserved": true,
+  "private_text_omitted": true
+}
