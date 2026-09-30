@@ -94,11 +94,12 @@
 - `CODEX-SOL-08` 已按裁决机械闭合：0067→12、0068→14、0069→21；0066→0067 seam 已写 `MERGE_ACROSS_BLOCK`；三包均为 `provisional-complete`。结果见 `docs/memory/Codex_SOL_08_resolution_manifest_20260930.json`。普通 Chat + Codex Sol-review 已清仓，没有生成 SOL-09。
 - 最终 9 个异常包的 repo-safe 事实矩阵已生成：Chat hard-deferred 1 包；Codex hard-deferred 7 包；Codex execution-failed 1 包。矩阵见 `docs/memory/Chat_Codex最终异常包事实矩阵_20260930.json`，交接见 `docs/memory/栖迟_CODEX_SOL_08闭合与最终异常包事实矩阵交接_20260930.md`。既有两条显式依赖为 0040→0041 deferred_left_seam OPEN、0062→0063 predecessor dependency OPEN。
 - Sol 已完成最终九包清仓裁决并根据青翎补充事实修订：`docs/memory/Sol_CODEX_SOL_08验收与最终九包清仓裁决_20260930.md`（最新 worker `9a37f83e693c9fbef8254c9762e8ebf9cf2e2c35`；main `74881f165771377aa222d2bf05f13ef998dd71a1`）。SOL-08 = ACCEPTED / CLOSED。0040、0062 在两天内已多次尝试 GLM 仍无 usable current result，因此不再重试 GLM；0040 的内容审核触发仅保留为较高可能性假设，root cause 仍记 unknown。最终 9 个异常包全部改由 Sol 读取 canonical full body 做整包人工语义重切。
-- 当前 from → to：**Sol → 栖迟：停止 0040 / 0062 的 GLM 重试；无模型生成 HARD-SOL-CHAT-01 / HARD-SOL-CODEX-01 / HARD-SOL-CODEX-02 / HARD-SOL-CODEX-03 四份私有全包取材，九个异常包统一交 Sol 做最终人工语义重切。**
+- 青翎随后提出 Claude 异质文本理解可用于减轻 final hard cases 的 Sol 全包负担；Sol 已裁决采用一次性 **Claude rescue pass**：`docs/memory/Sol_最终九包Claude救援复核裁决_20260930.md`（worker `064a0e05e2f465fad451697367f1735211afdf78`；main `64fb3885d7701565085160d98ec8677bbbaa9253`）。九包各至多一次、每包独立上下文；Claude 第一遍不看 Gemini / GLM 历史答案，独立生成 candidate；之后栖迟机械比较 boundary evidence，优先把整包难例压回局部分歧 compact review。Claude 不自动定案；仍由 Sol 最终裁决。0040 / 0062 仍不再尝试 GLM。
+- 当前 from → to：**Sol → 栖迟：先按 `Sol_最终九包Claude救援复核裁决_20260930.md` 对 9 个异常包各做一次独立 Claude rescue，一包一上下文且不向 Claude 提供 Gemini / GLM 旧答案；随后机械比对 evidence，生成 compact Sol review。仅 Claude 仍 whole-package uncertain / failed / refused 的包回退 Sol full-manual。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是最终 9 个异常包的无模型人工清仓取材；不再调用 Gemini / GLM，不生成 SOL-09，不改语义规则，不进入 M7。
+- 当前**活动动作**是最终 9 个异常包的一次性 Claude rescue + Sol final review；不再调用 Gemini / GLM，不把 Claude 引入长期生产线，不生成 SOL-09，不进入 M7。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -118,4 +119,4 @@
 ---
 
 更新时间：2026-09-30
-更新者：Sol（根据青翎补充事实停止 0040 / 0062 GLM 重试；最终九包统一转人工全包裁决）
+更新者：Sol（最终九包改为一次性 Claude 独立救援切分，再由 Sol 基于多方 evidence 做最终局部/整包裁决）
