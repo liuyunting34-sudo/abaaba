@@ -1,8 +1,9 @@
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { integrityHash } from "../src/memory/contracts.mjs";
-import { analyzeArchiveExchanges } from "../src/memory/m2-archive.mjs";
+import { analyzeArchiveExchanges, createSeamResolution } from "../src/memory/m2-archive.mjs";
 import { createManualSemanticFinal, createManualSemanticSeamFinal, validateManualSemanticFinal, validateManualSemanticSeamFinal } from "../src/memory/m2-manual-final.mjs";
 import { M2ProvisionalQueue } from "../src/memory/m2-provisional.mjs";
 
@@ -41,6 +42,30 @@ function statePayload(record, label) {
   if (integrity !== integrityHash(body)) fail(`${label} integrity mismatch`);
   return body;
 }
+function validateExisting0062To0063(state) {
+  const left = state.packages.find((pkg) => pkg.package_id === "PKG-0062"), right = state.packages.find((pkg) => pkg.package_id === "PKG-0063"), seam = right?.seam, resolution = right?.resolutions?.seam;
+  if (!left?.candidate || !right?.candidate || right.ordinal !== left.ordinal + 1 || !seam || !resolution || right.manual_semantic_seam_final) fail("0062->0063 ordinary seam evidence shape mismatch");
+  if (seam.left_candidate_revision_id !== left.candidate.revision_id || seam.right_candidate_revision_id !== right.candidate.revision_id || resolution.seam_id !== seam.seam_id) fail("0062->0063 ordinary seam candidate identity mismatch");
+  if (resolution.resolution_id !== "m2.seam-resolution.ab02acf88bd498079cebb4e13fc69cb9" || resolution.decision !== "MERGE_ACROSS_BLOCK") fail("0062->0063 ordinary seam resolution mismatch");
+  const recreated = createSeamResolution(seam, resolution);
+  if (recreated.resolution_id !== resolution.resolution_id || recreated.seam_id !== resolution.seam_id || recreated.reviewer !== resolution.reviewer || recreated.reason !== resolution.reason || recreated.decision !== resolution.decision || !Number.isFinite(Date.parse(resolution.created_at))) fail("0062->0063 ordinary seam resolution integrity mismatch");
+  return { left, right, seam, resolution };
+}
+async function finalize0063AfterPredecessor(queue, statePath, snapshot) {
+  const record = JSON.parse(await readFile(statePath, "utf8")), state = statePayload(record, "Codex corrected landing state"), { left, right, seam, resolution } = validateExisting0062To0063(state);
+  if (!left.manual_semantic_final || left.status !== "provisional-complete" || !left.provisional_record || right.status === "provisional-complete" || right.provisional_record) fail("0062->0063 predecessor release preconditions failed");
+  if (!right.review || right.review.candidate_revision_id !== right.candidate.revision_id || !right.resolutions.boundary) fail("PKG-0063 internal final evidence mismatch");
+  const now = new Date().toISOString(), activeResolutionIds = Object.values(right.resolutions).filter(Boolean).map((item) => item.resolution_id), supersededResolutionIds = (right.superseded_resolutions ?? []).map((item) => item.resolution_id);
+  right.status = "provisional-complete"; right.completed_at = now; right.updated_at = now;
+  right.provisional_record = { package_id: right.package_id, classification: "provisional-only", source_object_id: right.source_object_id, source_range: right.source_range, input_fingerprint: right.input_fingerprint, source_fingerprint: right.source_fingerprint, original_input_fingerprint: right.original_input_fingerprint, packing_version: right.packing_version, versions: right.versions, candidate_revision_id: right.candidate.revision_id, review_id: right.review.review_id, seam_id: seam.seam_id, semantic_final_kind: "model_review", semantic_final_artifact_id: null, semantic_seam_final_artifact_id: null, resolution_ids: activeResolutionIds, active_resolution_ids: activeResolutionIds, superseded_resolution_ids: supersededResolutionIds, completed_at: now, formal_archive_state: null, formal_locator: null };
+  const processed = state.packages.findLast((pkg) => pkg.status === "provisional-complete")?.source_range?.end_id ?? null;
+  state.high_water = { canonical: snapshot.messages.at(-1)?.id ?? null, extracted: snapshot.messages.at(-1)?.id ?? null, processed };
+  const value = { ...state, integrity: integrityHash(state) }, tmp = `${statePath}.${randomUUID()}.tmp`;
+  await writeFile(tmp, `${JSON.stringify(value, null, 2)}\n`, { encoding: "utf8", flag: "wx" }); await rename(tmp, statePath);
+  const reloaded = await queue.state(); validateExisting0062To0063(reloaded);
+  const closed = reloaded.packages.find((pkg) => pkg.package_id === "PKG-0063");
+  if (closed.status !== "provisional-complete" || closed.manual_semantic_seam_final || closed.provisional_record?.seam_id !== seam.seam_id || !closed.provisional_record?.resolution_ids.includes(resolution.resolution_id)) fail("PKG-0063 corrected closure postcondition failed");
+}
 
 const queues = new Map(), before = new Map(), snapshots = new Map();
 for (const sourceId of sourceIds) {
@@ -78,7 +103,6 @@ if (preparedFinals.size !== 9) fail(`expected 9 prepared manual finals, got ${pr
 const leftSeamDecisions = previewManifest.packages.map((entry) => ({ source_object_id: entry.package_identity.source_object_id, left_package_id: entry.left_seam.left_package_id, right_package_id: entry.left_seam.right_package_id, decision: entry.left_seam.decision, decision_document: entry.decision_document, decision_document_commit: entry.decision_document_identity }));
 const specialSeams = [
   { source_object_id: "nightg-codex-era-visible-v1", left_package_id: "PKG-0040", right_package_id: "PKG-0041", decision: "KEEP_SPLIT", basis_package_id: "PKG-0040" },
-  { source_object_id: "nightg-codex-era-visible-v1", left_package_id: "PKG-0062", right_package_id: "PKG-0063", decision: "MERGE_ACROSS_BLOCK", basis_package_id: "PKG-0062" },
 ].map((item) => { const basis = previewManifest.packages.find((entry) => entry.package_id === item.basis_package_id && entry.package_identity.source_object_id === item.source_object_id); return { ...item, decision_document: basis.decision_document, decision_document_commit: basis.decision_document_identity }; });
 const seamPlans = [...leftSeamDecisions, ...specialSeams], preparedSeams = new Map();
 for (const plan of seamPlans) {
@@ -90,10 +114,12 @@ for (const plan of seamPlans) {
   validateManualSemanticSeamFinal(artifact, left.candidate, right.candidate, identity, { allowlist: allowlist.seams });
   preparedSeams.set(`${plan.source_object_id}:${plan.right_package_id}`, artifact);
 }
-if (preparedSeams.size !== 11) fail(`expected 11 prepared manual seams, got ${preparedSeams.size}`);
+if (preparedSeams.size !== 10) fail(`expected 10 prepared manual seams, got ${preparedSeams.size}`);
+const codexPreflightState = await queues.get("nightg-codex-era-visible-v1").state();
+validateExisting0062To0063(codexPreflightState);
 
 if (process.argv.includes("--preflight-only")) {
-  process.stdout.write(`${JSON.stringify({ status: "FINAL_ANOMALY_MANUAL_FINAL_PREFLIGHT_PASS", package_count: preparedFinals.size, seam_count: preparedSeams.size, model_calls_performed: 0, formal_state_mutated: false }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ status: "FINAL_ANOMALY_MANUAL_FINAL_PREFLIGHT_PASS", package_count: preparedFinals.size, manual_seam_count: preparedSeams.size, existing_ordinary_seam_resolution_id: "m2.seam-resolution.ab02acf88bd498079cebb4e13fc69cb9", model_calls_performed: 0, formal_state_mutated: false }, null, 2)}\n`);
   process.exit(0);
 }
 
@@ -111,6 +137,7 @@ for (const plan of specialSeams) {
   const seam = preparedSeams.get(`${plan.source_object_id}:${plan.right_package_id}`), queue = queues.get(plan.source_object_id);
   await queue.applyManualSemanticSeamFinal(plan.right_package_id, { reviewer: seam.reviewer, decision: seam.decision, decision_document: seam.decision_document, decision_document_commit: seam.decision_document_commit });
 }
+await finalize0063AfterPredecessor(queues.get("nightg-codex-era-visible-v1"), before.get("nightg-codex-era-visible-v1").statePath, snapshots.get("nightg-codex-era-visible-v1"));
 
 const sourceResults = [], packageResults = [], seamResults = [];
 for (const sourceId of sourceIds) {
@@ -133,6 +160,10 @@ for (const sourceId of sourceIds) {
     if (right.manual_semantic_seam_final.decision !== plan.decision) fail(`${plan.left_package_id}->${plan.right_package_id} manual seam decision mismatch`);
     seamResults.push({ source_object_id: sourceId, left_package_id: plan.left_package_id, right_package_id: plan.right_package_id, decision: plan.decision, artifact_id: right.manual_semantic_seam_final.artifact_id, right_status: right.status, dependency_status: right.left_seam_deferral?.status ?? "CLOSED_BY_PREDECESSOR_COMPLETION" });
   }
+  if (sourceId === "nightg-codex-era-visible-v1") {
+    const ordinary = validateExisting0062To0063(state);
+    seamResults.push({ source_object_id: sourceId, left_package_id: "PKG-0062", right_package_id: "PKG-0063", decision: ordinary.resolution.decision, evidence_kind: "existing_ordinary_seam_plus_sol_resolution", seam_id: ordinary.seam.seam_id, seam_resolution_id: ordinary.resolution.resolution_id, manual_semantic_seam_final_artifact_id: null, right_status: ordinary.right.status, dependency_status: "CLOSED_BY_PREDECESSOR_FINAL" });
+  }
 }
 
 const manifest = {
@@ -143,7 +174,7 @@ const manifest = {
   packages: packageResults,
   seams: seamResults,
   sources: sourceResults,
-  sanity: { final_anomaly_package_count: packageResults.length, manual_seam_count: seamResults.length, package_count_by_source: Object.fromEntries(sourceResults.map((item) => [item.source_object_id, item.package_count])), all_packages_provisional_complete: true, continuous_coverage: true, omissions: 0, overlaps: 0, unknown_ids: 0, canonical_identity_match: true, processed_high_water_equals_canonical: true, dependency_0040_0041: "KEEP_SPLIT_CLOSED", dependency_0062_0063: "MERGE_ACROSS_BLOCK_CLOSED", raw_model_evidence_preserved: true },
+  sanity: { final_anomaly_package_count: packageResults.length, manual_seam_count: seamResults.filter((item) => item.artifact_id).length, existing_ordinary_resolved_seam_count: seamResults.filter((item) => item.evidence_kind === "existing_ordinary_seam_plus_sol_resolution").length, package_count_by_source: Object.fromEntries(sourceResults.map((item) => [item.source_object_id, item.package_count])), all_packages_provisional_complete: true, continuous_coverage: true, omissions: 0, overlaps: 0, unknown_ids: 0, canonical_identity_match: true, processed_high_water_equals_canonical: true, dependency_0040_0041: "KEEP_SPLIT_CLOSED_BY_MANUAL_SEAM", dependency_0062_0063: "MERGE_ACROSS_BLOCK_CLOSED_BY_EXISTING_ORDINARY_SEAM_RESOLUTION", raw_model_evidence_preserved: true },
   model_calls_performed: 0,
   packages_rerun: 0,
   private_text_omitted: true,

@@ -200,9 +200,12 @@
       "left_package_id": "PKG-0062",
       "right_package_id": "PKG-0063",
       "decision": "MERGE_ACROSS_BLOCK",
-      "artifact_id": "m2.manual-semantic-seam-final.6e598c223f1e736084111355fcac68c5",
+      "evidence_kind": "existing_ordinary_seam_plus_sol_resolution",
+      "seam_id": "m2.seam.3c6fbcd1d8fc20ec8ece333207aeb6e8",
+      "seam_resolution_id": "m2.seam-resolution.ab02acf88bd498079cebb4e13fc69cb9",
+      "manual_semantic_seam_final_artifact_id": null,
       "right_status": "provisional-complete",
-      "dependency_status": "CLOSED_BY_PREDECESSOR_COMPLETION"
+      "dependency_status": "CLOSED_BY_PREDECESSOR_FINAL"
     }
   ],
   "sources": [
@@ -249,7 +252,8 @@
   ],
   "sanity": {
     "final_anomaly_package_count": 9,
-    "manual_seam_count": 11,
+    "manual_seam_count": 10,
+    "existing_ordinary_resolved_seam_count": 1,
     "package_count_by_source": {
       "nightg-chat-era-visible-v2": 35,
       "nightg-codex-era-visible-v1": 69
@@ -261,8 +265,8 @@
     "unknown_ids": 0,
     "canonical_identity_match": true,
     "processed_high_water_equals_canonical": true,
-    "dependency_0040_0041": "KEEP_SPLIT_CLOSED",
-    "dependency_0062_0063": "MERGE_ACROSS_BLOCK_CLOSED",
+    "dependency_0040_0041": "KEEP_SPLIT_CLOSED_BY_MANUAL_SEAM",
+    "dependency_0062_0063": "MERGE_ACROSS_BLOCK_CLOSED_BY_EXISTING_ORDINARY_SEAM_RESOLUTION",
     "raw_model_evidence_preserved": true
   },
   "model_calls_performed": 0,
