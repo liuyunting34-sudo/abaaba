@@ -11,6 +11,7 @@ import {
   deriveSeamEvidence, hasInternalBoundaryIssue, manualFileManifest, M2_MANUAL_GEMINI_PROMPT, M2_MANUAL_GLM_PROMPT,
   navigationLabel, NIGHTG_ANTIGRAVITY_RULES, validateManualGemini, validateManualGlm, verifyNightgAntigravityRules,
 } from "./m2-manual-files.mjs";
+import { createManualSemanticFinal, createManualSemanticSeamFinal } from "./m2-manual-final.mjs";
 
 export const PROVISIONAL_VERSIONS = Object.freeze({
   schema: "m2-provisional-v4", packing: "m2-packing-v2", workflow: "manual-two-step-v1", gemini_model: M2_GEMINI_MODEL,
@@ -128,7 +129,7 @@ function manualProgress(snapshot, releasedCount) {
 function provisionalRecord(pkg, now) {
   const activeResolutionIds = Object.values(pkg.resolutions).filter(Boolean).map((item) => item.resolution_id);
   const supersededResolutionIds = (pkg.superseded_resolutions ?? []).map((item) => item.resolution_id);
-  return { package_id: pkg.package_id, classification: "provisional-only", source_object_id: pkg.source_object_id, source_range: pkg.source_range, input_fingerprint: pkg.input_fingerprint, source_fingerprint: pkg.source_fingerprint, original_input_fingerprint: pkg.original_input_fingerprint, packing_version: pkg.packing_version, versions: pkg.versions, candidate_revision_id: pkg.candidate.revision_id, review_id: pkg.review.review_id, seam_id: pkg.seam?.seam_id ?? null, resolution_ids: activeResolutionIds, active_resolution_ids: activeResolutionIds, superseded_resolution_ids: supersededResolutionIds, completed_at: now, formal_archive_state: null, formal_locator: null };
+  return { package_id: pkg.package_id, classification: "provisional-only", source_object_id: pkg.source_object_id, source_range: pkg.source_range, input_fingerprint: pkg.input_fingerprint, source_fingerprint: pkg.source_fingerprint, original_input_fingerprint: pkg.original_input_fingerprint, packing_version: pkg.packing_version, versions: pkg.versions, candidate_revision_id: pkg.candidate.revision_id, review_id: pkg.review?.review_id ?? null, seam_id: pkg.seam?.seam_id ?? null, semantic_final_kind: pkg.manual_semantic_final ? "manual_semantic_final" : "model_review", semantic_final_artifact_id: pkg.manual_semantic_final?.artifact_id ?? null, semantic_seam_final_artifact_id: pkg.manual_semantic_seam_final?.artifact_id ?? null, resolution_ids: activeResolutionIds, active_resolution_ids: activeResolutionIds, superseded_resolution_ids: supersededResolutionIds, completed_at: now, formal_archive_state: null, formal_locator: null };
 }
 function modelJson(raw, kind) {
   const trimmed = raw.trim();
@@ -156,10 +157,14 @@ function pkgStage(state, pkg) {
     if (untouched && stalePrompt) return "awaiting_canary_release";
     if (!pkg.candidate) return "gemini_split";
     const previous = state.packages[pkg.ordinal - 1];
+    if (pkg.manual_semantic_final) {
+      if (previous && !pkg.manual_semantic_seam_final) return "waiting_manual_semantic_seam_final";
+      return "provisional-complete";
+    }
     if (!pkg.review) return "glm_review";
     if (pkg.review.boundary_review === "FLAGGED" && !pkg.resolutions.boundary) return "needs_sol_boundary_resolution";
     if (validLeftSeamDeferral(state, pkg)) return "deferred_left_seam";
-    if (previous && (!previous.review || !pkg.seam)) return "waiting_previous_review";
+    if (previous && ((!previous.review && !previous.manual_semantic_final) || (!pkg.seam && !pkg.manual_semantic_seam_final))) return "waiting_previous_review";
     if (pkg.seam && ["FLAGGED", "NEEDS_REVIEW"].includes(pkg.seam.decision) && !pkg.resolutions.seam) return "needs_sol_seam_resolution";
     return "provisional-complete";
   }
@@ -189,7 +194,7 @@ function reconcileManualSeams(state, ordinal) {
   for (const rightOrdinal of new Set([ordinal, ordinal + 1])) {
     if (rightOrdinal < 1) continue;
     const previous = state.packages[rightOrdinal - 1], pkg = state.packages[rightOrdinal];
-    if (!pkg || pkg.versions?.workflow !== "manual-two-step-v1" || pkg.seam) continue;
+    if (!pkg || pkg.versions?.workflow !== "manual-two-step-v1" || pkg.seam || pkg.manual_semantic_seam_final) continue;
     if (!previous?.candidate || !previous.review || !pkg.candidate || !pkg.review) continue;
     const evidence = deriveSeamEvidence(previous.candidate, pkg.candidate, previous.review, pkg.review, {
       left_has_cross_seam_right_halo: previous.block.right_halo.message_ids.includes(pkg.block.core.start_id),
@@ -208,18 +213,35 @@ function reconcileManualSeams(state, ordinal) {
   return affected;
 }
 
+function completeExchangeBoundaryAfterIds(snapshot) {
+  const ends = new Set(), messages = snapshot.messages;
+  if (snapshot.packing_mode === "closed_message_manual") {
+    for (let start = 0; start < messages.length;) {
+      let after = start + 1;
+      while (after < messages.length && messages[after].source_frame === messages[start].source_frame) after += 1;
+      for (const [, unitAfter] of analyzeArchiveExchanges(messages.slice(start, after), { allow_consecutive_users: true }).units) ends.add(messages[start + unitAfter - 1].id);
+      start = after;
+    }
+  } else {
+    const allowConsecutive = snapshot.packing_mode === "complete_exchange_multi_user_manual";
+    for (const [, unitAfter] of analyzeArchiveExchanges(messages, { allow_consecutive_users: allowConsecutive }).units) ends.add(messages[unitAfter - 1].id);
+  }
+  return [...ends];
+}
+
 export class M2ProvisionalQueue {
-  static async open(root, { targetBodyChars = 40_000, haloBodyChars = 5_000, maxInFlight = 3, antigravityRules = {} } = {}) {
+  static async open(root, { targetBodyChars = 40_000, haloBodyChars = 5_000, maxInFlight = 3, antigravityRules = {}, manualFinalAllowlist = { packages: [], seams: [] } } = {}) {
     if (!path.isAbsolute(root) || path.basename(root) !== "m2-provisional") fail("provisional root must be an absolute m2-provisional directory");
     if (!Number.isInteger(maxInFlight) || maxInFlight < 1) fail("max in-flight packages must be a positive integer");
     const attestation = await verifyNightgAntigravityRules(antigravityRules);
     await mkdir(root, { recursive: true });
     if (path.normalize(await realpath(root)).toLowerCase() !== path.normalize(path.resolve(root)).toLowerCase()) fail("provisional root may not pass through a filesystem link");
-    const queue = new M2ProvisionalQueue(root, { target_body_chars: targetBodyChars, halo_body_chars: haloBodyChars, packing_version: PROVISIONAL_VERSIONS.packing }, antigravityRules, versionsFor(attestation), maxInFlight);
+    if (!Array.isArray(manualFinalAllowlist?.packages) || !Array.isArray(manualFinalAllowlist?.seams)) fail("manual final allowlist must contain package and seam arrays");
+    const queue = new M2ProvisionalQueue(root, { target_body_chars: targetBodyChars, halo_body_chars: haloBodyChars, packing_version: PROVISIONAL_VERSIONS.packing }, antigravityRules, versionsFor(attestation), maxInFlight, manualFinalAllowlist);
     if (!await load(queue.stateFile)) await save(queue.stateFile, { format: "m2-provisional-state-v1", classification: "provisional-only", source: null, released_count: 0, tail: null, packages: [] });
     return queue;
   }
-  constructor(root, packing, antigravityRules, versions, maxInFlight) { this.root = root; this.packing = packing; this.antigravityRules = antigravityRules; this.versions = versions; this.maxInFlight = maxInFlight; this.stateFile = path.join(root, "state.json"); this.snapshotFile = path.join(root, "snapshot.json"); }
+  constructor(root, packing, antigravityRules, versions, maxInFlight, manualFinalAllowlist) { this.root = root; this.packing = packing; this.antigravityRules = antigravityRules; this.versions = versions; this.maxInFlight = maxInFlight; this.manualFinalAllowlist = structuredClone(manualFinalAllowlist); this.stateFile = path.join(root, "state.json"); this.snapshotFile = path.join(root, "snapshot.json"); }
   async assertRules() { await verifyNightgAntigravityRules(this.antigravityRules); }
   assertPackageRules(pkg) {
     for (const key of ["gemini_agents", "gemini_agents_sha256", "gemini_skill", "gemini_skill_sha256"]) {
@@ -483,15 +505,53 @@ export class M2ProvisionalQueue {
     if (!pkg) fail("unknown package ID");
     if (!allowLaterWork && state.packages.slice(pkg.ordinal + 1).some((item) => item.attempts.length || Object.keys(item.raw_outputs).length)) fail("later package model work must be resolved before restarting this package");
     pkg.superseded_runs ??= [];
-    pkg.superseded_runs.push({ reason: text(reason, "restart reason"), superseded_at: new Date().toISOString(), versions: structuredClone(pkg.versions), raw_outputs: structuredClone(pkg.raw_outputs), accepted_json: structuredClone(pkg.accepted_json ?? {}), attempts: structuredClone(pkg.attempts), candidate: structuredClone(pkg.candidate), review: structuredClone(pkg.review), gemini_seam: structuredClone(pkg.gemini_seam), seam: structuredClone(pkg.seam), glm_review_parts: structuredClone(pkg.glm_review_parts ?? []), accepted_projection: structuredClone(pkg.accepted_projection ?? {}), resolutions: structuredClone(pkg.resolutions) });
+    pkg.superseded_runs.push({ reason: text(reason, "restart reason"), superseded_at: new Date().toISOString(), versions: structuredClone(pkg.versions), raw_outputs: structuredClone(pkg.raw_outputs), accepted_json: structuredClone(pkg.accepted_json ?? {}), attempts: structuredClone(pkg.attempts), candidate: structuredClone(pkg.candidate), review: structuredClone(pkg.review), gemini_seam: structuredClone(pkg.gemini_seam), seam: structuredClone(pkg.seam), manual_semantic_final: structuredClone(pkg.manual_semantic_final ?? null), manual_semantic_seam_final: structuredClone(pkg.manual_semantic_seam_final ?? null), glm_review_parts: structuredClone(pkg.glm_review_parts ?? []), accepted_projection: structuredClone(pkg.accepted_projection ?? {}), resolutions: structuredClone(pkg.resolutions) });
     pkg.versions = structuredClone(this.versions);
     pkg.status = "in-progress"; pkg.raw_outputs = {}; pkg.accepted_json = {}; pkg.attempts = [];
     pkg.candidate = null; pkg.review = null; pkg.gemini_seam = null; pkg.seam = null; pkg.glm_review_parts = [];
     pkg.accepted_projection = {}; pkg.resolutions = { boundary: null, seam: null }; pkg.completed_at = null; delete pkg.provisional_record;
+    delete pkg.manual_semantic_final; delete pkg.manual_semantic_seam_final;
     delete pkg.left_seam_deferral;
     pkg.updated_at = new Date().toISOString();
     await save(this.stateFile, state);
     return this.package(packageId);
+  }
+  async applyManualSemanticFinal(packageId, input) {
+    await this.assertRules();
+    const state = await this.state(), snapshot = await this.snapshot();
+    const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg || !snapshot) fail("manual semantic final package or snapshot is unavailable");
+    this.assertPackageRules(pkg);
+    if (state.classification !== "provisional-only" || pkg.versions?.workflow !== "manual-two-step-v1" || !pkg.candidate || pkg.review) fail("manual semantic final requires an unreviewed provisional candidate");
+    if (pkg.manual_semantic_final) fail("manual semantic final already exists");
+    const identity = { source_object_id: pkg.source_object_id, package_id: pkg.package_id, block_id: pkg.block.block_id, input_fingerprint: pkg.input_fingerprint, source_fingerprint: pkg.source_fingerprint, candidate_revision_id: pkg.candidate.revision_id };
+    pkg.manual_semantic_final = createManualSemanticFinal(pkg.candidate, identity, input, { allowlist: this.manualFinalAllowlist.packages, completeExchangeBoundaryAfterIds: completeExchangeBoundaryAfterIds(snapshot) });
+    pkg.status = "in-progress"; pkg.completed_at = null; delete pkg.provisional_record;
+    await this.finishIfReady(state, pkg, new Date().toISOString());
+    this.refreshManualState(state, snapshot);
+    await save(this.stateFile, state);
+    return await this.package(packageId);
+  }
+  async applyManualSemanticSeamFinal(rightPackageId, input) {
+    await this.assertRules();
+    const state = await this.state(), snapshot = await this.snapshot();
+    const rightPkg = state.packages.find((item) => item.package_id === rightPackageId), leftPkg = rightPkg && state.packages[rightPkg.ordinal - 1];
+    if (!leftPkg?.candidate || !rightPkg?.candidate || !snapshot) fail("manual semantic seam final requires adjacent candidates");
+    this.assertPackageRules(rightPkg);
+    if (rightPkg.manual_semantic_seam_final) fail("manual semantic seam final already exists");
+    const identity = { source_object_id: rightPkg.source_object_id, left_package_id: leftPkg.package_id, right_package_id: rightPkg.package_id, left_block_id: leftPkg.block.block_id, right_block_id: rightPkg.block.block_id, left_candidate_revision_id: leftPkg.candidate.revision_id, right_candidate_revision_id: rightPkg.candidate.revision_id, left_end_id: leftPkg.block.core.end_id, right_start_id: rightPkg.block.core.start_id };
+    rightPkg.manual_semantic_seam_final = createManualSemanticSeamFinal(leftPkg.candidate, rightPkg.candidate, identity, input, { allowlist: this.manualFinalAllowlist.seams });
+    if (rightPkg.left_seam_deferral?.status === "OPEN") {
+      rightPkg.left_seam_deferral.status = "RESOLVED";
+      rightPkg.left_seam_deferral.resolved_at = new Date().toISOString();
+      rightPkg.left_seam_deferral.resolution = "manual_semantic_seam_final";
+      rightPkg.left_seam_deferral.manual_semantic_seam_final_artifact_id = rightPkg.manual_semantic_seam_final.artifact_id;
+    }
+    rightPkg.status = "in-progress"; rightPkg.completed_at = null; delete rightPkg.provisional_record;
+    await this.finishIfReady(state, rightPkg, new Date().toISOString());
+    this.refreshManualState(state, snapshot);
+    await save(this.stateFile, state);
+    return await this.package(rightPackageId);
   }
   async resolve(packageId, input) {
     await this.assertRules();

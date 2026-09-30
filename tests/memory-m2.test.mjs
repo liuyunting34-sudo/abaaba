@@ -8,6 +8,7 @@ import { createAntigravityDesktopExchange, createAntigravityGeminiAdapter, creat
 import { archiveSource, assertSealable, createBoundaryResolution, createCandidateRevision, createGlmReview, createSeamArtifact, createSeamResolution, M2_DEFAULTS, packArchiveMessages, parseGeminiSeamCandidate, validateMechanicalBlocks } from "../src/memory/m2-archive.mjs";
 import { geminiSeamPrompt, glmReviewPrompt, glmSeamPrompt } from "../src/memory/m2-adapters.mjs";
 import { M2ArchivePipeline } from "../src/memory/m2-pipeline.mjs";
+import { createManualSemanticFinal, createManualSemanticSeamFinal } from "../src/memory/m2-manual-final.mjs";
 
 const NOW = () => new Date("2026-09-24T12:00:00.000Z");
 const provenance = { date: "2026-09-24", source_era: "codex", source_type: "archive", source_range: "synthetic:m01..m06", historical_read_only: true };
@@ -329,6 +330,72 @@ test("M2 formal sealing accepts PASS REPLACE_SEGMENTS and rejects invalid PASS r
     const badLabels = structuredClone(replacement); badLabels.labels[0].start_id = firstIds[1];
     assert.throws(() => assertSealable({ ...input, resolutions: { boundaries: { [candidates[0].revision_id]: badLabels }, seams: {} } }), /label mismatch/);
     assert.throws(() => assertSealable({ ...input, resolutions: { boundaries: { unrelated: replacement }, seams: {} } }), /unrelated review/);
+  });
+});
+
+test("M2 formal sealing accepts allowlisted manual semantic final and seam evidence without fake model reviews", async () => {
+  await withStore(async ({ canonical }) => {
+    const source = archiveSource(canonical);
+    const blocks = packArchiveMessages(source, options);
+    const candidateProcessing = { schema_version: "m2-v1", prompt_version: "manual-final-fixture", model_version: M2_GEMINI_MODEL };
+    const candidates = blocks.map((block) => createCandidateRevision(block, { segments: [{ start_id: block.core.start_id, end_id: block.core.end_id, reason: "synthetic candidate" }] }, candidateProcessing));
+    const packageAllowlist = candidates.map((candidate, index) => ({
+      source_object_id: source.object_id,
+      package_id: `PKG-${String(index + 1).padStart(4, "0")}`,
+      block_id: candidate.block_id,
+      input_fingerprint: `input-${index + 1}`,
+      source_fingerprint: "source-fixture",
+      candidate_revision_id: candidate.revision_id,
+    }));
+    const manualSemanticFinals = Object.fromEntries(candidates.map((candidate, index) => {
+      const identity = packageAllowlist[index];
+      const artifact = createManualSemanticFinal(candidate, identity, {
+        reviewer: "Sol",
+        decision_document: "synthetic-final.md",
+        decision_document_commit: "synthetic-commit",
+        final_segments: [{ start_id: candidate.core.start_id, end_id: candidate.core.end_id, reason: "synthetic manual final" }],
+        navigation: [{ start_id: candidate.core.start_id, end_id: candidate.core.end_id, navigation_labels: [`人工终审${index + 1}`], label_provenance: [{ kind: "synthetic" }] }],
+      }, { allowlist: packageAllowlist, completeExchangeBoundaryAfterIds: [candidate.core.end_id] });
+      return [candidate.revision_id, artifact];
+    }));
+    const seamAllowlist = candidates.slice(0, -1).map((candidate, index) => ({
+      source_object_id: source.object_id,
+      left_package_id: packageAllowlist[index].package_id,
+      right_package_id: packageAllowlist[index + 1].package_id,
+      left_block_id: candidate.block_id,
+      right_block_id: candidates[index + 1].block_id,
+      left_candidate_revision_id: candidate.revision_id,
+      right_candidate_revision_id: candidates[index + 1].revision_id,
+      left_end_id: candidate.core.end_id,
+      right_start_id: candidates[index + 1].core.start_id,
+    }));
+    const manualSemanticSeamFinals = Object.fromEntries(seamAllowlist.map((identity, index) => {
+      const artifact = createManualSemanticSeamFinal(candidates[index], candidates[index + 1], identity, {
+        reviewer: "Sol",
+        decision: index === 0 ? "MERGE_ACROSS_BLOCK" : "KEEP_SPLIT",
+        decision_document: "synthetic-final.md",
+        decision_document_commit: "synthetic-commit",
+      }, { allowlist: seamAllowlist });
+      return [`${candidates[index].revision_id}:${candidates[index + 1].revision_id}`, artifact];
+    }));
+    const handoff = assertSealable({
+      source,
+      blocks,
+      candidates,
+      reviews: candidates.map(() => null),
+      seams: candidates.slice(0, -1).map(() => null),
+      operation: { status: "completed", result_ref: source.object_id },
+      packingOptions: options,
+      manualSemanticFinals,
+      manualSemanticSeamFinals,
+      manualFinalAllowlist: { packages: packageAllowlist, seams: seamAllowlist },
+    });
+    assert.equal(handoff.state, "SEALED");
+    assert.equal(handoff.semantic_final_artifact_ids.length, 3);
+    assert.equal(handoff.semantic_seam_final_artifact_ids.length, 2);
+    assert.equal(handoff.segments.length, 2);
+    assert.deepEqual(handoff.segments[0].navigation_labels, ["人工终审1", "人工终审2"]);
+    assert.deepEqual(handoff.seam_ids, [null, null]);
   });
 });
 

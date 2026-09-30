@@ -1,0 +1,202 @@
+{
+  "format": "nightg-final-anomaly-manual-final-allowlist-v1",
+  "scope_id": "final-anomaly-20261001",
+  "generated_on": "2026-10-01",
+  "packages": [
+    {
+      "source_object_id": "nightg-chat-era-visible-v2",
+      "package_id": "PKG-0024",
+      "block_id": "m2.block.350e0cc424150c2d335c52f75603976c",
+      "input_fingerprint": "798177967180f042ccc3545b01f280436dbaf3aa48dcb9a4faba4702f2d95e11",
+      "source_fingerprint": "91e968130cb2c10ae9f90eb31925e598033f73b1b36f9215081b7fc03c0533f7",
+      "candidate_revision_id": "m2.revision.7edbe83ce8803a92448c32d55a418a37"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0012",
+      "block_id": "m2.block.01dc4863b7d6bbbd7dfae6bed9a3da54",
+      "input_fingerprint": "47306785d2943ce25113c3514f8a4bdc2513631337a12764919741ea1458bf7f",
+      "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+      "candidate_revision_id": "m2.revision.a4c4a588690946e845f9e64c18c54c4e"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0015",
+      "block_id": "m2.block.2d3c6457b1e893e5d389265858f34455",
+      "input_fingerprint": "64ce76e59d092f9756d1fb48418d137b55635c4b1f918083714b2b62a001d3ae",
+      "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+      "candidate_revision_id": "m2.revision.5d4d85e88347cc5cf2e8c5551a3ad0e2"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0019",
+      "block_id": "m2.block.fd25fb5f90b38760eab3a06f5001372c",
+      "input_fingerprint": "1498307423282b68b0386e730443cec192a44d9c5b2b095c8b1be87fb3021f8c",
+      "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+      "candidate_revision_id": "m2.revision.8e651cb328ccc5a18f4b2576d4035158"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0022",
+      "block_id": "m2.block.89651d4c3fa6aceedcdcd577914c3760",
+      "input_fingerprint": "1bf5d67950e4f8459b8fb347ab64cfc13a58f60a745f28d9e4d59718667d6663",
+      "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+      "candidate_revision_id": "m2.revision.437202320e35918d76cdf0167bd0bed1"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0031",
+      "block_id": "m2.block.8245139b78df6a7e080931ab02ac5b4b",
+      "input_fingerprint": "35f6f846326f517e60608f699675777853d084a52594ff364a21cea9e21164dd",
+      "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+      "candidate_revision_id": "m2.revision.9f119a4cc88fc146bcd0ec7bf5617fd5"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0035",
+      "block_id": "m2.block.f8829857932847c55c7630ca0c533c5f",
+      "input_fingerprint": "021050794452416b21cacdedda61f8e726398470831609cf3b5d30083c5c18ad",
+      "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+      "candidate_revision_id": "m2.revision.0c2542879d4476d820dc79c04fa5ac05"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0040",
+      "block_id": "m2.block.ce835af9f7cfdfc3c821da95e3625bf5",
+      "input_fingerprint": "1986f9b5aae77692f668b75a015e5170b1fab46cb2ba56951bd0fbecdb3c7342",
+      "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+      "candidate_revision_id": "m2.revision.af05c47f45fac3edcfb12d7ac59321c5"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0062",
+      "block_id": "m2.block.586ef410dba93d53cd175df0ae1d0a5d",
+      "input_fingerprint": "bb152706ea151efff245c535cc20f9b28d07d72b8de1a6345a6ea6783184fdf3",
+      "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+      "candidate_revision_id": "m2.revision.fb6964187267fa8b7aa3ba0b61d9e71d"
+    }
+  ],
+  "seams": [
+    {
+      "source_object_id": "nightg-chat-era-visible-v2",
+      "left_package_id": "PKG-0023",
+      "right_package_id": "PKG-0024",
+      "left_block_id": "m2.block.d4b7031b74e505dcd491bf4415ab0cb9",
+      "right_block_id": "m2.block.350e0cc424150c2d335c52f75603976c",
+      "left_candidate_revision_id": "m2.revision.8f7a0d7066db1640548b296d9c6ce2db",
+      "right_candidate_revision_id": "m2.revision.7edbe83ce8803a92448c32d55a418a37",
+      "left_end_id": "chat:6a085a48-3600-83ec-9f86-146428d5c352:bbb21773-785a-4a0f-aa84-d7d298954ea8",
+      "right_start_id": "chat:6a085a48-3600-83ec-9f86-146428d5c352:48a5ac7f-c7ef-4b43-931f-c355c9fd58fa"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0011",
+      "right_package_id": "PKG-0012",
+      "left_block_id": "m2.block.aeeaa0eb35ee700f9b39f5fc20f6cfd2",
+      "right_block_id": "m2.block.01dc4863b7d6bbbd7dfae6bed9a3da54",
+      "left_candidate_revision_id": "m2.revision.a99cc812783337e1d0c233247928282a",
+      "right_candidate_revision_id": "m2.revision.a4c4a588690946e845f9e64c18c54c4e",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2678",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2679"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0014",
+      "right_package_id": "PKG-0015",
+      "left_block_id": "m2.block.e5c180a9c8937bdcf22bb82af0a5bae8",
+      "right_block_id": "m2.block.2d3c6457b1e893e5d389265858f34455",
+      "left_candidate_revision_id": "m2.revision.1be30a154893aa0781ea0e2b400ebe8b",
+      "right_candidate_revision_id": "m2.revision.5d4d85e88347cc5cf2e8c5551a3ad0e2",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3701",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3702"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0018",
+      "right_package_id": "PKG-0019",
+      "left_block_id": "m2.block.502b7881370da1184299b3d63cd1b538",
+      "right_block_id": "m2.block.fd25fb5f90b38760eab3a06f5001372c",
+      "left_candidate_revision_id": "m2.revision.623a59aea9f664e98dac6f6817a9a7b7",
+      "right_candidate_revision_id": "m2.revision.8e651cb328ccc5a18f4b2576d4035158",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-4685",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-4686"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0021",
+      "right_package_id": "PKG-0022",
+      "left_block_id": "m2.block.ba4b3740f3f93c697d60b825fb09fcb2",
+      "right_block_id": "m2.block.89651d4c3fa6aceedcdcd577914c3760",
+      "left_candidate_revision_id": "m2.revision.3ca1a47f414a013277159be11ef11835",
+      "right_candidate_revision_id": "m2.revision.437202320e35918d76cdf0167bd0bed1",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-5563",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-5564"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0030",
+      "right_package_id": "PKG-0031",
+      "left_block_id": "m2.block.77434fef0ae64e3ffdabba78d61cef3d",
+      "right_block_id": "m2.block.8245139b78df6a7e080931ab02ac5b4b",
+      "left_candidate_revision_id": "m2.revision.9d46d2ea9dec07d6efaaff29f4014465",
+      "right_candidate_revision_id": "m2.revision.9f119a4cc88fc146bcd0ec7bf5617fd5",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-8000",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-8001"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0034",
+      "right_package_id": "PKG-0035",
+      "left_block_id": "m2.block.6848ef68565e440bbae17e2eeffe8236",
+      "right_block_id": "m2.block.f8829857932847c55c7630ca0c533c5f",
+      "left_candidate_revision_id": "m2.revision.784a9db27fa18d1f19652f1dfcff7822",
+      "right_candidate_revision_id": "m2.revision.0c2542879d4476d820dc79c04fa5ac05",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9406",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9407"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0039",
+      "right_package_id": "PKG-0040",
+      "left_block_id": "m2.block.d7d7db1557cb10c4c46b657181458041",
+      "right_block_id": "m2.block.ce835af9f7cfdfc3c821da95e3625bf5",
+      "left_candidate_revision_id": "m2.revision.347afec014b3183495c0eb1c9caebaa0",
+      "right_candidate_revision_id": "m2.revision.af05c47f45fac3edcfb12d7ac59321c5",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10713",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10714"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0061",
+      "right_package_id": "PKG-0062",
+      "left_block_id": "m2.block.9056400de9bc8ac8089938c73f26910d",
+      "right_block_id": "m2.block.586ef410dba93d53cd175df0ae1d0a5d",
+      "left_candidate_revision_id": "m2.revision.dd681df7f000ac2764bdef483230de23",
+      "right_candidate_revision_id": "m2.revision.fb6964187267fa8b7aa3ba0b61d9e71d",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016aa9376b2d2c8191be4c988497997bab",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:01a0a538-bc5f-72d3-9be3-19087a0c941e"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0040",
+      "right_package_id": "PKG-0041",
+      "left_block_id": "m2.block.ce835af9f7cfdfc3c821da95e3625bf5",
+      "right_block_id": "m2.block.938493d2e9ab7906ba591768f7cf85a4",
+      "left_candidate_revision_id": "m2.revision.af05c47f45fac3edcfb12d7ac59321c5",
+      "right_candidate_revision_id": "m2.revision.37f3324f35b82975d17bd4ca9162522e",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10984",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10985"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0062",
+      "right_package_id": "PKG-0063",
+      "left_block_id": "m2.block.586ef410dba93d53cd175df0ae1d0a5d",
+      "right_block_id": "m2.block.9a1aeb8c28395400acfac486a04b966b",
+      "left_candidate_revision_id": "m2.revision.fb6964187267fa8b7aa3ba0b61d9e71d",
+      "right_candidate_revision_id": "m2.revision.b18228a862c15193ea1ce69794864295",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016aa98d8530d48191ac1fee4398d7929b",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:01a0a651-9187-78d2-9433-e1df16bac1b2"
+    }
+  ]
+}

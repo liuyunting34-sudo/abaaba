@@ -9,6 +9,7 @@ import { M2ProvisionalQueue } from "../src/memory/m2-provisional.mjs";
 import { parseShadowSampleTxt } from "../src/memory/m2-shadow-txt.mjs";
 import { readJsonBody } from "../src/memory/m2-panel-http.mjs";
 import { integrityHash } from "../src/memory/contracts.mjs";
+import { inheritNavigationLabels } from "../src/memory/m2-manual-final.mjs";
 
 function copy(count, { closed = true, text = "熊熊熊熊熊" } = {}) {
   return { copy_kind: "synthetic_fixture", source_object_id: "m2-test-copy", source_date: "2026-09-24", source_era: "codex", closed_copy: closed,
@@ -455,3 +456,58 @@ test("M2 holds untouched old-prompt packages until explicit canary release", asy
   assert.equal(released.versions.gemini_split_prompt, "m2-manual-gemini-v4.1");
   assert.equal(released.versions.glm_review_prompt, "m2-manual-glm-v3");
 }));
+
+test("M2 manual semantic final is allowlisted, exchange-safe, labeled and provenance-explicit", async () => {
+  const parent = await mkdtemp(path.join(os.tmpdir(), "m2-manual-final-"));
+  try {
+    const root = path.join(parent, "m2-provisional"), rules = await ruleFixture(parent);
+    const initial = await M2ProvisionalQueue.open(root, { targetBodyChars: 10, haloBodyChars: 5, antigravityRules: rules });
+    await initial.scan(copy(2));
+    const candidatePkg = await geminiAnswer(initial, "PKG-0001");
+    const packageIdentity = { source_object_id: candidatePkg.source_object_id, package_id: candidatePkg.package_id, block_id: candidatePkg.block.block_id, input_fingerprint: candidatePkg.input_fingerprint, source_fingerprint: candidatePkg.source_fingerprint, candidate_revision_id: candidatePkg.candidate.revision_id };
+    const input = { reviewer: "Sol", decision_document: "synthetic-final.md", decision_document_commit: "synthetic-commit", final_segments: [{ start_id: "m01", end_id: "m02", reason: "synthetic manual final" }], navigation: [{ start_id: "m01", end_id: "m02", navigation_labels: ["合成终审"], label_provenance: [{ kind: "synthetic" }] }] };
+    await assert.rejects(() => initial.applyManualSemanticFinal("PKG-0001", input), /not allowlisted/);
+    const queue = await M2ProvisionalQueue.open(root, { targetBodyChars: 10, haloBodyChars: 5, antigravityRules: rules, manualFinalAllowlist: { packages: [packageIdentity], seams: [] } });
+    await assert.rejects(() => queue.applyManualSemanticFinal("PKG-0001", { ...input, final_segments: [{ start_id: "m01", end_id: "m01" }, { start_id: "m02", end_id: "m02" }], navigation: [{ start_id: "m01", end_id: "m01", navigation_labels: ["坏切点"], label_provenance: [{ kind: "synthetic" }] }, { start_id: "m02", end_id: "m02", navigation_labels: ["回复"], label_provenance: [{ kind: "synthetic" }] }] }), /cuts a complete exchange/);
+    await assert.rejects(() => queue.applyManualSemanticFinal("PKG-0001", { ...input, navigation: [{ start_id: "m01", end_id: "m02", navigation_labels: [], label_provenance: [] }] }), /requires a navigation label/);
+    const before = structuredClone((await queue.package("PKG-0001")).raw_outputs);
+    const pkg = await queue.applyManualSemanticFinal("PKG-0001", input);
+    assert.equal(pkg.stage, "provisional-complete");
+    assert.equal(pkg.review, null);
+    assert.equal(pkg.manual_semantic_final.reviewer_kind, "human");
+    assert.equal(pkg.provisional_record.review_id, null);
+    assert.equal(pkg.provisional_record.semantic_final_kind, "manual_semantic_final");
+    assert.deepEqual(pkg.raw_outputs, before);
+  } finally { await rm(parent, { recursive: true, force: true }); }
+});
+
+test("M2 manual semantic seam final binds adjacent revisions and closes a waiting package", async () => {
+  const parent = await mkdtemp(path.join(os.tmpdir(), "m2-manual-seam-"));
+  try {
+    const root = path.join(parent, "m2-provisional"), rules = await ruleFixture(parent);
+    const initial = await M2ProvisionalQueue.open(root, { targetBodyChars: 10, haloBodyChars: 5, antigravityRules: rules });
+    await initial.scan(copy(4));
+    const first = await geminiAnswer(initial, "PKG-0001"), second = await geminiAnswer(initial, "PKG-0002");
+    const packageIdentity = (pkg) => ({ source_object_id: pkg.source_object_id, package_id: pkg.package_id, block_id: pkg.block.block_id, input_fingerprint: pkg.input_fingerprint, source_fingerprint: pkg.source_fingerprint, candidate_revision_id: pkg.candidate.revision_id });
+    const seamIdentity = { source_object_id: second.source_object_id, left_package_id: first.package_id, right_package_id: second.package_id, left_block_id: first.block.block_id, right_block_id: second.block.block_id, left_candidate_revision_id: first.candidate.revision_id, right_candidate_revision_id: second.candidate.revision_id, left_end_id: first.block.core.end_id, right_start_id: second.block.core.start_id };
+    const allowlist = { packages: [packageIdentity(first), packageIdentity(second)], seams: [seamIdentity] };
+    const queue = await M2ProvisionalQueue.open(root, { targetBodyChars: 10, haloBodyChars: 5, antigravityRules: rules, manualFinalAllowlist: allowlist });
+    const finalInput = (start, end) => ({ reviewer: "Sol", decision_document: "synthetic-final.md", decision_document_commit: "synthetic-commit", final_segments: [{ start_id: start, end_id: end, reason: "synthetic manual final" }], navigation: [{ start_id: start, end_id: end, navigation_labels: ["合成终审"], label_provenance: [{ kind: "synthetic" }] }] });
+    assert.equal((await queue.applyManualSemanticFinal("PKG-0001", finalInput("m01", "m02"))).stage, "provisional-complete");
+    assert.equal((await queue.applyManualSemanticFinal("PKG-0002", finalInput("m03", "m04"))).stage, "waiting_manual_semantic_seam_final");
+    const closed = await queue.applyManualSemanticSeamFinal("PKG-0002", { reviewer: "Sol", decision: "MERGE_ACROSS_BLOCK", decision_document: "synthetic-final.md", decision_document_commit: "synthetic-commit" });
+    assert.equal(closed.stage, "provisional-complete");
+    assert.equal(closed.manual_semantic_seam_final.decision, "MERGE_ACROSS_BLOCK");
+    assert.equal(closed.provisional_record.semantic_seam_final_artifact_id, closed.manual_semantic_seam_final.artifact_id);
+  } finally { await rm(parent, { recursive: true, force: true }); }
+});
+
+test("M2 manual final labels inherit every overlapping historical GLM parent in source order", () => {
+  const core = ["m01", "m02", "m03", "m04", "m05", "m06"];
+  const historicalCandidate = { revision_id: "old-candidate", core: { message_ids: core }, segments: [{ start_id: "m01", end_id: "m02" }, { start_id: "m03", end_id: "m04" }, { start_id: "m05", end_id: "m06" }] };
+  const historicalReview = { review_id: "old-review", candidate_revision_id: "old-candidate", labels: [{ start_id: "m01", end_id: "m02", label: "甲" }, { start_id: "m03", end_id: "m04", label: "乙" }, { start_id: "m05", end_id: "m06", label: "甲" }] };
+  const inherited = inheritNavigationLabels([{ start_id: "m01", end_id: "m04" }, { start_id: "m05", end_id: "m06" }], historicalCandidate, historicalReview);
+  assert.deepEqual(inherited.map((entry) => entry.navigation_labels), [["甲", "乙"], ["甲"]]);
+  assert.equal(inherited[0].label_provenance.length, 2);
+  assert.throws(() => inheritNavigationLabels([{ start_id: "m01", end_id: "m06" }], historicalCandidate, { ...historicalReview, labels: historicalReview.labels.slice(0, 2) }), /not mechanically valid/);
+});

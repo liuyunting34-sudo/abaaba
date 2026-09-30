@@ -1,0 +1,422 @@
+{
+  "format": "nightg-final-anomaly-manual-final-preview-manifest-v1",
+  "scope_id": "final-anomaly-20261001",
+  "generated_on": "2026-10-01",
+  "decision_basis": "docs/memory/Sol_FINAL_ANOMALY_manual_semantic_final合同与0040取材裁决_20261001.md",
+  "package_count": 9,
+  "inherited_preview_pass_count": 8,
+  "awaiting_sol_label_count": 1,
+  "packages": [
+    {
+      "source": "chat",
+      "package_id": "PKG-0024",
+      "final_segment_count": 2,
+      "label_status": "INHERITED_PREVIEW_PASS",
+      "inherited_label_count": 2,
+      "inherited_from_candidate_revision_id": "m2.revision.7edbe83ce8803a92448c32d55a418a37",
+      "inherited_from_review_id": "m2.review.115e1ac4d600d8f749d3e8e71ce4db91",
+      "artifact_id": "m2.manual-semantic-final.b37368213abcab15609100d5651d3b97",
+      "artifact_integrity": "a37e45943c4d8ab348cab4e5c915f1eccf97e4350bda9160848b7bbc30a53eb8",
+      "private_preview_sha256": "602ffdd0d84463085e4abec9c19e550207f80049862c807999f0bb07343b7f79",
+      "private_preview_local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-manual-final-20261001\\chat-PKG-0024-manual-final-preview.json",
+      "decision_document": "docs/memory/Sol_FINAL_ANOMALY_CHAT_PKG0024终审裁决_20261001.md",
+      "decision_document_identity": "sha256:acc2185f4d5067d1a94cbf357f428386bbce0bbcca933b8f6078b5170409194c",
+      "package_identity": {
+        "source_object_id": "nightg-chat-era-visible-v2",
+        "package_id": "PKG-0024",
+        "block_id": "m2.block.350e0cc424150c2d335c52f75603976c",
+        "input_fingerprint": "798177967180f042ccc3545b01f280436dbaf3aa48dcb9a4faba4702f2d95e11",
+        "source_fingerprint": "91e968130cb2c10ae9f90eb31925e598033f73b1b36f9215081b7fc03c0533f7",
+        "candidate_revision_id": "m2.revision.7edbe83ce8803a92448c32d55a418a37"
+      },
+      "left_seam": {
+        "source_object_id": "nightg-chat-era-visible-v2",
+        "left_package_id": "PKG-0023",
+        "right_package_id": "PKG-0024",
+        "left_block_id": "m2.block.d4b7031b74e505dcd491bf4415ab0cb9",
+        "right_block_id": "m2.block.350e0cc424150c2d335c52f75603976c",
+        "left_candidate_revision_id": "m2.revision.8f7a0d7066db1640548b296d9c6ce2db",
+        "right_candidate_revision_id": "m2.revision.7edbe83ce8803a92448c32d55a418a37",
+        "left_end_id": "chat:6a085a48-3600-83ec-9f86-146428d5c352:bbb21773-785a-4a0f-aa84-d7d298954ea8",
+        "right_start_id": "chat:6a085a48-3600-83ec-9f86-146428d5c352:48a5ac7f-c7ef-4b43-931f-c355c9fd58fa",
+        "decision": "MERGE_ACROSS_BLOCK"
+      }
+    },
+    {
+      "source": "codex",
+      "package_id": "PKG-0012",
+      "final_segment_count": 25,
+      "label_status": "INHERITED_PREVIEW_PASS",
+      "inherited_label_count": 28,
+      "inherited_from_candidate_revision_id": "m2.revision.a4c4a588690946e845f9e64c18c54c4e",
+      "inherited_from_review_id": "m2.review.401f42de6eec6ab4c17b8ead40096f9c",
+      "artifact_id": "m2.manual-semantic-final.fb86e7eb95c277a95d8df806fc0ebb66",
+      "artifact_integrity": "a2ead9b82963f79bc368191ce1da4d59387f281bb9135f4ea5d01a4f8ef2c50d",
+      "private_preview_sha256": "b46ae4182976d606909868c347c1dbb823065f48de64f412ff600fd5e85ff60b",
+      "private_preview_local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-manual-final-20261001\\codex-PKG-0012-manual-final-preview.json",
+      "decision_document": "docs/memory/Sol_FINAL_ANOMALY_CODEX_PKG0012终审裁决_20261001.md",
+      "decision_document_identity": "sha256:c564fcaa0c8e27b63720bfaeb19e60ad3cce6f711a19609a7d9478b8990dc7ff",
+      "package_identity": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "package_id": "PKG-0012",
+        "block_id": "m2.block.01dc4863b7d6bbbd7dfae6bed9a3da54",
+        "input_fingerprint": "47306785d2943ce25113c3514f8a4bdc2513631337a12764919741ea1458bf7f",
+        "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+        "candidate_revision_id": "m2.revision.a4c4a588690946e845f9e64c18c54c4e"
+      },
+      "left_seam": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "left_package_id": "PKG-0011",
+        "right_package_id": "PKG-0012",
+        "left_block_id": "m2.block.aeeaa0eb35ee700f9b39f5fc20f6cfd2",
+        "right_block_id": "m2.block.01dc4863b7d6bbbd7dfae6bed9a3da54",
+        "left_candidate_revision_id": "m2.revision.a99cc812783337e1d0c233247928282a",
+        "right_candidate_revision_id": "m2.revision.a4c4a588690946e845f9e64c18c54c4e",
+        "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2678",
+        "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2679",
+        "decision": "KEEP_SPLIT"
+      }
+    },
+    {
+      "source": "codex",
+      "package_id": "PKG-0015",
+      "final_segment_count": 16,
+      "label_status": "INHERITED_PREVIEW_PASS",
+      "inherited_label_count": 16,
+      "inherited_from_candidate_revision_id": "m2.revision.5d4d85e88347cc5cf2e8c5551a3ad0e2",
+      "inherited_from_review_id": "m2.review.51563b6ee2f4114caa5c8bb30db15bbe",
+      "artifact_id": "m2.manual-semantic-final.1d0852189f95c5fec816df1a7c5ea622",
+      "artifact_integrity": "3b8e853febb8ae0eed6cc944c0c871a6c14c1d5d5420171e0328a1f6bcfc2654",
+      "private_preview_sha256": "66b186dfdad6142e0726a404b3eaaede3e04db00174e006c6db824549200dcf7",
+      "private_preview_local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-manual-final-20261001\\codex-PKG-0015-manual-final-preview.json",
+      "decision_document": "docs/memory/Sol_FINAL_ANOMALY_CODEX_PKG0015终审裁决_20261001.md",
+      "decision_document_identity": "sha256:60f1f789a954d891f6bceeb5ffcc1e3427f26af6d3ec703c073a2ae8d27cc285",
+      "package_identity": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "package_id": "PKG-0015",
+        "block_id": "m2.block.2d3c6457b1e893e5d389265858f34455",
+        "input_fingerprint": "64ce76e59d092f9756d1fb48418d137b55635c4b1f918083714b2b62a001d3ae",
+        "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+        "candidate_revision_id": "m2.revision.5d4d85e88347cc5cf2e8c5551a3ad0e2"
+      },
+      "left_seam": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "left_package_id": "PKG-0014",
+        "right_package_id": "PKG-0015",
+        "left_block_id": "m2.block.e5c180a9c8937bdcf22bb82af0a5bae8",
+        "right_block_id": "m2.block.2d3c6457b1e893e5d389265858f34455",
+        "left_candidate_revision_id": "m2.revision.1be30a154893aa0781ea0e2b400ebe8b",
+        "right_candidate_revision_id": "m2.revision.5d4d85e88347cc5cf2e8c5551a3ad0e2",
+        "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3701",
+        "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3702",
+        "decision": "MERGE_ACROSS_BLOCK"
+      }
+    },
+    {
+      "source": "codex",
+      "package_id": "PKG-0019",
+      "final_segment_count": 17,
+      "label_status": "INHERITED_PREVIEW_PASS",
+      "inherited_label_count": 17,
+      "inherited_from_candidate_revision_id": "m2.revision.8e651cb328ccc5a18f4b2576d4035158",
+      "inherited_from_review_id": "m2.review.8c66e2c03d55dd3db0edf34160765481",
+      "artifact_id": "m2.manual-semantic-final.c86eb24a152605842526e032cce6be2b",
+      "artifact_integrity": "ad83712b674bd05811088f6094ef6c8002f73a1bb2034ca11296b8daa99314a2",
+      "private_preview_sha256": "8f843fdf736c59ce2bb1aefa8a19bfe09adc6c6752b49ad3bcd9756682c8dd62",
+      "private_preview_local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-manual-final-20261001\\codex-PKG-0019-manual-final-preview.json",
+      "decision_document": "docs/memory/Sol_FINAL_ANOMALY_CODEX_PKG0019终审裁决_20261001.md",
+      "decision_document_identity": "sha256:2387d0073642dd10774576bd0f7d68e88d2b66baf3ef6bdb1d254aa2124b61ce",
+      "package_identity": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "package_id": "PKG-0019",
+        "block_id": "m2.block.fd25fb5f90b38760eab3a06f5001372c",
+        "input_fingerprint": "1498307423282b68b0386e730443cec192a44d9c5b2b095c8b1be87fb3021f8c",
+        "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+        "candidate_revision_id": "m2.revision.8e651cb328ccc5a18f4b2576d4035158"
+      },
+      "left_seam": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "left_package_id": "PKG-0018",
+        "right_package_id": "PKG-0019",
+        "left_block_id": "m2.block.502b7881370da1184299b3d63cd1b538",
+        "right_block_id": "m2.block.fd25fb5f90b38760eab3a06f5001372c",
+        "left_candidate_revision_id": "m2.revision.623a59aea9f664e98dac6f6817a9a7b7",
+        "right_candidate_revision_id": "m2.revision.8e651cb328ccc5a18f4b2576d4035158",
+        "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-4685",
+        "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-4686",
+        "decision": "MERGE_ACROSS_BLOCK"
+      }
+    },
+    {
+      "source": "codex",
+      "package_id": "PKG-0022",
+      "final_segment_count": 21,
+      "label_status": "INHERITED_PREVIEW_PASS",
+      "inherited_label_count": 21,
+      "inherited_from_candidate_revision_id": "m2.revision.437202320e35918d76cdf0167bd0bed1",
+      "inherited_from_review_id": "m2.review.5bf32749e6d324e877a7e64dadb30ac9",
+      "artifact_id": "m2.manual-semantic-final.b03f8dbd97e5d0d3b2f1f6c6d1de9d3f",
+      "artifact_integrity": "52de69f6c7046e2bf88e1685201e1fdc13e2cb992ade8e208c0bb6d4d50c8134",
+      "private_preview_sha256": "b430f3e7735a4b460e780e4c3a207e05fd42f6da26b6c0700de886e871d7dc66",
+      "private_preview_local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-manual-final-20261001\\codex-PKG-0022-manual-final-preview.json",
+      "decision_document": "docs/memory/Sol_FINAL_ANOMALY_CODEX_PKG0022终审裁决_20261001.md",
+      "decision_document_identity": "sha256:d22becee6acfa0a5c164bef6539bfd6fee08e5d99fcb2036e4a78ec25a771de7",
+      "package_identity": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "package_id": "PKG-0022",
+        "block_id": "m2.block.89651d4c3fa6aceedcdcd577914c3760",
+        "input_fingerprint": "1bf5d67950e4f8459b8fb347ab64cfc13a58f60a745f28d9e4d59718667d6663",
+        "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+        "candidate_revision_id": "m2.revision.437202320e35918d76cdf0167bd0bed1"
+      },
+      "left_seam": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "left_package_id": "PKG-0021",
+        "right_package_id": "PKG-0022",
+        "left_block_id": "m2.block.ba4b3740f3f93c697d60b825fb09fcb2",
+        "right_block_id": "m2.block.89651d4c3fa6aceedcdcd577914c3760",
+        "left_candidate_revision_id": "m2.revision.3ca1a47f414a013277159be11ef11835",
+        "right_candidate_revision_id": "m2.revision.437202320e35918d76cdf0167bd0bed1",
+        "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-5563",
+        "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-5564",
+        "decision": "KEEP_SPLIT"
+      }
+    },
+    {
+      "source": "codex",
+      "package_id": "PKG-0031",
+      "final_segment_count": 26,
+      "label_status": "INHERITED_PREVIEW_PASS",
+      "inherited_label_count": 26,
+      "inherited_from_candidate_revision_id": "m2.revision.9f119a4cc88fc146bcd0ec7bf5617fd5",
+      "inherited_from_review_id": "m2.review.3d68d12af3b76eb45db077a1aa346c9e",
+      "artifact_id": "m2.manual-semantic-final.9f442c1376f8d74f96c738ce95596a2b",
+      "artifact_integrity": "91d11d89e061b6e24abdc1582eb9bc282ac78c8717c017b18aa9d56ae1c9c956",
+      "private_preview_sha256": "25ecbce5b342654c6d8471e6bfd4c318ac62695b5a514f68bd2a6f0ca3b9dbbc",
+      "private_preview_local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-manual-final-20261001\\codex-PKG-0031-manual-final-preview.json",
+      "decision_document": "docs/memory/Sol_FINAL_ANOMALY_CODEX_PKG0031终审裁决_20261001.md",
+      "decision_document_identity": "sha256:11e7547fd5a31897fcc773c3783e0188ce1dd6cb7b0999f759fb0aa5195fa991",
+      "package_identity": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "package_id": "PKG-0031",
+        "block_id": "m2.block.8245139b78df6a7e080931ab02ac5b4b",
+        "input_fingerprint": "35f6f846326f517e60608f699675777853d084a52594ff364a21cea9e21164dd",
+        "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+        "candidate_revision_id": "m2.revision.9f119a4cc88fc146bcd0ec7bf5617fd5"
+      },
+      "left_seam": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "left_package_id": "PKG-0030",
+        "right_package_id": "PKG-0031",
+        "left_block_id": "m2.block.77434fef0ae64e3ffdabba78d61cef3d",
+        "right_block_id": "m2.block.8245139b78df6a7e080931ab02ac5b4b",
+        "left_candidate_revision_id": "m2.revision.9d46d2ea9dec07d6efaaff29f4014465",
+        "right_candidate_revision_id": "m2.revision.9f119a4cc88fc146bcd0ec7bf5617fd5",
+        "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-8000",
+        "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-8001",
+        "decision": "MERGE_ACROSS_BLOCK"
+      }
+    },
+    {
+      "source": "codex",
+      "package_id": "PKG-0035",
+      "final_segment_count": 17,
+      "label_status": "INHERITED_PREVIEW_PASS",
+      "inherited_label_count": 17,
+      "inherited_from_candidate_revision_id": "m2.revision.0c2542879d4476d820dc79c04fa5ac05",
+      "inherited_from_review_id": "m2.review.3cba9a3978a26778ce8e22cc196dc2b3",
+      "artifact_id": "m2.manual-semantic-final.486d858f84e761b60d5efa57deed157e",
+      "artifact_integrity": "2d48d6580b69aacc55cea6b69da20a5fb960f56f2dcdf86f61d54904806fd938",
+      "private_preview_sha256": "2b7e0ec20c78cbdea6969d0ecbb28424e47636cf41c3089fde6adb7e88bf9087",
+      "private_preview_local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-manual-final-20261001\\codex-PKG-0035-manual-final-preview.json",
+      "decision_document": "docs/memory/Sol_FINAL_ANOMALY_CODEX_PKG0035终审裁决_20261001.md",
+      "decision_document_identity": "sha256:e7fca7eb38c5e56a9c62f92db533a90ed61bc178963670bad6816834539e61c1",
+      "package_identity": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "package_id": "PKG-0035",
+        "block_id": "m2.block.f8829857932847c55c7630ca0c533c5f",
+        "input_fingerprint": "021050794452416b21cacdedda61f8e726398470831609cf3b5d30083c5c18ad",
+        "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+        "candidate_revision_id": "m2.revision.0c2542879d4476d820dc79c04fa5ac05"
+      },
+      "left_seam": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "left_package_id": "PKG-0034",
+        "right_package_id": "PKG-0035",
+        "left_block_id": "m2.block.6848ef68565e440bbae17e2eeffe8236",
+        "right_block_id": "m2.block.f8829857932847c55c7630ca0c533c5f",
+        "left_candidate_revision_id": "m2.revision.784a9db27fa18d1f19652f1dfcff7822",
+        "right_candidate_revision_id": "m2.revision.0c2542879d4476d820dc79c04fa5ac05",
+        "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9406",
+        "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9407",
+        "decision": "MERGE_ACROSS_BLOCK"
+      }
+    },
+    {
+      "source": "codex",
+      "package_id": "PKG-0040",
+      "final_segment_count": 22,
+      "final_ranges": [
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10714",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10731"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10732",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10740"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10741",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10746"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10747",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10753"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10754",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10795"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10796",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10815"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10816",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10821"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10822",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10825"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10826",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10837"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10838",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10847"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10848",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10853"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10854",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10859"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10860",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10867"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10868",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10873"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10874",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10879"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10880",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10910"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10911",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10917"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10918",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10931"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10932",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10943"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10944",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10972"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10973",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10978"
+        },
+        {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10979",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10984"
+        }
+      ],
+      "label_status": "AWAITING_SOL",
+      "decision_document": "docs/memory/Sol_FINAL_ANOMALY_CODEX_PKG0040终审裁决_20261001.md",
+      "decision_document_identity": "sha256:77c49c41c81d43c53895b07e233d4d7181e08e5098486d2f97209d4db0969145",
+      "private_label_bundle": {
+        "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-manual-final-20261001\\Sol_CODEX_PKG0040_final_segment_label_bundle.txt",
+        "bytes": 128062,
+        "sha256": "a7bc75de9321af8fc5dfa19d9c62f7c6747e43666522b753fab4c7f43bd2bc5e",
+        "contains_private_text": true,
+        "committed_to_repository": false,
+        "read_only": true
+      },
+      "package_identity": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "package_id": "PKG-0040",
+        "block_id": "m2.block.ce835af9f7cfdfc3c821da95e3625bf5",
+        "input_fingerprint": "1986f9b5aae77692f668b75a015e5170b1fab46cb2ba56951bd0fbecdb3c7342",
+        "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+        "candidate_revision_id": "m2.revision.af05c47f45fac3edcfb12d7ac59321c5"
+      },
+      "left_seam": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "left_package_id": "PKG-0039",
+        "right_package_id": "PKG-0040",
+        "left_block_id": "m2.block.d7d7db1557cb10c4c46b657181458041",
+        "right_block_id": "m2.block.ce835af9f7cfdfc3c821da95e3625bf5",
+        "left_candidate_revision_id": "m2.revision.347afec014b3183495c0eb1c9caebaa0",
+        "right_candidate_revision_id": "m2.revision.af05c47f45fac3edcfb12d7ac59321c5",
+        "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10713",
+        "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10714",
+        "decision": "MERGE_ACROSS_BLOCK"
+      }
+    },
+    {
+      "source": "codex",
+      "package_id": "PKG-0062",
+      "final_segment_count": 6,
+      "label_status": "INHERITED_PREVIEW_PASS",
+      "inherited_label_count": 7,
+      "inherited_from_candidate_revision_id": "m2.revision.fb6964187267fa8b7aa3ba0b61d9e71d",
+      "inherited_from_review_id": "m2.review.9180460249ed00609aa23c2d71d84bc7",
+      "artifact_id": "m2.manual-semantic-final.6fdfaa68340aa32796621435d886c7b4",
+      "artifact_integrity": "9495370d48316f5bc373f95a64876a90db5aa3ba24cdf7007ce8217c7d9f3675",
+      "private_preview_sha256": "db299f380c95124f918d7d6fe9b3da8faf7ac3172ef7ac698bfd01d02a1dd7a3",
+      "private_preview_local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-manual-final-20261001\\codex-PKG-0062-manual-final-preview.json",
+      "decision_document": "docs/memory/Sol_FINAL_ANOMALY_CODEX_PKG0062终审裁决_20261001.md",
+      "decision_document_identity": "sha256:4d5bbe872a1d372a58dde6a823ee7911753859b07251a9e653c7e056ab060de0",
+      "package_identity": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "package_id": "PKG-0062",
+        "block_id": "m2.block.586ef410dba93d53cd175df0ae1d0a5d",
+        "input_fingerprint": "bb152706ea151efff245c535cc20f9b28d07d72b8de1a6345a6ea6783184fdf3",
+        "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+        "candidate_revision_id": "m2.revision.fb6964187267fa8b7aa3ba0b61d9e71d"
+      },
+      "left_seam": {
+        "source_object_id": "nightg-codex-era-visible-v1",
+        "left_package_id": "PKG-0061",
+        "right_package_id": "PKG-0062",
+        "left_block_id": "m2.block.9056400de9bc8ac8089938c73f26910d",
+        "right_block_id": "m2.block.586ef410dba93d53cd175df0ae1d0a5d",
+        "left_candidate_revision_id": "m2.revision.dd681df7f000ac2764bdef483230de23",
+        "right_candidate_revision_id": "m2.revision.fb6964187267fa8b7aa3ba0b61d9e71d",
+        "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016aa9376b2d2c8191be4c988497997bab",
+        "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:01a0a538-bc5f-72d3-9be3-19087a0c941e",
+        "decision": "KEEP_SPLIT"
+      }
+    }
+  ],
+  "allowlist_path": "docs/memory/Final_Anomaly_manual_semantic_final_allowlist_20261001.json",
+  "formal_state_mutated": false,
+  "model_calls_performed": 0,
+  "packages_rerun": 0,
+  "private_text_in_repository": false
+}
