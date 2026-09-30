@@ -1,0 +1,62 @@
+{
+  "format": "nightg-codex-sol-concentrated-material-manifest-v1",
+  "generated_on": "2026-09-30",
+  "batch_id": "CODEX-SOL-07",
+  "source_object_id": "nightg-codex-era-visible-v1",
+  "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+  "package_ids": [
+    "PKG-0057",
+    "PKG-0058",
+    "PKG-0059",
+    "PKG-0061",
+    "PKG-0063",
+    "PKG-0064",
+    "PKG-0065",
+    "PKG-0066"
+  ],
+  "package_count": 8,
+  "current_flagged_count": 8,
+  "current_pass_count": 0,
+  "current_suggested_cut_count": 14,
+  "current_continuation_adjacent_boundary_count": 9,
+  "current_flagged_seam_count": 1,
+  "packages_with_superseded_evidence": [
+    "PKG-0064",
+    "PKG-0066"
+  ],
+  "superseded_run_count": 2,
+  "superseded_suggested_cut_count": 4,
+  "superseded_continuation_adjacent_boundary_count": 0,
+  "minimal_window_count": 28,
+  "current_evidence_complete": true,
+  "current_evidence_completeness": {
+    "mixture_cuts": {
+      "expected": 14,
+      "covered": 14
+    },
+    "continuation_adjacent_boundaries": {
+      "expected": 9,
+      "covered": 9
+    },
+    "flagged_seams": {
+      "expected": 1,
+      "covered": 1
+    },
+    "complete": true
+  },
+  "superseded_evidence_complete": true,
+  "missing_items": [],
+  "private_material": {
+    "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\codex-v1-20260930\\sol-review-concentrated\\CODEX-SOL-07\\Sol_CODEX-SOL-07_private_review_bundle.txt",
+    "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\codex-v1-20260930\\sol-review-concentrated\\CODEX-SOL-07\\Sol_CODEX-SOL-07_private_review_manifest.json",
+    "sha256": "782af9bff82a26e2ae4c0b927ad5bf2953a5e7513ff9f00c41a2ffd67ddbb013",
+    "bytes": 163332,
+    "contains_private_text": true,
+    "committed_to_repository": false,
+    "read_only": true
+  },
+  "model_calls_performed": 0,
+  "packages_rerun": 0,
+  "rules_modified": false,
+  "private_text_in_repo_manifest": false
+}

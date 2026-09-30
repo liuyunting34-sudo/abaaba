@@ -1,0 +1,173 @@
+{
+  "format": "nightg-codex-sol-06-resolution-manifest-v1",
+  "generated_on": "2026-09-30",
+  "source_object_id": "nightg-codex-era-visible-v1",
+  "decision_path": "docs/memory/Sol_CODEX_SOL_06集中语义裁决_20260930.md",
+  "batch_status": "CLOSED",
+  "packages": [
+    {
+      "package_id": "PKG-0049",
+      "input_fingerprint": "774eb87b5a7420674bfeb2e841336dc105a0e9440d2af9ed510ccbbed643b9e8",
+      "block_id": "m2.block.4065222454e283b47bee142577957238",
+      "candidate_revision_id": "m2.revision.3655702a92bcc1df93bf035eb7adb585",
+      "review_id": "m2.review.4da766d3e20534fe22f379c456ce9c7b",
+      "boundary_resolution_id": "m2.boundary-resolution.a108db18813b88dc68994793fae3ad87",
+      "resolved_segment_count": 11,
+      "seam_resolution_id": "m2.seam-resolution.ab18e87381fd33a3f8aad4a6bbbecdea",
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0050",
+      "input_fingerprint": "2e0001613ff5ce2b2518b9714c4f97b0fefed33e8c40c139d48b0bab02a8702c",
+      "block_id": "m2.block.2b66977b50495b6cb2cc030c912eab34",
+      "candidate_revision_id": "m2.revision.13628b7eeb62eb5de2537db55c8e5465",
+      "review_id": "m2.review.d67769853dc58eedbc638ae48b9856af",
+      "boundary_resolution_id": "m2.boundary-resolution.496cbb5a5ae0c3f7983d1bd74ade7f9b",
+      "resolved_segment_count": 6,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0051",
+      "input_fingerprint": "98e15b83fc7d993dcd18d6bc3a38db58049b4d1d4b5ce026501700a42cd44691",
+      "block_id": "m2.block.d246f4ce69ded1c880d2e69236a0246f",
+      "candidate_revision_id": "m2.revision.f3ac45ee1258c9c69b69afb13f60410d",
+      "review_id": "m2.review.48ce9c1cbad9d425b6ba97f7e8db3081",
+      "boundary_resolution_id": "m2.boundary-resolution.2b494045a23afdabd465430e66caedfd",
+      "resolved_segment_count": 11,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0052",
+      "input_fingerprint": "a42d6f29fc27a18494d124e4c32ece85ad950515f6edc8c1bbf0a8aac90276cf",
+      "block_id": "m2.block.3df55fd0219f1cbbdc2af523033a83e1",
+      "candidate_revision_id": "m2.revision.8774d5a8d583f8bf20eb74f6d52d8225",
+      "review_id": "m2.review.25bb99b865ac1326c4ee19e0b050ce4c",
+      "boundary_resolution_id": "m2.boundary-resolution.7cc2e712c0575dd7e318e51a7daf5f3a",
+      "resolved_segment_count": 8,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0053",
+      "input_fingerprint": "a3e5f0d15d260b104d89ee6b514d3ff1a16f6dc373b8fdec6a11a2b0727b32d3",
+      "block_id": "m2.block.9f114e08a9888a5a97d78972719f26d1",
+      "candidate_revision_id": "m2.revision.93d61a2254bb049e80cad33f782f5a50",
+      "review_id": "m2.review.5c3156ecec3b78759eafc1ba2021cc18",
+      "boundary_resolution_id": "m2.boundary-resolution.94808f8c4105ab6a8264cf5b9abd6fb8",
+      "resolved_segment_count": 11,
+      "seam_resolution_id": null,
+      "seam_decision": "KEEP_SPLIT",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0054",
+      "input_fingerprint": "1ccbaff3754ec0a68c0ad8b2c201352ae61e822921a23780364fb92039bfc887",
+      "block_id": "m2.block.cb65919b479aea20d8c2eb0bb9c5e4c3",
+      "candidate_revision_id": "m2.revision.093a4b995bb308ada1ba858fa107a4a8",
+      "review_id": "m2.review.98cddb86e7d6f40be736911ad9acd8c4",
+      "boundary_resolution_id": "m2.boundary-resolution.e6ecfaed8465b2f6da32546f10ebd32f",
+      "resolved_segment_count": 11,
+      "seam_resolution_id": "m2.seam-resolution.b9a8a9466c9693dbdf15a3bdf0752f08",
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0055",
+      "input_fingerprint": "dd9058e1c0990d37c83ebe73b912d761acda1737013ededc0e11547fa43f590b",
+      "block_id": "m2.block.a538810e4de310d5809e6386234034cb",
+      "candidate_revision_id": "m2.revision.3c4a7a97f70dba13c2dcb3f3557a5e59",
+      "review_id": "m2.review.1a287a6ea84ae042875a8cdeaa25c862",
+      "boundary_resolution_id": "m2.boundary-resolution.6d41323b0a63f7d3239b364b555f5760",
+      "resolved_segment_count": 11,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0056",
+      "input_fingerprint": "fe66fb178b12d1e76d1aa102fd683b733af5a69b769a1053df73bef2c4f09781",
+      "block_id": "m2.block.0cca79b9a9c0041b7e5c157ff05e0f1d",
+      "candidate_revision_id": "m2.revision.43be0b923d701d014cf97d5fc3086d8b",
+      "review_id": "m2.review.dbdd9219e14e0ee4462795d206ff698f",
+      "boundary_resolution_id": "m2.boundary-resolution.4eea23bf90eb6429a441b53f945b756e",
+      "resolved_segment_count": 16,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    }
+  ],
+  "membership_reconcile": [
+    {
+      "package_id": "PKG-0050",
+      "current_candidate_boundary_after_ids": [
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13479",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13485",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13508",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13514",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13528",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13568"
+      ],
+      "membership_actions": [
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13514",
+          "evidence_classes": [
+            "superseded_cut"
+          ],
+          "ruling": "ACCEPT",
+          "action": "already_boundary"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13568",
+          "evidence_classes": [
+            "superseded_cut"
+          ],
+          "ruling": "ACCEPT",
+          "action": "already_boundary"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13485",
+          "evidence_classes": [
+            "superseded_cut"
+          ],
+          "ruling": "REJECT",
+          "action": "removed"
+        }
+      ],
+      "final_boundary_after_ids": [
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13479",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13508",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13514",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13528",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-13568"
+      ],
+      "final_resolved_segment_count": 6
+    }
+  ],
+  "sanity": {
+    "package_count": 8,
+    "continuous_internal_coverage": true,
+    "omissions": 0,
+    "overlaps": 0,
+    "unknown_ids": 0,
+    "current_cut_accept_count": 10,
+    "current_cut_reject_count": 3,
+    "continuation_merge_count": 3,
+    "continuation_keep_count": 1,
+    "flagged_seam_merge_count": 2,
+    "flagged_seam_keep_split_count": 0,
+    "superseded_cut_accept_count": 2,
+    "superseded_cut_reject_count": 1,
+    "prior_deferred_left_seam_remains_open": true
+  },
+  "model_calls_performed": 0,
+  "packages_rerun": 0,
+  "raw_outputs_preserved": true,
+  "superseded_evidence_preserved": true,
+  "private_text_omitted": true
+}
