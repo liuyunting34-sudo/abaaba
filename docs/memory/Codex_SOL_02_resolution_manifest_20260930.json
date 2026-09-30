@@ -1,0 +1,276 @@
+{
+  "format": "nightg-codex-sol-02-resolution-manifest-v1",
+  "generated_on": "2026-09-30",
+  "source_object_id": "nightg-codex-era-visible-v1",
+  "decision_path": "docs/memory/Sol_CODEX_SOL_02集中语义裁决_20260930.md",
+  "batch_status": "CLOSED",
+  "packages": [
+    {
+      "package_id": "PKG-0009",
+      "input_fingerprint": "0f2bf3076d498287808eda1a5d9671d6fb935646c90e7fe5915cac8dfa9ba28f",
+      "block_id": "m2.block.25dd9afaca3e04c916b52c4cf2fd24c4",
+      "candidate_revision_id": "m2.revision.aecb7cf009521ed763ed4e71bcce0adc",
+      "review_id": "m2.review.42c0488a1c321c818acca16fcf6484c5",
+      "boundary_resolution_id": null,
+      "boundary_decision": "PRESERVE_CURRENT_PASS",
+      "resolved_segment_count": 10,
+      "seam_resolution_id": "m2.seam-resolution.ee778c0998365c46de4d30ffa5e5eb8b",
+      "seam_decision": "KEEP_SPLIT",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0010",
+      "input_fingerprint": "7f57f3a21a5a6fe49cf0f06fcc5c0a98fe3711cbadcddfd280565e4d2a70c9ed",
+      "block_id": "m2.block.23bc1caa89a1e096fb5043b7fc1904a0",
+      "candidate_revision_id": "m2.revision.b8255e17326fb1ff0f9ed27db638f374",
+      "review_id": "m2.review.98409659b284d991f3d22e22c1fd5e9f",
+      "boundary_resolution_id": "m2.boundary-resolution.54eb52c1652c7c90932877d372896769",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 11,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0011",
+      "input_fingerprint": "4687d5e5103155082e60eef4390b45964377b3f34340cfaa794d285e703cb347",
+      "block_id": "m2.block.aeeaa0eb35ee700f9b39f5fc20f6cfd2",
+      "candidate_revision_id": "m2.revision.a99cc812783337e1d0c233247928282a",
+      "review_id": "m2.review.de1962ce63360b9d94aa8c10aeab22c9",
+      "boundary_resolution_id": "m2.boundary-resolution.52109f661688284d153936afc56655d9",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 14,
+      "seam_resolution_id": null,
+      "seam_decision": "KEEP_SPLIT",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0013",
+      "input_fingerprint": "31e428397e1396ae65888fc98dc68b4db2493395d53b34cac4276ec1a1ae8c16",
+      "block_id": "m2.block.ed04c1b71046f10c58f9408730f7a0d1",
+      "candidate_revision_id": "m2.revision.af1f50d09c8d42ec9b1fab1d4f67391b",
+      "review_id": "m2.review.6d909b376ac9f8175d45542ae7186c8d",
+      "boundary_resolution_id": "m2.boundary-resolution.6beff3634a432f38cbbe23cc8c855b9c",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 28,
+      "seam_resolution_id": "m2.seam-resolution.0b68712f83a283e6ba9dda757a31d612",
+      "seam_decision": "KEEP_SPLIT",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0014",
+      "input_fingerprint": "7979d7c8634e6fba20113e3e725f849446aa9306f134bba51285e7cec49d5d9e",
+      "block_id": "m2.block.e5c180a9c8937bdcf22bb82af0a5bae8",
+      "candidate_revision_id": "m2.revision.1be30a154893aa0781ea0e2b400ebe8b",
+      "review_id": "m2.review.05f780a0a6a1bc0d64f452d772ef0fe1",
+      "boundary_resolution_id": "m2.boundary-resolution.ee12c7e1ca2b1ec7a7d2708bfcf08029",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 22,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0016",
+      "input_fingerprint": "8285d72210db9edfb831de95330c61cc58ccca460cec1df12d6d2231048c76d2",
+      "block_id": "m2.block.bc9ded78d6c2604e37c188dd16271d40",
+      "candidate_revision_id": "m2.revision.f4bf2c58e9e87eae2fe69813817e2a44",
+      "review_id": "m2.review.56e0680cb544ac715586e893f5361355",
+      "boundary_resolution_id": "m2.boundary-resolution.2e846188dd4763716d8fa6eb63208829",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 8,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0017",
+      "input_fingerprint": "4ad457f6d20eb0e19d8932111594d742cbf317e910c4c4b9bc45c9b189146fbf",
+      "block_id": "m2.block.9532ef9e6d5f25571f168d1c75455f18",
+      "candidate_revision_id": "m2.revision.afd608abf122e4410a3cb4854ca3618f",
+      "review_id": "m2.review.a780242a8a300ccb6a7c0e1a23da3221",
+      "boundary_resolution_id": "m2.boundary-resolution.baf57d50715c8e472e3d318bbc1cdf63",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 10,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0018",
+      "input_fingerprint": "d51cbcaae85b6e52dfcd265330838c277a22a8ac37b1776c95850eeb77d8e247",
+      "block_id": "m2.block.502b7881370da1184299b3d63cd1b538",
+      "candidate_revision_id": "m2.revision.623a59aea9f664e98dac6f6817a9a7b7",
+      "review_id": "m2.review.170e1cc112b580ab5c3b30b01ff57e4a",
+      "boundary_resolution_id": "m2.boundary-resolution.76ce520120151f4744bd9a00d3005f3d",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 21,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    }
+  ],
+  "membership_reconcile": [
+    {
+      "package_id": "PKG-0013",
+      "current_candidate_boundary_after_ids": [
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2900",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2907",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2911",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2921",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2939",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2949",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2961",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2965",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2991",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3009",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3037",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3048",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3058",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3060",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3080",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3087",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3091",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3157",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3171",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3187",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3221",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3277",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3293",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3317"
+      ],
+      "current_actions": [
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2935",
+          "evidence_class": "current",
+          "ruling": "ACCEPT",
+          "action": "added"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3169",
+          "evidence_class": "current",
+          "ruling": "REJECT",
+          "action": "absent_noop"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2991",
+          "evidence_class": "current_continuation",
+          "ruling": "MERGE_ADJACENT_SLICES",
+          "action": "removed"
+        }
+      ],
+      "superseded_actions": [
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2917",
+          "evidence_class": "superseded",
+          "ruling": "ACCEPT",
+          "action": "added"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3010",
+          "evidence_class": "superseded",
+          "ruling": "ACCEPT",
+          "action": "added"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3048",
+          "evidence_class": "superseded",
+          "ruling": "ACCEPT",
+          "action": "already_boundary"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3080",
+          "evidence_class": "superseded",
+          "ruling": "ACCEPT",
+          "action": "already_boundary"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3087",
+          "evidence_class": "superseded",
+          "ruling": "ACCEPT",
+          "action": "already_boundary"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3091",
+          "evidence_class": "superseded",
+          "ruling": "ACCEPT",
+          "action": "already_boundary"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3167",
+          "evidence_class": "superseded",
+          "ruling": "ACCEPT",
+          "action": "added"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3277",
+          "evidence_class": "superseded",
+          "ruling": "ACCEPT",
+          "action": "already_boundary"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3293",
+          "evidence_class": "superseded",
+          "ruling": "ACCEPT",
+          "action": "already_boundary"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3203",
+          "evidence_class": "superseded",
+          "ruling": "REJECT",
+          "action": "absent_noop"
+        }
+      ],
+      "final_boundary_after_ids": [
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2900",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2907",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2911",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2917",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2921",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2935",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2939",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2949",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2961",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-2965",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3009",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3010",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3037",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3048",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3058",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3060",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3080",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3087",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3091",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3157",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3167",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3171",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3187",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3221",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3277",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3293",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-3317"
+      ],
+      "final_resolved_segment_count": 28
+    }
+  ],
+  "sanity": {
+    "package_count": 8,
+    "continuous_coverage": true,
+    "omissions": 0,
+    "overlaps": 0,
+    "unknown_ids": 0,
+    "current_cut_accept_count": 18,
+    "current_cut_reject_count": 4,
+    "continuation_merge_count": 3,
+    "continuation_keep_count": 1,
+    "flagged_seam_merge_count": 0,
+    "flagged_seam_keep_split_count": 2,
+    "superseded_cut_accept_count": 9,
+    "superseded_cut_reject_count": 1
+  },
+  "model_calls_performed": 0,
+  "packages_rerun": 0,
+  "raw_outputs_preserved": true,
+  "superseded_evidence_preserved": true,
+  "private_text_omitted": true
+}
