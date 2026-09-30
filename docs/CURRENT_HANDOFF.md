@@ -93,12 +93,12 @@
 - Sol 已完成 `CODEX-SOL-08` 集中语义裁决：`docs/memory/Sol_CODEX_SOL_08集中语义裁决_20260930.md`（worker `c47a6287027cebeb79d7f571d24973bf48bae7fd`；main `3af42eb0681c3e5311d4420000d3bc24b562c2fb`）。7 个 current cuts = **6 ACCEPT / 1 REJECT**；无 continuation / superseded evidence；0066→0067 FLAGGED seam = **MERGE_ACROSS_BLOCK**。机械目标：0067→12、0068→14、0069→21。SOL-08 是普通 Codex Sol-review 最后一批；闭合后不要生成 SOL-09，转入 hard-deferred / execution-failed 最终事实矩阵。
 - `CODEX-SOL-08` 已按裁决机械闭合：0067→12、0068→14、0069→21；0066→0067 seam 已写 `MERGE_ACROSS_BLOCK`；三包均为 `provisional-complete`。结果见 `docs/memory/Codex_SOL_08_resolution_manifest_20260930.json`。普通 Chat + Codex Sol-review 已清仓，没有生成 SOL-09。
 - 最终 9 个异常包的 repo-safe 事实矩阵已生成：Chat hard-deferred 1 包；Codex hard-deferred 7 包；Codex execution-failed 1 包。矩阵见 `docs/memory/Chat_Codex最终异常包事实矩阵_20260930.json`，交接见 `docs/memory/栖迟_CODEX_SOL_08闭合与最终异常包事实矩阵交接_20260930.md`。既有两条显式依赖为 0040→0041 deferred_left_seam OPEN、0062→0063 predecessor dependency OPEN。
-- Sol 已完成最终九包清仓裁决：`docs/memory/Sol_CODEX_SOL_08验收与最终九包清仓裁决_20260930.md`（worker `ac30c695f73d39b4c4efe531aab490adef6e6f0b`；main `08f12b4e7e9a6d5c3d15d5dab7a249d37a9ae5ce`）。SOL-08 = ACCEPTED / CLOSED。0040、0062 各只补一次缺失 current GLM review，不重跑 Gemini；其余 7 个 whole-package hard cases 不再调用模型，改由 Sol 读取 canonical full body 做整包人工语义重切。可无模型提前生成 HARD-SOL-CHAT-01 / HARD-SOL-CODEX-01 / HARD-SOL-CODEX-02 私有取材。
-- 当前 from → to：**Sol → 栖迟：按 `Sol_CODEX_SOL_08验收与最终九包清仓裁决_20260930.md` 收口异常包。先补 0040、0062 各一次缺失 current GLM review；同时可无模型生成三份 HARD-SOL 私有全包取材。其余 7 个 hard cases 由 Sol 全包人工重切。**
+- Sol 已完成最终九包清仓裁决并根据青翎补充事实修订：`docs/memory/Sol_CODEX_SOL_08验收与最终九包清仓裁决_20260930.md`（最新 worker `9a37f83e693c9fbef8254c9762e8ebf9cf2e2c35`；main `74881f165771377aa222d2bf05f13ef998dd71a1`）。SOL-08 = ACCEPTED / CLOSED。0040、0062 在两天内已多次尝试 GLM 仍无 usable current result，因此不再重试 GLM；0040 的内容审核触发仅保留为较高可能性假设，root cause 仍记 unknown。最终 9 个异常包全部改由 Sol 读取 canonical full body 做整包人工语义重切。
+- 当前 from → to：**Sol → 栖迟：停止 0040 / 0062 的 GLM 重试；无模型生成 HARD-SOL-CHAT-01 / HARD-SOL-CODEX-01 / HARD-SOL-CODEX-02 / HARD-SOL-CODEX-03 四份私有全包取材，九个异常包统一交 Sol 做最终人工语义重切。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是最终异常包清仓：0040 / 0062 各一次缺失 GLM review + HARD-SOL 全包人工重切取材；不生成 SOL-09，不改语义规则，不进入 M7。
+- 当前**活动动作**是最终 9 个异常包的无模型人工清仓取材；不再调用 Gemini / GLM，不生成 SOL-09，不改语义规则，不进入 M7。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -118,4 +118,4 @@
 ---
 
 更新时间：2026-09-30
-更新者：Sol（ordinary review 已验收清仓；最终九包处理顺序、允许动作与停止条件已冻结）
+更新者：Sol（根据青翎补充事实停止 0040 / 0062 GLM 重试；最终九包统一转人工全包裁决）
