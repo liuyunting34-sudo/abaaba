@@ -253,6 +253,7 @@ const repoManifest = {
 };
 
 await mkdir(outputRoot, { recursive: true });
+await chmod(bundlePath, 0o644).catch((error) => { if (error.code !== "ENOENT") throw error; });
 await writeFile(bundlePath, content, "utf8");
 await writeFile(localManifestPath, `${JSON.stringify(localManifest, null, 2)}\n`, "utf8");
 await chmod(bundlePath, 0o444);
