@@ -1,0 +1,45 @@
+{
+  "format": "nightg-chat-sol-concentrated-material-manifest-v1",
+  "generated_on": "2026-09-30",
+  "batch_id": "CHAT-SOL-01",
+  "source_object_id": "nightg-chat-era-visible-v2",
+  "source_fingerprint": "91e968130cb2c10ae9f90eb31925e598033f73b1b36f9215081b7fc03c0533f7",
+  "package_ids": [
+    "PKG-0019",
+    "PKG-0020",
+    "PKG-0021",
+    "PKG-0025",
+    "PKG-0026",
+    "PKG-0027",
+    "PKG-0028",
+    "PKG-0029"
+  ],
+  "package_count": 8,
+  "current_flagged_count": 8,
+  "current_suggested_cut_count": 19,
+  "current_flagged_seam_count": 2,
+  "packages_with_superseded_evidence": [
+    "PKG-0025",
+    "PKG-0026",
+    "PKG-0027"
+  ],
+  "superseded_run_count": 4,
+  "superseded_suggested_cut_count": 18,
+  "minimal_window_count": 37,
+  "current_evidence_complete": true,
+  "superseded_evidence_complete": true,
+  "missing_items": [],
+  "private_material": {
+    "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\chat-v2-20260928\\sol-review-concentrated\\CHAT-SOL-01\\Sol_CHAT-SOL-01_private_review_bundle.txt",
+    "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\chat-v2-20260928\\sol-review-concentrated\\CHAT-SOL-01\\Sol_CHAT-SOL-01_private_review_manifest.json",
+    "sha256": "42d6480264db263cee85ce51e98e3b5da98bc1ff5e54b3fd58a6dc17d47fd7c4",
+    "bytes": 216952,
+    "contains_private_text": true,
+    "committed_to_repository": false,
+    "read_only": true
+  },
+  "model_calls_performed": 0,
+  "packages_rerun": 0,
+  "rules_modified": false,
+  "private_text_in_repo_manifest": false
+}
