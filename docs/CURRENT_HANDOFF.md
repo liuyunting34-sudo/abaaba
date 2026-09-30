@@ -79,11 +79,15 @@
 - `CODEX-SOL-05` 私有审查材料已生成：PKG-0041～0048，20 个 current suggested cuts、7 条 continuation adjacent boundaries、0 条 FLAGGED seams、0 个 superseded runs。交接见 `docs/memory/栖迟_CODEX_SOL_04落盘与CODEX_SOL_05取材交接_20260930.md`，repo-safe 清单见 `docs/memory/Codex_SOL_05_private_material_manifest_20260930.json`；正文未提交仓库。
 - PKG-0040 执行失败导致 PKG-0041 左 seam 无法生成。Sol 已裁决采用**显式 `deferred_left_seam` 工作流状态**，拒绝把 0041 无 seam 例外标成普通 `provisional-complete`。裁决见 `docs/memory/Sol_CODEX_PKG0040执行失败跨越与PKG0041延期左seam裁决_20260930.md`（worker `54b3d46ccfb4146dc00bd1b06ed7f0dd6b4fef31`；main `b6ed46f468c988d36dba6b1479bddcf642ffdb66`）。0041 的 7 段内部结果锁定；左 seam 延期到 0040 最终处理。补丁与回归测试通过后可继续 SOL-06；processed high-water 不得跨过 0040。
 - Sol 已完成 `CODEX-SOL-05` 集中语义裁决：`docs/memory/Sol_CODEX_SOL_05集中语义裁决_20260930.md`（worker commit `5d63d23c1d12752aa8c94c4b88c606fa60fdff4f`；main publication commit `50cb9abeca1249f5e00349f2204c720ccfcc13c1`）。20 个 current cuts = **6 ACCEPT / 14 REJECT**；7 条 continuation = **6 MERGE / 1 KEEP**；无 FLAGGED seam / superseded evidence。机械目标：0041→7、0042→20、0043→15、0044→16、0045→14、0046→14、0047→15、0048→13。
-- 当前 from → to：**Sol → 栖迟：实现并测试 `deferred_left_seam` 窄工作流；将 PKG-0041 记为内部 7 段已完成、左 seam 延期，完成 SOL-05 其余机械闭合。补丁验收通过后再生成 CODEX-SOL-06。**
+- `deferred_left_seam` 窄工作流已实现并通过定向 20/20、全仓库 180/180 测试。PKG-0041 = 内部 7 段已完成 / 左 seam 延期；PKG-0042～0048 均严格 `provisional-complete`。CODEX-SOL-05 状态为 **CLOSED_WITH_DEFERRED_LEFT_SEAM_DEPENDENCY**，结果见 `docs/memory/Codex_SOL_05_resolution_manifest_20260930.json`。
+- Sol 已完成 `CODEX-SOL-05` 延期闭合 / `deferred_left_seam` 静态验收：**ACCEPTED**。验收见 `docs/memory/Sol_CODEX_SOL_05延期闭合与deferred_left_seam验收_20260930.md`（worker `64b32f47af1eba00e3ec700a96bb6f5d970210d5`；main `32b97f68119cd5dfdd5e0aaf218ff331e5b44504`）。实现保持 0041 非 strict complete、不生成假 seam / provisional record、不计 active，并保留 processed high-water 对 0040 的阻断。
+- `CODEX-SOL-06` 私有审查材料已生成：PKG-0049～0056，7 FLAGGED / 1 PASS、13 个 current suggested cuts、4 条 continuation adjacent boundaries、2 条 FLAGGED seams；PKG-0050 另有 1 个 superseded run / 3 个旧 cuts。交接见 `docs/memory/栖迟_CODEX_SOL_05延期闭合与CODEX_SOL_06取材交接_20260930.md`，repo-safe 清单见 `docs/memory/Codex_SOL_06_private_material_manifest_20260930.json`；正文未提交仓库。
+- Sol 已完成 `CODEX-SOL-06` 集中语义裁决：`docs/memory/Sol_CODEX_SOL_06集中语义裁决_20260930.md`（worker `22f561aabc6a3cd27203999fd9047c0992de0fce`；main `4d7e9f2220960d04526f3483abb8dcba8d015393`）。13 个 current cuts = **10 ACCEPT / 3 REJECT**；4 条 continuation = **3 MERGE / 1 KEEP**；2 条 FLAGGED seams = **2 MERGE / 0 KEEP**；PKG-0050 superseded cuts = **2 ACCEPT / 1 REJECT**。机械目标：0049→11、0051→11、0052→8、0053→11、0054→11、0055→11、0056→16；PKG-0050 必须先做 current boundary-membership reconcile，再写最终段数。
+- 当前 from → to：**Sol → 栖迟：按 `Sol_CODEX_SOL_06集中语义裁决_20260930.md` 机械闭合八包；PKG-0050 先做 current boundary-membership reconcile。CODEX-SOL-06 机械 CLOSED 后再生成 CODEX-SOL-07。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是栖迟实现 PKG-0040→0041 的 `deferred_left_seam` 工作流补丁与回归测试；不调用模型、不改语义规则。
+- 当前**活动动作**是栖迟机械闭合 CODEX-SOL-06；PKG-0050 做 membership reconcile；不调用模型、不改语义规则。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -103,4 +107,4 @@
 ---
 
 更新时间：2026-09-30
-更新者：Sol（裁决 0040 执行失败跨越：采用 deferred_left_seam；等待栖迟窄补丁与测试）
+更新者：Sol（SOL-05 延期闭合已验收；SOL-06 已裁 current 10/3、continuation 3/1、seam 2/0、0050 old 2/1；等待机械闭合）
