@@ -1,0 +1,200 @@
+{
+  "format": "nightg-codex-sol-04-resolution-manifest-v1",
+  "generated_on": "2026-09-30",
+  "source_object_id": "nightg-codex-era-visible-v1",
+  "decision_path": "docs/memory/Sol_CODEX_SOL_04集中语义裁决_20260930.md",
+  "batch_status": "CLOSED",
+  "packages": [
+    {
+      "package_id": "PKG-0030",
+      "input_fingerprint": "1ef6d301526be2304d952b2de97ed0da8c4234c48468c86f718b7e6dd8f291ec",
+      "block_id": "m2.block.77434fef0ae64e3ffdabba78d61cef3d",
+      "candidate_revision_id": "m2.revision.9d46d2ea9dec07d6efaaff29f4014465",
+      "review_id": "m2.review.2345bb5ad357d55cd4e0b5a150f7e0c5",
+      "boundary_resolution_id": "m2.boundary-resolution.707e58ee10b5fca8d2383f4c0b3a7556",
+      "resolved_segment_count": 12,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0032",
+      "input_fingerprint": "77a1fcfe30c206ce0b6d945cd5f81a245036683bdfc82a8ddf81dea441f4e31f",
+      "block_id": "m2.block.e0d6f1636c29fd659123e6bb7c7b5919",
+      "candidate_revision_id": "m2.revision.01a6d3d9663c41c53109cab0d7320505",
+      "review_id": "m2.review.1f521f3f0ccece8788aa2c3728e7a1a0",
+      "boundary_resolution_id": "m2.boundary-resolution.a614c44cfaf7789edc6b7a655559e9d8",
+      "resolved_segment_count": 18,
+      "seam_resolution_id": null,
+      "seam_decision": "KEEP_SPLIT",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0033",
+      "input_fingerprint": "ca25a5d2a774b8e06af26aa15f8e79822097c66dc4666655394ae449e5ec9272",
+      "block_id": "m2.block.8f2c072283f1ac47cc699424a60b38a0",
+      "candidate_revision_id": "m2.revision.a24856609314921338446147bdeddd8b",
+      "review_id": "m2.review.1d6d8e813e56a13e3b4b4ba2c6ec9897",
+      "boundary_resolution_id": "m2.boundary-resolution.b1dcb6562f3ec344ff90a1668d7a2692",
+      "resolved_segment_count": 19,
+      "seam_resolution_id": "m2.seam-resolution.c37bdf8cbdf3b1d175447cf908e38d5e",
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0034",
+      "input_fingerprint": "be465d31f3f240d9b3a4a6af8d5f4f3fd432a440325280a697dd3da996347ff0",
+      "block_id": "m2.block.6848ef68565e440bbae17e2eeffe8236",
+      "candidate_revision_id": "m2.revision.784a9db27fa18d1f19652f1dfcff7822",
+      "review_id": "m2.review.9b5c29a8eeca462ccc81fbd8f3c451e4",
+      "boundary_resolution_id": "m2.boundary-resolution.622637c3a8192db1a8867522659d9a58",
+      "resolved_segment_count": 9,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0036",
+      "input_fingerprint": "2467a2e3a176bcabecbdc86453f754046d0f3a3a9e4a4fd28686c3ce8805389f",
+      "block_id": "m2.block.27f7f5a85d02e74b880e4da324096dbd",
+      "candidate_revision_id": "m2.revision.d69355545dc4321a20417a4cd408f5c1",
+      "review_id": "m2.review.6c8ce20c3d5e719bd7bf91d32fbf5592",
+      "boundary_resolution_id": "m2.boundary-resolution.725a0069655f5aa35fd0764b76c1504e",
+      "resolved_segment_count": 17,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0037",
+      "input_fingerprint": "e9db6d9c7915389300d31f8e0d58a0db5183afac3c917120c8f521d4b8fbeaf1",
+      "block_id": "m2.block.e05d270d152d599530c104a28d895e68",
+      "candidate_revision_id": "m2.revision.efc51c612a2a880ce3b369cfb5bad530",
+      "review_id": "m2.review.601818b8fd03dbb5ac9d1b51d2e6bb5c",
+      "boundary_resolution_id": "m2.boundary-resolution.06775060a54244f99cc9d5141516aaff",
+      "resolved_segment_count": 12,
+      "seam_resolution_id": "m2.seam-resolution.77d99caf0ee8982d97aeef383ced750c",
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0038",
+      "input_fingerprint": "cbc0de55f23fd8a7661e29ec1e9402a34e1abd2fd7ef0e8fec5cdfbd1cf17684",
+      "block_id": "m2.block.4be516c0a66f9c290650d262ecf72f4d",
+      "candidate_revision_id": "m2.revision.b0ea4add98e131f3e09c2adbdebee884",
+      "review_id": "m2.review.46e6cc42040d427c61f0d803207421e1",
+      "boundary_resolution_id": "m2.boundary-resolution.5dc569659df1aa9751bb92277b12a4a8",
+      "resolved_segment_count": 13,
+      "seam_resolution_id": null,
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0039",
+      "input_fingerprint": "d3edb37822eff0d6a81ca676773cf92ab55406c2f4091383a4c2ee2699eb7c8b",
+      "block_id": "m2.block.d7d7db1557cb10c4c46b657181458041",
+      "candidate_revision_id": "m2.revision.347afec014b3183495c0eb1c9caebaa0",
+      "review_id": "m2.review.708d7f7574c7f39cf8d05f006ef82432",
+      "boundary_resolution_id": "m2.boundary-resolution.9677e8c79d8fb4ddf2fd4ce1aff531f7",
+      "resolved_segment_count": 13,
+      "seam_resolution_id": "m2.seam-resolution.99eb59ca4a3f9e404994d11956edb08e",
+      "seam_decision": "MERGE_ACROSS_BLOCK",
+      "status": "provisional-complete"
+    }
+  ],
+  "membership_reconcile": [
+    {
+      "package_id": "PKG-0034",
+      "current_candidate_boundary_after_ids": [
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9162",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9176",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9212",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9217",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9303",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9346"
+      ],
+      "membership_actions": [
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9237",
+          "evidence_classes": [
+            "superseded_cut"
+          ],
+          "ruling": "ACCEPT",
+          "action": "added"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9244",
+          "evidence_classes": [
+            "superseded_cut"
+          ],
+          "ruling": "ACCEPT",
+          "action": "added"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9199",
+          "evidence_classes": [
+            "current_cut",
+            "superseded_cut"
+          ],
+          "ruling": "REJECT",
+          "action": "absent_noop"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9337",
+          "evidence_classes": [
+            "superseded_cut"
+          ],
+          "ruling": "REJECT",
+          "action": "absent_noop"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9212",
+          "evidence_classes": [
+            "current_continuation"
+          ],
+          "ruling": "KEEP_SEPARATE",
+          "action": "preserved"
+        },
+        {
+          "after_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9303",
+          "evidence_classes": [
+            "current_continuation"
+          ],
+          "ruling": "KEEP_SEPARATE",
+          "action": "preserved"
+        }
+      ],
+      "final_boundary_after_ids": [
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9162",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9176",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9212",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9217",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9237",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9244",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9303",
+        "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-9346"
+      ],
+      "final_resolved_segment_count": 9
+    }
+  ],
+  "sanity": {
+    "package_count": 8,
+    "continuous_coverage": true,
+    "omissions": 0,
+    "overlaps": 0,
+    "unknown_ids": 0,
+    "current_cut_accept_count": 10,
+    "current_cut_reject_count": 6,
+    "continuation_merge_count": 8,
+    "continuation_keep_count": 6,
+    "flagged_seam_merge_count": 3,
+    "flagged_seam_keep_split_count": 0,
+    "superseded_cut_accept_count": 2,
+    "superseded_cut_reject_count": 2
+  },
+  "model_calls_performed": 0,
+  "packages_rerun": 0,
+  "raw_outputs_preserved": true,
+  "superseded_evidence_preserved": true,
+  "private_text_omitted": true
+}
