@@ -1,0 +1,232 @@
+{
+  "format": "nightg-sol-backfill-review-batch-index-v1",
+  "generated_on": "2026-09-30",
+  "source_manifest": "docs/memory/Chat_Codex全量处理与最终分流清单_20260930.json",
+  "review_package_count": 73,
+  "batch_count": 10,
+  "batches": [
+    {
+      "batch_id": "CHAT-SOL-01",
+      "source": "chat",
+      "source_object_id": "nightg-chat-era-visible-v2",
+      "package_ids": [
+        "PKG-0019",
+        "PKG-0020",
+        "PKG-0021",
+        "PKG-0025",
+        "PKG-0026",
+        "PKG-0027",
+        "PKG-0028",
+        "PKG-0029"
+      ],
+      "package_count": 8,
+      "packages_with_superseded_evidence": [
+        "PKG-0025",
+        "PKG-0026",
+        "PKG-0027"
+      ],
+      "current_flagged_count": 8,
+      "current_pass_count": 0,
+      "suggested_cut_count": 19,
+      "body_material_status": "not_in_repository_generate_only_when_this_batch_is_requested"
+    },
+    {
+      "batch_id": "CHAT-SOL-02",
+      "source": "chat",
+      "source_object_id": "nightg-chat-era-visible-v2",
+      "package_ids": [
+        "PKG-0030",
+        "PKG-0031",
+        "PKG-0032",
+        "PKG-0033",
+        "PKG-0034",
+        "PKG-0035"
+      ],
+      "package_count": 6,
+      "packages_with_superseded_evidence": [
+        "PKG-0032"
+      ],
+      "current_flagged_count": 5,
+      "current_pass_count": 1,
+      "suggested_cut_count": 12,
+      "body_material_status": "not_in_repository_generate_only_when_this_batch_is_requested"
+    },
+    {
+      "batch_id": "CODEX-SOL-01",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0001",
+        "PKG-0002",
+        "PKG-0003",
+        "PKG-0004",
+        "PKG-0005",
+        "PKG-0006",
+        "PKG-0007",
+        "PKG-0008"
+      ],
+      "package_count": 8,
+      "packages_with_superseded_evidence": [
+        "PKG-0007"
+      ],
+      "current_flagged_count": 8,
+      "current_pass_count": 0,
+      "suggested_cut_count": 23,
+      "body_material_status": "not_in_repository_generate_only_when_this_batch_is_requested"
+    },
+    {
+      "batch_id": "CODEX-SOL-02",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0009",
+        "PKG-0010",
+        "PKG-0011",
+        "PKG-0013",
+        "PKG-0014",
+        "PKG-0016",
+        "PKG-0017",
+        "PKG-0018"
+      ],
+      "package_count": 8,
+      "packages_with_superseded_evidence": [
+        "PKG-0013"
+      ],
+      "current_flagged_count": 7,
+      "current_pass_count": 1,
+      "suggested_cut_count": 22,
+      "body_material_status": "not_in_repository_generate_only_when_this_batch_is_requested"
+    },
+    {
+      "batch_id": "CODEX-SOL-03",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0020",
+        "PKG-0023",
+        "PKG-0024",
+        "PKG-0025",
+        "PKG-0026",
+        "PKG-0027",
+        "PKG-0028",
+        "PKG-0029"
+      ],
+      "package_count": 8,
+      "packages_with_superseded_evidence": [],
+      "current_flagged_count": 8,
+      "current_pass_count": 0,
+      "suggested_cut_count": 9,
+      "body_material_status": "not_in_repository_generate_only_when_this_batch_is_requested"
+    },
+    {
+      "batch_id": "CODEX-SOL-04",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0030",
+        "PKG-0032",
+        "PKG-0033",
+        "PKG-0034",
+        "PKG-0036",
+        "PKG-0037",
+        "PKG-0038",
+        "PKG-0039"
+      ],
+      "package_count": 8,
+      "packages_with_superseded_evidence": [
+        "PKG-0034"
+      ],
+      "current_flagged_count": 8,
+      "current_pass_count": 0,
+      "suggested_cut_count": 16,
+      "body_material_status": "not_in_repository_generate_only_when_this_batch_is_requested"
+    },
+    {
+      "batch_id": "CODEX-SOL-05",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0041",
+        "PKG-0042",
+        "PKG-0043",
+        "PKG-0044",
+        "PKG-0045",
+        "PKG-0046",
+        "PKG-0047",
+        "PKG-0048"
+      ],
+      "package_count": 8,
+      "packages_with_superseded_evidence": [],
+      "current_flagged_count": 8,
+      "current_pass_count": 0,
+      "suggested_cut_count": 20,
+      "body_material_status": "not_in_repository_generate_only_when_this_batch_is_requested"
+    },
+    {
+      "batch_id": "CODEX-SOL-06",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0049",
+        "PKG-0050",
+        "PKG-0051",
+        "PKG-0052",
+        "PKG-0053",
+        "PKG-0054",
+        "PKG-0055",
+        "PKG-0056"
+      ],
+      "package_count": 8,
+      "packages_with_superseded_evidence": [
+        "PKG-0050"
+      ],
+      "current_flagged_count": 7,
+      "current_pass_count": 1,
+      "suggested_cut_count": 13,
+      "body_material_status": "not_in_repository_generate_only_when_this_batch_is_requested"
+    },
+    {
+      "batch_id": "CODEX-SOL-07",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0057",
+        "PKG-0058",
+        "PKG-0059",
+        "PKG-0061",
+        "PKG-0063",
+        "PKG-0064",
+        "PKG-0065",
+        "PKG-0066"
+      ],
+      "package_count": 8,
+      "packages_with_superseded_evidence": [
+        "PKG-0064",
+        "PKG-0066"
+      ],
+      "current_flagged_count": 8,
+      "current_pass_count": 0,
+      "suggested_cut_count": 14,
+      "body_material_status": "not_in_repository_generate_only_when_this_batch_is_requested"
+    },
+    {
+      "batch_id": "CODEX-SOL-08",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0067",
+        "PKG-0068",
+        "PKG-0069"
+      ],
+      "package_count": 3,
+      "packages_with_superseded_evidence": [],
+      "current_flagged_count": 3,
+      "current_pass_count": 0,
+      "suggested_cut_count": 7,
+      "body_material_status": "not_in_repository_generate_only_when_this_batch_is_requested"
+    }
+  ],
+  "generation_rule": "source order, at most eight packages per batch; private review bodies remain local until a batch is requested",
+  "raw_model_outputs_included": false,
+  "private_conversation_text_included": false
+}
