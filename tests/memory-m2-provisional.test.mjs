@@ -468,6 +468,7 @@ test("M2 manual semantic final is allowlisted, exchange-safe, labeled and proven
     const input = { reviewer: "Sol", decision_document: "synthetic-final.md", decision_document_commit: "synthetic-commit", final_segments: [{ start_id: "m01", end_id: "m02", reason: "synthetic manual final" }], navigation: [{ start_id: "m01", end_id: "m02", navigation_labels: ["合成终审"], label_provenance: [{ kind: "synthetic" }] }] };
     await assert.rejects(() => initial.applyManualSemanticFinal("PKG-0001", input), /not allowlisted/);
     const queue = await M2ProvisionalQueue.open(root, { targetBodyChars: 10, haloBodyChars: 5, antigravityRules: rules, manualFinalAllowlist: { packages: [packageIdentity], seams: [] } });
+    await assert.rejects(() => queue.applyManualSemanticFinal("PKG-0001", { ...input, reviewer: "NightG" }), /reviewer must be Sol/);
     await assert.rejects(() => queue.applyManualSemanticFinal("PKG-0001", { ...input, final_segments: [{ start_id: "m01", end_id: "m01" }, { start_id: "m02", end_id: "m02" }], navigation: [{ start_id: "m01", end_id: "m01", navigation_labels: ["坏切点"], label_provenance: [{ kind: "synthetic" }] }, { start_id: "m02", end_id: "m02", navigation_labels: ["回复"], label_provenance: [{ kind: "synthetic" }] }] }), /cuts a complete exchange/);
     await assert.rejects(() => queue.applyManualSemanticFinal("PKG-0001", { ...input, navigation: [{ start_id: "m01", end_id: "m02", navigation_labels: [], label_provenance: [] }] }), /requires a navigation label/);
     const before = structuredClone((await queue.package("PKG-0001")).raw_outputs);
@@ -495,6 +496,7 @@ test("M2 manual semantic seam final binds adjacent revisions and closes a waitin
     const finalInput = (start, end) => ({ reviewer: "Sol", decision_document: "synthetic-final.md", decision_document_commit: "synthetic-commit", final_segments: [{ start_id: start, end_id: end, reason: "synthetic manual final" }], navigation: [{ start_id: start, end_id: end, navigation_labels: ["合成终审"], label_provenance: [{ kind: "synthetic" }] }] });
     assert.equal((await queue.applyManualSemanticFinal("PKG-0001", finalInput("m01", "m02"))).stage, "provisional-complete");
     assert.equal((await queue.applyManualSemanticFinal("PKG-0002", finalInput("m03", "m04"))).stage, "waiting_manual_semantic_seam_final");
+    await assert.rejects(() => queue.applyManualSemanticSeamFinal("PKG-0002", { reviewer: "NightG", decision: "MERGE_ACROSS_BLOCK", decision_document: "synthetic-final.md", decision_document_commit: "synthetic-commit" }), /reviewer must be Sol/);
     const closed = await queue.applyManualSemanticSeamFinal("PKG-0002", { reviewer: "Sol", decision: "MERGE_ACROSS_BLOCK", decision_document: "synthetic-final.md", decision_document_commit: "synthetic-commit" });
     assert.equal(closed.stage, "provisional-complete");
     assert.equal(closed.manual_semantic_seam_final.decision, "MERGE_ACROSS_BLOCK");

@@ -1,0 +1,271 @@
+{
+  "format": "nightg-final-anomaly-manual-semantic-final-resolution-manifest-v1",
+  "scope_id": "final-anomaly-20261001",
+  "generated_on": "2026-10-01",
+  "decision_basis": "docs/memory/Sol_FINAL_ANOMALY_manual_final窄桥验收与0040标签交付_20261001.md",
+  "packages": [
+    {
+      "source_object_id": "nightg-chat-era-visible-v2",
+      "package_id": "PKG-0024",
+      "block_id": "m2.block.350e0cc424150c2d335c52f75603976c",
+      "candidate_revision_id": "m2.revision.7edbe83ce8803a92448c32d55a418a37",
+      "final_segment_count": 2,
+      "navigation_label_count": 2,
+      "semantic_final_artifact_id": "m2.manual-semantic-final.b37368213abcab15609100d5651d3b97",
+      "left_semantic_seam_final_artifact_id": "m2.manual-semantic-seam-final.6252acd765fc98890384fbd98c2f4455",
+      "status": "provisional-complete"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0012",
+      "block_id": "m2.block.01dc4863b7d6bbbd7dfae6bed9a3da54",
+      "candidate_revision_id": "m2.revision.a4c4a588690946e845f9e64c18c54c4e",
+      "final_segment_count": 25,
+      "navigation_label_count": 28,
+      "semantic_final_artifact_id": "m2.manual-semantic-final.fb86e7eb95c277a95d8df806fc0ebb66",
+      "left_semantic_seam_final_artifact_id": "m2.manual-semantic-seam-final.db0a63196eed59cb4cf8df12b9149dc1",
+      "status": "provisional-complete"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0015",
+      "block_id": "m2.block.2d3c6457b1e893e5d389265858f34455",
+      "candidate_revision_id": "m2.revision.5d4d85e88347cc5cf2e8c5551a3ad0e2",
+      "final_segment_count": 16,
+      "navigation_label_count": 16,
+      "semantic_final_artifact_id": "m2.manual-semantic-final.1d0852189f95c5fec816df1a7c5ea622",
+      "left_semantic_seam_final_artifact_id": "m2.manual-semantic-seam-final.9cbe32662e04fea48f4dcbf26daeeea6",
+      "status": "provisional-complete"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0019",
+      "block_id": "m2.block.fd25fb5f90b38760eab3a06f5001372c",
+      "candidate_revision_id": "m2.revision.8e651cb328ccc5a18f4b2576d4035158",
+      "final_segment_count": 17,
+      "navigation_label_count": 17,
+      "semantic_final_artifact_id": "m2.manual-semantic-final.c86eb24a152605842526e032cce6be2b",
+      "left_semantic_seam_final_artifact_id": "m2.manual-semantic-seam-final.c07d81d4ff5e753ebdba983da54fb4b8",
+      "status": "provisional-complete"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0022",
+      "block_id": "m2.block.89651d4c3fa6aceedcdcd577914c3760",
+      "candidate_revision_id": "m2.revision.437202320e35918d76cdf0167bd0bed1",
+      "final_segment_count": 21,
+      "navigation_label_count": 21,
+      "semantic_final_artifact_id": "m2.manual-semantic-final.b03f8dbd97e5d0d3b2f1f6c6d1de9d3f",
+      "left_semantic_seam_final_artifact_id": "m2.manual-semantic-seam-final.36c188d4b67072b873eeaebc1ffaa408",
+      "status": "provisional-complete"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0031",
+      "block_id": "m2.block.8245139b78df6a7e080931ab02ac5b4b",
+      "candidate_revision_id": "m2.revision.9f119a4cc88fc146bcd0ec7bf5617fd5",
+      "final_segment_count": 26,
+      "navigation_label_count": 26,
+      "semantic_final_artifact_id": "m2.manual-semantic-final.9f442c1376f8d74f96c738ce95596a2b",
+      "left_semantic_seam_final_artifact_id": "m2.manual-semantic-seam-final.aad9a5ddd2bf886c4f0ce115988373f6",
+      "status": "provisional-complete"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0035",
+      "block_id": "m2.block.f8829857932847c55c7630ca0c533c5f",
+      "candidate_revision_id": "m2.revision.0c2542879d4476d820dc79c04fa5ac05",
+      "final_segment_count": 17,
+      "navigation_label_count": 17,
+      "semantic_final_artifact_id": "m2.manual-semantic-final.486d858f84e761b60d5efa57deed157e",
+      "left_semantic_seam_final_artifact_id": "m2.manual-semantic-seam-final.880dd204a2e6da791af3a8802580c6af",
+      "status": "provisional-complete"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0040",
+      "block_id": "m2.block.ce835af9f7cfdfc3c821da95e3625bf5",
+      "candidate_revision_id": "m2.revision.af05c47f45fac3edcfb12d7ac59321c5",
+      "final_segment_count": 22,
+      "navigation_label_count": 22,
+      "semantic_final_artifact_id": "m2.manual-semantic-final.6c3b1752709e1183540145711f26d577",
+      "left_semantic_seam_final_artifact_id": "m2.manual-semantic-seam-final.b177f575156931986a8845d2899af5d3",
+      "status": "provisional-complete"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0062",
+      "block_id": "m2.block.586ef410dba93d53cd175df0ae1d0a5d",
+      "candidate_revision_id": "m2.revision.fb6964187267fa8b7aa3ba0b61d9e71d",
+      "final_segment_count": 6,
+      "navigation_label_count": 7,
+      "semantic_final_artifact_id": "m2.manual-semantic-final.6fdfaa68340aa32796621435d886c7b4",
+      "left_semantic_seam_final_artifact_id": "m2.manual-semantic-seam-final.e5d1b572114bdb9dacb335db98fcc142",
+      "status": "provisional-complete"
+    }
+  ],
+  "seams": [
+    {
+      "source_object_id": "nightg-chat-era-visible-v2",
+      "left_package_id": "PKG-0023",
+      "right_package_id": "PKG-0024",
+      "decision": "MERGE_ACROSS_BLOCK",
+      "artifact_id": "m2.manual-semantic-seam-final.6252acd765fc98890384fbd98c2f4455",
+      "right_status": "provisional-complete",
+      "dependency_status": "CLOSED_BY_PREDECESSOR_COMPLETION"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0011",
+      "right_package_id": "PKG-0012",
+      "decision": "KEEP_SPLIT",
+      "artifact_id": "m2.manual-semantic-seam-final.db0a63196eed59cb4cf8df12b9149dc1",
+      "right_status": "provisional-complete",
+      "dependency_status": "CLOSED_BY_PREDECESSOR_COMPLETION"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0014",
+      "right_package_id": "PKG-0015",
+      "decision": "MERGE_ACROSS_BLOCK",
+      "artifact_id": "m2.manual-semantic-seam-final.9cbe32662e04fea48f4dcbf26daeeea6",
+      "right_status": "provisional-complete",
+      "dependency_status": "CLOSED_BY_PREDECESSOR_COMPLETION"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0018",
+      "right_package_id": "PKG-0019",
+      "decision": "MERGE_ACROSS_BLOCK",
+      "artifact_id": "m2.manual-semantic-seam-final.c07d81d4ff5e753ebdba983da54fb4b8",
+      "right_status": "provisional-complete",
+      "dependency_status": "CLOSED_BY_PREDECESSOR_COMPLETION"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0021",
+      "right_package_id": "PKG-0022",
+      "decision": "KEEP_SPLIT",
+      "artifact_id": "m2.manual-semantic-seam-final.36c188d4b67072b873eeaebc1ffaa408",
+      "right_status": "provisional-complete",
+      "dependency_status": "CLOSED_BY_PREDECESSOR_COMPLETION"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0030",
+      "right_package_id": "PKG-0031",
+      "decision": "MERGE_ACROSS_BLOCK",
+      "artifact_id": "m2.manual-semantic-seam-final.aad9a5ddd2bf886c4f0ce115988373f6",
+      "right_status": "provisional-complete",
+      "dependency_status": "CLOSED_BY_PREDECESSOR_COMPLETION"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0034",
+      "right_package_id": "PKG-0035",
+      "decision": "MERGE_ACROSS_BLOCK",
+      "artifact_id": "m2.manual-semantic-seam-final.880dd204a2e6da791af3a8802580c6af",
+      "right_status": "provisional-complete",
+      "dependency_status": "CLOSED_BY_PREDECESSOR_COMPLETION"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0039",
+      "right_package_id": "PKG-0040",
+      "decision": "MERGE_ACROSS_BLOCK",
+      "artifact_id": "m2.manual-semantic-seam-final.b177f575156931986a8845d2899af5d3",
+      "right_status": "provisional-complete",
+      "dependency_status": "CLOSED_BY_PREDECESSOR_COMPLETION"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0061",
+      "right_package_id": "PKG-0062",
+      "decision": "KEEP_SPLIT",
+      "artifact_id": "m2.manual-semantic-seam-final.e5d1b572114bdb9dacb335db98fcc142",
+      "right_status": "provisional-complete",
+      "dependency_status": "CLOSED_BY_PREDECESSOR_COMPLETION"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0040",
+      "right_package_id": "PKG-0041",
+      "decision": "KEEP_SPLIT",
+      "artifact_id": "m2.manual-semantic-seam-final.4182ef1fbfb818e3bda417ed7e235b7b",
+      "right_status": "provisional-complete",
+      "dependency_status": "RESOLVED"
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0062",
+      "right_package_id": "PKG-0063",
+      "decision": "MERGE_ACROSS_BLOCK",
+      "artifact_id": "m2.manual-semantic-seam-final.6e598c223f1e736084111355fcac68c5",
+      "right_status": "provisional-complete",
+      "dependency_status": "CLOSED_BY_PREDECESSOR_COMPLETION"
+    }
+  ],
+  "sources": [
+    {
+      "source_object_id": "nightg-chat-era-visible-v2",
+      "source_fingerprint": "91e968130cb2c10ae9f90eb31925e598033f73b1b36f9215081b7fc03c0533f7",
+      "canonical_message_count": 6720,
+      "package_count": 35,
+      "continuous_coverage": true,
+      "omissions": 0,
+      "overlaps": 0,
+      "unknown_ids": 0,
+      "high_water": {
+        "canonical": "chat:6a282386-d884-83e8-bc87-68f3040267d5:4e90653a-314e-4af9-8a60-2a851878f436",
+        "extracted": "chat:6a282386-d884-83e8-bc87-68f3040267d5:4e90653a-314e-4af9-8a60-2a851878f436",
+        "processed": "chat:6a282386-d884-83e8-bc87-68f3040267d5:4e90653a-314e-4af9-8a60-2a851878f436"
+      },
+      "pending_delta": {
+        "message_count": 0,
+        "exchange_count": 0,
+        "rendered_chars": 0
+      }
+    },
+    {
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+      "canonical_message_count": 16717,
+      "package_count": 69,
+      "continuous_coverage": true,
+      "omissions": 0,
+      "overlaps": 0,
+      "unknown_ids": 0,
+      "high_water": {
+        "canonical": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abb694f1e888191bd8ab28dc9fc1880",
+        "extracted": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abb694f1e888191bd8ab28dc9fc1880",
+        "processed": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abb694f1e888191bd8ab28dc9fc1880"
+      },
+      "pending_delta": {
+        "message_count": 0,
+        "exchange_count": 0,
+        "rendered_chars": 0
+      }
+    }
+  ],
+  "sanity": {
+    "final_anomaly_package_count": 9,
+    "manual_seam_count": 11,
+    "package_count_by_source": {
+      "nightg-chat-era-visible-v2": 35,
+      "nightg-codex-era-visible-v1": 69
+    },
+    "all_packages_provisional_complete": true,
+    "continuous_coverage": true,
+    "omissions": 0,
+    "overlaps": 0,
+    "unknown_ids": 0,
+    "canonical_identity_match": true,
+    "processed_high_water_equals_canonical": true,
+    "dependency_0040_0041": "KEEP_SPLIT_CLOSED",
+    "dependency_0062_0063": "MERGE_ACROSS_BLOCK_CLOSED",
+    "raw_model_evidence_preserved": true
+  },
+  "model_calls_performed": 0,
+  "packages_rerun": 0,
+  "private_text_omitted": true
+}

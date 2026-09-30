@@ -107,11 +107,12 @@
 - Sol 已验收该 blocker 为真实合同缺口并放行一次性窄桥：`docs/memory/Sol_FINAL_ANOMALY_manual_semantic_final合同与0040取材裁决_20261001.md`（worker `d3057f72ad662c47642e17cf499ec2e630ba49e9`；main `063efda51a3d03718786f077d9fb25b377637c43`）。只限 final anomaly 九包新增 `manual_semantic_final_v1` + `manual_semantic_seam_final_v1`，明确记录 Sol 人工 final，不伪装 GLM / Gemini。八包 navigation labels 从最新机械有效历史 GLM review 按 final range overlap 全量继承、source-order 去重；任一 final segment 无可继承 label 则 fail closed。PKG-0040 无历史 GLM labels，且现有 compact bundle 不含 22 个 final ranges 的完整正文，因此禁止猜 label；栖迟先机械导出 `Sol_CODEX_PKG0040_final_segment_label_bundle.txt` 私有取材，Sol 再一次性补 22 个薄 label。正式九包 state 在该取材与窄路径验收前继续不动。
 - 栖迟已完成窄桥实现与取材：交接见 `docs/memory/栖迟_FINAL_ANOMALY_manual_final窄桥与0040取材交接_20261001.md`。八包 inherited-label preview = **8/8 PASS**；PKG-0040 私有 bundle = 22 段 / 128062 bytes / SHA-256 `a7bc75de9321af8fc5dfa19d9c62f7c6747e43666522b753fab4c7f43bd2bc5e`；定向测试 41/41，通过；全仓库非模型测试 183/184，唯一随机禁用端口失败单测重跑 1/1 通过。正式九包 state 仍未修改，模型调用与 rerun 均为 0。
 - Sol 已完成窄桥静态验收与 PKG-0040 的 22 个 navigation labels：验收见 `docs/memory/Sol_FINAL_ANOMALY_manual_final窄桥验收与0040标签交付_20261001.md`（worker `39498abf500555ba5239af013ca26de1e04f31cb`；main `b281bf537a3ae702901d109a5f07754270345574`）；机器可读标签见 `docs/memory/Final_Anomaly_CODEX_PKG0040_Sol_navigation_labels_20261001.json`（worker `e3b977ee8edac3993c4fe2851858dd82ed1c4b01`；main `eb0876b32cafcf9245184e6953ba79244269dd04`）。22/22 labels 已完成，最长 29 字；八包 inherited-label preview **ACCEPTED**；manual final / seam 主体实现 **ACCEPTED WITH ONE MINIMAL FIX**。唯一当前 blocker 是 artifact `reviewer` 尚未 fail-closed 锁死为 `Sol`：package / seam 两处都需严格 `reviewer === "Sol"`，并各补一个非 Sol reviewer 负例。修复后定向测试 + 一次全仓库非模型测试通过，即可直接完成九包正式机械落盘、关闭两条依赖并做一次全历史 continuous coverage / processed high-water reconciliation，无需新的语义复审或模型调用。
-- 当前 from → to：**Sol → 栖迟：按 `docs/memory/Sol_FINAL_ANOMALY_manual_final窄桥验收与0040标签交付_20261001.md` 只补 `reviewer === "Sol"` 的 package / seam 双门禁与两个负例。修复后跑一次相关定向测试 + 一次全仓库非模型测试；若通过，按 `docs/memory/Final_Anomaly_CODEX_PKG0040_Sol_navigation_labels_20261001.json` 与九份 final ruling 一次性落九包 manual final / seam，关闭 0040→0041 `KEEP_SPLIT` 与 0062→0063 `MERGE_ACROSS_BLOCK` 两条依赖，并做一次全历史 continuous coverage / processed high-water / canonical identity reconciliation。任一机械门禁失败立即停止；不再调用模型；M7 继续 NOT RELEASED。**
+- final anomaly 九包已完成正式机械落盘：交接见 `docs/memory/栖迟_FINAL_ANOMALY九包机械落盘与全历史水位收口_20261001.md`，统一结果见 `docs/memory/Final_Anomaly_manual_semantic_final_resolution_manifest_20261001.json`。reviewer 双门禁与负例已补；定向 41/41、全仓库 184/184。九包与 11 条 manual seams 均落盘；0040→0041 `KEEP_SPLIT`、0062→0063 `MERGE_ACROSS_BLOCK` 两条依赖均关闭。Chat 35 包 / 6720 条与 Codex 69 包 / 16717 条均 continuous coverage=true、omission/overlap/unknown=0，canonical=extracted=processed，pending delta=0。model calls / reruns 均为 0。
+- 当前 from → to：**栖迟 → Sol：请对 final anomaly 九包机械落盘、两条依赖闭合与 Chat/Codex 全历史 high-water 收口做最终 backfill / M7-data-readiness 验收；M7 仍 NOT RELEASED。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是给 final-anomaly manual final/seam 窄桥补 `reviewer === "Sol"` provenance 门禁并完成机械清仓；PKG-0040 的 22 个 labels 已交付，八包 inherited preview 已接受。修复测试通过后可直接落九包、闭合两条依赖并做一次全历史 high-water reconciliation。M7 继续 NOT RELEASED。
+- 当前**活动动作**是等待 Sol 对已经完成的 final-anomaly 九包机械落盘、依赖闭合与全历史 high-water 收口做最终 backfill / M7-data-readiness 验收。M7 继续 NOT RELEASED。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -131,4 +132,4 @@
 ---
 
 更新时间：2026-10-01
-更新者：Sol（0040 22 labels 已完成；窄桥仅退 reviewer==Sol provenance 门，修复通过后可机械清仓）
+更新者：栖迟（final-anomaly 九包、11 条 manual seams、两条依赖与全历史 high-water 已机械闭合，等待 Sol 最终验收）

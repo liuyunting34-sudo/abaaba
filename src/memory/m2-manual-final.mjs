@@ -8,6 +8,7 @@ function text(value, label) { return typeof value === "string" && value.trim() ?
 function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function chars(value) { return [...value].length; }
 function stableId(prefix, value) { return `${prefix}.${integrityHash(value).slice(0, 32)}`; }
+function solReviewer(value, label) { if (value !== "Sol") fail(`${label} must be Sol`); return value; }
 
 function allowed(actual, entries, fields, label) {
   const match = entries.find((entry) => fields.every((field) => entry[field] === actual[field]));
@@ -59,7 +60,7 @@ export function createManualSemanticFinal(candidate, identity, input, { allowlis
     artifact_kind: "manual_semantic_final",
     schema_version: MANUAL_SEMANTIC_FINAL_SCHEMA,
     scope_id: MANUAL_SEMANTIC_FINAL_SCOPE,
-    reviewer: text(input?.reviewer, "manual final reviewer"),
+    reviewer: solReviewer(input?.reviewer, "manual final reviewer"),
     reviewer_kind: "human",
     ...Object.fromEntries(fields.map((field) => [field, text(identity[field], `manual final ${field}`)])),
     decision_document: text(input?.decision_document, "manual final decision document"),
@@ -98,7 +99,7 @@ export function createManualSemanticSeamFinal(left, right, identity, input, { al
     artifact_kind: "manual_semantic_seam_final",
     schema_version: "manual-semantic-seam-final-v1",
     scope_id: MANUAL_SEMANTIC_FINAL_SCOPE,
-    reviewer: text(input?.reviewer, "manual seam reviewer"),
+    reviewer: solReviewer(input?.reviewer, "manual seam reviewer"),
     reviewer_kind: "human",
     ...Object.fromEntries(fields.map((field) => [field, text(identity[field], `manual seam ${field}`)])),
     decision: input.decision,
