@@ -1,0 +1,85 @@
+{
+  "format": "nightg-chat-sol-02-partial-resolution-manifest-v1",
+  "generated_on": "2026-09-30",
+  "source_object_id": "nightg-chat-era-visible-v2",
+  "decision_path": "docs/memory/Sol_CHAT_SOL_02集中语义裁决与PKG0031补证请求_20260930.md",
+  "packages": [
+    {
+      "package_id": "PKG-0030",
+      "input_fingerprint": "b3baf1c9657a9fdbc2bbc9361761e187edfbce563de2c3726f3441b4657554a2",
+      "block_id": "m2.block.46913a1faaa5385cff1e7f6f226d9963",
+      "candidate_revision_id": "m2.revision.9739beeb155a3aca7cfa2d25f3c0162e",
+      "review_id": "m2.review.f77571261aa40ecd38db13d9c97f37d7",
+      "evidence_class": "current",
+      "boundary_resolution_id": "m2.boundary-resolution.73e14fa9b865764ea05a4669d8c8c97e",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 14,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0032",
+      "input_fingerprint": "05652f78aca69b8b93e54507fab4865302dca7419d01bdfda7f6e71eaefbaf89",
+      "block_id": "m2.block.34c5a36938011564783bd15f92fa7f74",
+      "candidate_revision_id": "m2.revision.c9a3fc8e1f4913f1afecee3fdc00a784",
+      "review_id": "m2.review.3d09a16a0eeea3010886793dfa5e3f42",
+      "evidence_class": "superseded",
+      "boundary_resolution_id": "m2.boundary-resolution.95245e8928856d4a89869499de070de2",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 4,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0033",
+      "input_fingerprint": "fee5b246b7bac04caabf8a2e0d8ed49325b2976da40775b4ff1b838e906ff75a",
+      "block_id": "m2.block.2b40f374d723ed947c5c0752508e4a43",
+      "candidate_revision_id": "m2.revision.0d4dd6821770911721a765baac73c27f",
+      "review_id": "m2.review.b173636a3370c2ae8bfb757d96868e1d",
+      "evidence_class": "current",
+      "boundary_resolution_id": "m2.boundary-resolution.1ec26fb7b934aa5bc4bce3bcc79078ae",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 11,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0034",
+      "input_fingerprint": "111520039be25e4e94257fe851f54642a476278ef1c2b717fc389c87d9d8180c",
+      "block_id": "m2.block.9511d40907c2e5307db896fbe0d97170",
+      "candidate_revision_id": "m2.revision.b5f4906f9988bbb8f8192485be91a9e6",
+      "review_id": "m2.review.a0231d3d2e3c63caaca4db39bf437ea9",
+      "evidence_class": "current",
+      "boundary_resolution_id": "m2.boundary-resolution.2b58e40b4642b06217ab6fbca5260bd4",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 11,
+      "status": "provisional-complete"
+    },
+    {
+      "package_id": "PKG-0035",
+      "input_fingerprint": "d3f157367dc0c4afc91e26847c360a71059fdf11309fc6061f4debbf8be8be0e",
+      "block_id": "m2.block.55670681394f5076e1dd3141a84753fa",
+      "candidate_revision_id": "m2.revision.4ffe62849e328b395d50d95cb4c0797d",
+      "review_id": "m2.review.08725e614ca308f10c3e542e0d56bc2a",
+      "evidence_class": "current",
+      "boundary_resolution_id": "m2.boundary-resolution.0181ba68063ffae2c5c6e22a6e1b3dfa",
+      "boundary_decision": "REPLACE_SEGMENTS",
+      "resolved_segment_count": 8,
+      "status": "provisional-complete"
+    }
+  ],
+  "unresolved_package": {
+    "package_id": "PKG-0031",
+    "status": "in-progress",
+    "boundary_resolution_id": null
+  },
+  "sanity": {
+    "resolved_package_count": 5,
+    "continuous_coverage": true,
+    "omissions": 0,
+    "overlaps": 0,
+    "unknown_ids": 0
+  },
+  "model_calls_performed": 0,
+  "packages_rerun": 0,
+  "raw_outputs_preserved": true,
+  "superseded_evidence_preserved": true,
+  "private_text_omitted": true
+}

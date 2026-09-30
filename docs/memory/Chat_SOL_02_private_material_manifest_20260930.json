@@ -38,5 +38,34 @@
   "model_calls_performed": 0,
   "packages_rerun": 0,
   "rules_modified": false,
-  "private_text_in_repo_manifest": false
+  "private_text_in_repo_manifest": false,
+  "current_evidence_completeness": {
+    "adjudication_scope": "CHAT-SOL-02 after five direct package rulings; unresolved PKG-0031 supplemented",
+    "mixture_cuts": {
+      "expected": 12,
+      "covered": 12
+    },
+    "continuation_adjacent_boundaries": {
+      "package_ids_requiring_supplement": [
+        "PKG-0031"
+      ],
+      "finding_count": 4,
+      "deduplicated_boundary_count": 2,
+      "covered": 2
+    },
+    "flagged_seams": {
+      "expected": 0,
+      "covered": 0
+    },
+    "complete": true
+  },
+  "supplements": [
+    {
+      "package_id": "PKG-0031",
+      "manifest_path": "docs/memory/Chat_SOL_02_PKG0031_continuation_supplement_manifest_20260930.json",
+      "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\chat-v2-20260928\\sol-review-concentrated\\CHAT-SOL-02\\Sol_CHAT-SOL-02_PKG0031_continuation_supplement.txt",
+      "sha256": "eae04b93351dbf000008b83e215903b4f85c2527e4cd580e0e7c17e20be53693",
+      "bytes": 11900
+    }
+  ]
 }
