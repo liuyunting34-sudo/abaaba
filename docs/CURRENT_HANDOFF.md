@@ -22,6 +22,7 @@
 - Sol 已完成 `CHAT-SOL-01` 集中语义裁决：`docs/memory/Sol_CHAT_SOL_01集中语义裁决_20260930.md`（worker-branch commit `debb71d95d188fa2b3140abb4b7d2da61c86ad4a`；main publication commit `c4f5e3d7fca0de4bd9f82751cf46b7b7ba98f011`）。19 个 current cuts = **11 ACCEPT / 8 REJECT**；2 个 FLAGGED seams = **全部 MERGE_ACROSS_BLOCK**；18 个 superseded cuts = **11 ACCEPT / 7 REJECT**。PKG-0019/0020/0021/0025/0028/0029 的落盘目标已给出；PKG-0026/0027 必须先对 current candidate 做 boundary-membership 机械去重，再写最终 resolution，不猜最终段数。
 - `CHAT-SOL-01` 已按裁决机械闭合：落盘与 0026 / 0027 membership 证据见 `docs/memory/Chat_SOL_01_resolution_manifest_20260930.json`；0026 = 20 段，0027 = 12 段，8 包均 `provisional-complete`，两条 seam 均已写 `MERGE_ACROSS_BLOCK`。
 - `CHAT-SOL-02` 私有审查材料已生成：交接见 `docs/memory/栖迟_CHAT_SOL_01落盘与CHAT_SOL_02取材交接_20260930.md`，repo-safe 记录见 `docs/memory/Chat_SOL_02_private_material_manifest_20260930.json`。本批 6 包、12 个 current suggested cuts；PKG-0032 另有 1 个 superseded run / 3 个旧 cuts；正文未提交仓库。
+- Sol 已完成 CHAT-SOL-02 中所有**有正文证据**的裁点：`docs/memory/Sol_CHAT_SOL_02集中语义裁决与PKG0031补证请求_20260930.md`（worker commit `1163accc9c7e66ee103174be46a813119dde93cc`；main publication commit `0a5accd1e95dd2fbb61cb7521e1fb96675a99045`）。12 个 current cuts = **8 ACCEPT / 4 REJECT**；PKG-0032 的 3 个 superseded cuts = **2 ACCEPT / 1 REJECT**。PKG-0030→14、0032→4、0033→11、0034→11、0035→8。PKG-0031 因 continuation 类 FLAGGED 证据未进入当前 bundle，暂不裁。
 - M7 准入事实记录：`docs/memory/Sol_M7准入事实澄清与并行准备裁决_20260927.md`。此前 `Sol_M7开工前准入核对与本机资料盘点任务_20260927.md` 已被青翎直接提供的事实替代，不执行。
 - Archive 最新设计裁决：附件规则见 `docs/memory/Sol_Archive附件占位符与活跃来源增量入口裁决_20260927.md`；持续增长来源与正式 cutover 见 `docs/memory/Sol_Archive持续增量与共同起点切换最终裁决_20260927.md`；长期日常装包与 compaction 连续性见 `docs/memory/Sol_Archive日常增量装包与compaction连续性最终裁决_20260927.md`。
   - 附件长期只保留类型占位符与原始出现顺序；
@@ -58,11 +59,11 @@
 - 2026-09-29 复跑现场：PKG-0024 = 1 段 / FLAGGED / 3 cuts，PKG-0025 = 7 段 / FLAGGED / 2 cuts，PKG-0027 = 9 段 / FLAGGED / 1 cut；当时 PKG-0026 停在 `glm_review`。PKG-0026 后续已完成新一轮 Gemini + GLM，并进入 2026-09-30 的 Sol 复审清单。
 - 上一轮 PKG-0024～0027 结果作为冻结对照保留，不被本次复跑覆盖；本次尚未据此修改 Skill、prompt 或流程规则。
 - 栖迟施工交接：`docs/memory/栖迟_Chat_PKG0008_0009裁决落盘与PKG0010放行交接_20260928.md`；repo-safe 结果为 `docs/memory/Chat_PKG0008-0010_resolution_release_manifest_20260928.json`。0008 = 7、0009 = 11，均 `provisional-complete`。后续 v3 异常记录：`docs/memory/栖迟_Chat_PKG0010_Gemini_v3输出合同失稳分析与暂停建议_20260928.md`；v4 结果：`docs/memory/栖迟_Chat_PKG0010_Gemini_v4重测结果与Sol复核请求_20260928.md`。
-- 当前 from → to：**栖迟 → Sol：CHAT-SOL-01 已闭合；请读取 CHAT-SOL-02 私有材料，裁决 12 个 current suggested cuts，并对照 PKG-0032 的 3 个 superseded cuts。Codex 批次尚未生成。**
+- 当前 from → to：**Sol → 栖迟：机械落盘 PKG-0030 / 0032 / 0033 / 0034 / 0035；PKG-0031 保持未决，按 `Sol_CHAT_SOL_02集中语义裁决与PKG0031补证请求_20260930.md` 生成 continuation adjacent-boundary 私有 supplement。补证回交后 Sol 只裁 0031。CHAT-SOL-02 未完整闭合前，不生成 Codex-SOL-01。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是等待 Sol 读取 CHAT-SOL-02 私有材料并作第二批 Chat 集中裁决。
+- 当前**活动动作**是栖迟落盘 CHAT-SOL-02 已裁 5 包，并修补集中取材器对 continuation FLAGGED 的证据遗漏，只生成 PKG-0031 continuation supplement；不调用模型、不改语义规则。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -82,4 +83,4 @@
 ---
 
 更新时间：2026-09-30
-更新者：栖迟（CHAT-SOL-01 已机械闭合；0026 = 20 段、0027 = 12 段；CHAT-SOL-02 私有材料已生成，等待 Sol 裁决）
+更新者：Sol（CHAT-SOL-02：current 8/4，PKG-0032 superseded 2/1；0031 因 continuation 证据缺口等待窄补证）
