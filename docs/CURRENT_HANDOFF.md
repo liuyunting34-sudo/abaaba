@@ -87,11 +87,15 @@
 - Sol 已完成 `CODEX-SOL-06` 机械闭合验收：**ACCEPTED / CLOSED**。验收见 `docs/memory/Sol_CODEX_SOL_06机械闭合验收_20260930.md`（worker `155f0efb4ee58e32c176c5427756923567bf4895`；main `05dd97dd4756cfbed6729aafa1ec672f5de59dd7`）。PKG-0050 current 6 boundaries 中移除 13485，13514/13568 均 already_boundary，最终 5 boundaries / 6 段，算术与裁决一致。
 - `CODEX-SOL-07` 私有审查材料已生成：8 FLAGGED、14 个 current suggested cuts、9 条 continuation adjacent boundaries、1 条 FLAGGED seam；PKG-0064 / 0066 共 2 个 superseded runs / 4 个旧 cuts。交接见 `docs/memory/栖迟_CODEX_SOL_06落盘与CODEX_SOL_07取材交接_20260930.md`，repo-safe 清单见 `docs/memory/Codex_SOL_07_private_material_manifest_20260930.json`；正文未提交仓库。
 - Sol 已完成 `CODEX-SOL-07` 集中语义裁决：`docs/memory/Sol_CODEX_SOL_07集中语义裁决_20260930.md`（worker `181f9e0be17eda3c72ad303c87d61ebe56c47a12`；main `20381989b57eb1fa4d4f673b46dd80367b4d9333`）。14 个 current cuts = **10 ACCEPT / 4 REJECT**；9 条 continuation = **6 MERGE / 3 KEEP**；1 条 FLAGGED seam = **MERGE_ACROSS_BLOCK**；PKG-0064 superseded cuts = **3 ACCEPT / 1 REJECT**。机械目标：0057→8、0058→12、0059→3、0061→15、0063→16、0065→23、0066→14；PKG-0064 先做 current continuation + superseded boundary-membership reconcile 后写实计算，且 OLD-CUT-004 与 CONT-009 同一 exact boundary 只处理一次。
-- 当前 from → to：**Sol → 栖迟：按 `Sol_CODEX_SOL_07集中语义裁决_20260930.md` 机械闭合八包；PKG-0064 先做 current continuation + superseded membership reconcile。CODEX-SOL-07 机械 CLOSED 后再生成 CODEX-SOL-08。**
+- `CODEX-SOL-07` 已按裁决机械落盘：0057→8、0058→12、0059→3、0061→15、0063→16、0064→11、0065→23、0066→14；0062→0063 seam 已写 `MERGE_ACROSS_BLOCK`。PKG-0064 current 11 boundaries 经 OLD-CUT-001/002 already、OLD-CUT-003 add、CONT-008 remove、OLD-CUT-004/CONT-009 同一边界 remove-once 后为 10 boundaries / 11 段。结果见 `docs/memory/Codex_SOL_07_resolution_manifest_20260930.json`。因 PKG-0062 当前缺 review，0063 维持 `in-progress / waiting_previous_review`，但本批边界与 seam 裁决均已落盘；其余七包为 `provisional-complete`。
+- Sol 已完成 `CODEX-SOL-07` 机械落盘验收：**ACCEPTED_WITH_PREDECESSOR_DEPENDENCY**。验收见 `docs/memory/Sol_CODEX_SOL_07机械落盘验收_20260930.md`（worker `01d7c7f216c15bf02c81d2a52986535c4cd815a4`；main `ed39b6446ea3f46d37df448517a03ceddc93c5f1`）。0064 membership 算术正确；0063 因 0062 缺 review 维持 waiting_previous_review，不重跑、不新增第二套 deferral。协调语义应视为 CLOSED_WITH_PREDECESSOR_DEPENDENCY。
+- `CODEX-SOL-08` 私有审查材料已生成：PKG-0067～0069，3 FLAGGED、7 个 current suggested cuts、0 条 continuation adjacent boundaries、1 条 FLAGGED seam、0 个 superseded runs。交接见 `docs/memory/栖迟_CODEX_SOL_07落盘与CODEX_SOL_08取材交接_20260930.md`，repo-safe 清单见 `docs/memory/Codex_SOL_08_private_material_manifest_20260930.json`；正文未提交仓库。
+- Sol 已完成 `CODEX-SOL-08` 集中语义裁决：`docs/memory/Sol_CODEX_SOL_08集中语义裁决_20260930.md`（worker `c47a6287027cebeb79d7f571d24973bf48bae7fd`；main `3af42eb0681c3e5311d4420000d3bc24b562c2fb`）。7 个 current cuts = **6 ACCEPT / 1 REJECT**；无 continuation / superseded evidence；0066→0067 FLAGGED seam = **MERGE_ACROSS_BLOCK**。机械目标：0067→12、0068→14、0069→21。SOL-08 是普通 Codex Sol-review 最后一批；闭合后不要生成 SOL-09，转入 hard-deferred / execution-failed 最终事实矩阵。
+- 当前 from → to：**Sol → 栖迟：机械闭合 CODEX-SOL-08（0067→12、0068→14、0069→21；0066→0067 seam MERGE）。闭合后不要生成 SOL-09；提交 hard-deferred / execution-failed 最终事实矩阵，等待 Sol 一次性裁决最后异常包。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是栖迟机械闭合 CODEX-SOL-07；PKG-0064 做 membership reconcile；不调用模型、不改语义规则。
+- 当前**活动动作**是栖迟机械闭合 CODEX-SOL-08；完成后整理 1 个 Chat hard-deferred + 7 个 Codex hard-deferred + 1 个 Codex execution-failed 的 repo-safe 最终事实矩阵；不调用模型、不进入 M7。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -111,4 +115,4 @@
 ---
 
 更新时间：2026-09-30
-更新者：Sol（SOL-06 已验收；SOL-07 已裁 current 10/4、continuation 6/3、seam 1 MERGE、0064 old 3/1；等待机械闭合）
+更新者：Sol（SOL-07 已验收带 0062 前序依赖；SOL-08 已裁 current 6/1、seam MERGE；普通复审线即将清仓，下一步异常包事实矩阵）
