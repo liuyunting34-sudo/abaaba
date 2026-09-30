@@ -98,11 +98,12 @@
 - 最终九包 rescue 已按现场可用额度完成并冻结，实际模型归属为 **Claude 3 包 / Grok 6 包**：Claude = Chat 0024、Codex 0031 / 0035；Grok = Codex 0012 / 0015 / 0019 / 0022 / 0040 / 0062。该事实由青翎 2026-10-01 确认。八包通过 ID / 顺序 / coverage / complete-exchange 机械检查，进入 compact Sol review；Codex 0031 有 3 条 boundary 切断 user→assistant exchange，未自动修复、未重跑，按既定停止条件回退 Sol full-manual。
 - 九包已分别生成一包一个终审事务的本机私有材料；repo-safe 总清单见 `docs/memory/Final_Anomaly_Rescue_compact_review_manifest_20261001.json`，交接见 `docs/memory/栖迟_最终九包rescue结果与三方机械比对交接_20261001.md`。私有正文未提交仓库。
 - Sol 已完成 final-anomaly rescue 机械验收：`docs/memory/Sol_最终九包rescue机械验收与私有材料可达性阻塞_20261001.md`（worker `67bb2cafeca2266303ea470add12ab2ca4112ded`；main `7b2879242e4af57baeb527ae9484aa796f5bcbe9`）。8 包 compact route + 0031 full-manual 回退均符合既定停止条件；0040→0041 与 0062→0063 依赖正确保持 OPEN。当前真正阻塞为九份 private bundle 仅存在栖迟本机 `.local`，尚未进入 Sol 可读的非公开文件面。
-- 当前 from → to：**Sol → 私有材料交付：rescue 机械层已 PASS。需将九份现有 `Sol_HARD-SOL-..._rescue_compact_review_bundle.txt` 复制到 Sol 当前可读取、但不公开进 GitHub 的私有文件面；之后 Sol 按一包一个终审事务完成 final。**
+- Sol 已放行 Codex PKG-0031 一次性 Grok independent rescue：`docs/memory/Sol_CODEX_PKG0031单次Grok救援放行_20261001.md`（worker `37132e0e36731a2addc173b41ba5352178efb7b0`；main `2d36d0ea087fe858e5b1b915a18faecfab1aae35`）。理由是 Claude 失败点为 3 条 complete-exchange 机械违规，而 Grok 本轮 6/6 hard cases 均通过该机械检查；因此允许一次异质 provider 救援，不视为重复同模型抽卡。若 Grok 仍失败，0031 才正式 full-manual。
+- 当前 from → to：**并行两线：栖迟仅对 Codex PKG-0031 做一次 Grok independent rescue；Sol 同时终审青翎已上传的其余 8 份 private compact review bundle。0031 Grok PASS 则转 compact review，FAIL / REFUSED 则正式 full-manual。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是等待九份 final-anomaly private bundle 进入 Sol 可读文件面；在此之前不猜语义、不重跑模型、不进入 M7。
+- 当前**活动动作**是 Sol 逐包终审 8 份已可读 private bundle，同时等待 0031 唯一一次 Grok rescue；不再调用其他模型，不进入 M7。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -122,4 +123,4 @@
 ---
 
 更新时间：2026-10-01
-更新者：Sol（rescue 机械验收 PASS；等待九份 private bundle 进入 Sol 可读非公开文件面后逐包终审）
+更新者：Sol（0031 放行一次 Grok rescue；其余 8 包已进入 Sol 可读文件面并开始逐包终审）
