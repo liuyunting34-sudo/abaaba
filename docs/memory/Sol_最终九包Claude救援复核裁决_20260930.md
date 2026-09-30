@@ -180,3 +180,39 @@ Claude 只作为独立 rescue model：
 ## 9. from → to
 
 **Sol → 栖迟：暂停直接生成九包 full-manual Sol bundles。先按本裁决对九包各做一次独立 Claude rescue pass，一包一上下文，Claude 不看 Gemini / GLM 历史答案。冻结 Claude 输出后与历史 evidence 机械对照，优先生成局部分歧 compact review bundle 给 Sol；只有 Claude 仍 whole-package uncertain / failed / refused 的包才回退 full-manual。0040 / 0062 不再尝试 GLM。**
+
+
+## 10. 2026-10-01 路线修订：Claude 保留 0024，剩余改用 Grok
+
+青翎补充现场事实：
+
+- Chat PKG-0024 已由 Claude 成功完成一次 usable rescue segmentation；
+- 随后 Antigravity 内同时启动 4 个 Claude 任务时，额度在任何一个新任务完成前耗尽；
+- 当前没有其他可用 Claude 入口；
+- DeepSeek / 豆包在当前环境下不能可靠承接现有 AGENTS / Skill 约束，因此不作为本轮 hard-case 主力。
+
+因此当前执行路线修订为：
+
+1. **Chat PKG-0024：保留 Claude 已有结果，不重跑 Claude / Grok / Gemini / GLM。** 后续只做 evidence 对照 + Sol final。
+2. **剩余 8 包改由 Grok 做一次性 rescue segmentation：**
+   - Codex PKG-0012
+   - Codex PKG-0015
+   - Codex PKG-0019
+   - Codex PKG-0022
+   - Codex PKG-0031
+   - Codex PKG-0035
+   - Codex PKG-0040
+   - Codex PKG-0062
+3. Grok 每包至多一次、**一包一上下文**，不并发制造无谓上下文/额度风险。
+4. Grok 第一遍只看 canonical full body + stable IDs + 当前 AGENTS / Skill 规则与严格输出合同，**不提供 Gemini / GLM / Claude 历史答案**，避免锚定。
+5. Grok 输出冻结后，再由栖迟机械比对 Gemini / GLM / Claude（仅 0024）历史 evidence，生成 compact Sol review。
+6. Grok 若某包仍 whole-package uncertain / failed / refused，则该包直接回退 Sol full-manual；不重试 Grok，不换 DeepSeek / 豆包，不引入第四模型。
+7. PKG-0040 / 0062 继续保持：**不再尝试 GLM**。
+8. 本修订不把 Grok 写入长期 M2 / 日常增量生产线，只用于 final anomaly closeout。
+
+当前实际结构：
+
+- 0024：Claude rescue → Sol final；
+- 其余 8 包：Grok rescue → Sol final；
+- rescue 失败者：Sol full-manual。
+
