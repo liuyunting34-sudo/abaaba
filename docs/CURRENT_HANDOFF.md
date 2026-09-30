@@ -75,11 +75,14 @@
 - `CODEX-SOL-03` 已按裁决机械闭合：PKG-0020→18、0023→17、0024→11、0025→14、0026→12、0027→13、0028→10、0029→9；整批结果见 `docs/memory/Codex_SOL_03_resolution_manifest_20260930.json`，状态 **CLOSED**。
 - `CODEX-SOL-04` 私有审查材料已生成：8 包、16 个 current suggested cuts、14 条 continuation adjacent boundaries、3 条 FLAGGED seams；PKG-0034 另有 1 个 superseded run / 4 个旧 cuts。交接见 `docs/memory/栖迟_CODEX_SOL_03落盘与CODEX_SOL_04取材交接_20260930.md`，repo-safe 清单见 `docs/memory/Codex_SOL_04_private_material_manifest_20260930.json`；正文未提交仓库。
 - Sol 已完成 `CODEX-SOL-04` 集中语义裁决：`docs/memory/Sol_CODEX_SOL_04集中语义裁决_20260930.md`（worker commit `8099df9a3d8ac9b8ff15ac2882c43d9af8d765a4`；main publication commit `497cf3bdf3db30b9f0a22ee3a6fd2c50fe9a29e6`）。16 个 current cuts = **10 ACCEPT / 6 REJECT**；14 条 continuation = **8 MERGE / 6 KEEP**；3 条 FLAGGED seams = **3 MERGE / 0 KEEP**；PKG-0034 的 4 个 superseded cuts = **2 ACCEPT / 2 REJECT**。机械目标：0030→12、0032→18、0033→19、0034→9、0036→17、0037→12、0038→13、0039→13；0034 需同时记录 membership 证据。
-- 当前 from → to：**Sol → 栖迟：按 `Sol_CODEX_SOL_04集中语义裁决_20260930.md` 机械闭合八包，PKG-0034 同时写 membership 证据；CODEX-SOL-04 CLOSED 后再生成 CODEX-SOL-05。**
+- `CODEX-SOL-04` 已按裁决机械闭合：PKG-0030→12、0032→18、0033→19、0034→9、0036→17、0037→12、0038→13、0039→13；三条 FLAGGED seam 均为 `MERGE_ACROSS_BLOCK`。PKG-0034 membership 证据及整批结果见 `docs/memory/Codex_SOL_04_resolution_manifest_20260930.json`，状态 **CLOSED**。
+- `CODEX-SOL-05` 私有审查材料已生成：PKG-0041～0048，20 个 current suggested cuts、7 条 continuation adjacent boundaries、0 条 FLAGGED seams、0 个 superseded runs。交接见 `docs/memory/栖迟_CODEX_SOL_04落盘与CODEX_SOL_05取材交接_20260930.md`，repo-safe 清单见 `docs/memory/Codex_SOL_05_private_material_manifest_20260930.json`；正文未提交仓库。
+- Sol 已完成 `CODEX-SOL-05` 集中语义裁决：`docs/memory/Sol_CODEX_SOL_05集中语义裁决_20260930.md`（worker commit `5d63d23c1d12752aa8c94c4b88c606fa60fdff4f`；main publication commit `50cb9abeca1249f5e00349f2204c720ccfcc13c1`）。20 个 current cuts = **6 ACCEPT / 14 REJECT**；7 条 continuation = **6 MERGE / 1 KEEP**；无 FLAGGED seam / superseded evidence。机械目标：0041→7、0042→20、0043→15、0044→16、0045→14、0046→14、0047→15、0048→13。
+- 当前 from → to：**Sol → 栖迟：按 `Sol_CODEX_SOL_05集中语义裁决_20260930.md` 机械闭合八包；CODEX-SOL-05 CLOSED 后再生成 CODEX-SOL-06。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是栖迟机械闭合 CODEX-SOL-04；不调用模型、不改语义规则。
+- 当前**活动动作**是栖迟机械闭合 CODEX-SOL-05；不调用模型、不改语义规则。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -99,4 +102,4 @@
 ---
 
 更新时间：2026-09-30
-更新者：Sol（CODEX-SOL-04 已裁：current 10/6、continuation 8/6、seam 3/0、0034 old 2/2；等待机械闭合）
+更新者：Sol（CODEX-SOL-05 已裁：current 6/14、continuation 6/1；等待机械闭合）
