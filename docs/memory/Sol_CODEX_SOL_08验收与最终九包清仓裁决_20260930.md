@@ -5,6 +5,8 @@
 > 事实矩阵：`docs/memory/Chat_Codex最终异常包事实矩阵_20260930.json`
 >
 > M7：**NOT RELEASED**
+>
+> **更新：本文关于“九包直接全部进入 Sol full-manual / 不引入第三模型”的执行部分，已被 `docs/memory/Sol_最终九包Claude救援复核裁决_20260930.md` 覆盖。当前先做每包一次独立 Claude rescue，再由 Sol 终审。**
 
 ## 1. CODEX-SOL-08 验收
 
