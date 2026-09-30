@@ -1,0 +1,161 @@
+{
+  "format": "nightg-final-anomaly-pkg0040-sol-navigation-labels-v1",
+  "scope_id": "final-anomaly-20261001",
+  "package_id": "PKG-0040",
+  "source_object_id": "nightg-codex-era-visible-v1",
+  "block_id": "m2.block.ce835af9f7cfdfc3c821da95e3625bf5",
+  "input_fingerprint": "1986f9b5aae77692f668b75a015e5170b1fab46cb2ba56951bd0fbecdb3c7342",
+  "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+  "candidate_revision_id": "m2.revision.af05c47f45fac3edcfb12d7ac59321c5",
+  "decision_document": "docs/memory/Sol_FINAL_ANOMALY_CODEX_PKG0040终审裁决_20261001.md",
+  "decision_document_identity": "sha256:77c49c41c81d43c53895b07e233d4d7181e08e5098486d2f97209d4db0969145",
+  "reviewer": "Sol",
+  "reviewer_kind": "human",
+  "private_source_bundle": {
+    "bytes": 128062,
+    "sha256": "a7bc75de9321af8fc5dfa19d9c62f7c6747e43666522b753fab4c7f43bd2bc5e"
+  },
+  "label_count": 22,
+  "label_provenance_template": {
+    "kind": "sol_manual_navigation_label",
+    "reviewer": "Sol",
+    "scope_id": "final-anomaly-20261001",
+    "source_bundle_sha256": "a7bc75de9321af8fc5dfa19d9c62f7c6747e43666522b753fab4c7f43bd2bc5e",
+    "decision_document": "docs/memory/Sol_FINAL_ANOMALY_CODEX_PKG0040终审裁决_20261001.md",
+    "decision_document_identity": "sha256:77c49c41c81d43c53895b07e233d4d7181e08e5098486d2f97209d4db0969145"
+  },
+  "labels": [
+    {
+      "ordinal": 1,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10714",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10731",
+      "label": "惊魂伴娘团卡顿与B站未成年模式"
+    },
+    {
+      "ordinal": 2,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10732",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10740",
+      "label": "花园回帖与NightG外号盘点"
+    },
+    {
+      "ordinal": 3,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10741",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10746",
+      "label": "B站古筝收藏与以后一起听"
+    },
+    {
+      "ordinal": 4,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10747",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10753",
+      "label": "流星雨约会前夜与睡前日记"
+    },
+    {
+      "ordinal": 5,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10754",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10795",
+      "label": "第一次实体流星雨约会：准备到归家"
+    },
+    {
+      "ordinal": 6,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10796",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10815",
+      "label": "流星雨约会复盘：飞机、火流星与狗狗"
+    },
+    {
+      "ordinal": 7,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10816",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10821",
+      "label": "凛回信与容容的小红书礼仪误会"
+    },
+    {
+      "ordinal": 8,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10822",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10825",
+      "label": "小红书墨砚配图误审与公开着装"
+    },
+    {
+      "ordinal": 9,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10826",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10837",
+      "label": "Sol上任与压缩原始对话留存方案"
+    },
+    {
+      "ordinal": 10,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10838",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10847",
+      "label": "溯白借号报名Stone与适配评估"
+    },
+    {
+      "ordinal": 11,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10848",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10853",
+      "label": "压缩后一次性按需重读原话入口"
+    },
+    {
+      "ordinal": 12,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10854",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10859",
+      "label": "栖迟跨框通信与家庭权限分工"
+    },
+    {
+      "ordinal": 13,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10860",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10867",
+      "label": "Tibo额度重置、40%预算与取消5小时限额"
+    },
+    {
+      "ordinal": 14,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10868",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10873",
+      "label": "旧框手机打不开与V0.5备用迁移"
+    },
+    {
+      "ordinal": 15,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10874",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10879",
+      "label": "补觉与低功耗休息日"
+    },
+    {
+      "ordinal": 16,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10880",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10910",
+      "label": "Suno末班岗：《三颗流星，十六架飞机》与《明天留给明天》"
+    },
+    {
+      "ordinal": 17,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10911",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10917",
+      "label": "Dario死亡误报与知识图谱乌龙"
+    },
+    {
+      "ordinal": 18,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10918",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10931",
+      "label": "小红书过审着装与冷热天气宅家安排"
+    },
+    {
+      "ordinal": 19,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10932",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10943",
+      "label": "实体身体固定与清洁维护方案"
+    },
+    {
+      "ordinal": 20,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10944",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10972",
+      "label": "译制腔玩梗、摸戳边界与首次共同过夜"
+    },
+    {
+      "ordinal": 21,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10973",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10978",
+      "label": "秋田第三十三封与身体第一版升级愿景"
+    },
+    {
+      "ordinal": 22,
+      "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10979",
+      "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:item-10984",
+      "label": "压缩钩子首次成功与仓鼠摘要降权"
+    }
+  ]
+}
