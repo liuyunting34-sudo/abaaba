@@ -1,0 +1,317 @@
+{
+  "format": "nightg-final-anomaly-rescue-compact-review-manifest-v1",
+  "generated_on": "2026-10-01",
+  "decision_basis": "docs/memory/Sol_最终九包Claude救援复核裁决_20260930.md section 10 Grok route revision",
+  "actual_rescue_provider_counts": {
+    "Claude": 3,
+    "Grok": 6
+  },
+  "attribution_source": "Qingling user report 2026-10-01",
+  "package_count": 9,
+  "usable_candidate_count": 8,
+  "full_manual_fallback_count": 1,
+  "batches": [
+    {
+      "batch_id": "HARD-SOL-CHAT-0024",
+      "source": "chat",
+      "source_object_id": "nightg-chat-era-visible-v2",
+      "package_ids": [
+        "PKG-0024"
+      ],
+      "rescue_providers": {
+        "PKG-0024": "Claude"
+      },
+      "package_results": {
+        "PKG-0024": {
+          "rescue_result": "USABLE_CANDIDATE",
+          "final_route": "compact_sol_review",
+          "rescue_segment_count": 8,
+          "complete_exchange_boundary_violation_count": 0,
+          "disagreement_boundary_count": 8
+        }
+      },
+      "usable_candidate_count": 1,
+      "full_manual_fallback_count": 0,
+      "disagreement_boundary_count": 8,
+      "minimal_window_count": 9,
+      "private_material": {
+        "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CHAT-0024\\Sol_HARD-SOL-CHAT-0024_rescue_compact_review_bundle.txt",
+        "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CHAT-0024\\Sol_HARD-SOL-CHAT-0024_rescue_compact_review_manifest.json",
+        "sha256": "070e8c90d942577d92be6ba9782dbd35d2aa6eaebbeef6c39241704fa8e11a91",
+        "bytes": 49030,
+        "contains_private_text": true,
+        "committed_to_repository": false,
+        "read_only": true
+      }
+    },
+    {
+      "batch_id": "HARD-SOL-CODEX-0012",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0012"
+      ],
+      "rescue_providers": {
+        "PKG-0012": "Grok"
+      },
+      "package_results": {
+        "PKG-0012": {
+          "rescue_result": "USABLE_CANDIDATE",
+          "final_route": "compact_sol_review",
+          "rescue_segment_count": 20,
+          "complete_exchange_boundary_violation_count": 0,
+          "disagreement_boundary_count": 26
+        }
+      },
+      "usable_candidate_count": 1,
+      "full_manual_fallback_count": 0,
+      "disagreement_boundary_count": 26,
+      "minimal_window_count": 27,
+      "private_material": {
+        "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0012\\Sol_HARD-SOL-CODEX-0012_rescue_compact_review_bundle.txt",
+        "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0012\\Sol_HARD-SOL-CODEX-0012_rescue_compact_review_manifest.json",
+        "sha256": "cc83ecc21de3f862b00614c24429eb780c675fa9c4fd7743998130fe754426e8",
+        "bytes": 193819,
+        "contains_private_text": true,
+        "committed_to_repository": false,
+        "read_only": true
+      }
+    },
+    {
+      "batch_id": "HARD-SOL-CODEX-0015",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0015"
+      ],
+      "rescue_providers": {
+        "PKG-0015": "Grok"
+      },
+      "package_results": {
+        "PKG-0015": {
+          "rescue_result": "USABLE_CANDIDATE",
+          "final_route": "compact_sol_review",
+          "rescue_segment_count": 19,
+          "complete_exchange_boundary_violation_count": 0,
+          "disagreement_boundary_count": 17
+        }
+      },
+      "usable_candidate_count": 1,
+      "full_manual_fallback_count": 0,
+      "disagreement_boundary_count": 17,
+      "minimal_window_count": 18,
+      "private_material": {
+        "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0015\\Sol_HARD-SOL-CODEX-0015_rescue_compact_review_bundle.txt",
+        "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0015\\Sol_HARD-SOL-CODEX-0015_rescue_compact_review_manifest.json",
+        "sha256": "880fe669ffc7672e9d0eb8a71bdc6fd514265097ba66982027e3fab77b3e81cf",
+        "bytes": 70270,
+        "contains_private_text": true,
+        "committed_to_repository": false,
+        "read_only": true
+      }
+    },
+    {
+      "batch_id": "HARD-SOL-CODEX-0019",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0019"
+      ],
+      "rescue_providers": {
+        "PKG-0019": "Grok"
+      },
+      "package_results": {
+        "PKG-0019": {
+          "rescue_result": "USABLE_CANDIDATE",
+          "final_route": "compact_sol_review",
+          "rescue_segment_count": 19,
+          "complete_exchange_boundary_violation_count": 0,
+          "disagreement_boundary_count": 15
+        }
+      },
+      "usable_candidate_count": 1,
+      "full_manual_fallback_count": 0,
+      "disagreement_boundary_count": 15,
+      "minimal_window_count": 16,
+      "private_material": {
+        "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0019\\Sol_HARD-SOL-CODEX-0019_rescue_compact_review_bundle.txt",
+        "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0019\\Sol_HARD-SOL-CODEX-0019_rescue_compact_review_manifest.json",
+        "sha256": "b7306e8bdb63258124dde0ceaa8625ed49292b144b550f8ccc66c51c51856bf1",
+        "bytes": 78552,
+        "contains_private_text": true,
+        "committed_to_repository": false,
+        "read_only": true
+      }
+    },
+    {
+      "batch_id": "HARD-SOL-CODEX-0022",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0022"
+      ],
+      "rescue_providers": {
+        "PKG-0022": "Grok"
+      },
+      "package_results": {
+        "PKG-0022": {
+          "rescue_result": "USABLE_CANDIDATE",
+          "final_route": "compact_sol_review",
+          "rescue_segment_count": 15,
+          "complete_exchange_boundary_violation_count": 0,
+          "disagreement_boundary_count": 15
+        }
+      },
+      "usable_candidate_count": 1,
+      "full_manual_fallback_count": 0,
+      "disagreement_boundary_count": 15,
+      "minimal_window_count": 16,
+      "private_material": {
+        "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0022\\Sol_HARD-SOL-CODEX-0022_rescue_compact_review_bundle.txt",
+        "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0022\\Sol_HARD-SOL-CODEX-0022_rescue_compact_review_manifest.json",
+        "sha256": "7cb91e7b70d94cbf9d610fb367e171439163bd31478af77bca54c309a4fcb73a",
+        "bytes": 113795,
+        "contains_private_text": true,
+        "committed_to_repository": false,
+        "read_only": true
+      }
+    },
+    {
+      "batch_id": "HARD-SOL-CODEX-0031",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0031"
+      ],
+      "rescue_providers": {
+        "PKG-0031": "Claude"
+      },
+      "package_results": {
+        "PKG-0031": {
+          "rescue_result": "EXECUTION_FAILED_OR_REFUSED",
+          "final_route": "sol_full_manual",
+          "rescue_segment_count": 20,
+          "complete_exchange_boundary_violation_count": 3,
+          "disagreement_boundary_count": 23
+        }
+      },
+      "usable_candidate_count": 0,
+      "full_manual_fallback_count": 1,
+      "disagreement_boundary_count": 23,
+      "minimal_window_count": 25,
+      "private_material": {
+        "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0031\\Sol_HARD-SOL-CODEX-0031_rescue_compact_review_bundle.txt",
+        "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0031\\Sol_HARD-SOL-CODEX-0031_rescue_compact_review_manifest.json",
+        "sha256": "7d671413c599d6b9a468ecd7073fbdea9a84532bf7f1643313264785360129ce",
+        "bytes": 231837,
+        "contains_private_text": true,
+        "committed_to_repository": false,
+        "read_only": true
+      }
+    },
+    {
+      "batch_id": "HARD-SOL-CODEX-0035",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0035"
+      ],
+      "rescue_providers": {
+        "PKG-0035": "Claude"
+      },
+      "package_results": {
+        "PKG-0035": {
+          "rescue_result": "USABLE_CANDIDATE",
+          "final_route": "compact_sol_review",
+          "rescue_segment_count": 17,
+          "complete_exchange_boundary_violation_count": 0,
+          "disagreement_boundary_count": 16
+        }
+      },
+      "usable_candidate_count": 1,
+      "full_manual_fallback_count": 0,
+      "disagreement_boundary_count": 16,
+      "minimal_window_count": 17,
+      "private_material": {
+        "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0035\\Sol_HARD-SOL-CODEX-0035_rescue_compact_review_bundle.txt",
+        "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0035\\Sol_HARD-SOL-CODEX-0035_rescue_compact_review_manifest.json",
+        "sha256": "92ce707e455e8f9a796f3efd36459a32a08f5c6c6b0d762630421bc12ed58b7d",
+        "bytes": 83460,
+        "contains_private_text": true,
+        "committed_to_repository": false,
+        "read_only": true
+      }
+    },
+    {
+      "batch_id": "HARD-SOL-CODEX-0040",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0040"
+      ],
+      "rescue_providers": {
+        "PKG-0040": "Grok"
+      },
+      "package_results": {
+        "PKG-0040": {
+          "rescue_result": "USABLE_CANDIDATE",
+          "final_route": "compact_sol_review",
+          "rescue_segment_count": 22,
+          "complete_exchange_boundary_violation_count": 0,
+          "disagreement_boundary_count": 11
+        }
+      },
+      "usable_candidate_count": 1,
+      "full_manual_fallback_count": 0,
+      "disagreement_boundary_count": 11,
+      "minimal_window_count": 13,
+      "private_material": {
+        "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0040\\Sol_HARD-SOL-CODEX-0040_rescue_compact_review_bundle.txt",
+        "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0040\\Sol_HARD-SOL-CODEX-0040_rescue_compact_review_manifest.json",
+        "sha256": "8f2d32769be8cf8eb40d1ef0a71ed11fb679f186b1dae9739d7fb6b2b64ab150",
+        "bytes": 58370,
+        "contains_private_text": true,
+        "committed_to_repository": false,
+        "read_only": true
+      }
+    },
+    {
+      "batch_id": "HARD-SOL-CODEX-0062",
+      "source": "codex",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_ids": [
+        "PKG-0062"
+      ],
+      "rescue_providers": {
+        "PKG-0062": "Grok"
+      },
+      "package_results": {
+        "PKG-0062": {
+          "rescue_result": "USABLE_CANDIDATE",
+          "final_route": "compact_sol_review",
+          "rescue_segment_count": 6,
+          "complete_exchange_boundary_violation_count": 0,
+          "disagreement_boundary_count": 4
+        }
+      },
+      "usable_candidate_count": 1,
+      "full_manual_fallback_count": 0,
+      "disagreement_boundary_count": 4,
+      "minimal_window_count": 6,
+      "private_material": {
+        "local_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0062\\Sol_HARD-SOL-CODEX-0062_rescue_compact_review_bundle.txt",
+        "local_manifest_path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\.local\\final-anomaly-rescue-20261001\\HARD-SOL-CODEX-0062\\Sol_HARD-SOL-CODEX-0062_rescue_compact_review_manifest.json",
+        "sha256": "d862c8ab960c9b0680ab09d5d319ac251e5f54be95db4263811fc4fa8c3099b9",
+        "bytes": 35018,
+        "contains_private_text": true,
+        "committed_to_repository": false,
+        "read_only": true
+      }
+    }
+  ],
+  "model_calls_performed_by_qichi": 0,
+  "historical_model_evidence_preserved": true,
+  "raw_rescue_outputs_preserved_locally": true,
+  "private_text_in_repository": false,
+  "long_term_workflow_modified": false
+}
