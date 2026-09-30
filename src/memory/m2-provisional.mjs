@@ -92,7 +92,10 @@ function normalizeCopy(copy) {
   return { copy_kind: copy.copy_kind, source_object_id: sourceObjectId, source_date: sourceDate, source_era: copy.source_era, closed_copy: copy.closed_copy === true, packing_mode: packingMode, regression_core: regressionCore, original_input_fingerprint: copy.original_input_fingerprint ?? null, ingress_summary: copy.ingress_summary ? structuredClone(copy.ingress_summary) : null, messages };
 }
 function activeCount(state) {
-  const count = state.packages.filter((pkg) => pkg.status !== "provisional-complete" && pkg.status !== "abandoned" && !pkgStage(state, pkg).startsWith("needs_sol_")).length;
+  const count = state.packages.filter((pkg) => {
+    const stage = pkgStage(state, pkg);
+    return pkg.status !== "provisional-complete" && pkg.status !== "abandoned" && !stage.startsWith("needs_sol_") && stage !== "deferred_left_seam";
+  }).length;
   return state.packages.some((pkg) => pkgStage(state, pkg) === "awaiting_canary_release") ? Math.max(3, count) : count;
 }
 function pendingReviewCount(state) { return state.packages.filter((pkg) => pkg.status !== "abandoned" && pkgStage(state, pkg).startsWith("needs_sol_")).length; }
@@ -155,6 +158,7 @@ function pkgStage(state, pkg) {
     const previous = state.packages[pkg.ordinal - 1];
     if (!pkg.review) return "glm_review";
     if (pkg.review.boundary_review === "FLAGGED" && !pkg.resolutions.boundary) return "needs_sol_boundary_resolution";
+    if (validLeftSeamDeferral(state, pkg)) return "deferred_left_seam";
     if (previous && (!previous.review || !pkg.seam)) return "waiting_previous_review";
     if (pkg.seam && ["FLAGGED", "NEEDS_REVIEW"].includes(pkg.seam.decision) && !pkg.resolutions.seam) return "needs_sol_seam_resolution";
     return "provisional-complete";
@@ -170,6 +174,16 @@ function pkgStage(state, pkg) {
   return "provisional-complete";
 }
 
+function validLeftSeamDeferral(state, pkg) {
+  const deferral = pkg.left_seam_deferral;
+  const previous = state.packages[pkg.ordinal - 1];
+  return Boolean(deferral?.kind === "deferred_left_seam" && deferral.status === "OPEN"
+    && pkg.versions?.workflow === "manual-two-step-v1" && previous?.package_id === deferral.predecessor_package_id
+    && previous.candidate?.revision_id === deferral.predecessor_candidate_revision_id && !previous.review
+    && pkg.candidate?.revision_id === deferral.candidate_revision_id && pkg.review?.review_id === deferral.review_id
+    && !pkg.seam && !pkg.resolutions?.seam);
+}
+
 function reconcileManualSeams(state, ordinal) {
   const affected = [];
   for (const rightOrdinal of new Set([ordinal, ordinal + 1])) {
@@ -183,6 +197,12 @@ function reconcileManualSeams(state, ordinal) {
     });
     pkg.gemini_seam = evidence.gemini;
     pkg.seam = createSeamArtifact(previous.block, pkg.block, previous.candidate, pkg.candidate, evidence.gemini, evidence.glm, { schema_version: pkg.versions.schema, gemini_prompt_version: pkg.versions.gemini_seam_prompt, gemini_model_version: pkg.versions.gemini_model, glm_prompt_version: pkg.versions.glm_seam_prompt, glm_model_version: pkg.versions.glm_model });
+    if (pkg.left_seam_deferral?.status === "OPEN") {
+      pkg.left_seam_deferral.status = "RESOLVED";
+      pkg.left_seam_deferral.resolved_at = new Date().toISOString();
+      pkg.left_seam_deferral.resolution = "seam_derived";
+      pkg.left_seam_deferral.seam_id = pkg.seam.seam_id;
+    }
     affected.push(pkg);
   }
   return affected;
@@ -468,6 +488,7 @@ export class M2ProvisionalQueue {
     pkg.status = "in-progress"; pkg.raw_outputs = {}; pkg.accepted_json = {}; pkg.attempts = [];
     pkg.candidate = null; pkg.review = null; pkg.gemini_seam = null; pkg.seam = null; pkg.glm_review_parts = [];
     pkg.accepted_projection = {}; pkg.resolutions = { boundary: null, seam: null }; pkg.completed_at = null; delete pkg.provisional_record;
+    delete pkg.left_seam_deferral;
     pkg.updated_at = new Date().toISOString();
     await save(this.stateFile, state);
     return this.package(packageId);
@@ -487,6 +508,36 @@ export class M2ProvisionalQueue {
       this.fillManualSlots(state, snapshot);
       this.refreshManualState(state, snapshot);
     }
+    await save(this.stateFile, state);
+    return await this.package(packageId);
+  }
+  async deferManualLeftSeam(packageId, input) {
+    await this.assertRules();
+    const state = await this.state(); const pkg = state.packages.find((item) => item.package_id === packageId);
+    if (!pkg) fail("unknown package ID");
+    this.assertPackageRules(pkg);
+    const previous = state.packages[pkg.ordinal - 1];
+    if (state.classification !== "provisional-only" || pkg.versions?.workflow !== "manual-two-step-v1") fail("left seam deferral is limited to the provisional manual workflow");
+    if (!pkg.candidate || !pkg.review) fail("left seam deferral requires current candidate and review");
+    if (pkg.review.boundary_review === "FLAGGED" && !pkg.resolutions.boundary) fail("left seam deferral requires the boundary resolution first");
+    if (pkg.seam || pkg.resolutions?.seam) fail("left seam deferral conflicts with existing seam evidence");
+    if (!previous?.candidate || previous.review) fail("left seam deferral requires a predecessor candidate without review");
+    if (input?.predecessor_package_id !== previous.package_id || input?.predecessor_candidate_revision_id !== previous.candidate.revision_id) fail("left seam deferral predecessor identity mismatch");
+    if (input?.candidate_revision_id !== pkg.candidate.revision_id || input?.review_id !== pkg.review.review_id) fail("left seam deferral current identity mismatch");
+    if (input?.reason_code !== "predecessor_execution_failed") fail("left seam deferral reason is not approved");
+    const predecessorReason = text(input?.predecessor_reason_code, "predecessor reason code");
+    const approvedReason = text(input?.reason, "approved deferral reason");
+    const expected = { kind: "deferred_left_seam", predecessor_package_id: previous.package_id, predecessor_reason_code: predecessorReason,
+      predecessor_candidate_revision_id: previous.candidate.revision_id, package_id: pkg.package_id, candidate_revision_id: pkg.candidate.revision_id,
+      review_id: pkg.review.review_id, reason_code: input.reason_code, reason: approvedReason, status: "OPEN" };
+    if (pkg.left_seam_deferral) {
+      const { created_at: _createdAt, ...stored } = pkg.left_seam_deferral;
+      if (JSON.stringify(stored) !== JSON.stringify(expected)) fail("left seam deferral already exists with different evidence");
+    } else pkg.left_seam_deferral = { ...expected, created_at: new Date().toISOString() };
+    pkg.updated_at = new Date().toISOString();
+    delete pkg.provisional_record; pkg.completed_at = null; pkg.status = "in-progress";
+    const snapshot = await this.snapshot();
+    if (snapshot?.packing_mode !== "legacy_auto_message") this.refreshManualState(state, snapshot);
     await save(this.stateFile, state);
     return await this.package(packageId);
   }

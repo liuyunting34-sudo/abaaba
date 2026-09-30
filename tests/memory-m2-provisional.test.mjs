@@ -42,6 +42,13 @@ async function finish(queue, id, options = {}) {
   if (pkg.stage === "glm_review") pkg = await glmAnswer(queue, id, { issue: options.flagged ? "internal_topic_mixture" : options.issue });
   return pkg;
 }
+async function rewriteQueueState(queue, mutate) {
+  const file = path.join(queue.root, "state.json");
+  const stored = JSON.parse(await readFile(file, "utf8"));
+  const { integrity: _integrity, ...body } = stored;
+  mutate(body);
+  await writeFile(file, `${JSON.stringify({ ...body, integrity: integrityHash(body) }, null, 2)}\n`, "utf8");
+}
 
 test("M2 provisional queue releases only three stable whole-message packages and retains tail", async () => withQueue(async (queue) => {
   let state = await queue.scan(copy(10, { closed: false }));
@@ -195,6 +202,79 @@ test("M2 exposes three GLM tasks together and reconciles adjacent seams after ou
   assert.equal(second.stage, "provisional-complete");
   assert.ok(second.seam);
   assert.deepEqual((await queue.list()).packages.map((pkg) => pkg.stage), ["provisional-complete", "provisional-complete", "provisional-complete"]);
+}));
+
+test("M2 defers a reviewed package left seam across an approved predecessor execution failure", async () => withQueue(async (queue) => {
+  const input = copy(6); input.packing_mode = "closed_message_manual";
+  await queue.scan(input);
+  await queue.syncIncremental();
+  for (const id of ["PKG-0001", "PKG-0002", "PKG-0003"]) await geminiAnswer(queue, id);
+  let second = await glmAnswer(queue, "PKG-0002");
+  assert.equal(second.stage, "waiting_previous_review");
+  assert.equal(second.provisional_record, undefined);
+
+  const first = await queue.package("PKG-0001");
+  const deferralInput = {
+    predecessor_package_id: first.package_id,
+    predecessor_reason_code: "synthetic_execution_failed",
+    predecessor_candidate_revision_id: first.candidate.revision_id,
+    candidate_revision_id: second.candidate.revision_id,
+    review_id: second.review.review_id,
+    reason_code: "predecessor_execution_failed",
+    reason: "Sol approved synthetic deferral",
+  };
+  await assert.rejects(() => queue.deferManualLeftSeam("PKG-0002", { ...deferralInput, review_id: "wrong" }), /current identity mismatch/);
+  second = await queue.deferManualLeftSeam("PKG-0002", deferralInput);
+  assert.equal(second.stage, "deferred_left_seam");
+  assert.equal(second.status, "in-progress");
+  assert.equal(second.left_seam_deferral.status, "OPEN");
+  assert.equal(second.provisional_record, undefined);
+  let summary = await queue.list();
+  assert.equal(summary.in_flight, 2);
+  assert.equal(summary.high_water.processed, null);
+
+  const identityFields = ["predecessor_candidate_revision_id", "candidate_revision_id", "review_id"];
+  for (const field of identityFields) {
+    await rewriteQueueState(queue, (state) => { state.packages[1].left_seam_deferral[field] = "stale"; });
+    assert.equal((await queue.package("PKG-0002")).stage, "waiting_previous_review");
+    await rewriteQueueState(queue, (state) => { state.packages[1].left_seam_deferral[field] = deferralInput[field]; });
+    assert.equal((await queue.package("PKG-0002")).stage, "deferred_left_seam");
+  }
+
+  await glmAnswer(queue, "PKG-0001");
+  second = await queue.package("PKG-0002");
+  assert.equal(second.stage, "provisional-complete");
+  assert.equal(second.left_seam_deferral.status, "RESOLVED");
+  assert.equal(second.left_seam_deferral.seam_id, second.seam.seam_id);
+  assert.ok(second.provisional_record);
+  summary = await queue.list();
+  assert.equal(summary.high_water.processed, second.source_range.end_id);
+}));
+
+test("M2 deferred left seam resumes at Sol seam review when derived evidence is flagged", async () => withQueue(async (queue) => {
+  const input = copy(4); input.packing_mode = "closed_message_manual";
+  await queue.scan(input);
+  await queue.syncIncremental();
+  const first = await geminiAnswer(queue, "PKG-0001");
+  await geminiAnswer(queue, "PKG-0002", { leftOpen: true });
+  let second = await glmAnswer(queue, "PKG-0002");
+  assert.equal(second.stage, "waiting_previous_review");
+  second = await queue.deferManualLeftSeam("PKG-0002", {
+    predecessor_package_id: first.package_id,
+    predecessor_reason_code: "synthetic_execution_failed",
+    predecessor_candidate_revision_id: first.candidate.revision_id,
+    candidate_revision_id: second.candidate.revision_id,
+    review_id: second.review.review_id,
+    reason_code: "predecessor_execution_failed",
+    reason: "Sol approved synthetic deferral",
+  });
+  assert.equal(second.stage, "deferred_left_seam");
+  await glmAnswer(queue, "PKG-0001");
+  second = await queue.package("PKG-0002");
+  assert.equal(second.left_seam_deferral.status, "RESOLVED");
+  assert.equal(second.stage, "needs_sol_seam_resolution");
+  assert.equal(second.status, "in-progress");
+  assert.equal(second.provisional_record, undefined);
 }));
 
 test("M2 GLM thin contract enforces counts and per-item character limits", async () => withQueue(async (queue) => {
