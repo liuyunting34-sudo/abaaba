@@ -61,11 +61,12 @@
 - 栖迟施工交接：`docs/memory/栖迟_Chat_PKG0008_0009裁决落盘与PKG0010放行交接_20260928.md`；repo-safe 结果为 `docs/memory/Chat_PKG0008-0010_resolution_release_manifest_20260928.json`。0008 = 7、0009 = 11，均 `provisional-complete`。后续 v3 异常记录：`docs/memory/栖迟_Chat_PKG0010_Gemini_v3输出合同失稳分析与暂停建议_20260928.md`；v4 结果：`docs/memory/栖迟_Chat_PKG0010_Gemini_v4重测结果与Sol复核请求_20260928.md`。
 - `CHAT-SOL-02` 已完成五包机械落盘：PKG-0030→14、0032→4、0033→11、0034→11、0035→8，均为 `provisional-complete`；结果见 `docs/memory/Chat_SOL_02_partial_resolution_manifest_20260930.json`。PKG-0031 保持未决。
 - PKG-0031 continuation 私有补证已生成：4 个 signal findings 去重为 2 条 adjacent boundaries，交接见 `docs/memory/栖迟_CHAT_SOL_02五包落盘与PKG0031补证交接_20260930.md`，repo-safe 清单见 `docs/memory/Chat_SOL_02_PKG0031_continuation_supplement_manifest_20260930.json`；正文未提交仓库。
-- 当前 from → to：**栖迟 → Sol：只裁 PKG-0031 supplement 中的 2 条相邻 candidate slice 边界；其余五包已闭合。CHAT-SOL-02 完整闭合前，不生成 Codex-SOL-01。**
+- Sol 已完成 PKG-0031 continuation 最终裁决：`docs/memory/Sol_CHAT_SOL_02_PKG0031_continuation最终裁决_20260930.md`（worker commit `57508b0220c6109b99a5cbe4027d39ced44e07b4`；main publication commit `7e9731144a9b70fb44751289359c359fa8c5727b`）。CONT-001 = **MERGE_ADJACENT_SLICES**；CONT-002 = **KEEP_SEPARATE**；PKG-0031 当前 8 段机械变为 **7 段**。
+- 当前 from → to：**Sol → 栖迟：仅合并 PKG-0031 CONT-001、保留 CONT-002，将 0031 落为 7 段并完成 CHAT-SOL-02 六包机械闭合；闭合后再按既定索引生成 CODEX-SOL-01 私有审查材料。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是 Sol 读取 PKG-0031 continuation supplement 并只裁两条相邻边界；栖迟已完成五包落盘与集中取材器 continuation 证据补洞。不调用模型、不改语义规则。
+- 当前**活动动作**是栖迟机械闭合 PKG-0031 与 CHAT-SOL-02；不调用模型、不改语义规则。完成后才生成 CODEX-SOL-01 私有材料。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -85,4 +86,4 @@
 ---
 
 更新时间：2026-09-30
-更新者：栖迟（CHAT-SOL-02 五包已落盘；PKG-0031 continuation supplement 已生成，等待 Sol 窄裁决）
+更新者：Sol（PKG-0031：CONT-001 合并、CONT-002 保留，目标 7 段；等待 CHAT-SOL-02 最终机械闭合）
