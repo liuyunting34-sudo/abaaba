@@ -43,7 +43,7 @@ export function extractLegacyDiaryUnits({ content, diaryObjectId, revision = 1 }
     headings.push({ line_number: lineIndex + 1, utf16_start: start, dates });
   }
   if (!headings.length) fail("legacy diary contains no date-bearing headings");
-  return headings.map((heading, index) => {
+  const units = headings.map((heading, index) => {
     const start = utf16ToCodepoint(content, heading.utf16_start);
     const end = utf16ToCodepoint(content, index + 1 < headings.length ? headings[index + 1].utf16_start : content.length);
     const startDate = heading.dates[0], endDate = heading.dates.at(-1);
@@ -57,6 +57,10 @@ export function extractLegacyDiaryUnits({ content, diaryObjectId, revision = 1 }
       source_heading_line: heading.line_number,
     };
   });
+  for (let index = 1; index < units.length; index++) if (units[index - 1].source_range.end_codepoint_exclusive !== units[index].source_range.start_codepoint) fail("legacy first-level units contain an unexplained gap or overlap");
+  const all = chars(content), prefix = all.slice(0, units[0].source_range.start_codepoint).join(""), suffix = all.slice(units.at(-1).source_range.end_codepoint_exclusive).join("");
+  if (!/^[\s\uFEFF]*$/u.test(prefix) || !/^[\s\uFEFF]*$/u.test(suffix)) fail("legacy first-level unit set omits non-format content");
+  return units;
 }
 
 export function preparePublicDiaryMarkdown(input) {
@@ -127,11 +131,13 @@ export function batchDiaryUnits(units, { targetMinChars = 12_000, targetMaxChars
   flush(); return out;
 }
 
-export function preflightDiaryFirstRead({ effectiveContextCodepoints, systemAndDeveloperText = "", agentsText = "", skillText = "", outputContractText = "", renderedUnitsText = "", structureText = "", outputReserveCodepoints, safetyMarginCodepoints }) {
-  for (const [label, value] of Object.entries({ effectiveContextCodepoints, outputReserveCodepoints, safetyMarginCodepoints })) if (!Number.isInteger(value) || value < 0) fail(`${label} must be a non-negative integer`);
-  const components = { system_and_developer: chars(systemAndDeveloperText).length, agents: chars(agentsText).length, skill: chars(skillText).length, output_contract: chars(outputContractText).length, units: chars(renderedUnitsText).length, structure: chars(structureText).length, output_reserve: outputReserveCodepoints, safety_margin: safetyMarginCodepoints };
-  const required = Object.values(components).reduce((sum, value) => sum + value, 0), result = { version: REAL_DIARY_VERSIONS.preflight, effective_context_codepoints: effectiveContextCodepoints, required_codepoints: required, components, fits: required <= effectiveContextCodepoints };
-  if (!result.fits) fail(`diary first-read preflight failed: requires ${required}, effective context ${effectiveContextCodepoints}; model was not called`);
+export function preflightDiaryFirstRead({ effectiveInputBudget, budgetSource, budgetVersion, knownSystemAndDeveloperText = "", agentsText = "", skillText = "", firstReadInstructionText = "", outputContractText = "", renderedUnitsText = "", structureText = "", outputReserve, hiddenRuntimeOverheadReserve, safetyMargin }) {
+  text(budgetSource, "preflight budget source"); text(budgetVersion, "preflight budget version");
+  for (const [label, value] of Object.entries({ effectiveInputBudget, outputReserve, hiddenRuntimeOverheadReserve, safetyMargin })) if (!Number.isInteger(value) || value < 0) fail(`${label} must be a non-negative integer`);
+  const components = { known_system_and_developer: chars(knownSystemAndDeveloperText).length, agents: chars(agentsText).length, skill: chars(skillText).length, first_read_instruction: chars(firstReadInstructionText).length, output_contract: chars(outputContractText).length, units: chars(renderedUnitsText).length, structure_and_file_framing: chars(structureText).length, output_reserve: outputReserve, hidden_runtime_overhead_reserve: hiddenRuntimeOverheadReserve, safety_margin: safetyMargin };
+  const required = Object.values(components).reduce((sum, value) => sum + value, 0), identity = { version: REAL_DIARY_VERSIONS.preflight, budget_source: budgetSource, budget_version: budgetVersion, effective_input_budget: effectiveInputBudget, components };
+  const result = { ...identity, required_input_budget: required, fits: required <= effectiveInputBudget, preflight_identity: integrityHash(identity), accounting_note: "Hidden system/developer text is not claimed as visible; hidden_runtime_overhead_reserve is the conservative substitute." };
+  if (!result.fits) fail(`diary first-read preflight failed: requires ${required}, effective input budget ${effectiveInputBudget}; model was not called`);
   return result;
 }
 
@@ -156,6 +162,6 @@ export function repoSafeDerivationManifest({ ingressManifestHash, batches, evide
   text(ingressManifestHash, "ingress manifest hash");
   if (!Array.isArray(batches) || !Array.isArray(evidence)) fail("derivation batches and evidence are required");
   const checkedEvidence = evidence.map(validateRealDiaryEvidence);
-  const body = { schema_version: "real-diary-derivation-manifest-v1", contains_private_body: false, ingress_manifest_hash: ingressManifestHash, batches: structuredClone(batches), evidence: checkedEvidence.map((item) => ({ batch_id: item.batch_id, first_level_unit_ids: item.first_level_unit_ids, canonical_input_fingerprint: item.canonical_input_fingerprint, primary_output_hash: item.primary_output_hash, review_output_hash: item.review_output_hash, final_status: item.final_status, ...(item.sol_decision_identity ? { sol_decision_identity: item.sol_decision_identity } : {}) })) };
+  const body = { schema_version: "real-diary-derivation-manifest-v1", contains_private_body: false, ingress_manifest_hash: ingressManifestHash, batches: structuredClone(batches), evidence: checkedEvidence.map((item) => ({ primary_model: item.primary_model, reviewer_model: item.reviewer_model, segmentation_prompt_version: item.segmentation_prompt_version, review_prompt_version: item.review_prompt_version, config_version: item.config_version, batch_id: item.batch_id, first_level_unit_ids: item.first_level_unit_ids, canonical_input_fingerprint: item.canonical_input_fingerprint, primary_output_hash: item.primary_output_hash, review_output_hash: item.review_output_hash, final_status: item.final_status, ...(item.sol_decision_identity ? { sol_decision_identity: item.sol_decision_identity } : {}) })) };
   return { ...body, manifest_hash: integrityHash(body) };
 }

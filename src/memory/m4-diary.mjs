@@ -168,6 +168,7 @@ function dateScopeMatches(scope, constraints) {
   return true;
 }
 function dateScopeAllowsR2(scope, constraints) {
+  if (!constraints.r2_narrow_source) return false;
   if (!scope) return !constraints.date && !constraints.date_range;
   if (constraints.diary_object_ids) return true;
   if (constraints.date) return scope.kind === "single_date" && scope.start === constraints.date;
@@ -223,8 +224,9 @@ export class M4DiaryRecall {
     let dateRange = null;
     if (value.date_range !== undefined) { const range = object(value.date_range, "query date range"); if (!/^\d{4}-\d{2}-\d{2}$/.test(range.start) || !/^\d{4}-\d{2}-\d{2}$/.test(range.end) || range.start > range.end) fail("query date range is invalid"); dateRange = { start: range.start, end: range.end }; }
     if (value.time_range !== undefined) { const range = object(value.time_range, "query time range"); if (!Number.isFinite(Date.parse(range.start)) || !Number.isFinite(Date.parse(range.end)) || Date.parse(range.start) > Date.parse(range.end)) fail("query time range is invalid"); }
-    if (!value.diary_object_ids && !value.date && !dateRange && !value.time_range) fail("R2 query constraints are not narrow");
-    return { source_type: "public_diary", ...(value.diary_object_ids ? { diary_object_ids: [...new Set(value.diary_object_ids)].sort() } : {}), ...(value.date ? { date: value.date } : {}), ...(dateRange ? { date_range: dateRange } : {}), ...(value.time_range ? { time_range: structuredClone(value.time_range) } : {}), focus: { kind: focus.kind, ...(["explicit_anchors", "self_contained"].includes(focus.kind) ? { anchors: [...focus.anchors] } : {}) } };
+    const narrowSource = Boolean(value.diary_object_ids || value.date || dateRange || value.time_range);
+    if (!narrowSource && !["explicit_anchors", "self_contained"].includes(focus.kind)) fail("theme-only R1 requires explicit anchors");
+    return { source_type: "public_diary", r2_narrow_source: narrowSource, ...(value.diary_object_ids ? { diary_object_ids: [...new Set(value.diary_object_ids)].sort() } : {}), ...(value.date ? { date: value.date } : {}), ...(dateRange ? { date_range: dateRange } : {}), ...(value.time_range ? { time_range: structuredClone(value.time_range) } : {}), focus: { kind: focus.kind, ...(["explicit_anchors", "self_contained"].includes(focus.kind) ? { anchors: [...focus.anchors] } : {}) } };
   }
   async loadParentDiary(objectId) {
     const { canonical, provenance } = await loadCanonicalDiary(this.store, objectId), dependency = { object_id: canonical.object_id, revision: canonical.revision };
@@ -271,16 +273,17 @@ export class M4DiaryRecall {
       const segmentation = await this.loadActiveSegmentation(loaded); loaded = { ...loaded, ...segmentation };
       identity.push({ object_id: objectId, revision: loaded.canonical.revision, parent: loaded.parent.integrity, binding: loaded.binding?.integrity ?? null, index: loaded.index?.integrity ?? null, segmentation: loaded.available ? "available" : "unavailable" });
       if (!loaded.available) coverageComplete = false;
-      const parentMatch = lexicalMatch(query, [loaded.canonical.payload.content, ...loaded.parent.payload.navigation], this.aliases, { canonical: true });
-      if (parentMatch && loaded.eligibility.r1_auto) parentMatches.push({ kind: "parent", score: parentMatch.score, locator_id: loaded.parent.artifact_id, diary_object_id: objectId, ...dateFields(parentDateScope), source_range: loaded.parent.payload.source_range, navigation_labels: loaded.parent.payload.navigation, match_reason: parentMatch.reasons, provenance: structuredClone(loaded.provenance), historical_read_only: true, instruction_authority: "none", message: "完整公开日记存在，当前没有唯一自动 R2 span" });
+      const parentMatch = constraints.r2_narrow_source ? lexicalMatch(query, [loaded.canonical.payload.content, ...loaded.parent.payload.navigation], this.aliases, { canonical: true }) : null;
+      let objectHasSpanMatch = false;
       for (const entry of loaded.index?.payload?.navigation ?? []) {
         if (!dateScopeMatches(entry.date_scope ?? parentDateScope, constraints)) continue;
         const match = lexicalMatch(query, [...entry.navigation_labels, ...entry.attribution_anchors], this.aliases); if (!match || !loaded.eligibility.r1_auto) continue;
-        const item = { loaded, entry, match, date_scope: entry.date_scope ?? parentDateScope }; spanMatches.push(item);
+        const item = { loaded, entry, match, date_scope: entry.date_scope ?? parentDateScope }; spanMatches.push(item); objectHasSpanMatch = true;
         const ranges = mergeRanges([entry.primary_range, ...entry.required_context_ranges]), policyBlocked = (loaded.index.payload.surface_policy_snapshot?.policies ?? []).some((policy) => ranges.some((range) => intersects(range, policy.range))), length = ranges.reduce((sum, range) => sum + range.end_codepoint_exclusive - range.start_codepoint, 0);
         const contextOkay = !entry.context_required || entry.context_state === "resolved";
         if (loaded.eligibility.r2_auto && dateScopeAllowsR2(item.date_scope, constraints) && entry.attribution_scope !== "unclear" && attributionCompatible(entry, constraints.focus) && contextOkay && (entry.standalone_coherent || entry.context_state === "resolved") && !policyBlocked && length <= this.budget) eligible.push({ ...item, ranges });
       }
+      if (!objectHasSpanMatch && parentMatch && loaded.eligibility.r1_auto) parentMatches.push({ kind: "parent", score: parentMatch.score, locator_id: loaded.parent.artifact_id, diary_object_id: objectId, ...dateFields(parentDateScope), source_range: loaded.parent.payload.source_range, navigation_labels: loaded.parent.payload.navigation, match_reason: parentMatch.reasons, provenance: structuredClone(loaded.provenance), historical_read_only: true, instruction_authority: "none", message: "完整公开日记存在，当前没有匹配的 span 导航" });
     }
     if (coverageComplete && eligible.length === 1) {
       const chosen = eligible[0], chars = Array.from(chosen.loaded.canonical.payload.content), bundle = chosen.ranges.map((range) => ({ range, text: chars.slice(range.start_codepoint, range.end_codepoint_exclusive).join("") }));

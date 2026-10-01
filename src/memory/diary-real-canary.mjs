@@ -4,7 +4,9 @@ import { validateRealDiaryEvidence } from "./diary-real.mjs";
 const fail = (message) => { throw new Error(message); };
 const object = (value, label) => value && typeof value === "object" && !Array.isArray(value) ? value : fail(`${label} must be an object`);
 const text = (value, label) => typeof value === "string" && value.trim() ? value : fail(`${label} is required`);
-const FORBIDDEN = new Set(["navigation_labels", "importance", "no_auto_surface", "r2_eligible", "independent_r2_eligible", "historical_read_only", "instruction_authority"]);
+function exactKeys(value, allowed, label) {
+  for (const key of Object.keys(value)) if (!allowed.has(key)) fail(`${label} contains unknown field: ${key}`);
+}
 
 export function renderDiaryUnitForModel({ canonicalContent, unit }) {
   const all = Array.from(canonicalContent), start = unit.source_range.start_codepoint, end = unit.source_range.end_codepoint_exclusive, selected = all.slice(start, end).join("");
@@ -17,15 +19,22 @@ export function renderDiaryUnitForModel({ canonicalContent, unit }) {
   return { unit_id: unit.unit_id, diary_object_id: unit.diary_object_id, canonical_revision: unit.canonical_revision, date_scope: validateDiaryDateScope(unit.date_scope), source_range: structuredClone(unit.source_range), blocks };
 }
 
-function rangeFromMarkers(renderedUnit, startMarker, endMarker, label) {
-  const startIndex = renderedUnit.blocks.findIndex((block) => block.id === startMarker), endIndex = renderedUnit.blocks.findIndex((block) => block.id === endMarker);
-  if (startIndex < 0 || endIndex < startIndex) fail(`${label} markers are invalid`);
-  return { diary_object_id: renderedUnit.diary_object_id, revision: renderedUnit.canonical_revision, start_codepoint: renderedUnit.blocks[startIndex].start_codepoint, end_codepoint_exclusive: renderedUnit.blocks[endIndex].end_codepoint_exclusive };
+function codepointFromPosition(renderedUnit, input, label) {
+  const position = object(input, label); exactKeys(position, new Set(["marker", "offset"]), label);
+  const block = renderedUnit.blocks.find((item) => item.id === position.marker), length = block ? Array.from(block.text).length : -1;
+  if (!block || !Number.isInteger(position.offset) || position.offset < 0 || position.offset > length) fail(`${label} is outside the marked line`);
+  return block.start_codepoint + position.offset;
+}
+
+function rangeFromPositions(renderedUnit, start, end, label) {
+  const startCodepoint = codepointFromPosition(renderedUnit, start, `${label} start`), endCodepoint = codepointFromPosition(renderedUnit, end, `${label} end`);
+  if (endCodepoint <= startCodepoint || startCodepoint < renderedUnit.source_range.start_codepoint || endCodepoint > renderedUnit.source_range.end_codepoint_exclusive) fail(`${label} bounds are invalid`);
+  return { diary_object_id: renderedUnit.diary_object_id, revision: renderedUnit.canonical_revision, start_codepoint: startCodepoint, end_codepoint_exclusive: endCodepoint };
 }
 
 function validatePrimarySpan(input, renderedUnit, index) {
   const span = object(input, `primary span ${index + 1}`);
-  for (const key of Object.keys(span)) if (FORBIDDEN.has(key)) fail(`primary span must not output ${key}`);
+  exactKeys(span, new Set(["start", "end", "standalone_coherent", "attribution_scope", "attribution_anchors", "context_required", "context_state", "required_context"]), `primary span ${index + 1}`);
   if (typeof span.standalone_coherent !== "boolean") fail("primary span standalone_coherent must be boolean");
   if (!["self_contained", "single_anchor", "multi_anchor", "diary_overall", "unclear"].includes(span.attribution_scope)) fail("primary span attribution_scope is invalid");
   if (!Array.isArray(span.attribution_anchors) || span.attribution_anchors.some((item) => typeof item !== "string" || !item.trim())) fail("primary span attribution_anchors are invalid");
@@ -37,16 +46,17 @@ function validatePrimarySpan(input, renderedUnit, index) {
   if (span.context_required && contextState === "resolved" && !context.length) fail("resolved context requires marker ranges");
   if (span.context_required && contextState === "unresolved" && context.length) fail("unresolved context must not guess ranges");
   if (!span.context_required && context.length) fail("context-free span must not contain ranges");
-  const primaryRange = rangeFromMarkers(renderedUnit, span.start_marker, span.end_marker, `primary span ${index + 1}`);
-  return { primary_range: primaryRange, standalone_coherent: span.standalone_coherent, attribution_scope: span.attribution_scope, attribution_anchors: [...span.attribution_anchors], context_required: span.context_required, context_state: contextState, required_context_ranges: context.map((range, rangeIndex) => rangeFromMarkers(renderedUnit, range.start_marker, range.end_marker, `primary span ${index + 1} context ${rangeIndex + 1}`)) };
+  const primaryRange = rangeFromPositions(renderedUnit, span.start, span.end, `primary span ${index + 1}`);
+  return { primary_range: primaryRange, standalone_coherent: span.standalone_coherent, attribution_scope: span.attribution_scope, attribution_anchors: [...span.attribution_anchors], context_required: span.context_required, context_state: contextState, required_context_ranges: context.map((range, rangeIndex) => { const value = object(range, `primary span ${index + 1} context ${rangeIndex + 1}`); exactKeys(value, new Set(["start", "end"]), `primary span ${index + 1} context ${rangeIndex + 1}`); return rangeFromPositions(renderedUnit, value.start, value.end, `primary span ${index + 1} context ${rangeIndex + 1}`); }) };
 }
 
 export function validateDiaryPrimaryOutput(input, renderedUnits, batchId) {
   const value = object(input, "Diary primary output");
+  exactKeys(value, new Set(["batch_id", "units"]), "Diary primary output");
   if (value.batch_id !== batchId || !Array.isArray(value.units) || value.units.length !== renderedUnits.length) fail("Diary primary output does not match the batch");
   const byId = new Map(renderedUnits.map((unit) => [unit.unit_id, unit]));
   const units = value.units.map((inputUnit) => {
-    const unit = object(inputUnit, "Diary primary unit"), rendered = byId.get(unit.unit_id); if (!rendered) fail("Diary primary output has an unknown unit");
+    const unit = object(inputUnit, "Diary primary unit"); exactKeys(unit, new Set(["unit_id", "date_scope", "spans"]), "Diary primary unit"); const rendered = byId.get(unit.unit_id); if (!rendered) fail("Diary primary output has an unknown unit");
     if (JSON.stringify(validateDiaryDateScope(unit.date_scope)) !== JSON.stringify(rendered.date_scope)) fail("Diary primary output changed date_scope");
     if (!Array.isArray(unit.spans)) fail("Diary primary unit spans must be an array");
     const spans = unit.spans.map((span, index) => validatePrimarySpan(span, rendered, index)).sort((a, b) => a.primary_range.start_codepoint - b.primary_range.start_codepoint);
@@ -59,25 +69,27 @@ export function validateDiaryPrimaryOutput(input, renderedUnits, batchId) {
 
 export function validateDiaryReviewOutput(input, primary, batchId) {
   const value = object(input, "Diary review output");
+  exactKeys(value, new Set(["batch_id", "status", "units", "flags"]), "Diary review output");
   if (value.batch_id !== batchId || !new Set(["PASS", "FLAGGED"]).has(value.status)) fail("Diary review status is invalid");
   if (!Array.isArray(value.units) || value.units.length !== primary.units.length) fail("Diary review units do not match primary output");
   const primaryById = new Map(primary.units.map((unit) => [unit.unit_id, unit]));
   const units = value.units.map((inputUnit) => {
-    const unit = object(inputUnit, "Diary review unit"), original = primaryById.get(unit.unit_id); if (!original) fail("Diary review has an unknown unit");
+    const unit = object(inputUnit, "Diary review unit"); exactKeys(unit, new Set(["unit_id", "spans"]), "Diary review unit"); const original = primaryById.get(unit.unit_id); if (!original) fail("Diary review has an unknown unit");
     if (!Array.isArray(unit.spans) || unit.spans.length !== original.spans.length) fail("Diary review span count differs from primary output");
     const spans = unit.spans.map((span, index) => {
       const reviewed = object(span, `Diary review span ${index + 1}`), labels = reviewed.navigation_labels;
+      exactKeys(reviewed, new Set(["candidate_hash", "navigation_labels"]), `Diary review span ${index + 1}`);
       if (!Array.isArray(labels) || !labels.length || labels.some((label) => typeof label !== "string" || !label.trim() || Array.from(label).length > 64)) fail("Diary review requires thin navigation labels");
-      for (const key of ["no_auto_surface", "r2_eligible", "independent_r2_eligible", "importance"]) if (key in reviewed) fail(`Diary review must not output ${key}`);
       if (reviewed.candidate_hash !== integrityHash(original.spans[index])) fail("Diary review candidate identity is stale");
       return { ...structuredClone(original.spans[index]), navigation_labels: [...labels] };
     });
     return { unit_id: unit.unit_id, date_scope: original.date_scope, spans };
   });
   const flags = value.flags ?? []; if (!Array.isArray(flags)) fail("Diary review flags must be an array");
+  const normalizedFlags = flags.map((inputFlag, index) => { const flag = object(inputFlag, `Diary review flag ${index + 1}`); exactKeys(flag, new Set(["unit_id", "span_index", "issue", "suggestion"]), `Diary review flag ${index + 1}`); text(flag.unit_id, "Diary review flag unit_id"); if (!Number.isInteger(flag.span_index) || flag.span_index < 0) fail("Diary review flag span_index is invalid"); text(flag.issue, "Diary review flag issue"); text(flag.suggestion, "Diary review flag suggestion"); return structuredClone(flag); });
   if (value.status === "PASS" && flags.length) fail("PASS review cannot contain flags");
   if (value.status === "FLAGGED" && !flags.length) fail("FLAGGED review requires local disagreement evidence");
-  return { batch_id: batchId, status: value.status, units, flags: structuredClone(flags) };
+  return { batch_id: batchId, status: value.status, units, flags: normalizedFlags };
 }
 
 export function buildDiaryReviewInput(primary) {

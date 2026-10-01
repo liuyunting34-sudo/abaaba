@@ -5,17 +5,19 @@ import { buildRealDiaryIngressManifest, preparePublicDiaryMarkdown } from "../sr
 import { renderDiaryUnitForModel } from "../src/memory/diary-real-canary.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const arg = (name, fallback) => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
-const legacyPath = path.resolve(arg("legacy", "C:\\Users\\86130\\Documents\\黑风寨-大熊猫饲养计划\\NightG记忆库\\历史日记\\2026-05-19至2026-06-24_黑风寨日记.md"));
-const dailyRoot = path.resolve(arg("daily-root", "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\AI人格连续系统\\06_资料库\\01_日记\\2026"));
-const outputRoot = path.resolve(arg("output", path.join(repo, ".local", "diary-real-prep")));
+const arg = (name) => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3);
+const requiredPath = (name) => { const value = arg(name); if (!value) throw new Error(`--${name}=<path> is required`); return path.resolve(value); };
+const legacyPath = requiredPath("legacy"), dailyRoot = requiredPath("daily-root");
+const outputRoot = path.resolve(arg("output") ?? path.join(repo, ".local", "diary-real-prep"));
 const dateFromName = (name) => /^((?:20)\d{2}-\d{2}-\d{2})_日记\.md$/u.exec(name)?.[1] ?? null;
 
 const legacyContent = await readFile(legacyPath, "utf8");
 const prepared = [preparePublicDiaryMarkdown({ logical_source_key: "legacy-continuous:2026-05-19..2026-06-24", source_name: path.basename(legacyPath), source_kind: "legacy_continuous", source_era: "pre-v0.4", date_range: { start: "2026-05-19", end: "2026-06-24" }, content: legacyContent })];
-for (const name of (await readdir(dailyRoot)).filter(dateFromName).sort()) {
+const dailyNames = (await readdir(dailyRoot)).filter(dateFromName).sort(), dates = dailyNames.map(dateFromName);
+if (new Set(dates).size !== dates.length) throw new Error("multiple daily documents share a generation/date; provide an explicit stable lineage contract before import");
+for (const name of dailyNames) {
   const date = dateFromName(name), content = await readFile(path.join(dailyRoot, name), "utf8");
-  prepared.push(preparePublicDiaryMarkdown({ logical_source_key: `daily:${date}:${name}`, source_name: name, source_kind: "daily_document", source_era: "v0.4", date, date_basis: date === "2026-06-25" ? "filename_only" : "body_and_filename", content }));
+  prepared.push(preparePublicDiaryMarkdown({ logical_source_key: `daily:v0.4:${date}`, source_name: name, source_kind: "daily_document", source_era: "v0.4", date, date_basis: date === "2026-06-25" ? "filename_only" : "body_and_filename", content }));
 }
 const manifest = buildRealDiaryIngressManifest(prepared);
 if (manifest.canonical_document_count !== 69 || manifest.first_level_unit_count !== 91) throw new Error(`real Diary inventory drift: expected 69 documents / 91 units, got ${manifest.canonical_document_count} / ${manifest.first_level_unit_count}`);

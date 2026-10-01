@@ -111,7 +111,7 @@ test("M4 complete enumeration keeps repeated choices in R1 until date makes one 
   await withStore(async ({ store }) => {
     const first = await createDiary(store), second = await createDiary(store, { id: "diary.synthetic.m4.002", date: "2026-09-21", content: TEXT_2 }); await buildDiary(store, first); await buildDiary(store, second); const r = recall(store);
     const broad = await r.recall({ trigger: userTrigger, query: "继续在一起", query_constraints: { source_type: "public_diary", time_range: { start: "2026-09-20", end: "2026-09-21" }, focus: { kind: "self_contained", anchors: ["继续"] } } });
-    assert.equal(broad.status, "candidates"); assert.equal(broad.candidate_count, 2); assert(broad.has_more); assert.doesNotMatch(JSON.stringify(broad), /趋势|越来越/);
+    assert.equal(broad.status, "candidates"); assert.equal(broad.candidate_count, 2); assert.equal(broad.candidates.length, 2); assert.equal(broad.has_more, false); assert(broad.candidates.every((item) => item.kind === "span")); assert.doesNotMatch(JSON.stringify(broad), /趋势|越来越/);
     const narrow = await r.recall({ trigger: userTrigger, query: "继续在一起", query_constraints: { source_type: "public_diary", date: "2026-09-21", focus: { kind: "self_contained", anchors: ["继续"] } } });
     assert.equal(narrow.status, "r2"); assert.equal(narrow.diary_object_id, second.object_id);
   });

@@ -1,0 +1,20 @@
+{
+  "schema_version": "real-diary-rules-snapshot-v1",
+  "contains_private_body": false,
+  "first_read": {
+    "agents": {
+      "path": "docs/memory/diary-rules/first-read-AGENTS.snapshot.md",
+      "sha256": "70b2f81ccc0f9c3b45112d1a1e82b4cc5be3542e6a8ef99157cf4d83b473fe61"
+    },
+    "skill": {
+      "path": "docs/memory/diary-rules/first-read-SKILL.snapshot.md",
+      "sha256": "b7da06153236d5592c1aac6f48649d2658072274efbb8653d131a74ff6712676"
+    }
+  },
+  "second_read": {
+    "thin_review_rules": {
+      "path": "docs/memory/diary-rules/second-read-thin-review.snapshot.md",
+      "sha256": "876c0f72372876077f3c300e8b57c6d80d4d122df253e3e495c3154cd0fbf848"
+    }
+  }
+}

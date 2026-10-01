@@ -93,6 +93,14 @@ test("same-date sources remain multiple R1 candidates and R1 is newest-first wit
   });
 });
 
+test("theme-only history search returns recent span R1 candidates, never R2, and omits duplicate parents", async () => {
+  await withStore(async ({ store }) => {
+    for (const [suffix, date] of [["old-theme", "2026-06-14"], ["new-theme", "2026-06-24"]]) await createAndBuild(store, { id: `diary.public.real.${suffix}`, date, scope: { kind: "single_date", start: date, end: date, basis: "body_and_filename" } });
+    const result = await recall(store).recall(query({}));
+    assert.equal(result.status, "candidates"); assert.equal(result.candidate_count, 0); assert.equal(result.candidates.length, 2); assert.equal(result.candidates[0].date, "2026-06-24"); assert(result.candidates.every((item) => item.kind === "span"));
+  });
+});
+
 test("date_scope index mismatch degrades segmentation but keeps parent R1", async () => {
   await withStore(async ({ store, dataRoot }) => {
     const scope = { kind: "single_date", start: "2026-06-25", end: "2026-06-25", basis: "filename_only" }, { built } = await createAndBuild(store, { id: "diary.public.real.tamper", date: "2026-06-25", scope });
@@ -108,33 +116,40 @@ test("Markdown ingress preserves stable identity, exact legacy units, filename-o
   assert.equal(legacy.first_level_units.length, 2); assert.equal(legacy.first_level_units[1].date_scope.kind, "source_date_range"); assert.equal(daily.first_level_units[0].date_scope.basis, "filename_only");
   const revised = preparePublicDiaryMarkdown({ logical_source_key: "daily:2026-06-25", source_name: "2026-06-25_日记.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: "内容机械修复。", revision: 2 });
   assert.equal(revised.canonical_input.objectId, daily.canonical_input.objectId); assert.notEqual(revised.source_document_hash, daily.source_document_hash);
+  const renamed = preparePublicDiaryMarkdown({ logical_source_key: "daily:2026-06-25", source_name: "重命名后的文件.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: daily.canonical_input.content });
+  assert.equal(renamed.canonical_input.objectId, daily.canonical_input.objectId);
   const manifest = buildRealDiaryIngressManifest([legacy, daily]); assert.equal(manifest.contains_private_body, false); assert.doesNotMatch(JSON.stringify(manifest), /没有正文日期|甲。|乙。|C:\\/);
   assert.equal(batchDiaryUnits([...legacy.first_level_units, ...daily.first_level_units], { targetMinChars: 1, targetMaxChars: 30 }).flatMap((batch) => batch.unit_ids).length, 3);
+  assert.throws(() => preparePublicDiaryMarkdown({ logical_source_key: "legacy:gap", source_name: "gap.md", source_kind: "legacy_continuous", source_era: "pre-v0.4", date_range: { start: "2026-05-19", end: "2026-05-19" }, content: "遗漏正文\n**2026-5-19**\n正文" }), /omits non-format content/);
 });
 
 test("repo-safe evidence requires PASS or resolution and never contains raw outputs", () => {
   const evidence = { kind: "real_diary_two_step_v1", primary_model: "p", reviewer_model: "r", segmentation_prompt_version: "s", review_prompt_version: "v", config_version: "c", batch_id: "b", canonical_input_fingerprint: HASH, first_level_unit_ids: ["u"], primary_output_hash: HASH, review_output_hash: HASH, final_status: "SOL_RESOLVED", sol_decision_identity: "decision-1", raw_output: "private" };
   const manifest = repoSafeDerivationManifest({ ingressManifestHash: HASH, batches: [{ batch_id: "b", unit_ids: ["u"] }], evidence: [evidence] });
   assert.doesNotMatch(JSON.stringify(manifest), /"raw_output"|"raw_model_answer"/);
+  assert.equal(manifest.evidence[0].primary_model, "p"); assert.equal(manifest.evidence[0].review_prompt_version, "v"); assert.equal(manifest.evidence[0].config_version, "c");
   assert.throws(() => repoSafeDerivationManifest({ ingressManifestHash: HASH, batches: [], evidence: [{ ...evidence, final_status: "FLAGGED" }] }), /not final/);
 });
 
 test("first-read preflight stops before the model call when the complete input does not fit", async () => {
   let calls = 0;
-  await assert.rejects(() => invokeDiaryFirstRead({ preflight: { effectiveContextCodepoints: 20, systemAndDeveloperText: "system", agentsText: "agents", skillText: "skill", outputContractText: "contract", renderedUnitsText: "全文全文全文", structureText: "markers", outputReserveCodepoints: 10, safetyMarginCodepoints: 10 }, invokeModel: async () => { calls++; } }), /preflight failed/);
+  await assert.rejects(() => invokeDiaryFirstRead({ preflight: { effectiveInputBudget: 20, budgetSource: "provider-doc", budgetVersion: "v1", knownSystemAndDeveloperText: "system", agentsText: "agents", skillText: "skill", firstReadInstructionText: "instruction", outputContractText: "contract", renderedUnitsText: "全文全文全文", structureText: "markers", outputReserve: 10, hiddenRuntimeOverheadReserve: 10, safetyMargin: 10 }, invokeModel: async () => { calls++; } }), /preflight failed/);
   assert.equal(calls, 0);
-  const ok = await invokeDiaryFirstRead({ preflight: { effectiveContextCodepoints: 200, renderedUnitsText: "全文", outputReserveCodepoints: 10, safetyMarginCodepoints: 10 }, invokeModel: async () => { calls++; return "ok"; } });
-  assert.equal(ok.output, "ok"); assert.equal(calls, 1);
+  const ok = await invokeDiaryFirstRead({ preflight: { effectiveInputBudget: 200, budgetSource: "provider-doc", budgetVersion: "v1", firstReadInstructionText: "instruction", renderedUnitsText: "全文", outputReserve: 10, hiddenRuntimeOverheadReserve: 10, safetyMargin: 10 }, invokeModel: async () => { calls++; return "ok"; } });
+  assert.equal(ok.output, "ok"); assert.equal(calls, 1); assert(ok.preflight.preflight_identity); assert.match(ok.preflight.accounting_note, /not claimed as visible/);
 });
 
-test("canary contracts map stable line markers to exact ranges and keep model roles separate", () => {
-  const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:canary", source_name: "canary.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: "第一段。\n第二段抱抱。\n" });
+test("canary contracts express two exact spans inside one line and fail closed on unknown fields", () => {
+  const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:canary", source_name: "canary.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: "第一件事。第二件事。\n" });
   const rendered = renderDiaryUnitForModel({ canonicalContent: prepared.canonical_input.content, unit: prepared.first_level_units[0] });
-  const rawPrimary = { batch_id: "canary-1", units: [{ unit_id: rendered.unit_id, date_scope: rendered.date_scope, spans: [{ start_marker: "L00001", end_marker: "L00002", standalone_coherent: true, attribution_scope: "self_contained", attribution_anchors: [], context_required: false, required_context: [] }] }] };
+  const base = { standalone_coherent: true, attribution_scope: "self_contained", attribution_anchors: [], context_required: false, required_context: [] };
+  const rawPrimary = { batch_id: "canary-1", units: [{ unit_id: rendered.unit_id, date_scope: rendered.date_scope, spans: [{ start: { marker: "L00001", offset: 0 }, end: { marker: "L00001", offset: 5 }, ...base }, { start: { marker: "L00001", offset: 5 }, end: { marker: "L00001", offset: 10 }, ...base }] }] };
   const primary = validateDiaryPrimaryOutput(rawPrimary, [rendered], "canary-1");
-  assert.equal(primary.units[0].spans[0].primary_range.end_codepoint_exclusive, Array.from(prepared.canonical_input.content).length);
-  const reviewInput = buildDiaryReviewInput(primary), reviewed = validateDiaryReviewOutput({ batch_id: "canary-1", status: "PASS", units: [{ unit_id: rendered.unit_id, spans: [{ candidate_hash: reviewInput.units[0].spans[0].candidate_hash, navigation_labels: ["两段抱抱记录"] }] }], flags: [] }, primary, "canary-1");
-  assert.deepEqual(reviewed.units[0].spans[0].navigation_labels, ["两段抱抱记录"]);
-  assert.throws(() => validateDiaryPrimaryOutput({ ...rawPrimary, units: [{ ...rawPrimary.units[0], spans: [{ ...rawPrimary.units[0].spans[0], r2_eligible: true }] }] }, [rendered], "canary-1"), /must not output r2_eligible/);
-  assert.throws(() => validateDiaryReviewOutput({ batch_id: "canary-1", status: "PASS", units: [{ unit_id: rendered.unit_id, spans: [{ candidate_hash: "stale", navigation_labels: ["标签"] }] }], flags: [] }, primary, "canary-1"), /stale/);
+  assert.deepEqual(primary.units[0].spans.map((span) => [span.primary_range.start_codepoint, span.primary_range.end_codepoint_exclusive]), [[0, 5], [5, 10]]);
+  const reviewInput = buildDiaryReviewInput(primary), reviewed = validateDiaryReviewOutput({ batch_id: "canary-1", status: "PASS", units: [{ unit_id: rendered.unit_id, spans: reviewInput.units[0].spans.map((span, index) => ({ candidate_hash: span.candidate_hash, navigation_labels: [`事件${index + 1}`] })) }], flags: [] }, primary, "canary-1");
+  assert.deepEqual(reviewed.units[0].spans[0].navigation_labels, ["事件1"]);
+  assert.throws(() => validateDiaryPrimaryOutput({ ...rawPrimary, summary: "额外总结" }, [rendered], "canary-1"), /unknown field/);
+  assert.throws(() => validateDiaryPrimaryOutput({ ...rawPrimary, units: [{ ...rawPrimary.units[0], spans: [{ ...rawPrimary.units[0].spans[0], confidence: 0.9 }, rawPrimary.units[0].spans[1]] }] }, [rendered], "canary-1"), /unknown field/);
+  assert.throws(() => validateDiaryReviewOutput({ batch_id: "canary-1", status: "PASS", units: [{ unit_id: rendered.unit_id, spans: reviewInput.units[0].spans.map((span) => ({ candidate_hash: span.candidate_hash, navigation_labels: ["标签"], summary: "额外" })) }], flags: [] }, primary, "canary-1"), /unknown field/);
+  assert.throws(() => validateDiaryReviewOutput({ batch_id: "canary-1", status: "PASS", units: [{ unit_id: rendered.unit_id, spans: reviewInput.units[0].spans.map((span) => ({ candidate_hash: "stale", navigation_labels: ["标签"] })) }], flags: [] }, primary, "canary-1"), /stale/);
 });
