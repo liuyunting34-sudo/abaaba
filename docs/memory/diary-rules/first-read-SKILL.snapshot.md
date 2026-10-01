@@ -63,6 +63,10 @@ description: 对明确交付的公开日记 batch 直接阅读全文，生成自
 
 无法确定是否形成新中心时，优先保持连续，并使用输出合同允许的保守表示。
 
+### 来源标题不参与切分
+
+用于概括整篇文档或当前 first-level unit 的来源标题、小标题属于文档结构，不作为自然记忆单元，也不作为 meaning-changing residual。不得把标题并入某个 primary span、复制到多个 spans，或列为 required context。标题原文继续保留在 canonical 中；标题已有的日期或时间词不得被解释为事件时间、写作时间或保存时间。
+
 ### 4. primary span 可以留有 gap
 
 Diary Span 是可召回的自然记忆单元，可以留 gap，但 gap 只能容纳格式性文字、纯连接性文字或不承载独特语义的内容，并且删除这些内容后不能改变任何相邻可召回单元的含义。

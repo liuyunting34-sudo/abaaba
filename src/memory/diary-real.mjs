@@ -16,6 +16,7 @@ export const REAL_DIARY_VERSIONS = Object.freeze({
   batch: "real_diary_batch_v1",
   evidence: "real_diary_two_step_v1",
   dualEvidence: "real_diary_dual_review_v1",
+  manualResolution: "real_diary_manual_resolution_v1",
   preflight: "real_diary_context_preflight_v1",
 });
 
@@ -150,7 +151,31 @@ export async function invokeDiaryFirstRead({ preflight, invokeModel }) {
 
 export function validateRealDiaryEvidence(input) {
   const value = object(input, "real diary evidence");
-  if (!new Set([REAL_DIARY_VERSIONS.evidence, REAL_DIARY_VERSIONS.dualEvidence]).has(value.kind)) fail("real diary evidence kind is invalid");
+  if (!new Set([REAL_DIARY_VERSIONS.evidence, REAL_DIARY_VERSIONS.dualEvidence, REAL_DIARY_VERSIONS.manualResolution]).has(value.kind)) fail("real diary evidence kind is invalid");
+  if (value.kind === REAL_DIARY_VERSIONS.manualResolution) {
+    for (const field of ["version", "config_version", "batch_id", "canonical_input_fingerprint"]) text(value[field], `real diary manual evidence ${field}`);
+    if (!SHA256.test(value.canonical_input_fingerprint)) fail("real diary manual canonical_input_fingerprint must be a SHA-256 hash");
+    if (!Array.isArray(value.first_level_unit_ids) || !value.first_level_unit_ids.length || value.first_level_unit_ids.some((id) => typeof id !== "string" || !id.trim())) fail("real diary manual evidence requires first-level unit identities");
+    const source = object(value.source_evidence, "real diary manual source evidence");
+    if (source.schema_version !== "real-diary-manual-source-evidence-v1") fail("real diary manual source evidence schema is invalid");
+    for (const field of ["source_schema_version", "source_artifact_hash", "evidence_class", "canonical_input_fingerprint", "review_rules_hash"]) text(source[field], `real diary manual source evidence ${field}`);
+    for (const field of ["source_artifact_hash", "canonical_input_fingerprint", "review_rules_hash"]) if (!SHA256.test(source[field])) fail(`real diary manual source evidence ${field} must be a SHA-256 hash`);
+    if (source.canonical_input_fingerprint !== value.canonical_input_fingerprint) fail("real diary manual source fingerprint differs from final evidence");
+    if (typeof source.retroactive_formal_evidence !== "boolean") fail("real diary manual source retroactive_formal_evidence must be boolean");
+    const models = object(source.models, "real diary manual source models"), prompts = object(source.prompt_versions, "real diary manual prompt versions"), raw = object(source.raw_output_hashes, "real diary manual source raw hashes");
+    for (const role of ["primary", "glm", "grok"]) { text(models[role], `real diary manual ${role} model`); text(raw[role], `real diary manual ${role} raw hash`); if (!SHA256.test(raw[role])) fail(`real diary manual ${role} raw hash must be a SHA-256 hash`); }
+    for (const role of ["primary", "review"]) text(prompts[role], `real diary manual ${role} prompt version`);
+    const resolution = object(value.resolution, "real diary manual resolution identity");
+    if (resolution.schema_version !== "real-diary-manual-resolution-v1") fail("real diary manual resolution schema is invalid");
+    for (const field of ["resolution_id", "decision_authority", "prepared_by", "resolution_hash"]) text(resolution[field], `real diary manual resolution ${field}`);
+    if (!SHA256.test(resolution.resolution_hash)) fail("real diary manual resolution_hash must be a SHA-256 hash");
+    if (!Number.isInteger(resolution.decision_count) || resolution.decision_count < 1) fail("real diary manual resolution decision_count is invalid");
+    const bindings = object(resolution.source_bindings, "real diary manual source bindings");
+    for (const field of ["source_artifact_hash", "primary_normalized_hash", "glm_normalized_hash", "grok_normalized_hash"]) { text(bindings[field], `real diary manual binding ${field}`); if (!SHA256.test(bindings[field])) fail(`real diary manual binding ${field} must be a SHA-256 hash`); }
+    if (bindings.source_artifact_hash !== source.source_artifact_hash) fail("real diary manual source artifact binding differs from source evidence");
+    if (value.final_status !== "MANUAL_RESOLVED" || value.navigation_labels_source !== "glm") fail("real diary manual evidence must be MANUAL_RESOLVED with GLM labels");
+    return structuredClone(value);
+  }
   if (value.kind === REAL_DIARY_VERSIONS.dualEvidence) {
     for (const field of ["version", "primary_model", "segmentation_prompt_version", "config_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"]) text(value[field], `real diary dual evidence ${field}`);
     for (const field of ["canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"]) if (!SHA256.test(value[field])) fail(`real diary dual evidence ${field} must be a SHA-256 hash`);
@@ -172,8 +197,8 @@ export function validateRealDiaryEvidence(input) {
   for (const field of ["primary_model", "reviewer_model", "segmentation_prompt_version", "review_prompt_version", "config_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) text(value[field], `real diary evidence ${field}`);
   for (const field of ["canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) if (!SHA256.test(value[field])) fail(`real diary evidence ${field} must be a SHA-256 hash`);
   if (!Array.isArray(value.first_level_unit_ids) || !value.first_level_unit_ids.length) fail("real diary evidence requires first-level unit identities");
-  if (!new Set(["PASS", "SOL_RESOLVED"]).has(value.final_status)) fail("real diary evidence is not final");
-  if (value.final_status === "SOL_RESOLVED") text(value.sol_decision_identity, "real diary evidence Sol decision identity");
+  if (value.final_status === "SOL_RESOLVED") fail("legacy SOL_RESOLVED evidence is unsupported; use real_diary_manual_resolution_v1");
+  if (value.final_status !== "PASS") fail("real diary evidence is not final");
   return structuredClone(value);
 }
 
@@ -181,6 +206,6 @@ export function repoSafeDerivationManifest({ ingressManifestHash, batches, evide
   text(ingressManifestHash, "ingress manifest hash");
   if (!Array.isArray(batches) || !Array.isArray(evidence)) fail("derivation batches and evidence are required");
   const checkedEvidence = evidence.map(validateRealDiaryEvidence);
-  const body = { schema_version: "real-diary-derivation-manifest-v1", contains_private_body: false, ingress_manifest_hash: ingressManifestHash, batches: structuredClone(batches), evidence: checkedEvidence.map((item) => item.kind === REAL_DIARY_VERSIONS.dualEvidence ? ({ kind: item.kind, primary_model: item.primary_model, segmentation_prompt_version: item.segmentation_prompt_version, config_version: item.config_version, batch_id: item.batch_id, first_level_unit_ids: item.first_level_unit_ids, canonical_input_fingerprint: item.canonical_input_fingerprint, primary_output_hash: item.primary_output_hash, review_rules_hash: item.review_rules_hash, reviewers: item.reviewers, consensus_status: item.consensus_status, final_status: item.final_status, ...(item.navigation_labels_source ? { navigation_labels_source: item.navigation_labels_source } : {}) }) : ({ kind: item.kind, primary_model: item.primary_model, reviewer_model: item.reviewer_model, segmentation_prompt_version: item.segmentation_prompt_version, review_prompt_version: item.review_prompt_version, config_version: item.config_version, batch_id: item.batch_id, first_level_unit_ids: item.first_level_unit_ids, canonical_input_fingerprint: item.canonical_input_fingerprint, primary_output_hash: item.primary_output_hash, review_output_hash: item.review_output_hash, final_status: item.final_status, ...(item.sol_decision_identity ? { sol_decision_identity: item.sol_decision_identity } : {}) })) };
+  const body = { schema_version: "real-diary-derivation-manifest-v1", contains_private_body: false, ingress_manifest_hash: ingressManifestHash, batches: structuredClone(batches), evidence: checkedEvidence.map((item) => item.kind === REAL_DIARY_VERSIONS.manualResolution ? ({ kind: item.kind, version: item.version, config_version: item.config_version, batch_id: item.batch_id, first_level_unit_ids: item.first_level_unit_ids, canonical_input_fingerprint: item.canonical_input_fingerprint, source_evidence: item.source_evidence, resolution: item.resolution, final_status: item.final_status, navigation_labels_source: item.navigation_labels_source }) : item.kind === REAL_DIARY_VERSIONS.dualEvidence ? ({ kind: item.kind, primary_model: item.primary_model, segmentation_prompt_version: item.segmentation_prompt_version, config_version: item.config_version, batch_id: item.batch_id, first_level_unit_ids: item.first_level_unit_ids, canonical_input_fingerprint: item.canonical_input_fingerprint, primary_output_hash: item.primary_output_hash, review_rules_hash: item.review_rules_hash, reviewers: item.reviewers, consensus_status: item.consensus_status, final_status: item.final_status, ...(item.navigation_labels_source ? { navigation_labels_source: item.navigation_labels_source } : {}) }) : ({ kind: item.kind, primary_model: item.primary_model, reviewer_model: item.reviewer_model, segmentation_prompt_version: item.segmentation_prompt_version, review_prompt_version: item.review_prompt_version, config_version: item.config_version, batch_id: item.batch_id, first_level_unit_ids: item.first_level_unit_ids, canonical_input_fingerprint: item.canonical_input_fingerprint, primary_output_hash: item.primary_output_hash, review_output_hash: item.review_output_hash, final_status: item.final_status })) };
   return { ...body, manifest_hash: integrityHash(body) };
 }

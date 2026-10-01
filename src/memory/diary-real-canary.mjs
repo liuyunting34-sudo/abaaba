@@ -140,10 +140,92 @@ export function buildDiaryDualReviewEvidence({ primary, glmReview, grokReview, i
   return { consensus_status: evidence.consensus_status, evidence, formal_review: dualPass ? structuredClone(glmReview) : null };
 }
 
+function validateManualSourceEvidence(input, primary, glmReview, grokReview) {
+  const value = object(input, "Diary manual source evidence");
+  exactKeys(value, new Set(["schema_version", "source_schema_version", "source_artifact_hash", "evidence_class", "retroactive_formal_evidence", "canonical_input_fingerprint", "models", "prompt_versions", "review_rules_hash", "raw_output_hashes"]), "Diary manual source evidence");
+  if (value.schema_version !== "real-diary-manual-source-evidence-v1") fail("Diary manual source evidence schema is invalid");
+  for (const field of ["source_schema_version", "evidence_class", "canonical_input_fingerprint", "review_rules_hash", "source_artifact_hash"]) text(value[field], `Diary manual source evidence ${field}`);
+  for (const field of ["source_artifact_hash", "canonical_input_fingerprint", "review_rules_hash"]) if (!/^[a-f0-9]{64}$/.test(value[field])) fail(`Diary manual source evidence ${field} must be a SHA-256 hash`);
+  if (typeof value.retroactive_formal_evidence !== "boolean") fail("Diary manual source evidence retroactive_formal_evidence must be boolean");
+  const models = object(value.models, "Diary manual source models"), prompts = object(value.prompt_versions, "Diary manual prompt versions"), raw = object(value.raw_output_hashes, "Diary manual raw output hashes");
+  exactKeys(models, new Set(["primary", "glm", "grok"]), "Diary manual source models");
+  exactKeys(prompts, new Set(["primary", "review"]), "Diary manual prompt versions");
+  exactKeys(raw, new Set(["primary", "glm", "grok"]), "Diary manual raw output hashes");
+  for (const role of ["primary", "glm", "grok"]) { text(models[role], `Diary manual ${role} model`); text(raw[role], `Diary manual ${role} raw output hash`); if (!/^[a-f0-9]{64}$/.test(raw[role])) fail(`Diary manual ${role} raw output hash must be a SHA-256 hash`); }
+  for (const role of ["primary", "review"]) text(prompts[role], `Diary manual ${role} prompt version`);
+  if (primary.batch_id !== glmReview.batch_id || primary.batch_id !== grokReview.batch_id) fail("Diary manual reviewers must bind the same primary batch");
+  return structuredClone(value);
+}
+
+function reviewBaseMatchesPrimary(primary, review, role) {
+  const byId = new Map(primary.units.map((unit) => [unit.unit_id, unit]));
+  for (const unit of review.units) {
+    const original = byId.get(unit.unit_id); if (!original || unit.spans.length !== original.spans.length) fail(`Diary manual ${role} review differs from primary`);
+    unit.spans.forEach((span, index) => { const { navigation_labels: _labels, ...base } = span; if (integrityHash(base) !== integrityHash(original.spans[index])) fail(`Diary manual ${role} review candidate is stale`); });
+  }
+}
+
+export function buildDiaryManualResolution({ primary, glmReview, grokReview, renderedUnits, sourceEvidence, resolution }) {
+  if (!primary?.batch_id || !Array.isArray(primary.units) || !Array.isArray(renderedUnits)) fail("Diary manual resolution requires normalized primary and rendered units");
+  if (!new Set([glmReview?.status, grokReview?.status]).has("FLAGGED")) fail("Diary manual resolution requires reviewer disagreement");
+  reviewBaseMatchesPrimary(primary, glmReview, "GLM"); reviewBaseMatchesPrimary(primary, grokReview, "Grok");
+  const source = validateManualSourceEvidence(sourceEvidence, primary, glmReview, grokReview), value = object(resolution, "Diary manual resolution");
+  exactKeys(value, new Set(["schema_version", "resolution_id", "decision_authority", "prepared_by", "decisions"]), "Diary manual resolution");
+  if (value.schema_version !== "real-diary-manual-resolution-v1") fail("Diary manual resolution schema is invalid");
+  const resolutionId = text(value.resolution_id, "Diary manual resolution ID"), decisionAuthority = text(value.decision_authority, "Diary manual decision authority"), preparedBy = text(value.prepared_by, "Diary manual prepared_by");
+  if (!Array.isArray(value.decisions)) fail("Diary manual decisions must be an array");
+  const reviewByRole = { glm: glmReview, grok: grokReview }, flagKeys = [];
+  for (const role of ["glm", "grok"]) reviewByRole[role].flags.forEach((_flag, index) => flagKeys.push(`${role}:${index}`));
+  const renderedById = new Map(renderedUnits.map((unit) => [unit.unit_id, unit])), primaryById = new Map(primary.units.map((unit) => [unit.unit_id, structuredClone(unit)])), seen = new Set();
+  for (const [index, inputDecision] of value.decisions.entries()) {
+    const decision = object(inputDecision, `Diary manual decision ${index + 1}`);
+    exactKeys(decision, new Set(["reviewer", "flag_index", "disposition", "reason_code", "action"]), `Diary manual decision ${index + 1}`);
+    if (!new Set(["glm", "grok"]).has(decision.reviewer) || !Number.isInteger(decision.flag_index) || decision.flag_index < 0) fail("Diary manual decision flag reference is invalid");
+    const key = `${decision.reviewer}:${decision.flag_index}`, flag = reviewByRole[decision.reviewer]?.flags?.[decision.flag_index];
+    if (!flag || seen.has(key)) fail("Diary manual decision flag reference is missing or repeated"); seen.add(key);
+    text(decision.reason_code, "Diary manual decision reason_code");
+    if (!new Set(["REJECT_FLAG", "ACCEPT_FLAG"]).has(decision.disposition)) fail("Diary manual decision disposition is invalid");
+    if (decision.disposition === "REJECT_FLAG") { if (decision.action !== null) fail("rejected Diary flag must not contain an action"); continue; }
+    const action = object(decision.action, "accepted Diary flag action");
+    if (flag.span_index === null) fail("unit-level Diary flag cannot use a span action");
+    if (action.unit_id !== flag.unit_id || action.span_index !== flag.span_index) fail("Diary manual action differs from its flag target");
+    const unit = primaryById.get(action.unit_id), rendered = renderedById.get(action.unit_id); if (!unit || !rendered) fail("Diary manual action unit is unknown");
+    const span = unit.spans[action.span_index]; if (!span) fail("Diary manual action span is unknown");
+    if (action.kind === "replace_attribution") {
+      exactKeys(action, new Set(["kind", "unit_id", "span_index", "attribution_scope", "attribution_anchors"]), "Diary attribution action");
+      if (!new Set(["self_contained", "single_anchor", "multi_anchor", "diary_overall", "unclear"]).has(action.attribution_scope) || !Array.isArray(action.attribution_anchors) || action.attribution_anchors.some((anchor) => typeof anchor !== "string" || !anchor.trim())) fail("Diary attribution action is invalid");
+      if (action.attribution_scope === "single_anchor" && action.attribution_anchors.length !== 1) fail("single_anchor requires one anchor");
+      if (action.attribution_scope === "multi_anchor" && action.attribution_anchors.length < 2) fail("multi_anchor requires multiple anchors");
+      span.attribution_scope = action.attribution_scope; span.attribution_anchors = [...action.attribution_anchors];
+    } else if (action.kind === "replace_context") {
+      exactKeys(action, new Set(["kind", "unit_id", "span_index", "standalone_coherent", "context_required", "context_state", "required_context"]), "Diary context action");
+      if (typeof action.standalone_coherent !== "boolean" || action.context_required !== true || action.context_state !== "resolved" || !Array.isArray(action.required_context) || !action.required_context.length) fail("Diary context action is invalid");
+      span.standalone_coherent = action.standalone_coherent; span.context_required = true; span.context_state = "resolved";
+      span.required_context_ranges = action.required_context.map((range, rangeIndex) => { const item = object(range, `Diary context action range ${rangeIndex + 1}`); exactKeys(item, new Set(["start", "end"]), `Diary context action range ${rangeIndex + 1}`); return rangeFromPositions(rendered, item.start, item.end, `Diary context action range ${rangeIndex + 1}`); });
+    } else fail("Diary manual action kind is invalid");
+  }
+  if (seen.size !== flagKeys.length || flagKeys.some((key) => !seen.has(key))) fail("Diary manual resolution must decide every reviewer flag exactly once");
+  const glmById = new Map(glmReview.units.map((unit) => [unit.unit_id, unit])), units = primary.units.map((originalUnit) => {
+    const unit = primaryById.get(originalUnit.unit_id), labels = glmById.get(unit.unit_id); if (!labels) fail("Diary manual resolution lacks GLM labels");
+    unit.spans = unit.spans.map((span, index) => ({ ...span, navigation_labels: [...labels.spans[index].navigation_labels] })); return unit;
+  });
+  const sourceBindings = { source_artifact_hash: source.source_artifact_hash, primary_normalized_hash: integrityHash(primary), glm_normalized_hash: integrityHash(glmReview), grok_normalized_hash: integrityHash(grokReview) };
+  const resolutionBody = { schema_version: value.schema_version, resolution_id: resolutionId, decision_authority: decisionAuthority, prepared_by: preparedBy, source_bindings: sourceBindings, decisions: structuredClone(value.decisions) };
+  const manualReview = { batch_id: primary.batch_id, status: "MANUAL_RESOLVED", units, flags: [] };
+  const evidence = validateRealDiaryEvidence({
+    kind: "real_diary_manual_resolution_v1", version: "manual-v1", config_version: "manual-resolution-config-v1", batch_id: primary.batch_id,
+    canonical_input_fingerprint: source.canonical_input_fingerprint, first_level_unit_ids: primary.units.map((unit) => unit.unit_id), source_evidence: source,
+    resolution: { schema_version: value.schema_version, resolution_id: resolutionId, decision_authority: decisionAuthority, prepared_by: preparedBy, resolution_hash: integrityHash(resolutionBody), decision_count: value.decisions.length, source_bindings: sourceBindings },
+    final_status: "MANUAL_RESOLVED", navigation_labels_source: "glm",
+  });
+  return { evidence, formal_review: manualReview, resolution: resolutionBody };
+}
+
 export function buildFinalDiaryPlan({ canonical, firstLevelUnits, review, evidence }) {
   const checked = validateRealDiaryEvidence(evidence);
-  if (checked.final_status === "SOL_RESOLVED") fail("manual Sol final payload path is not implemented in PRE-CANARY");
-  if (checked.final_status !== "PASS" || review.status !== "PASS") fail("Diary final plan requires accepted review evidence");
+  if (checked.final_status === "SOL_RESOLVED") fail("legacy SOL_RESOLVED is unsupported; use a bound MANUAL_RESOLVED payload");
+  const accepted = checked.final_status === "PASS" ? review.status === "PASS" : checked.final_status === "MANUAL_RESOLVED" && review.status === "MANUAL_RESOLVED";
+  if (!accepted) fail("Diary final plan requires accepted review evidence");
   const unitIds = firstLevelUnits.map((unit) => unit.unit_id);
   if (JSON.stringify([...unitIds].sort()) !== JSON.stringify([...checked.first_level_unit_ids].sort())) fail("final Diary evidence does not cover the canonical unit set");
   return { generator: checked, first_level_units: structuredClone(firstLevelUnits), coverage_review: { meaning_changing_residuals: "covered", review_status: checked.final_status }, spans: review.units.flatMap((unit) => unit.spans.map((span) => ({ source_unit_id: unit.unit_id, date_scope: unit.date_scope, ...span }))) };

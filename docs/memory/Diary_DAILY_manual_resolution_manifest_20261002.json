@@ -1,0 +1,35 @@
+{
+  "schema_version": "real-diary-manual-resolution-manifest-v1",
+  "created_on": "2026-10-02",
+  "contains_private_body": false,
+  "contains_private_semantic_derivation": false,
+  "package_id": "DIARY-CANARY-DAILY",
+  "source_artifact": {
+    "filename": "DIARY-CANARY-DAILY_双审结果.json",
+    "sha256": "eedc04d762cefabef57347f760fdc41dc9759a4dc728bd857ac1948621ba2b48",
+    "evidence_class": "external_parallel_observation",
+    "retroactive_formal_evidence": false
+  },
+  "resolution": {
+    "resolution_id": "diary.manual.daily.2026-06-25.v1",
+    "decision_authority": "qingling",
+    "prepared_by": "qichi",
+    "resolution_hash": "ffc830b63db0924e03ce8a8e3975f9fefe3ac4e67e941626e49be87dbafb4b01",
+    "rejected_flag_count": 1,
+    "accepted_flag_count": 2
+  },
+  "final_status": "MANUAL_RESOLVED",
+  "navigation_labels_source": "glm",
+  "private_result": {
+    "filename": "DIARY-CANARY-DAILY_MANUAL_RESOLVED.json",
+    "bytes": 22081,
+    "sha256": "bbf86cae4bc30adb73acce4d11d44a0186396a5cb0f7c79a7895d7dac6a0cd14",
+    "committed_to_repository": false
+  },
+  "stops": {
+    "full_91_unit_started": false,
+    "formal_store_imported": false,
+    "m7_started": false
+  },
+  "manifest_hash": "c53c925d2638b1df9ea2e02ed78bf783acc02cadc863440f4b1ce4b88d6cbef3"
+}

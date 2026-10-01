@@ -71,14 +71,15 @@ function validatePolicySnapshot(input, canonical) {
 
 function validateSegmentationPlan(input, canonical) {
   const plan = object(input, "segmentation plan"), generator = object(plan.generator, "segmentation generator");
-  if (!new Set(["synthetic_fixture", "real_diary_two_step_v1", "real_diary_dual_review_v1"]).has(generator.kind)) fail("M4 segmentation generator kind is invalid");
+  if (!new Set(["synthetic_fixture", "real_diary_two_step_v1", "real_diary_dual_review_v1", "real_diary_manual_resolution_v1"]).has(generator.kind)) fail("M4 segmentation generator kind is invalid");
   for (const field of ["version", "config_version"]) requiredText(generator[field], `generator ${field}`);
   if (generator.kind === "synthetic_fixture") requiredText(generator.prompt_version, "generator prompt_version");
   let units = null;
-  if (new Set(["real_diary_two_step_v1", "real_diary_dual_review_v1"]).has(generator.kind)) {
+  if (new Set(["real_diary_two_step_v1", "real_diary_dual_review_v1", "real_diary_manual_resolution_v1"]).has(generator.kind)) {
     const dual = generator.kind === "real_diary_dual_review_v1";
-    for (const field of dual ? ["primary_model", "segmentation_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"] : ["primary_model", "reviewer_model", "segmentation_prompt_version", "review_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) requiredText(generator[field], `generator ${field}`);
-    for (const field of dual ? ["canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"] : ["canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) if (!/^[a-f0-9]{64}$/.test(generator[field])) fail(`generator ${field} must be a SHA-256 hash`);
+    const manual = generator.kind === "real_diary_manual_resolution_v1";
+    for (const field of manual ? ["batch_id", "canonical_input_fingerprint"] : dual ? ["primary_model", "segmentation_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"] : ["primary_model", "reviewer_model", "segmentation_prompt_version", "review_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) requiredText(generator[field], `generator ${field}`);
+    for (const field of manual ? ["canonical_input_fingerprint"] : dual ? ["canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"] : ["canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) if (!/^[a-f0-9]{64}$/.test(generator[field])) fail(`generator ${field} must be a SHA-256 hash`);
     if (dual) {
       const reviewers = object(generator.reviewers, "dual-review diary reviewers");
       for (const role of ["glm", "grok"]) {
@@ -89,8 +90,20 @@ function validateSegmentationPlan(input, canonical) {
       }
       if (generator.consensus_status !== "DUAL_PASS" || generator.final_status !== "PASS" || generator.navigation_labels_source !== "glm") fail("dual-review diary evidence is not final DUAL_PASS");
     }
-    if (!new Set(["PASS", "SOL_RESOLVED"]).has(generator.final_status)) fail("real diary evidence is not final");
-    if (generator.final_status === "SOL_RESOLVED") requiredText(generator.sol_decision_identity, "generator Sol decision identity");
+    if (manual) {
+      const source = object(generator.source_evidence, "manual diary source evidence"), resolution = object(generator.resolution, "manual diary resolution");
+      if (source.schema_version !== "real-diary-manual-source-evidence-v1") fail("manual diary source evidence schema is invalid");
+      for (const field of ["source_artifact_hash", "canonical_input_fingerprint", "review_rules_hash"]) { requiredText(source[field], `manual diary source ${field}`); if (!/^[a-f0-9]{64}$/.test(source[field])) fail(`manual diary source ${field} must be a SHA-256 hash`); }
+      if (source.canonical_input_fingerprint !== generator.canonical_input_fingerprint) fail("manual diary source fingerprint differs from generator");
+      if (resolution.schema_version !== "real-diary-manual-resolution-v1") fail("manual diary resolution schema is invalid");
+      for (const field of ["resolution_id", "decision_authority", "prepared_by", "resolution_hash"]) requiredText(resolution[field], `manual diary resolution ${field}`);
+      if (!/^[a-f0-9]{64}$/.test(resolution.resolution_hash)) fail("manual diary resolution hash must be a SHA-256 hash");
+      if (!Number.isInteger(resolution.decision_count) || resolution.decision_count < 1) fail("manual diary resolution decision_count is invalid");
+      const bindings = object(resolution.source_bindings, "manual diary source bindings");
+      for (const field of ["source_artifact_hash", "primary_normalized_hash", "glm_normalized_hash", "grok_normalized_hash"]) { requiredText(bindings[field], `manual diary binding ${field}`); if (!/^[a-f0-9]{64}$/.test(bindings[field])) fail(`manual diary binding ${field} must be a SHA-256 hash`); }
+      if (bindings.source_artifact_hash !== source.source_artifact_hash) fail("manual diary source artifact binding differs from source evidence");
+      if (generator.final_status !== "MANUAL_RESOLVED" || generator.navigation_labels_source !== "glm") fail("manual diary evidence is not final MANUAL_RESOLVED");
+    } else if (generator.final_status !== "PASS") fail("real diary evidence is not final");
     if (!Array.isArray(generator.first_level_unit_ids) || !generator.first_level_unit_ids.length || generator.first_level_unit_ids.some((id) => typeof id !== "string" || !id.trim())) fail("real diary evidence requires first-level unit identities");
     const expectedUnitIds = canonical.payload?.metadata?.diary_first_level_unit_ids;
     if (!Array.isArray(expectedUnitIds) || !expectedUnitIds.length || !same([...expectedUnitIds].sort(), [...new Set(generator.first_level_unit_ids)].sort())) fail("real diary plan does not cover the canonical first-level unit set");

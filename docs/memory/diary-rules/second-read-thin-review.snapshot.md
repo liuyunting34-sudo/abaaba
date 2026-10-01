@@ -26,6 +26,7 @@
 - 每个 span 必须完整位于 containing unit 内；required context 也必须在同一 unit。
 - `date_scope` 由输入机械确定，第二读不得修改或重新解释。
 - 换行、段落、标点、人物名称或情绪变化都不是自动边界。
+- 用于概括整篇文档或当前 first-level unit 的来源标题、小标题属于文档结构，不参与语义切分；不得把它判定为遗漏的自然单元或 meaning-changing residual，也不得要求并入 primary 或 required context。
 - 非独立可读不等于可以遗漏。限定、否定、修正、转折、因果补充、紧邻反思及其它会改变相邻含义的文字，必须进入 primary 或 required context。
 - attribution anchors 只保留准确归因所需的最小对象或事件锚点，不是实体清单。
 - navigation labels 只用于薄路由，不写摘要、关系解释、长期结论或重要性判断。

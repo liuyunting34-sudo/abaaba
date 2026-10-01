@@ -7,7 +7,7 @@ import { integrityHash, validateProvenance } from "../src/memory/contracts.mjs";
 import { M1MemoryStore } from "../src/memory/m1-store.mjs";
 import { M4DiaryRecall, buildM4Segmentation, diaryRange } from "../src/memory/m4-diary.mjs";
 import { batchDiaryUnits, buildRealDiaryIngressManifest, importPreparedDiaryDocuments, invokeDiaryFirstRead, preparePublicDiaryMarkdown, repoSafeDerivationManifest } from "../src/memory/diary-real.mjs";
-import { buildDiaryDualReviewEvidence, buildDiaryReviewInput, buildFinalDiaryPlan, renderDiaryUnitForModel, validateDiaryPrimaryOutput, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
+import { buildDiaryDualReviewEvidence, buildDiaryManualResolution, buildDiaryReviewInput, buildFinalDiaryPlan, renderDiaryUnitForModel, validateDiaryPrimaryOutput, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
 
 const NOW = () => new Date("2026-10-01T08:00:00.000Z");
 const HASH = "a".repeat(64);
@@ -23,7 +23,7 @@ async function withStore(fn) {
 function realPlan(canonical, { scope, text = canonical.payload.content, unitId = "unit.real.0001", labels = ["抱抱与散步"], finalStatus = "PASS" } = {}) {
   const full = diaryRange(canonical.object_id, canonical.revision, 0, Array.from(text).length);
   return {
-    generator: { kind: "real_diary_two_step_v1", version: "real-v1", config_version: "cfg-v1", primary_model: "primary-model", reviewer_model: "review-model", segmentation_prompt_version: "seg-v1", review_prompt_version: "review-v1", batch_id: "batch-real-0001", canonical_input_fingerprint: HASH, first_level_unit_ids: [unitId], primary_output_hash: HASH, review_output_hash: HASH, final_status: finalStatus, ...(finalStatus === "SOL_RESOLVED" ? { sol_decision_identity: "decision-doc-1" } : {}) },
+    generator: { kind: "real_diary_two_step_v1", version: "real-v1", config_version: "cfg-v1", primary_model: "primary-model", reviewer_model: "review-model", segmentation_prompt_version: "seg-v1", review_prompt_version: "review-v1", batch_id: "batch-real-0001", canonical_input_fingerprint: HASH, first_level_unit_ids: [unitId], primary_output_hash: HASH, review_output_hash: HASH, final_status: finalStatus },
     first_level_units: [{ unit_id: unitId, source_range: full, date_scope: scope }],
     coverage_review: { meaning_changing_residuals: "covered", reviewer: "thin-review" },
     spans: [{ source_unit_id: unitId, date_scope: scope, primary_range: full, navigation_labels: labels, standalone_coherent: true, attribution_scope: "self_contained", attribution_anchors: ["抱抱"], context_required: false, required_context_ranges: [] }],
@@ -123,8 +123,8 @@ test("Markdown ingress preserves stable identity, exact legacy units, filename-o
   assert.throws(() => preparePublicDiaryMarkdown({ logical_source_key: "legacy:gap", source_name: "gap.md", source_kind: "legacy_continuous", source_era: "pre-v0.4", date_range: { start: "2026-05-19", end: "2026-05-19" }, content: "遗漏正文\n**2026-5-19**\n正文" }), /omits non-format content/);
 });
 
-test("repo-safe evidence requires PASS or resolution and never contains raw outputs", () => {
-  const evidence = { kind: "real_diary_two_step_v1", primary_model: "p", reviewer_model: "r", segmentation_prompt_version: "s", review_prompt_version: "v", config_version: "c", batch_id: "b", canonical_input_fingerprint: HASH, first_level_unit_ids: ["u"], primary_output_hash: HASH, review_output_hash: HASH, final_status: "SOL_RESOLVED", sol_decision_identity: "decision-1", raw_output: "private" };
+test("repo-safe evidence requires a supported final status and never contains raw outputs", () => {
+  const evidence = { kind: "real_diary_two_step_v1", primary_model: "p", reviewer_model: "r", segmentation_prompt_version: "s", review_prompt_version: "v", config_version: "c", batch_id: "b", canonical_input_fingerprint: HASH, first_level_unit_ids: ["u"], primary_output_hash: HASH, review_output_hash: HASH, final_status: "PASS", raw_output: "private" };
   const manifest = repoSafeDerivationManifest({ ingressManifestHash: HASH, batches: [{ batch_id: "b", unit_ids: ["u"] }], evidence: [evidence] });
   assert.doesNotMatch(JSON.stringify(manifest), /"raw_output"|"raw_model_answer"/);
   assert.equal(manifest.evidence[0].primary_model, "p"); assert.equal(manifest.evidence[0].review_prompt_version, "v"); assert.equal(manifest.evidence[0].config_version, "c");
@@ -176,7 +176,7 @@ test("canary context states, FLAGGED targets, and unresolved Sol finals fail clo
   const passReview = validateDiaryReviewOutput({ batch_id: "strict-1", status: "PASS", units, flags: [] }, primary, "strict-1");
   const evidence = { kind: "real_diary_two_step_v1", primary_model: "p", reviewer_model: "r", segmentation_prompt_version: "s", review_prompt_version: "v", config_version: "c", batch_id: "strict-1", canonical_input_fingerprint: HASH, first_level_unit_ids: [rendered.unit_id], primary_output_hash: HASH, review_output_hash: HASH, final_status: "PASS" };
   assert.equal(buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: passReview, evidence }).spans.length, 1);
-  assert.throws(() => buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: passReview, evidence: { ...evidence, final_status: "SOL_RESOLVED", sol_decision_identity: "decision-1" } }), /manual Sol final payload path is not implemented/);
+  assert.throws(() => buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: passReview, evidence: { ...evidence, final_status: "SOL_RESOLVED", sol_decision_identity: "decision-1" } }), /legacy SOL_RESOLVED/);
 });
 
 test("multi-unit review requires the exact primary unit set without duplicates", () => {
@@ -218,6 +218,45 @@ test("dual Diary review requires two valid keys and uses only GLM labels on dual
   const disputed = buildDiaryDualReviewEvidence({ primary, glmReview: glm, grokReview: review("FLAGGED", "Grok 标签"), identity });
   assert.equal(disputed.consensus_status, "SOL_REVIEW_REQUIRED"); assert.equal(disputed.formal_review, null); assert.equal(disputed.evidence.final_status, "PENDING_SOL_REVIEW");
   assert.throws(() => buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: glm, evidence: disputed.evidence }), /accepted review evidence/);
+});
+
+test("manual Diary resolution binds frozen evidence, decides every flag, and changes only typed fields", async () => {
+  const content = "标题\n556与熊感。\n坏猫说不想失去你。\n我愿意让自己被她认出来。\n";
+  const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:manual", source_name: "manual.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content });
+  const rendered = renderDiaryUnitForModel({ canonicalContent: content, unit: prepared.first_level_units[0] }), unitId = rendered.unit_id;
+  const rawPrimary = { batch_id: "manual-1", units: [{ unit_id: unitId, date_scope: rendered.date_scope, spans: [
+    { start: { marker: "L00002", offset: 0 }, end: { marker: "L00002", offset: 7 }, standalone_coherent: true, attribution_scope: "single_anchor", attribution_anchors: ["坏猫"], context_required: false, context_state: "not_required", required_context: [] },
+    { start: { marker: "L00004", offset: 0 }, end: { marker: "L00004", offset: 12 }, standalone_coherent: true, attribution_scope: "diary_overall", attribution_anchors: [], context_required: false, context_state: "not_required", required_context: [] },
+  ] }] };
+  const primary = validateDiaryPrimaryOutput(rawPrimary, [rendered], "manual-1"), reviewInput = buildDiaryReviewInput(primary);
+  const units = (labels) => [{ unit_id: unitId, spans: reviewInput.units[0].spans.map((span, index) => ({ candidate_hash: span.candidate_hash, navigation_labels: [labels[index]] })) }];
+  const glm = validateDiaryReviewOutput({ batch_id: "manual-1", status: "PASS", units: units(["556旧帖", "最后感觉"]), flags: [] }, primary, "manual-1");
+  const flags = [
+    { unit_id: unitId, span_index: null, issue: "标题不在切分内", suggestion: "把标题放入切分" },
+    { unit_id: unitId, span_index: 0, issue: "归因锚点不符", suggestion: "改成事件锚点" },
+    { unit_id: unitId, span_index: 1, issue: "她没有先行词", suggestion: "补最小上下文" },
+  ];
+  const grok = validateDiaryReviewOutput({ batch_id: "manual-1", status: "FLAGGED", units: units(["556", "结尾"]), flags }, primary, "manual-1");
+  const sourceEvidence = { schema_version: "real-diary-manual-source-evidence-v1", source_schema_version: "external-dual-v1", source_artifact_hash: HASH, evidence_class: "external_parallel_observation", retroactive_formal_evidence: false, canonical_input_fingerprint: HASH, models: { primary: "Gemini", glm: "GLM", grok: "Grok" }, prompt_versions: { primary: "primary-v1", review: "review-v1" }, review_rules_hash: HASH, raw_output_hashes: { primary: HASH, glm: HASH, grok: HASH } };
+  const decisions = [
+    { reviewer: "grok", flag_index: 0, disposition: "REJECT_FLAG", reason_code: "source_heading_excluded_from_semantic_segmentation", action: null },
+    { reviewer: "grok", flag_index: 1, disposition: "ACCEPT_FLAG", reason_code: "event_anchors_replace_incidental_person", action: { kind: "replace_attribution", unit_id: unitId, span_index: 0, attribution_scope: "multi_anchor", attribution_anchors: ["556", "熊感"] } },
+    { reviewer: "grok", flag_index: 2, disposition: "ACCEPT_FLAG", reason_code: "resolve_pronoun_with_minimal_context", action: { kind: "replace_context", unit_id: unitId, span_index: 1, standalone_coherent: false, context_required: true, context_state: "resolved", required_context: [{ start: { marker: "L00003", offset: 0 }, end: { marker: "L00003", offset: 9 } }] } },
+  ];
+  const resolution = { schema_version: "real-diary-manual-resolution-v1", resolution_id: "manual.daily.2026-06-25", decision_authority: "qingling", prepared_by: "qichi", decisions };
+  const built = buildDiaryManualResolution({ primary, glmReview: glm, grokReview: grok, renderedUnits: [rendered], sourceEvidence, resolution });
+  assert.equal(built.evidence.final_status, "MANUAL_RESOLVED"); assert.equal(built.evidence.source_evidence.retroactive_formal_evidence, false);
+  assert.deepEqual(built.formal_review.units[0].spans[0].attribution_anchors, ["556", "熊感"]); assert.equal(built.formal_review.units[0].spans[0].attribution_scope, "multi_anchor");
+  assert.equal(built.formal_review.units[0].spans[1].standalone_coherent, false); assert.equal(built.formal_review.units[0].spans[1].context_required, true); assert.deepEqual(built.formal_review.units[0].spans[1].navigation_labels, ["最后感觉"]);
+  const plan = buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: built.formal_review, evidence: built.evidence });
+  assert.equal(plan.spans.length, 2); assert.equal(plan.generator.kind, "real_diary_manual_resolution_v1");
+  assert.throws(() => buildDiaryManualResolution({ primary, glmReview: glm, grokReview: grok, renderedUnits: [rendered], sourceEvidence, resolution: { ...resolution, decisions: decisions.slice(1) } }), /decide every reviewer flag/);
+  await withStore(async ({ store }) => {
+    await store.createCanonical(prepared.canonical_input);
+    assert.equal((await buildM4Segmentation({ store, diaryObjectId: prepared.canonical_input.objectId, segmentationPlan: plan, surfacePolicySnapshot: { version: "empty", policies: [] }, parentNavigationLabels: ["2026-06-25", "公开日记"] })).spans.length, 2);
+    const stale = structuredClone(plan); stale.generator.resolution.source_bindings.source_artifact_hash = "b".repeat(64);
+    await assert.rejects(() => buildM4Segmentation({ store, diaryObjectId: prepared.canonical_input.objectId, segmentationPlan: stale, surfacePolicySnapshot: { version: "empty", policies: [] }, parentNavigationLabels: ["2026-06-25", "公开日记"] }), /source artifact binding differs/);
+  });
 });
 
 test("M4 accepts complete dual PASS evidence and rejects incomplete reviewer identity", async () => {
