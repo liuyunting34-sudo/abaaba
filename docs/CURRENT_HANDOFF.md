@@ -6,6 +6,11 @@
 
 ## 记忆系统
 
+- **当前 Diary 权威入口**：`docs/memory/青翎_栖迟_Diary_MANUAL_RESOLVED最终裁决与施工交接_20261002.md`；实现 commit `7cda5633b5c8419de5a38789a7312b53a4811c4f`。
+- 当前状态：grapheme validator、GLM + Grok 双 reviewer、replacement SINGLE `DUAL_PASS` 与通用 `real_diary_manual_resolution_v1` 均已实现；Diary 定向 17/17、全仓 non-model 201/201。DAILY 三条 flags 已按青翎确认写成 `MANUAL_RESOLVED`：来源标题不进入语义切分；`556` / `熊感` 使用 multi-anchor；结尾段以“坏猫说‘不想失去你’”解除“她”的指代。模型调用 0。
+- `docs/memory/Sol_SOL_RESOLVED恢复交接_20261002.md` 与 `docs/memory/Sol_SOL_RESOLVED施工单_v1_20261002.md` 已 **FROZEN / SUPERSEDED**：二者产生时未恢复 `49311a6` 当前施工状态，包含重复施工与含糊裁决，不得用于恢复、实现、复审、重跑或阶段放行。
+- 人工裁决状态统一为 `MANUAL_RESOLVED`，本次 `decision_authority=qingling`、`prepared_by=qichi`。Sol 后续复审可以作为追加证据，但当前不是硬门；不得把缺少 Sol 复审解释为裁决无效。
+- 当前仍未启动 91-unit 全量、正式 store import 或 M7。下一步需基于上述新入口重新判断全量放行，不沿用本文件后方旧段落中的 `SOL_RESOLVED` 待施工描述。
 - 当前阶段基线：**M6_ACCEPTED_CLOSED**。M6 merge：PR #7 / `f17003fb4e4889fa676d8ad9397738340601e83d`。
 - M6 最终验收：`docs/memory/Sol_M6最终验收与关账_20260927.md`。
 - M7～M9 设计入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。
@@ -153,5 +158,5 @@
 
 ---
 
-更新时间：2026-10-01
-更新者：Sol（Diary reviewer 正式升级为 GLM + Grok 独立双钥匙；DAILY 进入 semantic disagreement 待审）
+更新时间：2026-10-02
+更新者：栖迟（按青翎确认冻结失效 SOL_RESOLVED 文档，切换至通用 MANUAL_RESOLVED，并闭合 DAILY 三条语义裁决）
