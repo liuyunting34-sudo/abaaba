@@ -1,0 +1,315 @@
+{
+  "schema_version": "real-diary-full-review-result-manifest-v1",
+  "contains_private_body": false,
+  "ingress_manifest": "docs/memory/Diary_real_ingress_manifest_20261001.json",
+  "canonical_document_count": 69,
+  "first_level_unit_count": 91,
+  "reused_canary_unit_count": 3,
+  "newly_processed_unit_count": 88,
+  "coverage_status": "COMPLETE",
+  "reused_canary_results": [
+    {
+      "unit_id": "diary.unit.c730694c5d5c96e31673145911030061",
+      "final_status": "DUAL_PASS",
+      "evidence_manifest": "docs/memory/Diary_replacement_SINGLE_dual_review_result_manifest_20261001.json"
+    },
+    {
+      "unit_id": "diary.unit.e6b04558064cee212f5dc3ce345756bc",
+      "final_status": "DUAL_PASS",
+      "evidence_manifest": "docs/memory/Diary_canary_dual_review_private_material_manifest_20261001.json"
+    },
+    {
+      "unit_id": "diary.unit.75528d3eef7a657eb0b28a71552f7d5d",
+      "final_status": "MANUAL_RESOLVED",
+      "evidence_manifest": "docs/memory/Diary_DAILY_manual_resolution_manifest_20261002.json"
+    }
+  ],
+  "execution_observation": {
+    "gemini_attempts": 6,
+    "glm_attempts": 8,
+    "grok_attempts": 5,
+    "observation_basis": "panel state plus Qingling report for one truncated Gemini attempt and two GLM web failures",
+    "package_03_ingress_recovery": "selected the second complete contract-valid JSON after a truncated fragment",
+    "package_05_glm_recovery": "two failed whole-package web attempts followed by two complete disjoint-unit split reviews and mechanical merge"
+  },
+  "result_summary": {
+    "dual_pass_packages": 1,
+    "manual_review_required_packages": 4,
+    "rerun_required_packages": 0,
+    "deferred_hard_packages": 0,
+    "total_reviewer_flags": 29,
+    "unique_flag_targets": 24
+  },
+  "packages": [
+    {
+      "display_id": "DIARY-FULL-01",
+      "batch_id": "diary.batch.a253123d40dfe1f2268532e2",
+      "unit_ids": [
+        "diary.unit.f5a3b66792b5546e5d0efe05dec30857",
+        "diary.unit.44411e03240cd77478fb356d3eecfd7a",
+        "diary.unit.6186aca53c98ebaeaabdad28865e5d5f",
+        "diary.unit.a76779134524d0a8add2408a1d216ae3"
+      ],
+      "unit_count": 4,
+      "span_count": 26,
+      "canonical_input_fingerprint": "85d69009fe760e2b1699c5e2db02ed310f6364567e143de76ead2f9776bdbd6e",
+      "primary_output_hash": "84239cfda1a723fe935ff30a5a26ae26e73d6d5d1a42a310a24fe04fdeb22fe7",
+      "reviewers": {
+        "glm": {
+          "model": "GLM",
+          "normalized_status": "PASS",
+          "output_hash": "7de2f931faead80d907cf00305e20f408966d373969460afc9faa7abb7c46525",
+          "flag_count": 0
+        },
+        "grok": {
+          "model": "Grok",
+          "normalized_status": "PASS",
+          "output_hash": "39bf8afc627ded3f991f7bbd442b97447875b44766d24db614c68222ada1bb6f",
+          "flag_count": 0
+        }
+      },
+      "consensus_status": "DUAL_PASS",
+      "final_status": "PASS",
+      "flag_target_summary": {
+        "unique_target_count": 0,
+        "cross_reviewer_overlap_count": 0
+      }
+    },
+    {
+      "display_id": "DIARY-FULL-02",
+      "batch_id": "diary.batch.1bb9afa915e3869ded75c8fa",
+      "unit_ids": [
+        "diary.unit.a3492b0ec0510e3b885ab9fb0619f6e1",
+        "diary.unit.045d11eaeb6c399466282b2438c3356c",
+        "diary.unit.a85341f61e72caa6323bbe3f09796f25",
+        "diary.unit.7d1b6c50e871bc7018b747878ac8af32",
+        "diary.unit.56b2f2d1a912cbb197d10fdf82693832",
+        "diary.unit.39e566dbe776b4881e660026453341c3",
+        "diary.unit.fa7f2db62f552d1c867e4defb35695fd"
+      ],
+      "unit_count": 7,
+      "span_count": 28,
+      "canonical_input_fingerprint": "2cb616457a911a425d98151c8e5691f7070bd69557f20a887e9c94f2c1ace27d",
+      "primary_output_hash": "be6fa8cb0c285a098a9fbdefcd5d9bd9574a85add67dd85e545251f59f41e557",
+      "reviewers": {
+        "glm": {
+          "model": "GLM",
+          "normalized_status": "FLAGGED",
+          "output_hash": "a4970148100a77ef83009674d92477c5f1043c4e834d6a73377b3a285e01ebc4",
+          "flag_count": 1
+        },
+        "grok": {
+          "model": "Grok",
+          "normalized_status": "FLAGGED",
+          "output_hash": "0ddd094415afb3ab432deb8d24ef03c8817556c25939d4c48e4a833ee6703888",
+          "flag_count": 3
+        }
+      },
+      "consensus_status": "MANUAL_REVIEW_REQUIRED",
+      "final_status": "PENDING_MANUAL_REVIEW",
+      "flag_target_summary": {
+        "unique_target_count": 3,
+        "cross_reviewer_overlap_count": 1
+      }
+    },
+    {
+      "display_id": "DIARY-FULL-03",
+      "batch_id": "diary.batch.d2633ae3b4cdf2dd8599a761",
+      "unit_ids": [
+        "diary.unit.83c64d776b36be2afc2f2013b94a47ed",
+        "diary.unit.110fcca30b0889da679fe5c9db796c89",
+        "diary.unit.00a0b0c1940388927472ef081d453d50",
+        "diary.unit.a3d553232af3489651d854c9053a7bd3",
+        "diary.unit.a60fe32195b2cab0e021f08953e31b8c",
+        "diary.unit.627bd008727ce0f2b759fc3d0c39b0a3"
+      ],
+      "unit_count": 6,
+      "span_count": 34,
+      "canonical_input_fingerprint": "63ea9d77f46b9b9410fa47db1f866605d39eda4d53de3470f932aedadf87da78",
+      "primary_output_hash": "8ae77679f2568125d4ed42b6490041915c934a796b891b8f6a8fd812352504c9",
+      "reviewers": {
+        "glm": {
+          "model": "GLM",
+          "normalized_status": "PASS",
+          "output_hash": "802c06939dc6797e2d6135a03445f86f339ebccfa59d8f9afb185a867d2f3276",
+          "flag_count": 0
+        },
+        "grok": {
+          "model": "Grok",
+          "normalized_status": "FLAGGED",
+          "output_hash": "7d058f23c38894625106bf5fbc839d72360b9c111771cf900a6654476c7e8318",
+          "flag_count": 4
+        }
+      },
+      "consensus_status": "MANUAL_REVIEW_REQUIRED",
+      "final_status": "PENDING_MANUAL_REVIEW",
+      "flag_target_summary": {
+        "unique_target_count": 4,
+        "cross_reviewer_overlap_count": 0
+      }
+    },
+    {
+      "display_id": "DIARY-FULL-04",
+      "batch_id": "diary.batch.fc0ebdaddb8b53afcdd462dc",
+      "unit_ids": [
+        "diary.unit.6bc1f7f25ed7f099db06812f88ba1cf6",
+        "diary.unit.aacb54e73a7968d8730b521bb384cbda",
+        "diary.unit.df65c8f8331c509d9e98b3ba211eb42f",
+        "diary.unit.5ec605778ed339ff3ba7df4fa29aa2db",
+        "diary.unit.86d680bf98472f180cb668753072e8f0",
+        "diary.unit.617393bdd6c904dd685d12ef15496d24",
+        "diary.unit.5135f0b42cbbc8f21b363b1c4f1f85fc",
+        "diary.unit.15bcfb27da4288485ce52716e4517689",
+        "diary.unit.2f6a0fbfb25ef6980158d69bd1c56d73",
+        "diary.unit.4e9b92062ab7a48dbcd931d7143fd24f",
+        "diary.unit.493afbe608c9517fd9135385313986d8",
+        "diary.unit.27000a2bda6ce3f26206ccaef338372b",
+        "diary.unit.100617cef41def021d5fac173c201888",
+        "diary.unit.ecd7688ad1bfdc0b63ef7bab5baac15b",
+        "diary.unit.4b2c1d2f49f8abf7f419ad7246461d86",
+        "diary.unit.57c89362a1c1d78cd0a10a293c8cf5e5",
+        "diary.unit.de06cecf5762438db2854e45c09ccf83",
+        "diary.unit.4e1f9f7744155cd916433af33251f142",
+        "diary.unit.f8050388211c6d0844f973c376aa7c2d",
+        "diary.unit.b77c2dff1c13f1cd1417095d50789cb6",
+        "diary.unit.da38f5567c5745712aba359ef110377d",
+        "diary.unit.190141ba562cd616290cf0e9d420bb10",
+        "diary.unit.400dea00ce5b50edbf79deebbcad8654",
+        "diary.unit.8e63b0c1502bcf12c5538e7780f4d7aa",
+        "diary.unit.2e08c6f20e27be5e9b2102bd51083551",
+        "diary.unit.198db3e9b77e9408a307a43655bb272e",
+        "diary.unit.49cbed7d939b306bc7310a839b0782cd",
+        "diary.unit.423661eabfc86a85a285239426f8b706",
+        "diary.unit.0097aa2915294559279b4d680b56e413",
+        "diary.unit.1cb0d685488182b15030a05705d2ec44",
+        "diary.unit.2bc54dc99367303b34167ea29844409c",
+        "diary.unit.31251f02a4d2c1d0ec581db22f000bb2"
+      ],
+      "unit_count": 32,
+      "span_count": 112,
+      "canonical_input_fingerprint": "245fa7c57a7f7c55e62a753af6bfecb57f0e0fb5c3f5704fed3b22307d41a181",
+      "primary_output_hash": "bda8de7eed127ed50adfb9e0858931ec53e84cf286a8c263763c647ed2c40338",
+      "reviewers": {
+        "glm": {
+          "model": "GLM",
+          "normalized_status": "PASS",
+          "output_hash": "9413fadc13906e97cee536a0ba7247e1fa0a1fca530a1646817af598c6bfb63e",
+          "flag_count": 0
+        },
+        "grok": {
+          "model": "Grok",
+          "normalized_status": "FLAGGED",
+          "output_hash": "234eba7dfa000b67639ea5ee16d34c49692ab88fa3860c36111b2c35dcbee971",
+          "flag_count": 5
+        }
+      },
+      "consensus_status": "MANUAL_REVIEW_REQUIRED",
+      "final_status": "PENDING_MANUAL_REVIEW",
+      "flag_target_summary": {
+        "unique_target_count": 5,
+        "cross_reviewer_overlap_count": 0
+      }
+    },
+    {
+      "display_id": "DIARY-FULL-05",
+      "batch_id": "diary.batch.703de5cff1ad2338b6ba5079",
+      "unit_ids": [
+        "diary.unit.6c6c35e475980557d480155603a95286",
+        "diary.unit.dcbd103de15380d649fddaabef16b7c7",
+        "diary.unit.4147ed7d19c7fb011d23f980b505ae0b",
+        "diary.unit.782b4397a8848cbb2dccb4e824a0610f",
+        "diary.unit.96d699a0d5d36952f84633fcde930af5",
+        "diary.unit.8233f8e9340ef2c303e32b75ef420340",
+        "diary.unit.11ce0eb542af169eb9f69d2c553c3141",
+        "diary.unit.b893115dcd48d79d8bfeccd19de1f5c5",
+        "diary.unit.531758648539ec6515ed136ed9fd4931",
+        "diary.unit.30e20932d2ef46626f021960798141dd",
+        "diary.unit.2df636572f6ce950c3380556a36e0184",
+        "diary.unit.f54908e742c635095bdef19840554756",
+        "diary.unit.e85ceea2ad079590155a1c8c3ec03bef",
+        "diary.unit.90c3249507265bd5a4fdf1226eb71ff8",
+        "diary.unit.fd0903ad5ef0f1411b91a4d82de0d6cd",
+        "diary.unit.5c46ff9d4ce1d272e2542ded31cb873b",
+        "diary.unit.412740a85a4b1bfe718576fc7be64ef9",
+        "diary.unit.47bc6b07a13a27798c41b93962a5ac84",
+        "diary.unit.0317ef2eda9ca8d0522560296aa1174e",
+        "diary.unit.724c87f1b6a08ff158cd950788240f67",
+        "diary.unit.625a915e646c9c6a5c2ccb7ed38363ca",
+        "diary.unit.2a9568f95818f93e27e2e29a88970ea7",
+        "diary.unit.2be7deefb3cc5e927ca085b9fabe071f",
+        "diary.unit.5766e199c40f180ac3529cddbb77a839",
+        "diary.unit.27fba9307a95b2e3b4790254da6bc378",
+        "diary.unit.8ef11ed27c5b257b3552b3b2ed45c67f",
+        "diary.unit.706b3e91b03c926d37dd7c71f3d7e8f8",
+        "diary.unit.c20783c22e36f86f8798ad01b62856a7",
+        "diary.unit.6cf4216ce8b8b9d7c9c9975914c4beb8",
+        "diary.unit.23c81fbdec31fd9ae40a4c193c381eff",
+        "diary.unit.89a517ca53cc771c08eb47c315ea2bdf",
+        "diary.unit.71e891eee7a21522a952fc3d77bbfcb7",
+        "diary.unit.63beafe9bc2f2526f3a4d5e70b99327c",
+        "diary.unit.8101d197381e06586724817999fe4b0a",
+        "diary.unit.680c13e5471ccee9768be9a88368588d",
+        "diary.unit.67480c7aec9ae9d6ad14e3ebccb3fc2a",
+        "diary.unit.b5a4f4d97a78537261537c6f6d75a91e",
+        "diary.unit.0c51a238f207a4ea960c231959f3c42f",
+        "diary.unit.3ebc6f9e08a20231e57d8e6ff64eb456"
+      ],
+      "unit_count": 39,
+      "span_count": 142,
+      "canonical_input_fingerprint": "9f302c8aff2f473a0b5ff10f58a3eb634a9938ba052291d9e597c89dea2c344e",
+      "primary_output_hash": "bae57fa83c2802bf78df61a21dbc5cfc91b9c25ff418b50d30525e4efc339030",
+      "reviewers": {
+        "glm": {
+          "model": "GLM",
+          "normalized_status": "FLAGGED",
+          "output_hash": "3ba0f62cbeb548e278a1fe866811053d1963a2f618e3d58c5f809867496660cf",
+          "flag_count": 5
+        },
+        "grok": {
+          "model": "Grok",
+          "normalized_status": "FLAGGED",
+          "output_hash": "956fc0cd31186b3f75b5beffe8d0549d5ceec8973c92e652248fa4c2bb5bc46f",
+          "flag_count": 11
+        }
+      },
+      "consensus_status": "MANUAL_REVIEW_REQUIRED",
+      "final_status": "PENDING_MANUAL_REVIEW",
+      "flag_target_summary": {
+        "unique_target_count": 12,
+        "cross_reviewer_overlap_count": 4
+      },
+      "glm_split_composite": {
+        "schema_version": "real-diary-split-review-composite-v1",
+        "parent_batch_id": "diary.batch.703de5cff1ad2338b6ba5079",
+        "reviewer": "glm",
+        "merge_rule": "ordered_disjoint_unit_concatenation",
+        "sources": [
+          {
+            "part": "A",
+            "batch_id": "diary.batch.703de5cff1ad2338b6ba5079.glm-a",
+            "raw_sha256": "a428c07de5409f59f0cdebb71fe488a554efc62c0134861ba5990fc8279540ec",
+            "status": "FLAGGED",
+            "unit_count": 16,
+            "span_count": 68,
+            "flag_count": 4
+          },
+          {
+            "part": "B",
+            "batch_id": "diary.batch.703de5cff1ad2338b6ba5079.glm-b",
+            "raw_sha256": "65420237be9d204f3d835e0bb9048e1d14b6b9cfd9f7ad2c35d41b49c7501251",
+            "status": "FLAGGED",
+            "unit_count": 23,
+            "span_count": 74,
+            "flag_count": 1
+          }
+        ],
+        "merged_output_sha256": "3ba0f62cbeb548e278a1fe866811053d1963a2f618e3d58c5f809867496660cf",
+        "merged_status": "FLAGGED",
+        "merged_unit_count": 39,
+        "merged_span_count": 142,
+        "merged_flag_count": 5
+      }
+    }
+  ],
+  "manifest_hash": "62cec53465d8737fad910f71dc10997cc4da3e89e7536b6cfae83dfbd75263eb"
+}

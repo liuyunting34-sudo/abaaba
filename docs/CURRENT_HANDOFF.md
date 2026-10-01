@@ -6,6 +6,11 @@
 
 ## 记忆系统
 
+- **最新结果入口**：`docs/memory/栖迟_Diary全量双审结果与待人工裁决交接_20261002.md`。91 个 first-level units 已全部获得可验证处理结果：复用 3 个 canary units，新处理 88 units / 5 包；coverage COMPLETE。
+- 五包结果：DIARY-FULL-01 = `DUAL_PASS`；DIARY-FULL-02～05 = `MANUAL_REVIEW_REQUIRED`。共 29 条 reviewer flags，去重后 24 个局部目标；按此前 Chat / Codex 分流标准，无整包需要重跑，无难包延期。
+- repo-safe 全量结果：`docs/memory/Diary_full_review_result_manifest_20261002.json`；待人工裁决索引：`docs/memory/Diary_full_manual_review_index_20261002.json`。正文、原始模型回答和 05 GLM 拆分材料均留在私有数据面。
+- 05 的 GLM 整包网页调用连续失败 2 次，已按连续完整 units 拆为 16 units / 68 spans 与 23 units / 74 spans；两份均通过合同校验并机械合并，未修改候选或 reviewer 判断。
+- 青翎决定次日再做人工复审。Sol 若恢复可以参加，但当前不是硬门；若仍不可用，由青翎与栖迟按通用 `MANUAL_RESOLVED` 合同裁决。正式 store import 与 M7 仍未启动。
 - **当前活动入口**：`docs/memory/青翎_栖迟_Diary全量处理自行放行与面板启动_20261002.md`。青翎已确认不再等待当前 Sol，依照已完成的 canary、双 reviewer 和通用 `MANUAL_RESOLVED` 合同自行放行 91-unit 全量语义派生。
 - 当前执行状态：3 个已有最终结果的 canary units 直接复用；其余 88 units 按最终提交 JSON 实际大小机械分成 5 包，正式本机面板运行于 `http://127.0.0.1:4322/`，私有交换目录为 `E:\22334455\Diary全量临时包`。5 包 first-read preflight 均通过；模型结果尚未提交。
 - 新双审分歧状态为 `MANUAL_REVIEW_REQUIRED / PENDING_MANUAL_REVIEW`；旧 canary 的 `SOL_REVIEW_REQUIRED / PENDING_SOL_REVIEW` 仅作历史兼容，不追溯改写。分歧包不阻塞其余包继续。

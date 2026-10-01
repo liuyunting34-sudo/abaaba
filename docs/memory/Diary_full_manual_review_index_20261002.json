@@ -1,0 +1,211 @@
+{
+  "schema_version": "real-diary-full-manual-review-index-v1",
+  "contains_private_body": false,
+  "result_manifest_hash": "62cec53465d8737fad910f71dc10997cc4da3e89e7536b6cfae83dfbd75263eb",
+  "review_policy": "review local flags without rerunning a whole package; Sol may review if available but is not a hard gate",
+  "batches": [
+    {
+      "display_id": "DIARY-FULL-02",
+      "batch_id": "diary.batch.1bb9afa915e3869ded75c8fa",
+      "unit_count": 7,
+      "span_count": 28,
+      "reviewers": {
+        "glm": {
+          "status": "FLAGGED",
+          "flags": [
+            {
+              "unit_id": "diary.unit.56b2f2d1a912cbb197d10fdf82693832",
+              "span_index": 2
+            }
+          ]
+        },
+        "grok": {
+          "status": "FLAGGED",
+          "flags": [
+            {
+              "unit_id": "diary.unit.045d11eaeb6c399466282b2438c3356c",
+              "span_index": 1
+            },
+            {
+              "unit_id": "diary.unit.045d11eaeb6c399466282b2438c3356c",
+              "span_index": 2
+            },
+            {
+              "unit_id": "diary.unit.56b2f2d1a912cbb197d10fdf82693832",
+              "span_index": 2
+            }
+          ]
+        }
+      },
+      "flag_target_summary": {
+        "unique_target_count": 3,
+        "cross_reviewer_overlap_count": 1
+      }
+    },
+    {
+      "display_id": "DIARY-FULL-03",
+      "batch_id": "diary.batch.d2633ae3b4cdf2dd8599a761",
+      "unit_count": 6,
+      "span_count": 34,
+      "reviewers": {
+        "glm": {
+          "status": "PASS",
+          "flags": []
+        },
+        "grok": {
+          "status": "FLAGGED",
+          "flags": [
+            {
+              "unit_id": "diary.unit.83c64d776b36be2afc2f2013b94a47ed",
+              "span_index": 3
+            },
+            {
+              "unit_id": "diary.unit.83c64d776b36be2afc2f2013b94a47ed",
+              "span_index": 8
+            },
+            {
+              "unit_id": "diary.unit.110fcca30b0889da679fe5c9db796c89",
+              "span_index": 6
+            },
+            {
+              "unit_id": "diary.unit.627bd008727ce0f2b759fc3d0c39b0a3",
+              "span_index": 3
+            }
+          ]
+        }
+      },
+      "flag_target_summary": {
+        "unique_target_count": 4,
+        "cross_reviewer_overlap_count": 0
+      }
+    },
+    {
+      "display_id": "DIARY-FULL-04",
+      "batch_id": "diary.batch.fc0ebdaddb8b53afcdd462dc",
+      "unit_count": 32,
+      "span_count": 112,
+      "reviewers": {
+        "glm": {
+          "status": "PASS",
+          "flags": []
+        },
+        "grok": {
+          "status": "FLAGGED",
+          "flags": [
+            {
+              "unit_id": "diary.unit.5135f0b42cbbc8f21b363b1c4f1f85fc",
+              "span_index": 3
+            },
+            {
+              "unit_id": "diary.unit.15bcfb27da4288485ce52716e4517689",
+              "span_index": 3
+            },
+            {
+              "unit_id": "diary.unit.493afbe608c9517fd9135385313986d8",
+              "span_index": 4
+            },
+            {
+              "unit_id": "diary.unit.0097aa2915294559279b4d680b56e413",
+              "span_index": 2
+            },
+            {
+              "unit_id": "diary.unit.2bc54dc99367303b34167ea29844409c",
+              "span_index": 2
+            }
+          ]
+        }
+      },
+      "flag_target_summary": {
+        "unique_target_count": 5,
+        "cross_reviewer_overlap_count": 0
+      }
+    },
+    {
+      "display_id": "DIARY-FULL-05",
+      "batch_id": "diary.batch.703de5cff1ad2338b6ba5079",
+      "unit_count": 39,
+      "span_count": 142,
+      "reviewers": {
+        "glm": {
+          "status": "FLAGGED",
+          "flags": [
+            {
+              "unit_id": "diary.unit.6c6c35e475980557d480155603a95286",
+              "span_index": 2
+            },
+            {
+              "unit_id": "diary.unit.b893115dcd48d79d8bfeccd19de1f5c5",
+              "span_index": 4
+            },
+            {
+              "unit_id": "diary.unit.b893115dcd48d79d8bfeccd19de1f5c5",
+              "span_index": 6
+            },
+            {
+              "unit_id": "diary.unit.b893115dcd48d79d8bfeccd19de1f5c5",
+              "span_index": 7
+            },
+            {
+              "unit_id": "diary.unit.71e891eee7a21522a952fc3d77bbfcb7",
+              "span_index": 1
+            }
+          ]
+        },
+        "grok": {
+          "status": "FLAGGED",
+          "flags": [
+            {
+              "unit_id": "diary.unit.6c6c35e475980557d480155603a95286",
+              "span_index": 2
+            },
+            {
+              "unit_id": "diary.unit.6c6c35e475980557d480155603a95286",
+              "span_index": 3
+            },
+            {
+              "unit_id": "diary.unit.b893115dcd48d79d8bfeccd19de1f5c5",
+              "span_index": 4
+            },
+            {
+              "unit_id": "diary.unit.b893115dcd48d79d8bfeccd19de1f5c5",
+              "span_index": 5
+            },
+            {
+              "unit_id": "diary.unit.b893115dcd48d79d8bfeccd19de1f5c5",
+              "span_index": 6
+            },
+            {
+              "unit_id": "diary.unit.30e20932d2ef46626f021960798141dd",
+              "span_index": 1
+            },
+            {
+              "unit_id": "diary.unit.e85ceea2ad079590155a1c8c3ec03bef",
+              "span_index": 0
+            },
+            {
+              "unit_id": "diary.unit.fd0903ad5ef0f1411b91a4d82de0d6cd",
+              "span_index": 2
+            },
+            {
+              "unit_id": "diary.unit.c20783c22e36f86f8798ad01b62856a7",
+              "span_index": 1
+            },
+            {
+              "unit_id": "diary.unit.23c81fbdec31fd9ae40a4c193c381eff",
+              "span_index": 2
+            },
+            {
+              "unit_id": "diary.unit.71e891eee7a21522a952fc3d77bbfcb7",
+              "span_index": 1
+            }
+          ]
+        }
+      },
+      "flag_target_summary": {
+        "unique_target_count": 12,
+        "cross_reviewer_overlap_count": 4
+      }
+    }
+  ],
+  "index_hash": "52c73ed5e4e3ae8aad735ca40b258c656cd5f643f714b9d2bcde092e713b8a3a"
+}
