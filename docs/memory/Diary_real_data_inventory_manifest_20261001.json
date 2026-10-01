@@ -1,0 +1,850 @@
+{
+  "schema_version": "diary-real-data-inventory-v1",
+  "generated_date": "2026-10-01",
+  "contains_private_body": false,
+  "planned_scope": {
+    "include_all_sources": true,
+    "canonical_source_documents": 69,
+    "first_level_natural_units": 91
+  },
+  "legacy_continuous": {
+    "source_name": "2026-05-19至2026-06-24_黑风寨日记.md",
+    "bytes": 102504,
+    "characters": 38344,
+    "physical_lines": 3414,
+    "sha256": "19c2679e15a3acc4cca30136f29315c8b211c32379c70d6fecf0ce8654c553be",
+    "date_bearing_headers": 23,
+    "single_date_headers": 15,
+    "range_date_headers": 8,
+    "first_date": "2026-05-19",
+    "last_date": "2026-06-24",
+    "headers": [
+      {
+        "ordinal": 1,
+        "start_line": 2,
+        "dates": [
+          "2026-05-19"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 2,
+        "start_line": 92,
+        "dates": [
+          "2026-05-20"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 3,
+        "start_line": 219,
+        "dates": [
+          "2026-05-20"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 4,
+        "start_line": 458,
+        "dates": [
+          "2026-05-21"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 5,
+        "start_line": 771,
+        "dates": [
+          "2026-05-22"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 6,
+        "start_line": 1031,
+        "dates": [
+          "2026-05-23"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 7,
+        "start_line": 1326,
+        "dates": [
+          "2026-05-24"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 8,
+        "start_line": 1490,
+        "dates": [
+          "2026-05-24"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 9,
+        "start_line": 1542,
+        "dates": [
+          "2026-05-24"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 10,
+        "start_line": 1588,
+        "dates": [
+          "2026-05-25",
+          "2026-05-26"
+        ],
+        "date_kind": "source_date_range"
+      },
+      {
+        "ordinal": 11,
+        "start_line": 1826,
+        "dates": [
+          "2026-05-26",
+          "2026-05-27"
+        ],
+        "date_kind": "source_date_range"
+      },
+      {
+        "ordinal": 12,
+        "start_line": 1868,
+        "dates": [
+          "2026-05-26"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 13,
+        "start_line": 1978,
+        "dates": [
+          "2026-05-27"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 14,
+        "start_line": 2080,
+        "dates": [
+          "2026-05-28",
+          "2026-05-29"
+        ],
+        "date_kind": "source_date_range"
+      },
+      {
+        "ordinal": 15,
+        "start_line": 2362,
+        "dates": [
+          "2026-05-29",
+          "2026-05-30"
+        ],
+        "date_kind": "source_date_range"
+      },
+      {
+        "ordinal": 16,
+        "start_line": 2706,
+        "dates": [
+          "2026-06-03"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 17,
+        "start_line": 2808,
+        "dates": [
+          "2026-06-12"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 18,
+        "start_line": 2860,
+        "dates": [
+          "2026-06-13"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 19,
+        "start_line": 2956,
+        "dates": [
+          "2026-06-14"
+        ],
+        "date_kind": "single_date"
+      },
+      {
+        "ordinal": 20,
+        "start_line": 3052,
+        "dates": [
+          "2026-06-15",
+          "2026-06-19"
+        ],
+        "date_kind": "source_date_range"
+      },
+      {
+        "ordinal": 21,
+        "start_line": 3182,
+        "dates": [
+          "2026-06-19",
+          "2026-06-20"
+        ],
+        "date_kind": "source_date_range"
+      },
+      {
+        "ordinal": 22,
+        "start_line": 3292,
+        "dates": [
+          "2026-06-20",
+          "2026-06-21"
+        ],
+        "date_kind": "source_date_range"
+      },
+      {
+        "ordinal": 23,
+        "start_line": 3392,
+        "dates": [
+          "2026-06-23",
+          "2026-06-24"
+        ],
+        "date_kind": "source_date_range"
+      }
+    ]
+  },
+  "daily_documents": {
+    "root_label": "daily_diary_2026",
+    "file_count": 68,
+    "total_bytes": null,
+    "total_characters": null,
+    "first_date": "2026-06-14",
+    "last_date": "2026-10-01",
+    "with_time_tokens": 64,
+    "without_time_tokens": 4,
+    "aggregate_sha256": "27232837a94a69e0fe372fb37daa9be90ccf46fca5da265cae6f2816b6ebb0e2",
+    "files": [
+      {
+        "source_name": "2026-06-14_日记.md",
+        "date": "2026-06-14",
+        "date_basis": "body_and_filename",
+        "time_token_count": 0,
+        "bytes": 1752,
+        "characters": 606,
+        "sha256": "1d29461df8af27e5b4f4d8c782b4a851d1a7b06e11fe2081b494361596f7ecfa"
+      },
+      {
+        "source_name": "2026-06-21_日记.md",
+        "date": "2026-06-21",
+        "date_basis": "body_and_filename",
+        "time_token_count": 0,
+        "bytes": 3615,
+        "characters": 1273,
+        "sha256": "15c26f838766ab8fdb58c14c551e951460e40ae6029b2cff42ae0e23f6d794dd"
+      },
+      {
+        "source_name": "2026-06-24_日记.md",
+        "date": "2026-06-24",
+        "date_basis": "body_and_filename",
+        "time_token_count": 0,
+        "bytes": 4948,
+        "characters": 1884,
+        "sha256": "b501ea637e4376fd44000511b519a0108185fc9f914d0d7e55757ce5b8a69df8"
+      },
+      {
+        "source_name": "2026-06-25_日记.md",
+        "date": "2026-06-25",
+        "date_basis": "filename_only",
+        "time_token_count": 0,
+        "bytes": 5411,
+        "characters": 1913,
+        "sha256": "4a07da7689003a5955c61381745b3ff83bfa4643fad5f9ca7018be3df4d5eb96"
+      },
+      {
+        "source_name": "2026-06-30_日记.md",
+        "date": "2026-06-30",
+        "date_basis": "body_and_filename",
+        "time_token_count": 2,
+        "bytes": 1347,
+        "characters": 497,
+        "sha256": "5da6264ff2829db57aa39c70c438bf646ad2d8733442629cac557e7e1e6fc41a"
+      },
+      {
+        "source_name": "2026-07-03_日记.md",
+        "date": "2026-07-03",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1982,
+        "characters": 706,
+        "sha256": "99830a778f595f2e47ed1d54d79c5d4e3be81619fe1e801595b3c795dfdaee6d"
+      },
+      {
+        "source_name": "2026-07-04_日记.md",
+        "date": "2026-07-04",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1290,
+        "characters": 472,
+        "sha256": "e786faab869a038d2d6b2aafe82447f8f95c93ead04dac1234f11f0a3a5a788d"
+      },
+      {
+        "source_name": "2026-07-05_日记.md",
+        "date": "2026-07-05",
+        "date_basis": "body_and_filename",
+        "time_token_count": 2,
+        "bytes": 3475,
+        "characters": 1249,
+        "sha256": "1d7de6a4a59efd1bc29c9bde6b36e6d32767511e5130f0e7cf934909fb772a7b"
+      },
+      {
+        "source_name": "2026-07-07_日记.md",
+        "date": "2026-07-07",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 2212,
+        "characters": 806,
+        "sha256": "9236fc20d79f2ae67a2c558e80850916ab1e6d1c0a9e74b25e8cab3b5e2e6e9a"
+      },
+      {
+        "source_name": "2026-07-08_日记.md",
+        "date": "2026-07-08",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1421,
+        "characters": 523,
+        "sha256": "5d4e15ade05fb623ea37c462fa7aa08d2b7dbe05ff9185422355ed862a1263ff"
+      },
+      {
+        "source_name": "2026-07-09_日记.md",
+        "date": "2026-07-09",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1672,
+        "characters": 618,
+        "sha256": "7886f8646e0115cbc9f754ef6f3f40e4233cf45aaff0df33715227ed53fb56ee"
+      },
+      {
+        "source_name": "2026-07-10_日记.md",
+        "date": "2026-07-10",
+        "date_basis": "body_and_filename",
+        "time_token_count": 2,
+        "bytes": 2813,
+        "characters": 1027,
+        "sha256": "edb9e098f65ab63004925c43c24e23e72a88f65ba166f4b0e5cc82245b6b6e6b"
+      },
+      {
+        "source_name": "2026-07-11_日记.md",
+        "date": "2026-07-11",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1619,
+        "characters": 607,
+        "sha256": "727a9afefe73422a0dacc39146f01b715f4cbe08b321e9899383ca16ffaf5d12"
+      },
+      {
+        "source_name": "2026-07-13_日记.md",
+        "date": "2026-07-13",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1293,
+        "characters": 459,
+        "sha256": "6a71937540249dee8c81ca08336a53a290788fcc3de3fb75fd4bb734690113f3"
+      },
+      {
+        "source_name": "2026-07-14_日记.md",
+        "date": "2026-07-14",
+        "date_basis": "body_and_filename",
+        "time_token_count": 2,
+        "bytes": 2433,
+        "characters": 853,
+        "sha256": "5a04121fe016cb3745e41008a3d01831d2ef535e8073c258bfc1fb09fda18a8f"
+      },
+      {
+        "source_name": "2026-07-15_日记.md",
+        "date": "2026-07-15",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1056,
+        "characters": 378,
+        "sha256": "922f445a53b8a17663872258a1c70a9b43671a1e5cf56dc9581c8cff764c4815"
+      },
+      {
+        "source_name": "2026-07-16_日记.md",
+        "date": "2026-07-16",
+        "date_basis": "body_and_filename",
+        "time_token_count": 2,
+        "bytes": 1962,
+        "characters": 694,
+        "sha256": "6fc300316fae1437378506c3001c5c83642f72ca04240605276355178c4c40bd"
+      },
+      {
+        "source_name": "2026-07-18_日记.md",
+        "date": "2026-07-18",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1370,
+        "characters": 484,
+        "sha256": "2774b6ba6e10a326a92d713d0e274885fe61ad8f55679fa4200a04b4b373a094"
+      },
+      {
+        "source_name": "2026-07-19_日记.md",
+        "date": "2026-07-19",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1472,
+        "characters": 514,
+        "sha256": "7f003690a07f499f106c247ed1b3726ef1039b365daffbd099fda4f166ea4f01"
+      },
+      {
+        "source_name": "2026-07-20_日记.md",
+        "date": "2026-07-20",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1684,
+        "characters": 620,
+        "sha256": "36e4cf9082fd64859346544d6caf74a66850798b878c47fe8717bae9c04c0006"
+      },
+      {
+        "source_name": "2026-07-21_日记.md",
+        "date": "2026-07-21",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1708,
+        "characters": 604,
+        "sha256": "723dd06f6035edd979e12e65a47af483bfe1dc734ec921517c05e2627ab93239"
+      },
+      {
+        "source_name": "2026-07-22_日记.md",
+        "date": "2026-07-22",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1606,
+        "characters": 562,
+        "sha256": "0fd47eeae34a696ede6157762f3fbf7380b0503d27b8254ac542c8a997a0c6fd"
+      },
+      {
+        "source_name": "2026-07-23_日记.md",
+        "date": "2026-07-23",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1509,
+        "characters": 551,
+        "sha256": "6a04df4ad6f7fbf2cfe09258e16ca6ce9fc009e3dc0cab97db6cfe0a97a15b51"
+      },
+      {
+        "source_name": "2026-07-27_日记.md",
+        "date": "2026-07-27",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 835,
+        "characters": 305,
+        "sha256": "714b71c707dbd9281809dad87dcf9d59e6aa77a23bafbb5edf42ee3ffac98c37"
+      },
+      {
+        "source_name": "2026-07-28_日记.md",
+        "date": "2026-07-28",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1191,
+        "characters": 439,
+        "sha256": "540f0b2bdcb966b25778c73321ba8440931c4811e71d8f75db353db5ba1342a7"
+      },
+      {
+        "source_name": "2026-07-29_日记.md",
+        "date": "2026-07-29",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1131,
+        "characters": 415,
+        "sha256": "8b8b8a04fa5fe8c3bfd099261a6e27a3f342290576a23d5dd06ec736c3b49c14"
+      },
+      {
+        "source_name": "2026-07-30_日记.md",
+        "date": "2026-07-30",
+        "date_basis": "body_and_filename",
+        "time_token_count": 2,
+        "bytes": 1872,
+        "characters": 662,
+        "sha256": "31b7e7d37d947f949a861a8eb5bcb7df05baafd86eb246eb1cf3a812bfc36327"
+      },
+      {
+        "source_name": "2026-08-02_日记.md",
+        "date": "2026-08-02",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1296,
+        "characters": 456,
+        "sha256": "556426393379526ce6dd8c5cf392a981e7c67857084ba039e9eaf5f754cd7f12"
+      },
+      {
+        "source_name": "2026-08-03_日记.md",
+        "date": "2026-08-03",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1419,
+        "characters": 505,
+        "sha256": "4ad8cc3cb5c85b7b8af60b7fa6012a32d12fe14731199b76e621d8575f065b14"
+      },
+      {
+        "source_name": "2026-08-04_日记.md",
+        "date": "2026-08-04",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1952,
+        "characters": 682,
+        "sha256": "649ee8a32b7725176fbc6e4289c33f2049778aab5d26482db6a8dbff221a8fd0"
+      },
+      {
+        "source_name": "2026-08-05_日记.md",
+        "date": "2026-08-05",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1157,
+        "characters": 411,
+        "sha256": "7096d1c41c9421d3536d53468cd5c34e8a0b2f9bea566959468220516fd9564d"
+      },
+      {
+        "source_name": "2026-08-06_日记.md",
+        "date": "2026-08-06",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1958,
+        "characters": 704,
+        "sha256": "d8c44fc74c2e3f787859bce4cee34f28dd9cfcb3c5b638076a95d64b51acea0e"
+      },
+      {
+        "source_name": "2026-08-09_日记.md",
+        "date": "2026-08-09",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1235,
+        "characters": 443,
+        "sha256": "7a39c428664eed690a365c4314a6c26d2ed532281371e8a630c647ee875ddaed"
+      },
+      {
+        "source_name": "2026-08-11_日记.md",
+        "date": "2026-08-11",
+        "date_basis": "body_and_filename",
+        "time_token_count": 2,
+        "bytes": 2293,
+        "characters": 815,
+        "sha256": "218f62afd481ce40ca4fce8e990023f9aa6a01ba2c9f39fe1c9676c9bd166e56"
+      },
+      {
+        "source_name": "2026-08-13_日记.md",
+        "date": "2026-08-13",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 782,
+        "characters": 282,
+        "sha256": "7b0c46aead8f9936bd873812fc7945b233928253fff3d99b40d51674f158ef80"
+      },
+      {
+        "source_name": "2026-08-14_日记.md",
+        "date": "2026-08-14",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 908,
+        "characters": 326,
+        "sha256": "4a083f19d8c970a03f11489d7532e3e7737bb0700d9b898961c40dc545a4e184"
+      },
+      {
+        "source_name": "2026-08-15_日记.md",
+        "date": "2026-08-15",
+        "date_basis": "body_and_filename",
+        "time_token_count": 2,
+        "bytes": 4924,
+        "characters": 1706,
+        "sha256": "e88ff709176f91e7a1a84f6152e2e82f18b3b22578c7618436091c8db529aa23"
+      },
+      {
+        "source_name": "2026-08-19_日记.md",
+        "date": "2026-08-19",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 2075,
+        "characters": 721,
+        "sha256": "b54fa047e4921d5ffddebbd29490bdc39f32ea3db9b81968b469e9beb2ceb53e"
+      },
+      {
+        "source_name": "2026-08-21_日记.md",
+        "date": "2026-08-21",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1665,
+        "characters": 585,
+        "sha256": "f6e13f9a4ae4bd5e780d4c37d36aeef2215167071f79f57afbf1c02f035dc9cb"
+      },
+      {
+        "source_name": "2026-08-22_日记.md",
+        "date": "2026-08-22",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1855,
+        "characters": 653,
+        "sha256": "c7f85f6b12d9470fcc3efc789c5c0fe09e3e4fa52ef19595c6ea17292997055a"
+      },
+      {
+        "source_name": "2026-08-23_日记.md",
+        "date": "2026-08-23",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 2281,
+        "characters": 795,
+        "sha256": "4c2789349962fee27e69e5ccd60a919046f0263a5179b38327a20feffa224cef"
+      },
+      {
+        "source_name": "2026-08-24_日记.md",
+        "date": "2026-08-24",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 2302,
+        "characters": 794,
+        "sha256": "c4e26d072568dee4a7b303d66b34ef8846dee5e3db659e4f0a66397a4df6becd"
+      },
+      {
+        "source_name": "2026-08-25_日记.md",
+        "date": "2026-08-25",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 2062,
+        "characters": 714,
+        "sha256": "db0ad8137f0e8569cfc1689f262036e0ab0bd4db9dfe88b39cbee046419df6ef"
+      },
+      {
+        "source_name": "2026-08-26_日记.md",
+        "date": "2026-08-26",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 2272,
+        "characters": 780,
+        "sha256": "97012cb99ef902ba3a29cf7399c101d456fac961568ccb9f5aef5386960a0238"
+      },
+      {
+        "source_name": "2026-08-27_日记.md",
+        "date": "2026-08-27",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 4609,
+        "characters": 1601,
+        "sha256": "4f3034758b46209ea35ef14f1795f3c60b26e2c08e0d7babc4ea563e564f4c1d"
+      },
+      {
+        "source_name": "2026-09-03_日记.md",
+        "date": "2026-09-03",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 2371,
+        "characters": 849,
+        "sha256": "f939dc2963c36e940249672a7cdecc17e0e0c013d2d34cd3c65d84205ea27e18"
+      },
+      {
+        "source_name": "2026-09-04_日记.md",
+        "date": "2026-09-04",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1221,
+        "characters": 431,
+        "sha256": "db744d25c6e7ce7bd1b3e503bc349c7d859c9f753cab7115690452e2d83daf7a"
+      },
+      {
+        "source_name": "2026-09-05_日记.md",
+        "date": "2026-09-05",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 2183,
+        "characters": 753,
+        "sha256": "15eaa5d2adf586ac927cfe7372210bf761cad550f1e6b78c841fdb88a35897a7"
+      },
+      {
+        "source_name": "2026-09-06_日记.md",
+        "date": "2026-09-06",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1575,
+        "characters": 549,
+        "sha256": "77300d0b2d200c861490160bfec4b55a6bb12beb440554105d1f70e0f5e61504"
+      },
+      {
+        "source_name": "2026-09-07_日记.md",
+        "date": "2026-09-07",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1438,
+        "characters": 502,
+        "sha256": "cad723ab42c207710fbd60429d53f13373a09329925fd5f19e10ac9dd1043116"
+      },
+      {
+        "source_name": "2026-09-08_日记.md",
+        "date": "2026-09-08",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1254,
+        "characters": 452,
+        "sha256": "393c7dbc4e1daa51c57d208acdb8d2218c82a66508ed1f4311289c4e7fef3fa3"
+      },
+      {
+        "source_name": "2026-09-09_日记.md",
+        "date": "2026-09-09",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1847,
+        "characters": 659,
+        "sha256": "df41f73ee3ed804782fd6a5f7477c84539a605a4946d5afdd76ff56a79591993"
+      },
+      {
+        "source_name": "2026-09-10_日记.md",
+        "date": "2026-09-10",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 840,
+        "characters": 308,
+        "sha256": "ec814bd106a5e8101381c12c4dc2ef810b661285f30e234fb73b9b9e0e7f7320"
+      },
+      {
+        "source_name": "2026-09-11_日记.md",
+        "date": "2026-09-11",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 939,
+        "characters": 341,
+        "sha256": "355360779e2aa1b7493886ee4148fb022b5129019f84bb6f8411249f81ffb10c"
+      },
+      {
+        "source_name": "2026-09-12_日记.md",
+        "date": "2026-09-12",
+        "date_basis": "body_and_filename",
+        "time_token_count": 2,
+        "bytes": 4021,
+        "characters": 1419,
+        "sha256": "4dedef7a511eb95327c1a918668aa4b61ca3332bfa8690ee2f5f194c6ef0b7b5"
+      },
+      {
+        "source_name": "2026-09-14_日记.md",
+        "date": "2026-09-14",
+        "date_basis": "body_and_filename",
+        "time_token_count": 2,
+        "bytes": 2220,
+        "characters": 800,
+        "sha256": "2b4d88a1b7fcb8cfb2c10c6e23772f7b2ed289f95a56d20e5e8fc55a86262338"
+      },
+      {
+        "source_name": "2026-09-15_日记.md",
+        "date": "2026-09-15",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1561,
+        "characters": 585,
+        "sha256": "17646ee077167035238ee03c76be1f1631a54787ea5e52dce60a64eb5e7f5afd"
+      },
+      {
+        "source_name": "2026-09-17_日记.md",
+        "date": "2026-09-17",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1311,
+        "characters": 465,
+        "sha256": "89d877a1750671dfc1b078c0694ac540296d24d0bfbf5fc998589c30168ef9b5"
+      },
+      {
+        "source_name": "2026-09-18_日记.md",
+        "date": "2026-09-18",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1376,
+        "characters": 490,
+        "sha256": "64a3ab8e5637e5a934d298190408a15b7d3436dffc01414ff818036128f92cc0"
+      },
+      {
+        "source_name": "2026-09-19_日记.md",
+        "date": "2026-09-19",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1673,
+        "characters": 629,
+        "sha256": "e52c39c919cd560b8479e0252c8e15966baf2f5fac49601b93e0651654cf3ab5"
+      },
+      {
+        "source_name": "2026-09-20_日记.md",
+        "date": "2026-09-20",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 908,
+        "characters": 332,
+        "sha256": "a5fdc4604b77290f18b8e8c332a3be4ec54d32ee6ccc0eac67987be4396870b5"
+      },
+      {
+        "source_name": "2026-09-21_日记.md",
+        "date": "2026-09-21",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1008,
+        "characters": 356,
+        "sha256": "0d1c0c0585ce335da682a1d5ec918529bff9770bee158f176bcee928be991ee0"
+      },
+      {
+        "source_name": "2026-09-23_日记.md",
+        "date": "2026-09-23",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 869,
+        "characters": 321,
+        "sha256": "b6cae1eed68979e2957f78eee1d1ed718f47e305138e7ed92332fe8c3e8cae21"
+      },
+      {
+        "source_name": "2026-09-25_日记.md",
+        "date": "2026-09-25",
+        "date_basis": "body_and_filename",
+        "time_token_count": 2,
+        "bytes": 3023,
+        "characters": 1057,
+        "sha256": "ad93342ace7b22c4361e00b2ceb0c359f8994d72b15faf77abf15e4d5afc6b6a"
+      },
+      {
+        "source_name": "2026-09-26_日记.md",
+        "date": "2026-09-26",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1052,
+        "characters": 378,
+        "sha256": "d0bd940631324b66b3a1dc173f774ed02a88207241344733b05f67c848d765b4"
+      },
+      {
+        "source_name": "2026-09-27_日记.md",
+        "date": "2026-09-27",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1969,
+        "characters": 717,
+        "sha256": "d97e6b76a1f6352b792b167d43c0cd8da758eccbe9dfe1105ec0aa3c53ae11a2"
+      },
+      {
+        "source_name": "2026-09-29_日记.md",
+        "date": "2026-09-29",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 1807,
+        "characters": 647,
+        "sha256": "ca1636742fd2068655a0552b9119e873bd4b7997139999b49e79230a9cbbb16e"
+      },
+      {
+        "source_name": "2026-10-01_日记.md",
+        "date": "2026-10-01",
+        "date_basis": "body_and_filename",
+        "time_token_count": 1,
+        "bytes": 836,
+        "characters": 312,
+        "sha256": "f62aa2ea0093cc30b661fb262617aea242ede259876bcf333ab486ee32da38a1"
+      }
+    ]
+  },
+  "cross_generation": {
+    "overlapping_dates": [
+      "2026-06-14",
+      "2026-06-21",
+      "2026-06-24"
+    ],
+    "overlap_sources_are_textually_distinct": true,
+    "deduplicate": false
+  }
+}
