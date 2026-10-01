@@ -216,7 +216,9 @@ test("dual Diary review requires two valid keys and uses only GLM labels on dual
   const manifest = repoSafeDerivationManifest({ ingressManifestHash: HASH, batches: [{ batch_id: "dual-1", unit_ids: [rendered.unit_id] }], evidence: [passed.evidence] });
   assert.equal(manifest.evidence[0].reviewers.grok.model, "Grok exact"); assert.doesNotMatch(JSON.stringify(manifest), /第一件事|GLM 标签|Grok 标签/);
   const disputed = buildDiaryDualReviewEvidence({ primary, glmReview: glm, grokReview: review("FLAGGED", "Grok 标签"), identity });
-  assert.equal(disputed.consensus_status, "SOL_REVIEW_REQUIRED"); assert.equal(disputed.formal_review, null); assert.equal(disputed.evidence.final_status, "PENDING_SOL_REVIEW");
+  assert.equal(disputed.consensus_status, "MANUAL_REVIEW_REQUIRED"); assert.equal(disputed.formal_review, null); assert.equal(disputed.evidence.final_status, "PENDING_MANUAL_REVIEW");
+  const legacy = structuredClone(disputed.evidence); legacy.consensus_status = "SOL_REVIEW_REQUIRED"; legacy.final_status = "PENDING_SOL_REVIEW";
+  assert.equal(repoSafeDerivationManifest({ ingressManifestHash: HASH, batches: [{ batch_id: "dual-1", unit_ids: [rendered.unit_id] }], evidence: [legacy] }).evidence[0].consensus_status, "SOL_REVIEW_REQUIRED");
   assert.throws(() => buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: glm, evidence: disputed.evidence }), /accepted review evidence/);
 });
 

@@ -6,6 +6,10 @@
 
 ## 记忆系统
 
+- **当前活动入口**：`docs/memory/青翎_栖迟_Diary全量处理自行放行与面板启动_20261002.md`。青翎已确认不再等待当前 Sol，依照已完成的 canary、双 reviewer 和通用 `MANUAL_RESOLVED` 合同自行放行 91-unit 全量语义派生。
+- 当前执行状态：3 个已有最终结果的 canary units 直接复用；其余 88 units 按最终提交 JSON 实际大小机械分成 5 包，正式本机面板运行于 `http://127.0.0.1:4322/`，私有交换目录为 `E:\22334455\Diary全量临时包`。5 包 first-read preflight 均通过；模型结果尚未提交。
+- 新双审分歧状态为 `MANUAL_REVIEW_REQUIRED / PENDING_MANUAL_REVIEW`；旧 canary 的 `SOL_REVIEW_REQUIRED / PENDING_SOL_REVIEW` 仅作历史兼容，不追溯改写。分歧包不阻塞其余包继续。
+- 正式 store import 与 M7 仍未启动。完成 5 包后先整理 91-unit coverage、双 PASS、待人工裁决和执行失败清单，再决定局部裁决与后续准入。
 - **当前 Diary 权威入口**：`docs/memory/青翎_栖迟_Diary_MANUAL_RESOLVED最终裁决与施工交接_20261002.md`；实现 commit `7cda5633b5c8419de5a38789a7312b53a4811c4f`。
 - 当前状态：grapheme validator、GLM + Grok 双 reviewer、replacement SINGLE `DUAL_PASS` 与通用 `real_diary_manual_resolution_v1` 均已实现；Diary 定向 17/17、全仓 non-model 201/201。DAILY 三条 flags 已按青翎确认写成 `MANUAL_RESOLVED`：来源标题不进入语义切分；`556` / `熊感` 使用 multi-anchor；结尾段以“坏猫说‘不想失去你’”解除“她”的指代。模型调用 0。
 - `docs/memory/Sol_SOL_RESOLVED恢复交接_20261002.md` 与 `docs/memory/Sol_SOL_RESOLVED施工单_v1_20261002.md` 已 **FROZEN / SUPERSEDED**：二者产生时未恢复 `49311a6` 当前施工状态，包含重复施工与含糊裁决，不得用于恢复、实现、复审、重跑或阶段放行。

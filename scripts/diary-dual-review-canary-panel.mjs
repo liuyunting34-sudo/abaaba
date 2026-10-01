@@ -63,7 +63,7 @@ const server = createServer(async (req, res) => {
       if (state.reviewers.glm && state.reviewers.grok) {
         const frozen = state.runtime_identity;
         const built = buildDiaryDualReviewEvidence({ primary: state.primary.normalized, glmReview: state.reviewers.glm.normalized, grokReview: state.reviewers.grok.normalized, identity: { version: "real-diary-dual-canary-v1", config_version: "real-diary-dual-canary-config-v1", primary_model: frozen.primary_model, segmentation_prompt_version: frozen.segmentation_prompt_version, canonical_input_fingerprint: frozen.canonical_input_fingerprint, primary_output_hash: state.primary.raw_hash, review_rules_hash: frozen.review_rules_hash, glm_model: frozen.glm_model, grok_model: frozen.grok_model, review_prompt_version: frozen.review_prompt_version, glm_output_hash: state.reviewers.glm.raw_hash, grok_output_hash: state.reviewers.grok.raw_hash } });
-        state.consensus = built.consensus_status; state.evidence = built.evidence; state.formal_review = built.formal_review; state.status = built.consensus_status === "DUAL_PASS" ? "dual_pass" : "sol_review_required";
+        state.consensus = built.consensus_status; state.evidence = built.evidence; state.formal_review = built.formal_review; state.status = built.consensus_status === "DUAL_PASS" ? "dual_pass" : "manual_review_required";
       }
     } else throw new Error("submitted answer does not match an open independent task");
     await save(); return send(res, 200, await present());

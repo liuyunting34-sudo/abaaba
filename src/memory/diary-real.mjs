@@ -187,11 +187,15 @@ export function validateRealDiaryEvidence(input) {
       if (!SHA256.test(reviewer.raw_output_hash)) fail(`real diary ${role} reviewer raw_output_hash must be a SHA-256 hash`);
       if (!new Set(["PASS", "FLAGGED"]).has(reviewer.normalized_status)) fail(`real diary ${role} reviewer status is invalid`);
     }
-    if (!new Set(["DUAL_PASS", "SOL_REVIEW_REQUIRED"]).has(value.consensus_status)) fail("real diary dual consensus is invalid");
+    if (!new Set(["DUAL_PASS", "MANUAL_REVIEW_REQUIRED", "SOL_REVIEW_REQUIRED"]).has(value.consensus_status)) fail("real diary dual consensus is invalid");
     const dualPass = reviewers.glm.normalized_status === "PASS" && reviewers.grok.normalized_status === "PASS";
     if ((value.consensus_status === "DUAL_PASS") !== dualPass) fail("real diary dual consensus differs from reviewer statuses");
     if (dualPass && (value.final_status !== "PASS" || value.navigation_labels_source !== "glm")) fail("dual PASS requires PASS final with GLM labels");
-    if (!dualPass && value.final_status !== "PENDING_SOL_REVIEW") fail("reviewer disagreement requires pending Sol review");
+    if (!dualPass) {
+      const current = value.consensus_status === "MANUAL_REVIEW_REQUIRED" && value.final_status === "PENDING_MANUAL_REVIEW";
+      const legacy = value.consensus_status === "SOL_REVIEW_REQUIRED" && value.final_status === "PENDING_SOL_REVIEW";
+      if (!current && !legacy) fail("reviewer disagreement requires pending manual review");
+    }
     return structuredClone(value);
   }
   for (const field of ["primary_model", "reviewer_model", "segmentation_prompt_version", "review_prompt_version", "config_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) text(value[field], `real diary evidence ${field}`);

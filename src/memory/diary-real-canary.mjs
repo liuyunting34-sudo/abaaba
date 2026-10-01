@@ -133,8 +133,8 @@ export function buildDiaryDualReviewEvidence({ primary, glmReview, grokReview, i
       glm: { model: text(meta.glm_model, "Diary GLM model"), prompt_version: text(meta.review_prompt_version, "Diary review prompt version"), raw_output_hash: text(meta.glm_output_hash, "Diary GLM output hash"), normalized_status: glmReview.status },
       grok: { model: text(meta.grok_model, "Diary Grok model"), prompt_version: text(meta.review_prompt_version, "Diary review prompt version"), raw_output_hash: text(meta.grok_output_hash, "Diary Grok output hash"), normalized_status: grokReview.status },
     },
-    consensus_status: dualPass ? "DUAL_PASS" : "SOL_REVIEW_REQUIRED",
-    final_status: dualPass ? "PASS" : "PENDING_SOL_REVIEW",
+    consensus_status: dualPass ? "DUAL_PASS" : "MANUAL_REVIEW_REQUIRED",
+    final_status: dualPass ? "PASS" : "PENDING_MANUAL_REVIEW",
     ...(dualPass ? { navigation_labels_source: "glm" } : {}),
   });
   return { consensus_status: evidence.consensus_status, evidence, formal_review: dualPass ? structuredClone(glmReview) : null };
