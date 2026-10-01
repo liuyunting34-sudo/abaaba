@@ -1,0 +1,140 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { integrityHash, validateProvenance } from "../src/memory/contracts.mjs";
+import { M1MemoryStore } from "../src/memory/m1-store.mjs";
+import { M4DiaryRecall, buildM4Segmentation, diaryRange } from "../src/memory/m4-diary.mjs";
+import { batchDiaryUnits, buildRealDiaryIngressManifest, importPreparedDiaryDocuments, invokeDiaryFirstRead, preparePublicDiaryMarkdown, repoSafeDerivationManifest } from "../src/memory/diary-real.mjs";
+import { buildDiaryReviewInput, renderDiaryUnitForModel, validateDiaryPrimaryOutput, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
+
+const NOW = () => new Date("2026-10-01T08:00:00.000Z");
+const HASH = "a".repeat(64);
+const trigger = { kind: "user_history_request", request_ref: "real-diary-test" };
+const aliases = { version: "real-diary-alias-v1", entries: [] };
+
+async function withStore(fn) {
+  const allowedRoot = await mkdtemp(path.join(os.tmpdir(), "nightg-real-diary-"));
+  try { await fn({ store: await M1MemoryStore.create({ allowedRoot, dataRoot: path.join(allowedRoot, "memory"), now: NOW }), dataRoot: path.join(allowedRoot, "memory") }); }
+  finally { await rm(allowedRoot, { recursive: true, force: true }); }
+}
+
+function realPlan(canonical, { scope, text = canonical.payload.content, unitId = "unit.real.0001", labels = ["抱抱与散步"], finalStatus = "PASS" } = {}) {
+  const full = diaryRange(canonical.object_id, canonical.revision, 0, Array.from(text).length);
+  return {
+    generator: { kind: "real_diary_two_step_v1", version: "real-v1", config_version: "cfg-v1", primary_model: "primary-model", reviewer_model: "review-model", segmentation_prompt_version: "seg-v1", review_prompt_version: "review-v1", batch_id: "batch-real-0001", canonical_input_fingerprint: HASH, first_level_unit_ids: [unitId], primary_output_hash: HASH, review_output_hash: HASH, final_status: finalStatus, ...(finalStatus === "SOL_RESOLVED" ? { sol_decision_identity: "decision-doc-1" } : {}) },
+    first_level_units: [{ unit_id: unitId, source_range: full, date_scope: scope }],
+    coverage_review: { meaning_changing_residuals: "covered", reviewer: "thin-review" },
+    spans: [{ source_unit_id: unitId, date_scope: scope, primary_range: full, navigation_labels: labels, standalone_coherent: true, attribution_scope: "self_contained", attribution_anchors: ["抱抱"], context_required: false, required_context_ranges: [] }],
+  };
+}
+
+async function createAndBuild(store, { id, date, dateRange, scope, content = "今天散步以后抱抱了。", labels } = {}) {
+  const provenance = { historical_read_only: true, source_era: "diary", source_type: "public_diary", source_range: `${id}:full`, ...(date ? { date } : { date_range: dateRange }) };
+  const canonical = await store.createCanonical({ kind: "public_diary", objectId: id, sourcePointer: `private-diary://${id}`, content, provenance, metadata: { diary_first_level_unit_ids: ["unit.real.0001"] } });
+  const built = await buildM4Segmentation({ store, diaryObjectId: id, segmentationPlan: realPlan(canonical, { scope, labels }), surfacePolicySnapshot: { version: "empty", policies: [] }, parentNavigationLabels: [date ?? `${dateRange.start}..${dateRange.end}`, "公开日记"], changeSource: "real_diary_two_step_v1", evidenceRef: "evidence-test" });
+  return { canonical, built };
+}
+
+const recall = (store) => new M4DiaryRecall({ store, aliases, budgetCodepoints: 500 });
+const query = (constraints) => ({ trigger, query: "抱抱", query_constraints: { source_type: "public_diary", focus: { kind: "self_contained", anchors: ["抱抱"] }, ...constraints } });
+
+test("Diary provenance accepts date_range and rejects malformed or missing date evidence", () => {
+  assert.deepEqual(validateProvenance({ historical_read_only: true, source_era: "diary", source_type: "public_diary", source_range: "x", date_range: { start: "2026-05-25", end: "2026-05-26" } }).date_range, { start: "2026-05-25", end: "2026-05-26" });
+  assert.throws(() => validateProvenance({ historical_read_only: true, source_era: "diary", source_type: "public_diary", source_range: "x", date_range: { start: "2026-05-26", end: "2026-05-25" } }), /date_range/);
+  assert.throws(() => validateProvenance({ historical_read_only: true, source_era: "diary", source_type: "public_diary", source_range: "x" }), /date, date_range, or time_range/);
+});
+
+test("real Diary generator fails closed on evidence, unit, context, and gap-contract defects", async () => {
+  await withStore(async ({ store }) => {
+    const id = "diary.public.real.validation", scope = { kind: "single_date", start: "2026-06-25", end: "2026-06-25", basis: "filename_only" };
+    const canonical = await store.createCanonical({ kind: "public_diary", objectId: id, sourcePointer: "private-diary://validation", content: "甲。乙。", provenance: { historical_read_only: true, source_era: "diary", source_type: "public_diary", source_range: "validation:full", date: "2026-06-25", date_basis: "filename_only" }, metadata: { diary_first_level_unit_ids: ["unit.real.0001"] } });
+    const base = realPlan(canonical, { scope });
+    const build = (plan) => buildM4Segmentation({ store, diaryObjectId: id, segmentationPlan: plan, surfacePolicySnapshot: { version: "empty", policies: [] }, parentNavigationLabels: ["2026-06-25", "公开日记"] });
+    const missing = structuredClone(base); delete missing.generator.review_output_hash; await assert.rejects(() => build(missing), /review_output_hash/);
+    const flagged = structuredClone(base); flagged.generator.final_status = "FLAGGED"; await assert.rejects(() => build(flagged), /not final/);
+    const gap = structuredClone(base); delete gap.coverage_review; await assert.rejects(() => build(gap), /residual coverage/);
+    const partial = structuredClone(base); partial.generator.first_level_unit_ids = ["unit.other"]; await assert.rejects(() => build(partial), /canonical first-level unit set/);
+    const crossing = structuredClone(base); crossing.first_level_units[0].source_range = { ...crossing.first_level_units[0].source_range, end_codepoint_exclusive: 2 }; await assert.rejects(() => build(crossing), /crosses its first-level unit/);
+    const policy = structuredClone(base); policy.spans[0].no_auto_surface = true; const built = await build(policy); assert.equal(built.index.payload.surface_policy_snapshot.policies.length, 0); assert.equal("no_auto_surface" in built.spans[0].payload, false);
+  });
+});
+
+test("prepared ingress creates canonical and parent locator before segmentation and replays identically", async () => {
+  await withStore(async ({ store }) => {
+    const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:parent", source_name: "2026-06-25_日记.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: "当天原文。" });
+    const first = await importPreparedDiaryDocuments({ store, preparedDocuments: [prepared] }), second = await importPreparedDiaryDocuments({ store, preparedDocuments: [prepared] });
+    assert.equal(first.length, 1); assert.equal(second[0].idempotent_replay, true); assert(await store.readDerived("diary_locator", first[0].parent_locator_id)); assert.equal(await store.activeDiarySegmentation(first[0].diary_object_id), null);
+  });
+});
+
+test("single date is R2; range exact-date remains R1; covering date_range and object ID permit R2", async () => {
+  await withStore(async ({ store }) => {
+    const singleScope = { kind: "single_date", start: "2026-06-25", end: "2026-06-25", basis: "filename_only" };
+    const rangeScope = { kind: "source_date_range", start: "2026-05-25", end: "2026-05-26", basis: "source_heading" };
+    await createAndBuild(store, { id: "diary.public.real.single", date: "2026-06-25", scope: singleScope });
+    await createAndBuild(store, { id: "diary.public.real.range", dateRange: { start: "2026-05-25", end: "2026-05-26" }, scope: rangeScope });
+    const r = recall(store);
+    const single = await r.recall(query({ date: "2026-06-25" })); assert.equal(single.status, "r2"); assert.equal(single.date_scope.basis, "filename_only"); assert.equal(single.historical_read_only, true); assert.equal(single.instruction_authority, "none");
+    const exactInsideRange = await r.recall(query({ date: "2026-05-25" })); assert.equal(exactInsideRange.status, "candidates"); assert.equal(exactInsideRange.candidates[0].date, null);
+    const covered = await r.recall(query({ date_range: { start: "2026-05-25", end: "2026-05-26" } })); assert.equal(covered.status, "r2"); assert.deepEqual(covered.date_range, { start: "2026-05-25", end: "2026-05-26" });
+    const byId = await r.recall(query({ diary_object_ids: ["diary.public.real.range"] })); assert.equal(byId.status, "r2"); assert.equal(byId.date_precision, "source_heading_range");
+  });
+});
+
+test("same-date sources remain multiple R1 candidates and R1 is newest-first without changing uniqueness", async () => {
+  await withStore(async ({ store }) => {
+    for (const [suffix, date] of [["old", "2026-06-14"], ["other", "2026-06-14"], ["new", "2026-06-24"]]) await createAndBuild(store, { id: `diary.public.real.${suffix}`, date, scope: { kind: "single_date", start: date, end: date, basis: "body_and_filename" } });
+    const r = recall(store), sameDate = await r.recall(query({ date: "2026-06-14" }));
+    assert.equal(sameDate.status, "candidates"); assert.equal(sameDate.candidate_count, 2);
+    const all = await r.recall(query({ date_range: { start: "2026-06-14", end: "2026-06-24" } }));
+    assert.equal(all.status, "candidates"); assert.equal(all.candidate_count, 3); assert.equal(all.candidates[0].date, "2026-06-24");
+  });
+});
+
+test("date_scope index mismatch degrades segmentation but keeps parent R1", async () => {
+  await withStore(async ({ store, dataRoot }) => {
+    const scope = { kind: "single_date", start: "2026-06-25", end: "2026-06-25", basis: "filename_only" }, { built } = await createAndBuild(store, { id: "diary.public.real.tamper", date: "2026-06-25", scope });
+    const target = path.join(dataRoot, "derived", "diary_span", `${built.spans[0].artifact_id}.json`), value = JSON.parse(await readFile(target, "utf8"));
+    value.payload.date_scope.basis = "body_and_filename"; const { integrity: _old, ...body } = value; value.integrity = integrityHash(body); await writeFile(target, `${JSON.stringify(value)}\n`, "utf8");
+    const result = await recall(store).recall(query({ diary_object_ids: ["diary.public.real.tamper"] })); assert.equal(result.coverage, "incomplete"); assert.equal(result.candidates[0].kind, "parent");
+  });
+});
+
+test("Markdown ingress preserves stable identity, exact legacy units, filename-only date, and repo-safe body exclusion", () => {
+  const legacy = preparePublicDiaryMarkdown({ logical_source_key: "legacy:long", source_name: "long.md", source_kind: "legacy_continuous", source_era: "pre-v0.4", date_range: { start: "2026-05-19", end: "2026-05-26" }, content: "\n**2026-5-19 天气晴**\n甲。\n**2026-5-25 夜至 2026-5-26**\n乙。" });
+  const daily = preparePublicDiaryMarkdown({ logical_source_key: "daily:2026-06-25", source_name: "2026-06-25_日记.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: "没有正文日期，但原文保留。" });
+  assert.equal(legacy.first_level_units.length, 2); assert.equal(legacy.first_level_units[1].date_scope.kind, "source_date_range"); assert.equal(daily.first_level_units[0].date_scope.basis, "filename_only");
+  const revised = preparePublicDiaryMarkdown({ logical_source_key: "daily:2026-06-25", source_name: "2026-06-25_日记.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: "内容机械修复。", revision: 2 });
+  assert.equal(revised.canonical_input.objectId, daily.canonical_input.objectId); assert.notEqual(revised.source_document_hash, daily.source_document_hash);
+  const manifest = buildRealDiaryIngressManifest([legacy, daily]); assert.equal(manifest.contains_private_body, false); assert.doesNotMatch(JSON.stringify(manifest), /没有正文日期|甲。|乙。|C:\\/);
+  assert.equal(batchDiaryUnits([...legacy.first_level_units, ...daily.first_level_units], { targetMinChars: 1, targetMaxChars: 30 }).flatMap((batch) => batch.unit_ids).length, 3);
+});
+
+test("repo-safe evidence requires PASS or resolution and never contains raw outputs", () => {
+  const evidence = { kind: "real_diary_two_step_v1", primary_model: "p", reviewer_model: "r", segmentation_prompt_version: "s", review_prompt_version: "v", config_version: "c", batch_id: "b", canonical_input_fingerprint: HASH, first_level_unit_ids: ["u"], primary_output_hash: HASH, review_output_hash: HASH, final_status: "SOL_RESOLVED", sol_decision_identity: "decision-1", raw_output: "private" };
+  const manifest = repoSafeDerivationManifest({ ingressManifestHash: HASH, batches: [{ batch_id: "b", unit_ids: ["u"] }], evidence: [evidence] });
+  assert.doesNotMatch(JSON.stringify(manifest), /"raw_output"|"raw_model_answer"/);
+  assert.throws(() => repoSafeDerivationManifest({ ingressManifestHash: HASH, batches: [], evidence: [{ ...evidence, final_status: "FLAGGED" }] }), /not final/);
+});
+
+test("first-read preflight stops before the model call when the complete input does not fit", async () => {
+  let calls = 0;
+  await assert.rejects(() => invokeDiaryFirstRead({ preflight: { effectiveContextCodepoints: 20, systemAndDeveloperText: "system", agentsText: "agents", skillText: "skill", outputContractText: "contract", renderedUnitsText: "全文全文全文", structureText: "markers", outputReserveCodepoints: 10, safetyMarginCodepoints: 10 }, invokeModel: async () => { calls++; } }), /preflight failed/);
+  assert.equal(calls, 0);
+  const ok = await invokeDiaryFirstRead({ preflight: { effectiveContextCodepoints: 200, renderedUnitsText: "全文", outputReserveCodepoints: 10, safetyMarginCodepoints: 10 }, invokeModel: async () => { calls++; return "ok"; } });
+  assert.equal(ok.output, "ok"); assert.equal(calls, 1);
+});
+
+test("canary contracts map stable line markers to exact ranges and keep model roles separate", () => {
+  const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:canary", source_name: "canary.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: "第一段。\n第二段抱抱。\n" });
+  const rendered = renderDiaryUnitForModel({ canonicalContent: prepared.canonical_input.content, unit: prepared.first_level_units[0] });
+  const rawPrimary = { batch_id: "canary-1", units: [{ unit_id: rendered.unit_id, date_scope: rendered.date_scope, spans: [{ start_marker: "L00001", end_marker: "L00002", standalone_coherent: true, attribution_scope: "self_contained", attribution_anchors: [], context_required: false, required_context: [] }] }] };
+  const primary = validateDiaryPrimaryOutput(rawPrimary, [rendered], "canary-1");
+  assert.equal(primary.units[0].spans[0].primary_range.end_codepoint_exclusive, Array.from(prepared.canonical_input.content).length);
+  const reviewInput = buildDiaryReviewInput(primary), reviewed = validateDiaryReviewOutput({ batch_id: "canary-1", status: "PASS", units: [{ unit_id: rendered.unit_id, spans: [{ candidate_hash: reviewInput.units[0].spans[0].candidate_hash, navigation_labels: ["两段抱抱记录"] }] }], flags: [] }, primary, "canary-1");
+  assert.deepEqual(reviewed.units[0].spans[0].navigation_labels, ["两段抱抱记录"]);
+  assert.throws(() => validateDiaryPrimaryOutput({ ...rawPrimary, units: [{ ...rawPrimary.units[0], spans: [{ ...rawPrimary.units[0].spans[0], r2_eligible: true }] }] }, [rendered], "canary-1"), /must not output r2_eligible/);
+  assert.throws(() => validateDiaryReviewOutput({ batch_id: "canary-1", status: "PASS", units: [{ unit_id: rendered.unit_id, spans: [{ candidate_hash: "stale", navigation_labels: ["标签"] }] }], flags: [] }, primary, "canary-1"), /stale/);
+});

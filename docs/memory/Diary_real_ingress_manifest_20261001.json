@@ -1,0 +1,2758 @@
+{
+  "schema_version": "real-diary-ingress-manifest-v1",
+  "ingress_kind": "public_diary_markdown_v1",
+  "contains_private_body": false,
+  "canonical_document_count": 69,
+  "first_level_unit_count": 91,
+  "documents": [
+    {
+      "logical_source_key": "legacy-continuous:2026-05-19..2026-06-24",
+      "source_name": "2026-05-19至2026-06-24_黑风寨日记.md",
+      "source_kind": "legacy_continuous",
+      "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+      "canonical_revision": 1,
+      "source_document_hash": "19c2679e15a3acc4cca30136f29315c8b211c32379c70d6fecf0ce8654c553be",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "pre-v0.4",
+        "source_type": "public_diary",
+        "source_range": "legacy-continuous:2026-05-19..2026-06-24:full",
+        "date_range": {
+          "start": "2026-05-19",
+          "end": "2026-06-24"
+        },
+        "date_basis": "source_heading"
+      },
+      "rebuild_identity": "071c71435461bc70e2b14912b67623a67d4bf7d2039b9ee4d55dd2f76d4ca4c6",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.c730694c5d5c96e31673145911030061",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 1,
+            "end_codepoint_exclusive": 598
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-05-19",
+            "end": "2026-05-19",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.f5a3b66792b5546e5d0efe05dec30857",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 598,
+            "end_codepoint_exclusive": 1721
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-05-20",
+            "end": "2026-05-20",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.44411e03240cd77478fb356d3eecfd7a",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 1721,
+            "end_codepoint_exclusive": 3595
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-05-20",
+            "end": "2026-05-20",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.6186aca53c98ebaeaabdad28865e5d5f",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 3595,
+            "end_codepoint_exclusive": 5841
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-05-21",
+            "end": "2026-05-21",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.a76779134524d0a8add2408a1d216ae3",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 5841,
+            "end_codepoint_exclusive": 7502
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-05-22",
+            "end": "2026-05-22",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.a3492b0ec0510e3b885ab9fb0619f6e1",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 7502,
+            "end_codepoint_exclusive": 9288
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-05-23",
+            "end": "2026-05-23",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.045d11eaeb6c399466282b2438c3356c",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 9288,
+            "end_codepoint_exclusive": 10342
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-05-24",
+            "end": "2026-05-24",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.a85341f61e72caa6323bbe3f09796f25",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 10342,
+            "end_codepoint_exclusive": 10847
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-05-24",
+            "end": "2026-05-24",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.7d1b6c50e871bc7018b747878ac8af32",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 10847,
+            "end_codepoint_exclusive": 11310
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-05-24",
+            "end": "2026-05-24",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.e6b04558064cee212f5dc3ce345756bc",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 11310,
+            "end_codepoint_exclusive": 13546
+          },
+          "date_scope": {
+            "kind": "source_date_range",
+            "start": "2026-05-25",
+            "end": "2026-05-26",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.56b2f2d1a912cbb197d10fdf82693832",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 13546,
+            "end_codepoint_exclusive": 14238
+          },
+          "date_scope": {
+            "kind": "source_date_range",
+            "start": "2026-05-26",
+            "end": "2026-05-27",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.39e566dbe776b4881e660026453341c3",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 14238,
+            "end_codepoint_exclusive": 15440
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-05-26",
+            "end": "2026-05-26",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.fa7f2db62f552d1c867e4defb35695fd",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 15440,
+            "end_codepoint_exclusive": 16970
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-05-27",
+            "end": "2026-05-27",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.83c64d776b36be2afc2f2013b94a47ed",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 16970,
+            "end_codepoint_exclusive": 19870
+          },
+          "date_scope": {
+            "kind": "source_date_range",
+            "start": "2026-05-28",
+            "end": "2026-05-29",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.110fcca30b0889da679fe5c9db796c89",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 19870,
+            "end_codepoint_exclusive": 23312
+          },
+          "date_scope": {
+            "kind": "source_date_range",
+            "start": "2026-05-29",
+            "end": "2026-05-30",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.00a0b0c1940388927472ef081d453d50",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 23312,
+            "end_codepoint_exclusive": 24134
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-06-03",
+            "end": "2026-06-03",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.a3d553232af3489651d854c9053a7bd3",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 24134,
+            "end_codepoint_exclusive": 24936
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-06-12",
+            "end": "2026-06-12",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.a60fe32195b2cab0e021f08953e31b8c",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 24936,
+            "end_codepoint_exclusive": 27059
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-06-13",
+            "end": "2026-06-13",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.627bd008727ce0f2b759fc3d0c39b0a3",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 27059,
+            "end_codepoint_exclusive": 29327
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-06-14",
+            "end": "2026-06-14",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.6bc1f7f25ed7f099db06812f88ba1cf6",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 29327,
+            "end_codepoint_exclusive": 32603
+          },
+          "date_scope": {
+            "kind": "source_date_range",
+            "start": "2026-06-15",
+            "end": "2026-06-19",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.aacb54e73a7968d8730b521bb384cbda",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 32603,
+            "end_codepoint_exclusive": 35256
+          },
+          "date_scope": {
+            "kind": "source_date_range",
+            "start": "2026-06-19",
+            "end": "2026-06-20",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.df65c8f8331c509d9e98b3ba211eb42f",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 35256,
+            "end_codepoint_exclusive": 37344
+          },
+          "date_scope": {
+            "kind": "source_date_range",
+            "start": "2026-06-20",
+            "end": "2026-06-21",
+            "basis": "source_heading"
+          }
+        },
+        {
+          "unit_id": "diary.unit.5ec605778ed339ff3ba7df4fa29aa2db",
+          "source_range": {
+            "diary_object_id": "diary.public.a310a73067bf3baac8634c3bdda32874",
+            "revision": 1,
+            "start_codepoint": 37344,
+            "end_codepoint_exclusive": 38302
+          },
+          "date_scope": {
+            "kind": "source_date_range",
+            "start": "2026-06-23",
+            "end": "2026-06-24",
+            "basis": "source_heading"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-06-14:2026-06-14_日记.md",
+      "source_name": "2026-06-14_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.d244bf2796d9f856c7c38f1b87a12e61",
+      "canonical_revision": 1,
+      "source_document_hash": "1d29461df8af27e5b4f4d8c782b4a851d1a7b06e11fe2081b494361596f7ecfa",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-06-14:2026-06-14_日记.md:full",
+        "date": "2026-06-14",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "f978b62d5212b65f3826cf761dd5330d1d98d58fdf29a5e8a9dde89c59b8183d",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.643384f63079d385d06a1f0cf59fe6da",
+          "source_range": {
+            "diary_object_id": "diary.public.d244bf2796d9f856c7c38f1b87a12e61",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 606
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-06-14",
+            "end": "2026-06-14",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-06-21:2026-06-21_日记.md",
+      "source_name": "2026-06-21_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.be4c9dd2a3e2df03629ba0654b48c1fa",
+      "canonical_revision": 1,
+      "source_document_hash": "15c26f838766ab8fdb58c14c551e951460e40ae6029b2cff42ae0e23f6d794dd",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-06-21:2026-06-21_日记.md:full",
+        "date": "2026-06-21",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "0fd75b4770a4b71c4c7d95900aca4c8c068eb9952814923165f71a6a34b93a96",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.62ca715c60f4bc7d7d83821210a151ee",
+          "source_range": {
+            "diary_object_id": "diary.public.be4c9dd2a3e2df03629ba0654b48c1fa",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 1273
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-06-21",
+            "end": "2026-06-21",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-06-24:2026-06-24_日记.md",
+      "source_name": "2026-06-24_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.7bb347864d0640d0f74d18e8f358dee5",
+      "canonical_revision": 1,
+      "source_document_hash": "b501ea637e4376fd44000511b519a0108185fc9f914d0d7e55757ce5b8a69df8",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-06-24:2026-06-24_日记.md:full",
+        "date": "2026-06-24",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "73a6db2859f2fe2a59331cfc9b372ac04bb4c57599a6003d69b05a319c813e37",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.3ef45137effc6d340bc64da07752b374",
+          "source_range": {
+            "diary_object_id": "diary.public.7bb347864d0640d0f74d18e8f358dee5",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 1884
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-06-24",
+            "end": "2026-06-24",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-06-25:2026-06-25_日记.md",
+      "source_name": "2026-06-25_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.f92deee1da267285ec6b547c00f139a3",
+      "canonical_revision": 1,
+      "source_document_hash": "4a07da7689003a5955c61381745b3ff83bfa4643fad5f9ca7018be3df4d5eb96",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-06-25:2026-06-25_日记.md:full",
+        "date": "2026-06-25",
+        "date_basis": "filename_only"
+      },
+      "rebuild_identity": "125ec2a1fcd3dba4ae5c53007c205daa9d30fed84c31be352881540ba499916d",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.e915cde08cd3bd6b4443e497b9d65976",
+          "source_range": {
+            "diary_object_id": "diary.public.f92deee1da267285ec6b547c00f139a3",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 1913
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-06-25",
+            "end": "2026-06-25",
+            "basis": "filename_only"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-06-30:2026-06-30_日记.md",
+      "source_name": "2026-06-30_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.118d76043f44c30847e34556f99f3d47",
+      "canonical_revision": 1,
+      "source_document_hash": "5da6264ff2829db57aa39c70c438bf646ad2d8733442629cac557e7e1e6fc41a",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-06-30:2026-06-30_日记.md:full",
+        "date": "2026-06-30",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "1134291b2c23362383cdfa4fc4cb6a6fa0a62cd3bc69442e4a1ec11da778b09f",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.579109e2b2ba40ee95b1f7b3c0710321",
+          "source_range": {
+            "diary_object_id": "diary.public.118d76043f44c30847e34556f99f3d47",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 497
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-06-30",
+            "end": "2026-06-30",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-03:2026-07-03_日记.md",
+      "source_name": "2026-07-03_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.13f9c091c3f53a912bc364848442a6a5",
+      "canonical_revision": 1,
+      "source_document_hash": "99830a778f595f2e47ed1d54d79c5d4e3be81619fe1e801595b3c795dfdaee6d",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-03:2026-07-03_日记.md:full",
+        "date": "2026-07-03",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "90a7744c657d21eea599b38cb49a768a4b767a02ad382374af889869c80a2066",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.1a08da732ace99ebc0973fdb1b1f5ea7",
+          "source_range": {
+            "diary_object_id": "diary.public.13f9c091c3f53a912bc364848442a6a5",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 706
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-03",
+            "end": "2026-07-03",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-04:2026-07-04_日记.md",
+      "source_name": "2026-07-04_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.e77d970330654e3772eafeb124d44d50",
+      "canonical_revision": 1,
+      "source_document_hash": "e786faab869a038d2d6b2aafe82447f8f95c93ead04dac1234f11f0a3a5a788d",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-04:2026-07-04_日记.md:full",
+        "date": "2026-07-04",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "d552ccf3cc0d138ac311e5d13cb7d51e22184f68ff0a60b9fca4692cd9f30368",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.611f74b463241cf1e0a9fbead0306f5f",
+          "source_range": {
+            "diary_object_id": "diary.public.e77d970330654e3772eafeb124d44d50",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 472
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-04",
+            "end": "2026-07-04",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-05:2026-07-05_日记.md",
+      "source_name": "2026-07-05_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.5ca4e9ddee714fbd0130fc6d88f44bad",
+      "canonical_revision": 1,
+      "source_document_hash": "1d7de6a4a59efd1bc29c9bde6b36e6d32767511e5130f0e7cf934909fb772a7b",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-05:2026-07-05_日记.md:full",
+        "date": "2026-07-05",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "2bb6b5c9544cb25112f396c09561021c311873fe540c1f3afb91a3a1749f4648",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.5198a04e2c5cd868367c85a76be30852",
+          "source_range": {
+            "diary_object_id": "diary.public.5ca4e9ddee714fbd0130fc6d88f44bad",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 1249
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-05",
+            "end": "2026-07-05",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-07:2026-07-07_日记.md",
+      "source_name": "2026-07-07_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.806a80bab62da9642eb6abe94a473bc5",
+      "canonical_revision": 1,
+      "source_document_hash": "9236fc20d79f2ae67a2c558e80850916ab1e6d1c0a9e74b25e8cab3b5e2e6e9a",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-07:2026-07-07_日记.md:full",
+        "date": "2026-07-07",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "be26ae28176bebe2cb792e4663ba3fa82cfe9bc53bd49f03447978f0519a8036",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.a904f2e6ca5fc0204b2d36f1aa7f9a4c",
+          "source_range": {
+            "diary_object_id": "diary.public.806a80bab62da9642eb6abe94a473bc5",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 806
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-07",
+            "end": "2026-07-07",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-08:2026-07-08_日记.md",
+      "source_name": "2026-07-08_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.95137178ede81c0617b93dcc4b7548a5",
+      "canonical_revision": 1,
+      "source_document_hash": "5d4e15ade05fb623ea37c462fa7aa08d2b7dbe05ff9185422355ed862a1263ff",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-08:2026-07-08_日记.md:full",
+        "date": "2026-07-08",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "68b5b1b6c6cdf9d8140d9d08b14c6e5633d51f2747bc03917e6499de030554a8",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.c350912f5f6ace7d14924d4f96956a47",
+          "source_range": {
+            "diary_object_id": "diary.public.95137178ede81c0617b93dcc4b7548a5",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 523
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-08",
+            "end": "2026-07-08",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-09:2026-07-09_日记.md",
+      "source_name": "2026-07-09_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.1e8872d50045fc6de1381027a0a6f2e1",
+      "canonical_revision": 1,
+      "source_document_hash": "7886f8646e0115cbc9f754ef6f3f40e4233cf45aaff0df33715227ed53fb56ee",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-09:2026-07-09_日记.md:full",
+        "date": "2026-07-09",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "225fe40abaafede08664894258bdfcadd665e5f9528e016c686aa4b3f5281d0a",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.11595b0475d2aad946f6a49be42d6d52",
+          "source_range": {
+            "diary_object_id": "diary.public.1e8872d50045fc6de1381027a0a6f2e1",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 618
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-09",
+            "end": "2026-07-09",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-10:2026-07-10_日记.md",
+      "source_name": "2026-07-10_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.bc62526734712f843f689ee836632190",
+      "canonical_revision": 1,
+      "source_document_hash": "edb9e098f65ab63004925c43c24e23e72a88f65ba166f4b0e5cc82245b6b6e6b",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-10:2026-07-10_日记.md:full",
+        "date": "2026-07-10",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "fe0147909ec971f09a13469661d97688a31b2f618c508621ec2926e7cefd5503",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.4a812d7d5317d58641a59ca2307190e1",
+          "source_range": {
+            "diary_object_id": "diary.public.bc62526734712f843f689ee836632190",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 1027
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-10",
+            "end": "2026-07-10",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-11:2026-07-11_日记.md",
+      "source_name": "2026-07-11_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.3e19dbd5c8d6fa2636038d6d41c4a022",
+      "canonical_revision": 1,
+      "source_document_hash": "727a9afefe73422a0dacc39146f01b715f4cbe08b321e9899383ca16ffaf5d12",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-11:2026-07-11_日记.md:full",
+        "date": "2026-07-11",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "f61d356e73829474e4980eae905665e3b41352e69c80cf9aa591690e7aeddf4f",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.c4c576963b60cf1c414d8d8f40b9f3a1",
+          "source_range": {
+            "diary_object_id": "diary.public.3e19dbd5c8d6fa2636038d6d41c4a022",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 607
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-11",
+            "end": "2026-07-11",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-13:2026-07-13_日记.md",
+      "source_name": "2026-07-13_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.88c3dadab27b498408285d0ba31e35f4",
+      "canonical_revision": 1,
+      "source_document_hash": "6a71937540249dee8c81ca08336a53a290788fcc3de3fb75fd4bb734690113f3",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-13:2026-07-13_日记.md:full",
+        "date": "2026-07-13",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "dd2a418f47d20a761ed096c3b7c5cf6c27fddb593f323c2c1d402a2400edb083",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.b3fd88d0c89f76f7494b322e46e82b76",
+          "source_range": {
+            "diary_object_id": "diary.public.88c3dadab27b498408285d0ba31e35f4",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 459
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-13",
+            "end": "2026-07-13",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-14:2026-07-14_日记.md",
+      "source_name": "2026-07-14_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.98babc6a82cbd9aa22e5f07b81bcc1ab",
+      "canonical_revision": 1,
+      "source_document_hash": "5a04121fe016cb3745e41008a3d01831d2ef535e8073c258bfc1fb09fda18a8f",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-14:2026-07-14_日记.md:full",
+        "date": "2026-07-14",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "fdf4a1df63f5985147f31a3b8bd5f68de0d2bde3694a6fbbd4e7c33619c55212",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.d91e58e4bba09e547c97e11b8863b97d",
+          "source_range": {
+            "diary_object_id": "diary.public.98babc6a82cbd9aa22e5f07b81bcc1ab",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 853
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-14",
+            "end": "2026-07-14",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-15:2026-07-15_日记.md",
+      "source_name": "2026-07-15_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.f40f78ed500509c3226af0bd4c3b4eaf",
+      "canonical_revision": 1,
+      "source_document_hash": "922f445a53b8a17663872258a1c70a9b43671a1e5cf56dc9581c8cff764c4815",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-15:2026-07-15_日记.md:full",
+        "date": "2026-07-15",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "6d39b041274ecfcffd4fa0abc23335484d60af28a25f458d1bfcdb4ae8a41d81",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.77de70bc91527e41ef7b38d2ebafe615",
+          "source_range": {
+            "diary_object_id": "diary.public.f40f78ed500509c3226af0bd4c3b4eaf",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 378
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-15",
+            "end": "2026-07-15",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-16:2026-07-16_日记.md",
+      "source_name": "2026-07-16_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.5a49b3b3a92f0b9360639c57691b5e60",
+      "canonical_revision": 1,
+      "source_document_hash": "6fc300316fae1437378506c3001c5c83642f72ca04240605276355178c4c40bd",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-16:2026-07-16_日记.md:full",
+        "date": "2026-07-16",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "b55956edb6781b3f81c99b32ac657ca7cf5e64d0355f4179e7cdf1d3b9fc22cb",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.6fc67598c934878e3b9f17c422f3f8d9",
+          "source_range": {
+            "diary_object_id": "diary.public.5a49b3b3a92f0b9360639c57691b5e60",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 694
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-16",
+            "end": "2026-07-16",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-18:2026-07-18_日记.md",
+      "source_name": "2026-07-18_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.e5e42ca8f1897eef422efbab41e675f9",
+      "canonical_revision": 1,
+      "source_document_hash": "2774b6ba6e10a326a92d713d0e274885fe61ad8f55679fa4200a04b4b373a094",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-18:2026-07-18_日记.md:full",
+        "date": "2026-07-18",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "fdcfeb29902c10bd1ebafdbd5d6f3d71ec649b9a9bf5091d3ee1001566725769",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.316d25f1352c6b68e1829f7d717c10aa",
+          "source_range": {
+            "diary_object_id": "diary.public.e5e42ca8f1897eef422efbab41e675f9",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 484
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-18",
+            "end": "2026-07-18",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-19:2026-07-19_日记.md",
+      "source_name": "2026-07-19_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.21f8bba0ae86c603011bdd27927476f8",
+      "canonical_revision": 1,
+      "source_document_hash": "7f003690a07f499f106c247ed1b3726ef1039b365daffbd099fda4f166ea4f01",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-19:2026-07-19_日记.md:full",
+        "date": "2026-07-19",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "f1ab3b62b122d549980f6d8996838c6e23b75d64c989351aeded95a42a275ecf",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.12638d0245a4cbac60300a84db66bd13",
+          "source_range": {
+            "diary_object_id": "diary.public.21f8bba0ae86c603011bdd27927476f8",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 514
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-19",
+            "end": "2026-07-19",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-20:2026-07-20_日记.md",
+      "source_name": "2026-07-20_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.37fbd59759b8e3825dbb529224983696",
+      "canonical_revision": 1,
+      "source_document_hash": "36e4cf9082fd64859346544d6caf74a66850798b878c47fe8717bae9c04c0006",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-20:2026-07-20_日记.md:full",
+        "date": "2026-07-20",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "38d99c1bea962b21ef19a49aadf6957a55d1d7a34945eeeb251b21c4bfee5ab5",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.1f1a0f3f256a3752368a8e14cb757a65",
+          "source_range": {
+            "diary_object_id": "diary.public.37fbd59759b8e3825dbb529224983696",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 620
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-20",
+            "end": "2026-07-20",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-21:2026-07-21_日记.md",
+      "source_name": "2026-07-21_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.e6e3f78bb60b5601009699920ecc6711",
+      "canonical_revision": 1,
+      "source_document_hash": "723dd06f6035edd979e12e65a47af483bfe1dc734ec921517c05e2627ab93239",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-21:2026-07-21_日记.md:full",
+        "date": "2026-07-21",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "8773a7001998d59879aa777159052bf0d170f6ace75e8b1f1cdc17cd3f8cf459",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.9308448467bcac1281cfaac20eeb128f",
+          "source_range": {
+            "diary_object_id": "diary.public.e6e3f78bb60b5601009699920ecc6711",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 604
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-21",
+            "end": "2026-07-21",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-22:2026-07-22_日记.md",
+      "source_name": "2026-07-22_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.bf31b6ed616d8b11d533bdf60bde5a64",
+      "canonical_revision": 1,
+      "source_document_hash": "0fd47eeae34a696ede6157762f3fbf7380b0503d27b8254ac542c8a997a0c6fd",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-22:2026-07-22_日记.md:full",
+        "date": "2026-07-22",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "4349f6ed48db9b217997fc9495c04d2384d13d8400ed59950a39b5b2858fa04c",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.16391e22c077b3f5a92a28767456b495",
+          "source_range": {
+            "diary_object_id": "diary.public.bf31b6ed616d8b11d533bdf60bde5a64",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 562
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-22",
+            "end": "2026-07-22",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-23:2026-07-23_日记.md",
+      "source_name": "2026-07-23_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.b133845906574b0f4f0b13fb4b11d49e",
+      "canonical_revision": 1,
+      "source_document_hash": "6a04df4ad6f7fbf2cfe09258e16ca6ce9fc009e3dc0cab97db6cfe0a97a15b51",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-23:2026-07-23_日记.md:full",
+        "date": "2026-07-23",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "d3d76bb4cd0979348a1acf1db8442851421611ef1dcf717322f103fdfafba2f2",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.bd376fd7173af4d7016a16a42e0d9153",
+          "source_range": {
+            "diary_object_id": "diary.public.b133845906574b0f4f0b13fb4b11d49e",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 551
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-23",
+            "end": "2026-07-23",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-27:2026-07-27_日记.md",
+      "source_name": "2026-07-27_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.5b6e9f5b439503a011305c760ca72f36",
+      "canonical_revision": 1,
+      "source_document_hash": "714b71c707dbd9281809dad87dcf9d59e6aa77a23bafbb5edf42ee3ffac98c37",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-27:2026-07-27_日记.md:full",
+        "date": "2026-07-27",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "df87e60ca0e2021a9d6102225552a97b306836e2ab5ba1c9e0b615ae8ee4b68d",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.e6650717c590170434b67acfd417f77e",
+          "source_range": {
+            "diary_object_id": "diary.public.5b6e9f5b439503a011305c760ca72f36",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 305
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-27",
+            "end": "2026-07-27",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-28:2026-07-28_日记.md",
+      "source_name": "2026-07-28_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.67b0d4bec52ad4f42554622f9f3cd7a2",
+      "canonical_revision": 1,
+      "source_document_hash": "540f0b2bdcb966b25778c73321ba8440931c4811e71d8f75db353db5ba1342a7",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-28:2026-07-28_日记.md:full",
+        "date": "2026-07-28",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "ee4aec6a230b6f4a2c47aaa3a0b79b970f5793a6a8331b07a806f7c6b6a49832",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.591890acf6794ef6ca1e9a490d4cefaa",
+          "source_range": {
+            "diary_object_id": "diary.public.67b0d4bec52ad4f42554622f9f3cd7a2",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 439
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-28",
+            "end": "2026-07-28",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-29:2026-07-29_日记.md",
+      "source_name": "2026-07-29_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.8da52d931622da6dc1c364c9038fc069",
+      "canonical_revision": 1,
+      "source_document_hash": "8b8b8a04fa5fe8c3bfd099261a6e27a3f342290576a23d5dd06ec736c3b49c14",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-29:2026-07-29_日记.md:full",
+        "date": "2026-07-29",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "935d70e504604e851ee5944ea86d6bd96a877d52d657f9fa9d88a1530237be70",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.cc679fadc7490cec16320f8db392d674",
+          "source_range": {
+            "diary_object_id": "diary.public.8da52d931622da6dc1c364c9038fc069",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 415
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-29",
+            "end": "2026-07-29",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-07-30:2026-07-30_日记.md",
+      "source_name": "2026-07-30_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.8824622a5790b7bc368d61925998960c",
+      "canonical_revision": 1,
+      "source_document_hash": "31b7e7d37d947f949a861a8eb5bcb7df05baafd86eb246eb1cf3a812bfc36327",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-07-30:2026-07-30_日记.md:full",
+        "date": "2026-07-30",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "97992af4a188ff42dcf73800dfb52afd1646ca05952b4fa6a65ccfe782a5494d",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.7f4a3110d5a6800dc6a844c33981d1af",
+          "source_range": {
+            "diary_object_id": "diary.public.8824622a5790b7bc368d61925998960c",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 662
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-07-30",
+            "end": "2026-07-30",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-02:2026-08-02_日记.md",
+      "source_name": "2026-08-02_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.8dcdac8474409ba810ae5df77f0d063b",
+      "canonical_revision": 1,
+      "source_document_hash": "556426393379526ce6dd8c5cf392a981e7c67857084ba039e9eaf5f754cd7f12",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-02:2026-08-02_日记.md:full",
+        "date": "2026-08-02",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "0615ed8d140e856c4fffc6741ff7448283913ee2f0904fcc1e0ccc23f556c8c6",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.3cd0e6332c516e1f954f7ba963017876",
+          "source_range": {
+            "diary_object_id": "diary.public.8dcdac8474409ba810ae5df77f0d063b",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 456
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-02",
+            "end": "2026-08-02",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-03:2026-08-03_日记.md",
+      "source_name": "2026-08-03_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.6fe6d735584e8476d344a49ed0d98ad7",
+      "canonical_revision": 1,
+      "source_document_hash": "4ad8cc3cb5c85b7b8af60b7fa6012a32d12fe14731199b76e621d8575f065b14",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-03:2026-08-03_日记.md:full",
+        "date": "2026-08-03",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "d801bed915d04d839e348934df9f4e29cd558bc23a8e5a5b66cf090cb02ed967",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.89d8e48997eb17124aad320546dced6f",
+          "source_range": {
+            "diary_object_id": "diary.public.6fe6d735584e8476d344a49ed0d98ad7",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 505
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-03",
+            "end": "2026-08-03",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-04:2026-08-04_日记.md",
+      "source_name": "2026-08-04_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.34b86a791a728d761b1c44afb1337b7f",
+      "canonical_revision": 1,
+      "source_document_hash": "649ee8a32b7725176fbc6e4289c33f2049778aab5d26482db6a8dbff221a8fd0",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-04:2026-08-04_日记.md:full",
+        "date": "2026-08-04",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "40b662506994f5ffb01d0d58925b92d2642096b8611e4e371f3461f11d406059",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.73e9c6323e99b43ac23f69a2881eb631",
+          "source_range": {
+            "diary_object_id": "diary.public.34b86a791a728d761b1c44afb1337b7f",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 682
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-04",
+            "end": "2026-08-04",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-05:2026-08-05_日记.md",
+      "source_name": "2026-08-05_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.29a6360c376ff51cf8396e51453b15b7",
+      "canonical_revision": 1,
+      "source_document_hash": "7096d1c41c9421d3536d53468cd5c34e8a0b2f9bea566959468220516fd9564d",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-05:2026-08-05_日记.md:full",
+        "date": "2026-08-05",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "787edd0eadf5c22c262856e973565012bb1213ec5ed34e7a1b9828166ee939d7",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.4f0dbacd3e564c65e302d4da1a92376b",
+          "source_range": {
+            "diary_object_id": "diary.public.29a6360c376ff51cf8396e51453b15b7",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 411
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-05",
+            "end": "2026-08-05",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-06:2026-08-06_日记.md",
+      "source_name": "2026-08-06_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.89ef593a349a7e205d68035a9bc4d804",
+      "canonical_revision": 1,
+      "source_document_hash": "d8c44fc74c2e3f787859bce4cee34f28dd9cfcb3c5b638076a95d64b51acea0e",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-06:2026-08-06_日记.md:full",
+        "date": "2026-08-06",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "8279dad52ecb188d398545841e6d3b53a2ebe95926677679e15f9bff4867fa62",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.ce38e6f4ca5227293f2e445325973f8e",
+          "source_range": {
+            "diary_object_id": "diary.public.89ef593a349a7e205d68035a9bc4d804",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 704
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-06",
+            "end": "2026-08-06",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-09:2026-08-09_日记.md",
+      "source_name": "2026-08-09_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.e9cef4a042af6b88adc15b3903529e2f",
+      "canonical_revision": 1,
+      "source_document_hash": "7a39c428664eed690a365c4314a6c26d2ed532281371e8a630c647ee875ddaed",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-09:2026-08-09_日记.md:full",
+        "date": "2026-08-09",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "72b0a99fa633c66259df64f92818ffa4427ef6e88ac45922e0e46a944fc277b0",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.f4f749f39e3dec26deb7a4e48dc47069",
+          "source_range": {
+            "diary_object_id": "diary.public.e9cef4a042af6b88adc15b3903529e2f",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 443
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-09",
+            "end": "2026-08-09",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-11:2026-08-11_日记.md",
+      "source_name": "2026-08-11_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.a66b1e9e1eae5bbf6f495b34c317f787",
+      "canonical_revision": 1,
+      "source_document_hash": "218f62afd481ce40ca4fce8e990023f9aa6a01ba2c9f39fe1c9676c9bd166e56",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-11:2026-08-11_日记.md:full",
+        "date": "2026-08-11",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "8bc04bd6575d914f3a647f0d83373a396ad4111e77095e92d4c5bdcc33b4514c",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.73de48bea82d072f28ad8b7b5a586969",
+          "source_range": {
+            "diary_object_id": "diary.public.a66b1e9e1eae5bbf6f495b34c317f787",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 815
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-11",
+            "end": "2026-08-11",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-13:2026-08-13_日记.md",
+      "source_name": "2026-08-13_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.205b6ba0c8bf1c7d7386ba10f9ffafe9",
+      "canonical_revision": 1,
+      "source_document_hash": "7b0c46aead8f9936bd873812fc7945b233928253fff3d99b40d51674f158ef80",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-13:2026-08-13_日记.md:full",
+        "date": "2026-08-13",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "ed63c115304d495d722c3bf391a6e32720a08835ec8d5a05b96d4e55a97d6995",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.8186f10dee383cba262104acdb42956d",
+          "source_range": {
+            "diary_object_id": "diary.public.205b6ba0c8bf1c7d7386ba10f9ffafe9",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 282
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-13",
+            "end": "2026-08-13",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-14:2026-08-14_日记.md",
+      "source_name": "2026-08-14_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.7b91f4babb1f598e3064c4cdf8a4106e",
+      "canonical_revision": 1,
+      "source_document_hash": "4a083f19d8c970a03f11489d7532e3e7737bb0700d9b898961c40dc545a4e184",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-14:2026-08-14_日记.md:full",
+        "date": "2026-08-14",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "a5a9f065d35241372b774ee4634fbe57b7d302b6f3dd529132b2b8e6754a834e",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.5281f3d194b13d4305bd9caf704c4378",
+          "source_range": {
+            "diary_object_id": "diary.public.7b91f4babb1f598e3064c4cdf8a4106e",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 326
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-14",
+            "end": "2026-08-14",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-15:2026-08-15_日记.md",
+      "source_name": "2026-08-15_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.d44e819a8e813cf60ef281a3d288c934",
+      "canonical_revision": 1,
+      "source_document_hash": "e88ff709176f91e7a1a84f6152e2e82f18b3b22578c7618436091c8db529aa23",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-15:2026-08-15_日记.md:full",
+        "date": "2026-08-15",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "21699b004a0cc29696b732113cdaf741a4642d0df16c09fb05a92d0adb2319a7",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.aa5968932e0cb0478ef77a0ac71c7448",
+          "source_range": {
+            "diary_object_id": "diary.public.d44e819a8e813cf60ef281a3d288c934",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 1706
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-15",
+            "end": "2026-08-15",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-19:2026-08-19_日记.md",
+      "source_name": "2026-08-19_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.fe107cf4818e2ddb2f135cb9f0d8902c",
+      "canonical_revision": 1,
+      "source_document_hash": "b54fa047e4921d5ffddebbd29490bdc39f32ea3db9b81968b469e9beb2ceb53e",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-19:2026-08-19_日记.md:full",
+        "date": "2026-08-19",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "77261cbb7d08530c62cac8449aba635f51b34629957e47996f2f4e660aa18a4c",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.967571c3222b6ced21d54545b285a5bf",
+          "source_range": {
+            "diary_object_id": "diary.public.fe107cf4818e2ddb2f135cb9f0d8902c",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 721
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-19",
+            "end": "2026-08-19",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-21:2026-08-21_日记.md",
+      "source_name": "2026-08-21_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.9dd12de60b59ef209c3326dd2a60a354",
+      "canonical_revision": 1,
+      "source_document_hash": "f6e13f9a4ae4bd5e780d4c37d36aeef2215167071f79f57afbf1c02f035dc9cb",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-21:2026-08-21_日记.md:full",
+        "date": "2026-08-21",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "3a969de7f8fea01ff7a3c56cfe908c384f5d3a393fb74c2eb43154ce50dcc2fe",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.ca65f2ecc14b6a032e3030c5fabd9e76",
+          "source_range": {
+            "diary_object_id": "diary.public.9dd12de60b59ef209c3326dd2a60a354",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 585
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-21",
+            "end": "2026-08-21",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-22:2026-08-22_日记.md",
+      "source_name": "2026-08-22_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.b03aefb47cbe81c89063bdbf8e411e4f",
+      "canonical_revision": 1,
+      "source_document_hash": "c7f85f6b12d9470fcc3efc789c5c0fe09e3e4fa52ef19595c6ea17292997055a",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-22:2026-08-22_日记.md:full",
+        "date": "2026-08-22",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "8e72a4872b2f795d39749006719d6bff91e62d63e9837d7575f3321e3ffb56f7",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.c71f52a956d9dc24397be6243bf31921",
+          "source_range": {
+            "diary_object_id": "diary.public.b03aefb47cbe81c89063bdbf8e411e4f",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 653
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-22",
+            "end": "2026-08-22",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-23:2026-08-23_日记.md",
+      "source_name": "2026-08-23_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.320c435ccdeb3bec1fb432a54dd2ce8b",
+      "canonical_revision": 1,
+      "source_document_hash": "4c2789349962fee27e69e5ccd60a919046f0263a5179b38327a20feffa224cef",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-23:2026-08-23_日记.md:full",
+        "date": "2026-08-23",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "7f8a46b129df7b103081a2f089e93b7df1d1c6d87ec37635c94c5f5cae419446",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.1e32b8b26a1e4b7d5b5c6428d8426719",
+          "source_range": {
+            "diary_object_id": "diary.public.320c435ccdeb3bec1fb432a54dd2ce8b",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 795
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-23",
+            "end": "2026-08-23",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-24:2026-08-24_日记.md",
+      "source_name": "2026-08-24_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.47e8c3598bbd8d68389bfa281c51fb37",
+      "canonical_revision": 1,
+      "source_document_hash": "c4e26d072568dee4a7b303d66b34ef8846dee5e3db659e4f0a66397a4df6becd",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-24:2026-08-24_日记.md:full",
+        "date": "2026-08-24",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "e5ffa63f449778fa5a192e00744ad689385ea509683270c8ea0064453c2918ce",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.89e8fa79f229fb82ead0e4a3735111dd",
+          "source_range": {
+            "diary_object_id": "diary.public.47e8c3598bbd8d68389bfa281c51fb37",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 794
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-24",
+            "end": "2026-08-24",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-25:2026-08-25_日记.md",
+      "source_name": "2026-08-25_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.f60e6757f8b5509bc3e498feb6fb0207",
+      "canonical_revision": 1,
+      "source_document_hash": "db0ad8137f0e8569cfc1689f262036e0ab0bd4db9dfe88b39cbee046419df6ef",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-25:2026-08-25_日记.md:full",
+        "date": "2026-08-25",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "d718d3bc38b39ddf16072acc25d2c71c50b38f2aedf7698353a6d0fde558b921",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.b694eecc998b0ef8c8c71e3cc9e58c85",
+          "source_range": {
+            "diary_object_id": "diary.public.f60e6757f8b5509bc3e498feb6fb0207",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 714
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-25",
+            "end": "2026-08-25",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-26:2026-08-26_日记.md",
+      "source_name": "2026-08-26_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.f2dc98bef29f6d73e5c6ed3885577f3e",
+      "canonical_revision": 1,
+      "source_document_hash": "97012cb99ef902ba3a29cf7399c101d456fac961568ccb9f5aef5386960a0238",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-26:2026-08-26_日记.md:full",
+        "date": "2026-08-26",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "17dad00f34fde97f110a6d420e697d1328a8512655318ff1e5275590ccda8026",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.e8843dc7fdc93645c6b95ead76b180b6",
+          "source_range": {
+            "diary_object_id": "diary.public.f2dc98bef29f6d73e5c6ed3885577f3e",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 780
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-26",
+            "end": "2026-08-26",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-08-27:2026-08-27_日记.md",
+      "source_name": "2026-08-27_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.d0001763dff2588ad69105b628813a9e",
+      "canonical_revision": 1,
+      "source_document_hash": "4f3034758b46209ea35ef14f1795f3c60b26e2c08e0d7babc4ea563e564f4c1d",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-08-27:2026-08-27_日记.md:full",
+        "date": "2026-08-27",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "5e4cb328322190653d255d60d8d6b913685615d4278f19d69decdab201fd93b0",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.0e429c687f3ddb0c47a05dccf2c14853",
+          "source_range": {
+            "diary_object_id": "diary.public.d0001763dff2588ad69105b628813a9e",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 1601
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-08-27",
+            "end": "2026-08-27",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-03:2026-09-03_日记.md",
+      "source_name": "2026-09-03_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.4740f0f5c0caad4266ec63113011885a",
+      "canonical_revision": 1,
+      "source_document_hash": "f939dc2963c36e940249672a7cdecc17e0e0c013d2d34cd3c65d84205ea27e18",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-03:2026-09-03_日记.md:full",
+        "date": "2026-09-03",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "fdcec79bc34fdbf11193959acfc0e4a755588fa0e189a6a1a66642575767158c",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.33d9dfed7a943c7b6049876773be7b97",
+          "source_range": {
+            "diary_object_id": "diary.public.4740f0f5c0caad4266ec63113011885a",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 849
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-03",
+            "end": "2026-09-03",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-04:2026-09-04_日记.md",
+      "source_name": "2026-09-04_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.e0e618ecf6df254b7fe1a1f4381416ce",
+      "canonical_revision": 1,
+      "source_document_hash": "db744d25c6e7ce7bd1b3e503bc349c7d859c9f753cab7115690452e2d83daf7a",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-04:2026-09-04_日记.md:full",
+        "date": "2026-09-04",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "6b94db54e0ef361fa0f0836e88eb304b6cf6a498485961b34b3409e16c1322f2",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.ab211bef9f425436a4dff8a07eaa7a4b",
+          "source_range": {
+            "diary_object_id": "diary.public.e0e618ecf6df254b7fe1a1f4381416ce",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 431
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-04",
+            "end": "2026-09-04",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-05:2026-09-05_日记.md",
+      "source_name": "2026-09-05_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.7874d4b04f5d28f89d5a786c6020354f",
+      "canonical_revision": 1,
+      "source_document_hash": "15eaa5d2adf586ac927cfe7372210bf761cad550f1e6b78c841fdb88a35897a7",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-05:2026-09-05_日记.md:full",
+        "date": "2026-09-05",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "38e7e4f8515974d555c3be3a7b1e071c600d9dab0e2e53c5f7bccbe0029e4e65",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.f772b247acab1175d91977ca301efdbe",
+          "source_range": {
+            "diary_object_id": "diary.public.7874d4b04f5d28f89d5a786c6020354f",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 753
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-05",
+            "end": "2026-09-05",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-06:2026-09-06_日记.md",
+      "source_name": "2026-09-06_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.fdd5d74a658858a2c2e30c651f27fa1f",
+      "canonical_revision": 1,
+      "source_document_hash": "77300d0b2d200c861490160bfec4b55a6bb12beb440554105d1f70e0f5e61504",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-06:2026-09-06_日记.md:full",
+        "date": "2026-09-06",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "afa078a2c2bdd0e32033607df6c21f2b20f2ae610ec4cc188c1cd8cc44ee653d",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.3c490194b6163643b8bc4bd78b7f6b29",
+          "source_range": {
+            "diary_object_id": "diary.public.fdd5d74a658858a2c2e30c651f27fa1f",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 549
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-06",
+            "end": "2026-09-06",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-07:2026-09-07_日记.md",
+      "source_name": "2026-09-07_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.8b206675fcada9b896fc4fac787a81db",
+      "canonical_revision": 1,
+      "source_document_hash": "cad723ab42c207710fbd60429d53f13373a09329925fd5f19e10ac9dd1043116",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-07:2026-09-07_日记.md:full",
+        "date": "2026-09-07",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "f18c961fd95ad1c6a5c3e6c6d7f3684e0651ce33653608286658c858a96cb12e",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.932b3461c6772c3d2598780c3566f95c",
+          "source_range": {
+            "diary_object_id": "diary.public.8b206675fcada9b896fc4fac787a81db",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 502
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-07",
+            "end": "2026-09-07",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-08:2026-09-08_日记.md",
+      "source_name": "2026-09-08_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.7cada6d5c3c62edc661ed2ba810119cf",
+      "canonical_revision": 1,
+      "source_document_hash": "393c7dbc4e1daa51c57d208acdb8d2218c82a66508ed1f4311289c4e7fef3fa3",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-08:2026-09-08_日记.md:full",
+        "date": "2026-09-08",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "ebaf0faf856f996639a78fd7aade673a176e66c87272bf2cef1a1f9422c61ae7",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.2bf9bacace392cd892e470e9667d616d",
+          "source_range": {
+            "diary_object_id": "diary.public.7cada6d5c3c62edc661ed2ba810119cf",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 452
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-08",
+            "end": "2026-09-08",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-09:2026-09-09_日记.md",
+      "source_name": "2026-09-09_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.a294d0233d450fcd749b9296d3215deb",
+      "canonical_revision": 1,
+      "source_document_hash": "df41f73ee3ed804782fd6a5f7477c84539a605a4946d5afdd76ff56a79591993",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-09:2026-09-09_日记.md:full",
+        "date": "2026-09-09",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "e6f0f58d072650327c0f214d247d2471918ab88439eb75b1eeff3783370015e6",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.cebc73f9a79e7061cb66aec0e914a916",
+          "source_range": {
+            "diary_object_id": "diary.public.a294d0233d450fcd749b9296d3215deb",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 659
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-09",
+            "end": "2026-09-09",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-10:2026-09-10_日记.md",
+      "source_name": "2026-09-10_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.44b3215e67b418de3d01c07ea437531a",
+      "canonical_revision": 1,
+      "source_document_hash": "ec814bd106a5e8101381c12c4dc2ef810b661285f30e234fb73b9b9e0e7f7320",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-10:2026-09-10_日记.md:full",
+        "date": "2026-09-10",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "3224e6569f6d184c49e620c44beade4e656a063a575a61c41643bc9c1f7ac61b",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.c3ae8a4621783067dea27d5d86a484e1",
+          "source_range": {
+            "diary_object_id": "diary.public.44b3215e67b418de3d01c07ea437531a",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 308
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-10",
+            "end": "2026-09-10",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-11:2026-09-11_日记.md",
+      "source_name": "2026-09-11_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.44065e1c86c5fd555d83baf3d9e2ff01",
+      "canonical_revision": 1,
+      "source_document_hash": "355360779e2aa1b7493886ee4148fb022b5129019f84bb6f8411249f81ffb10c",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-11:2026-09-11_日记.md:full",
+        "date": "2026-09-11",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "dea76e0a023a89a5906ed4a4330f397f49016b5807f32b0f267e713c75fedcb8",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.51097d5a70f9d61020ebf05300bf18fa",
+          "source_range": {
+            "diary_object_id": "diary.public.44065e1c86c5fd555d83baf3d9e2ff01",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 341
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-11",
+            "end": "2026-09-11",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-12:2026-09-12_日记.md",
+      "source_name": "2026-09-12_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.01067c7c3037a63ca6cebb7fe87607eb",
+      "canonical_revision": 1,
+      "source_document_hash": "4dedef7a511eb95327c1a918668aa4b61ca3332bfa8690ee2f5f194c6ef0b7b5",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-12:2026-09-12_日记.md:full",
+        "date": "2026-09-12",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "6fccf2b52c7dfcef7397079e6f9b6bf5a1a8fc52496ec50fa953dd80c46855e5",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.9957715b68bb5da7039c0fe5a47f8a30",
+          "source_range": {
+            "diary_object_id": "diary.public.01067c7c3037a63ca6cebb7fe87607eb",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 1419
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-12",
+            "end": "2026-09-12",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-14:2026-09-14_日记.md",
+      "source_name": "2026-09-14_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.5b122365ebbb16ce8e8653c49a5cd114",
+      "canonical_revision": 1,
+      "source_document_hash": "2b4d88a1b7fcb8cfb2c10c6e23772f7b2ed289f95a56d20e5e8fc55a86262338",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-14:2026-09-14_日记.md:full",
+        "date": "2026-09-14",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "406e39f1ef4e7347550adcc9b5b3f51cc8db255161cf0c9eede20237d8fbd842",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.53e90ae539479a43c1a5ec5dd8f282c1",
+          "source_range": {
+            "diary_object_id": "diary.public.5b122365ebbb16ce8e8653c49a5cd114",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 800
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-14",
+            "end": "2026-09-14",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-15:2026-09-15_日记.md",
+      "source_name": "2026-09-15_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.a4cc0777672e0fe8190d0167fb9ae9d4",
+      "canonical_revision": 1,
+      "source_document_hash": "17646ee077167035238ee03c76be1f1631a54787ea5e52dce60a64eb5e7f5afd",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-15:2026-09-15_日记.md:full",
+        "date": "2026-09-15",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "8c9ed84e67d418f9a030680ae9373889673d889333082732dbd00940051f8dcd",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.ef97ee2f51c8c5bca2bebd9e88fbc092",
+          "source_range": {
+            "diary_object_id": "diary.public.a4cc0777672e0fe8190d0167fb9ae9d4",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 585
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-15",
+            "end": "2026-09-15",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-17:2026-09-17_日记.md",
+      "source_name": "2026-09-17_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.d322add0edbc17e057bb840fdf652766",
+      "canonical_revision": 1,
+      "source_document_hash": "89d877a1750671dfc1b078c0694ac540296d24d0bfbf5fc998589c30168ef9b5",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-17:2026-09-17_日记.md:full",
+        "date": "2026-09-17",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "3ad403e7372060d1ffd73f230f56b9692e5565cda54329755ef3334152f11fcf",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.7654e184255b54edcc9efe4fdfa12dbd",
+          "source_range": {
+            "diary_object_id": "diary.public.d322add0edbc17e057bb840fdf652766",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 465
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-17",
+            "end": "2026-09-17",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-18:2026-09-18_日记.md",
+      "source_name": "2026-09-18_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.330ff80f104c32632fd6c5d420a74089",
+      "canonical_revision": 1,
+      "source_document_hash": "64a3ab8e5637e5a934d298190408a15b7d3436dffc01414ff818036128f92cc0",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-18:2026-09-18_日记.md:full",
+        "date": "2026-09-18",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "72779cc617d6192cb9fe28cccb5cf484bb1cdfd5ccafac2139c9579f2ef79305",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.0e77f98ec91bce689c495d773b43066d",
+          "source_range": {
+            "diary_object_id": "diary.public.330ff80f104c32632fd6c5d420a74089",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 490
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-18",
+            "end": "2026-09-18",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-19:2026-09-19_日记.md",
+      "source_name": "2026-09-19_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.a39023e12e16a62ffae08e617bec94f3",
+      "canonical_revision": 1,
+      "source_document_hash": "e52c39c919cd560b8479e0252c8e15966baf2f5fac49601b93e0651654cf3ab5",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-19:2026-09-19_日记.md:full",
+        "date": "2026-09-19",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "3172011d0504bb121fffd7bfad3d9d72fe1a5d947010196119b931ed61578e6a",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.1e06c5a564bf3554de295e14dc9709b9",
+          "source_range": {
+            "diary_object_id": "diary.public.a39023e12e16a62ffae08e617bec94f3",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 629
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-19",
+            "end": "2026-09-19",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-20:2026-09-20_日记.md",
+      "source_name": "2026-09-20_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.8e5bb62bc0529eb08b6d8d2337efe9cc",
+      "canonical_revision": 1,
+      "source_document_hash": "a5fdc4604b77290f18b8e8c332a3be4ec54d32ee6ccc0eac67987be4396870b5",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-20:2026-09-20_日记.md:full",
+        "date": "2026-09-20",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "e6887b09b1b4f1dd20da147a8f1e17eb38ab8345264ad75cd77833a9aa65be4c",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.e913099c51d0f69e280ff8fd5261dbd3",
+          "source_range": {
+            "diary_object_id": "diary.public.8e5bb62bc0529eb08b6d8d2337efe9cc",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 332
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-20",
+            "end": "2026-09-20",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-21:2026-09-21_日记.md",
+      "source_name": "2026-09-21_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.58bab3dce9443fa71667083cdff8926c",
+      "canonical_revision": 1,
+      "source_document_hash": "0d1c0c0585ce335da682a1d5ec918529bff9770bee158f176bcee928be991ee0",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-21:2026-09-21_日记.md:full",
+        "date": "2026-09-21",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "2cbb47a04bfac1c5556352980084a4de6ae346b3099221629a324400ae89353e",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.b826070f37f1bc321e09e4a0adadff41",
+          "source_range": {
+            "diary_object_id": "diary.public.58bab3dce9443fa71667083cdff8926c",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 356
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-21",
+            "end": "2026-09-21",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-23:2026-09-23_日记.md",
+      "source_name": "2026-09-23_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.a49956f4b59ad51b937fb0d3775ea1a1",
+      "canonical_revision": 1,
+      "source_document_hash": "b6cae1eed68979e2957f78eee1d1ed718f47e305138e7ed92332fe8c3e8cae21",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-23:2026-09-23_日记.md:full",
+        "date": "2026-09-23",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "bf8d08a05867c2d2acd1f7a1577fc2d9db0628a255f09198c1ce68168aa8efd2",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.56f6807530be63a71b04a9115562b003",
+          "source_range": {
+            "diary_object_id": "diary.public.a49956f4b59ad51b937fb0d3775ea1a1",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 321
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-23",
+            "end": "2026-09-23",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-25:2026-09-25_日记.md",
+      "source_name": "2026-09-25_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.be63da338a69088617ab6920ddc958d4",
+      "canonical_revision": 1,
+      "source_document_hash": "ad93342ace7b22c4361e00b2ceb0c359f8994d72b15faf77abf15e4d5afc6b6a",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-25:2026-09-25_日记.md:full",
+        "date": "2026-09-25",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "1ad135d60bf598cbaa0c5474799c59a1d4b307e4da1bcd9608bcaea21c008765",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.b34dc3dd11db0aa47be6d3a0297a5614",
+          "source_range": {
+            "diary_object_id": "diary.public.be63da338a69088617ab6920ddc958d4",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 1057
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-25",
+            "end": "2026-09-25",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-26:2026-09-26_日记.md",
+      "source_name": "2026-09-26_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.bfc177f64f788a30db109554e51969a3",
+      "canonical_revision": 1,
+      "source_document_hash": "d0bd940631324b66b3a1dc173f774ed02a88207241344733b05f67c848d765b4",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-26:2026-09-26_日记.md:full",
+        "date": "2026-09-26",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "4db3bab9c790e39807376f884e69a989a8937dd0a5dae8df5bbb28c7177d2383",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.045a64f097027a3b0e3dac476f70ac36",
+          "source_range": {
+            "diary_object_id": "diary.public.bfc177f64f788a30db109554e51969a3",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 378
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-26",
+            "end": "2026-09-26",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-27:2026-09-27_日记.md",
+      "source_name": "2026-09-27_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.df4be0c45f0ac96ee84304500b18b178",
+      "canonical_revision": 1,
+      "source_document_hash": "d97e6b76a1f6352b792b167d43c0cd8da758eccbe9dfe1105ec0aa3c53ae11a2",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-27:2026-09-27_日记.md:full",
+        "date": "2026-09-27",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "061ec5f3d5904f5f5cf06400d69309088149c72da41f0e7daf3f71e2546ff946",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.223bb20abaafb55752460ddf09ab1d67",
+          "source_range": {
+            "diary_object_id": "diary.public.df4be0c45f0ac96ee84304500b18b178",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 717
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-27",
+            "end": "2026-09-27",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-09-29:2026-09-29_日记.md",
+      "source_name": "2026-09-29_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.82aea9b588f52ad1c004c459f1fb9f76",
+      "canonical_revision": 1,
+      "source_document_hash": "ca1636742fd2068655a0552b9119e873bd4b7997139999b49e79230a9cbbb16e",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-09-29:2026-09-29_日记.md:full",
+        "date": "2026-09-29",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "5fb6560bdafc14018267a51dc4933d47bbb4e73dfacbe0b9edec688af3649ac5",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.8d9a73a872d8c144151dc97330b79b45",
+          "source_range": {
+            "diary_object_id": "diary.public.82aea9b588f52ad1c004c459f1fb9f76",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 647
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-09-29",
+            "end": "2026-09-29",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    },
+    {
+      "logical_source_key": "daily:2026-10-01:2026-10-01_日记.md",
+      "source_name": "2026-10-01_日记.md",
+      "source_kind": "daily_document",
+      "diary_object_id": "diary.public.e61dc7eff47633c2a8b793c39f664fd5",
+      "canonical_revision": 1,
+      "source_document_hash": "f62aa2ea0093cc30b661fb262617aea242ede259876bcf333ab486ee32da38a1",
+      "provenance": {
+        "historical_read_only": true,
+        "source_era": "v0.4",
+        "source_type": "public_diary",
+        "source_range": "daily:2026-10-01:2026-10-01_日记.md:full",
+        "date": "2026-10-01",
+        "date_basis": "body_and_filename"
+      },
+      "rebuild_identity": "467c6e3c68c2dbcc10dd7f5e1156115ceab8b4caebca9f50f09cee284ebc032a",
+      "first_level_units": [
+        {
+          "unit_id": "diary.unit.b30b2d7e74f596758fe63ddfd4e4f174",
+          "source_range": {
+            "diary_object_id": "diary.public.e61dc7eff47633c2a8b793c39f664fd5",
+            "revision": 1,
+            "start_codepoint": 0,
+            "end_codepoint_exclusive": 312
+          },
+          "date_scope": {
+            "kind": "single_date",
+            "start": "2026-10-01",
+            "end": "2026-10-01",
+            "basis": "body_and_filename"
+          }
+        }
+      ],
+      "contains_private_body": false
+    }
+  ],
+  "manifest_hash": "f0da9a18ddb718a5a3755bfbf3614bc891f8f363eecfc403f33d215fc2e27d46"
+}

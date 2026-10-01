@@ -117,11 +117,12 @@
 - 当前盘点确认两个真实施工合同缺口：现有 M4 `validateSegmentationPlan()` 仍只接受 `synthetic_fixture`；长文档 23 个一级块中有 8 个跨日 source range，无法无损落入单一 `date`，也没有证据按自然日硬拆正文。另需确定真实 Markdown ingress / segmentation evidence 身份与初始 surface policy。
 - Sol 已验收真实公开日记 inventory 并放行真实派生施工：`docs/memory/Sol_Diary真实数据派生合同与施工放行_20261001.md`（worker `a6259e0698b9e2653a0d088737fa57f991e82be8`；main `b63c886fe266d9130a6be119c9253a989561ac56`）。裁决要点：69 canonical source / 91 first-level units 全纳入；8 个跨日 long-diary unit 不硬拆，新增 `date_scope` 与 provenance `date_range`；真实 Markdown 用 `public_diary_markdown_v1` 私有 ingress，长日记保持 1 个 canonical object；真实 segmentation 采用 `real_diary_two_step_v1`：Gemini 3.8 Flash High candidate + GLM 5.3 extreme thin review，按 first-level units 机械批处理、每批最多 1+1 次，FLAGGED 交 Sol 且不重跑；初始 69 source lifecycle=active、`surface_policy_snapshot.policies=[]`，模型不得生成 `no_auto_surface`。先实现代码合同并跑三类 real-data canary，M7 继续 NOT STARTED。
 - Diary 产品语义已完成最终收口：`docs/memory/Sol_Diary真实数据规则最终收口与AGENTS_SKILL修订指令_20261001.md`（worker `2fa719a20a5a78e9a33602dd2d54869b3a270217`；main `7b4e947ef502eeb706c83402bb00d090ee5a3ca9`）。最终确认：不新增静态 `independent_r2_eligible`，R2 资格按当前 query 动态计算；gap 只能容纳不改变相邻语义的内容，meaning-changing residual 必须进入 primary 或 required context；R2 / explicit read 必须机械携带 `historical_read_only=true` / `instruction_authority=none`；主题 R1 由 span 薄导航主路由、parent identity/date 与 canonical exact/substring/limited n-gram scan 兜底；`SUPPRESS` 默认 `explicit_diary_read=false`，`DELETE` 不可读；`CORRECT` 不得把后来新理解追溯改写进旧日记原文，新理解写新日期记录；R1 相关候选按日期最近优先，但 recency 不参与 R2 唯一性；first-read 调模型前必须完成完整上下文容量 preflight，放不下即 STOP，不得截断/摘要/偷拆 first-level unit。栖迟必须先按该文 §10～§12 最小修订公开日记项目 `AGENTS.md`、`.agents/skills/public-diary-semantic-segmentation/SKILL.md` 与审阅稿，再改代码/测试并只跑三类 canary。
-- 当前 from → to：**Sol → 栖迟：先读 `docs/memory/Sol_Diary真实数据规则最终收口与AGENTS_SKILL修订指令_20261001.md`。先按 §10～§12 最小修订公开日记项目 AGENTS / Diary Skill / 审阅稿，再实现动态 R2 eligibility、gap 语义保护、historical_read_only 下游硬门、parent/span/canonical mechanical scan 三层 R1、SUPPRESS 默认 explicit read 关闭、CORRECT 不改旧日记、R1 最近优先但不影响 R2 unique、first-read context-capacity preflight。完成定向测试 + 一次全仓 non-model regression 后，只运行 legacy single-date / legacy range-date / daily doc 三类真实 canary，每类最多一次 Gemini + 一次 GLM；FLAGGED 交 Sol，不重跑。canary 验收前不得批量处理 91 units，M7 不启动。**
+- 栖迟已完成 Diary 真实数据代码合同与机械准备：交接见 `docs/memory/栖迟_Diary真实数据代码施工与测试交接_20261001.md`；repo-safe ingress 见 `docs/memory/Diary_real_ingress_manifest_20261001.json`；规则同步稿见 `docs/memory/NightG_公开日记使用与处理规则_审阅稿_20261001.md`。69 canonical / 91 units 已机械对账，三类 canary 已准备但尚未调用模型；定向 46/46、全仓库 non-model 194/194 通过。
+- 当前 from → to：**栖迟 → Sol：请审 Diary 真实数据代码施工交接、repo-safe ingress manifest 与规则同步稿。当前只到 PRE-CANARY；真实模型调用、正式 memory store 导入、91-unit 全量和 M7 均未开始。审阅通过后只运行 legacy single-date / legacy range-date / daily doc 三类 canary，每类最多一次 Gemini + 一次 GLM；FLAGGED 交 Sol、不重跑。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是真实公开日记规则最小修订、代码合同实现与三类 real-data canary；Archive backfill 已 CLOSED，不再重审旧包。M7 当前 NOT STARTED。
+- 当前**活动动作**是等待 Diary 真实数据代码与测试审阅，然后运行三类 real-data canary；Archive backfill 已 CLOSED，不再重审旧包。M7 当前 NOT STARTED。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -141,4 +142,4 @@
 ---
 
 更新时间：2026-10-01
-更新者：Sol（Diary 产品语义最终收口；AGENTS / Skill 必改点、动态 R2、gap 保护、最近优先与 context-capacity preflight 已交栖迟）
+更新者：栖迟（Diary 代码合同、真实机械 prep、三类 canary 面板与 non-model regression 已完成；等待审阅后运行 canary）

@@ -1,4 +1,4 @@
-import { integrityHash, validateProvenance } from "./contracts.mjs";
+import { integrityHash, validateDiaryDateScope, validateProvenance } from "./contracts.mjs";
 import { normalizeAliasConfig, normalizeMechanicalText, validateHistoryTrigger } from "./m3-locator.mjs";
 
 export const M4_VERSIONS = Object.freeze({ schema: "m4-diary-v1", search: "m4-diary-search-v1", cursor: "m4-diary-cursor-v1" });
@@ -71,8 +71,30 @@ function validatePolicySnapshot(input, canonical) {
 
 function validateSegmentationPlan(input, canonical) {
   const plan = object(input, "segmentation plan"), generator = object(plan.generator, "segmentation generator");
-  if (generator.kind !== "synthetic_fixture") fail("M4 accepts synthetic segmentation plans only");
-  for (const field of ["version", "prompt_version", "config_version"]) requiredText(generator[field], `generator ${field}`);
+  if (!new Set(["synthetic_fixture", "real_diary_two_step_v1"]).has(generator.kind)) fail("M4 segmentation generator kind is invalid");
+  for (const field of ["version", "config_version"]) requiredText(generator[field], `generator ${field}`);
+  if (generator.kind === "synthetic_fixture") requiredText(generator.prompt_version, "generator prompt_version");
+  let units = null;
+  if (generator.kind === "real_diary_two_step_v1") {
+    for (const field of ["primary_model", "reviewer_model", "segmentation_prompt_version", "review_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) requiredText(generator[field], `generator ${field}`);
+    for (const field of ["canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) if (!/^[a-f0-9]{64}$/.test(generator[field])) fail(`generator ${field} must be a SHA-256 hash`);
+    if (!new Set(["PASS", "SOL_RESOLVED"]).has(generator.final_status)) fail("real diary evidence is not final");
+    if (generator.final_status === "SOL_RESOLVED") requiredText(generator.sol_decision_identity, "generator Sol decision identity");
+    if (!Array.isArray(generator.first_level_unit_ids) || !generator.first_level_unit_ids.length || generator.first_level_unit_ids.some((id) => typeof id !== "string" || !id.trim())) fail("real diary evidence requires first-level unit identities");
+    const expectedUnitIds = canonical.payload?.metadata?.diary_first_level_unit_ids;
+    if (!Array.isArray(expectedUnitIds) || !expectedUnitIds.length || !same([...expectedUnitIds].sort(), [...new Set(generator.first_level_unit_ids)].sort())) fail("real diary plan does not cover the canonical first-level unit set");
+    if (!Array.isArray(plan.first_level_units) || plan.first_level_units.length !== generator.first_level_unit_ids.length) fail("real diary plan requires the complete first-level unit set");
+    units = new Map(plan.first_level_units.map((inputUnit, index) => {
+      const unit = object(inputUnit, `first-level unit ${index + 1}`), unitId = requiredText(unit.unit_id, `first-level unit ${index + 1} ID`);
+      const range = validateRange(unit.source_range, canonical, `first-level unit ${index + 1} range`).range;
+      const dateScope = validateDiaryDateScope(unit.date_scope, `first-level unit ${index + 1} date_scope`);
+      return [unitId, { unit_id: unitId, source_range: range, date_scope: dateScope }];
+    }));
+    if (units.size !== plan.first_level_units.length || !same([...units.keys()].sort(), [...new Set(generator.first_level_unit_ids)].sort())) fail("real diary unit identities do not match evidence");
+    const orderedUnits = [...units.values()].sort((a, b) => a.source_range.start_codepoint - b.source_range.start_codepoint);
+    for (let index = 1; index < orderedUnits.length; index++) if (orderedUnits[index].source_range.start_codepoint < orderedUnits[index - 1].source_range.end_codepoint_exclusive) fail("first-level diary units overlap");
+    if (plan.coverage_review?.meaning_changing_residuals !== "covered") fail("real diary plan lacks meaning-changing residual coverage evidence");
+  }
   if (!Array.isArray(plan.spans)) fail("segmentation spans must be an array");
   const spans = plan.spans.map((inputSpan, index) => {
     const span = object(inputSpan, `span ${index + 1}`), primary = validateRange(span.primary_range, canonical, `span ${index + 1} primary range`).range;
@@ -87,10 +109,18 @@ function validateSegmentationPlan(input, canonical) {
     if (span.context_required && contextState === "unresolved" && ranges.length) fail("unresolved context cannot contain ranges");
     if (span.context_required && !["resolved", "unresolved"].includes(contextState)) fail("required context state is invalid");
     if (!span.context_required && ranges.length) fail("context-free span cannot contain context ranges");
-    return { primary_range: primary, navigation_labels: validateLabels(span.navigation_labels, `span ${index + 1}`), standalone_coherent: span.standalone_coherent, attribution_scope: span.attribution_scope, attribution_anchors: [...span.attribution_anchors], context_required: span.context_required, context_state: contextState, required_context_ranges: ranges.map((range, rangeIndex) => validateRange(range, canonical, `span ${index + 1} context ${rangeIndex + 1}`).range) };
+    const contexts = ranges.map((range, rangeIndex) => validateRange(range, canonical, `span ${index + 1} context ${rangeIndex + 1}`).range);
+    if (!units) return { primary_range: primary, navigation_labels: validateLabels(span.navigation_labels, `span ${index + 1}`), standalone_coherent: span.standalone_coherent, attribution_scope: span.attribution_scope, attribution_anchors: [...span.attribution_anchors], context_required: span.context_required, context_state: contextState, required_context_ranges: contexts };
+    const unitId = requiredText(span.source_unit_id, `span ${index + 1} source unit ID`), unit = units.get(unitId);
+    if (!unit) fail(`span ${index + 1} source unit is unknown`);
+    const insideUnit = (range) => range.start_codepoint >= unit.source_range.start_codepoint && range.end_codepoint_exclusive <= unit.source_range.end_codepoint_exclusive;
+    if (!insideUnit(primary) || contexts.some((range) => !insideUnit(range))) fail(`span ${index + 1} crosses its first-level unit`);
+    const dateScope = validateDiaryDateScope(span.date_scope, `span ${index + 1} date_scope`);
+    if (!same(dateScope, unit.date_scope)) fail(`span ${index + 1} date_scope differs from its first-level unit`);
+    return { source_unit_id: unitId, date_scope: dateScope, primary_range: primary, navigation_labels: validateLabels(span.navigation_labels, `span ${index + 1}`), standalone_coherent: span.standalone_coherent, attribution_scope: span.attribution_scope, attribution_anchors: [...span.attribution_anchors], context_required: span.context_required, context_state: contextState, required_context_ranges: contexts };
   }).sort((a, b) => a.primary_range.start_codepoint - b.primary_range.start_codepoint || a.primary_range.end_codepoint_exclusive - b.primary_range.end_codepoint_exclusive);
   for (let index = 1; index < spans.length; index++) if (spans[index].primary_range.start_codepoint < spans[index - 1].primary_range.end_codepoint_exclusive) fail("primary diary spans overlap");
-  return { generator: structuredClone(generator), spans };
+  return { generator: structuredClone(generator), ...(units ? { first_level_units: [...units.values()], coverage_review: structuredClone(plan.coverage_review) } : {}), spans };
 }
 
 export async function buildM4Segmentation({ store, diaryObjectId, segmentationPlan, surfacePolicySnapshot, parentNavigationLabels, expectedPreviousSetId = null, changeSource = "synthetic_fixture", evidenceRef = "synthetic-m4" }) {
@@ -102,10 +132,11 @@ export async function buildM4Segmentation({ store, diaryObjectId, segmentationPl
   const spanArtifacts = [];
   for (let index = 0; index < plan.spans.length; index++) {
     const span = plan.spans[index], spanId = `m4.span.${integrityHash({ segmentation_set_id: segmentationSetId, index, span }).slice(0, 32)}`;
-    const payload = { diary_object_id: canonical.object_id, span_id: spanId, segmentation_set_id: segmentationSetId, depends_on: dependency, source_range: span.primary_range, date: provenance.date ?? null, ...span, provenance, historical_read_only: true, schema_version: M4_VERSIONS.schema };
+    const dateScope = span.date_scope ?? (provenance.date ? { kind: "single_date", start: provenance.date, end: provenance.date, basis: "body_and_filename" } : null);
+    const payload = { diary_object_id: canonical.object_id, span_id: spanId, segmentation_set_id: segmentationSetId, depends_on: dependency, source_range: span.primary_range, date: dateScope?.kind === "single_date" ? dateScope.start : null, date_range: dateScope?.kind === "source_date_range" ? { start: dateScope.start, end: dateScope.end } : null, date_precision: dateScope?.kind === "source_date_range" ? "source_heading_range" : "source_date", date_scope: dateScope, ...span, provenance, historical_read_only: true, schema_version: M4_VERSIONS.schema };
     spanArtifacts.push((await writeSealed(store, { kind: "diary_span", artifactId: spanId, dependency, sourceRange: span.primary_range, payload, processing })).artifact);
   }
-  const navigation = spanArtifacts.map((artifact, sourceOrder) => { const span = artifact.payload; const body = { locator_id: `m4.spanloc.${integrityHash({ span_id: span.span_id, set: segmentationSetId }).slice(0, 32)}`, span_id: span.span_id, source_order: sourceOrder, primary_range: span.primary_range, navigation_labels: span.navigation_labels, standalone_coherent: span.standalone_coherent, attribution_scope: span.attribution_scope, attribution_anchors: span.attribution_anchors, context_required: span.context_required, context_state: span.context_state, required_context_ranges: span.required_context_ranges, historical_read_only: true }; return { ...body, integrity: integrityHash(body) }; });
+  const navigation = spanArtifacts.map((artifact, sourceOrder) => { const span = artifact.payload; const body = { locator_id: `m4.spanloc.${integrityHash({ span_id: span.span_id, set: segmentationSetId }).slice(0, 32)}`, span_id: span.span_id, source_order: sourceOrder, primary_range: span.primary_range, date_scope: span.date_scope, navigation_labels: span.navigation_labels, standalone_coherent: span.standalone_coherent, attribution_scope: span.attribution_scope, attribution_anchors: span.attribution_anchors, context_required: span.context_required, context_state: span.context_state, required_context_ranges: span.required_context_ranges, historical_read_only: true }; return { ...body, integrity: integrityHash(body) }; });
   const indexPayload = { locator_scope: "span_index", diary_object_id: canonical.object_id, span_id: null, segmentation_set_id: segmentationSetId, depends_on: dependency, source_range: diaryRange(canonical.object_id, canonical.revision, 0, Array.from(canonical.payload.content).length), navigation, span_artifact_ids: spanArtifacts.map((artifact) => artifact.artifact_id), surface_policy_snapshot: policy, provenance, historical_read_only: true, schema_version: M4_VERSIONS.schema };
   indexPayload.index_fingerprint = integrityHash(indexPayload);
   const locatorId = `m4.index.${indexPayload.index_fingerprint.slice(0, 32)}`;
@@ -125,6 +156,30 @@ function lexicalMatch(query, values, aliases, { canonical = false } = {}) {
 }
 function intersects(a, b) { return a.start_codepoint < b.end_codepoint_exclusive && b.start_codepoint < a.end_codepoint_exclusive; }
 function mergeRanges(ranges) { const sorted = ranges.map((range) => structuredClone(range)).sort((a, b) => a.start_codepoint - b.start_codepoint || a.end_codepoint_exclusive - b.end_codepoint_exclusive), out = []; for (const range of sorted) { const last = out.at(-1); if (last && range.start_codepoint <= last.end_codepoint_exclusive) last.end_codepoint_exclusive = Math.max(last.end_codepoint_exclusive, range.end_codepoint_exclusive); else out.push(range); } return out; }
+function provenanceDateScope(provenance) {
+  if (provenance.date) return { kind: "single_date", start: provenance.date, end: provenance.date, basis: provenance.date_basis ?? "body_and_filename" };
+  if (provenance.date_range) return { kind: "source_date_range", start: provenance.date_range.start, end: provenance.date_range.end, basis: provenance.date_basis ?? "source_heading" };
+  return null;
+}
+function dateScopeMatches(scope, constraints) {
+  if (!scope) return !constraints.date && !constraints.date_range;
+  if (constraints.date) return scope.start <= constraints.date && constraints.date <= scope.end;
+  if (constraints.date_range) return scope.start <= constraints.date_range.end && scope.end >= constraints.date_range.start;
+  return true;
+}
+function dateScopeAllowsR2(scope, constraints) {
+  if (!scope) return !constraints.date && !constraints.date_range;
+  if (constraints.diary_object_ids) return true;
+  if (constraints.date) return scope.kind === "single_date" && scope.start === constraints.date;
+  if (constraints.date_range) return constraints.date_range.start <= scope.start && constraints.date_range.end >= scope.end;
+  return true;
+}
+function dateFields(scope) {
+  return scope?.kind === "source_date_range"
+    ? { date: null, date_range: { start: scope.start, end: scope.end }, date_precision: "source_heading_range", date_scope: structuredClone(scope) }
+    : { date: scope?.start ?? null, date_range: null, date_precision: "source_date", date_scope: scope ? structuredClone(scope) : null };
+}
+function recencyKey(item) { return item.date_scope?.end ?? item.date ?? ""; }
 function attributionCompatible(entry, focus) {
   if (entry.attribution_scope === "unclear") return false;
   if (entry.attribution_scope === "diary_overall") return focus.kind === "diary_overall";
@@ -143,6 +198,7 @@ const R2_DRIVING_SPAN_FIELDS = Object.freeze([
   "context_state",
   "required_context_ranges",
   "primary_range",
+  "date_scope",
   "historical_read_only",
 ]);
 
@@ -156,7 +212,20 @@ function validateIndexEntry(entry, span) {
 export class M4DiaryRecall {
   constructor({ store, aliases, controlledFlows = [], budgetCodepoints = 1500 }) { this.store = store; this.aliases = normalizeAliasConfig(aliases); this.controlledFlows = new Set(controlledFlows.map((value) => requiredText(value, "controlled flow ID"))); if (!Number.isInteger(budgetCodepoints) || budgetCodepoints < 1) fail("R2 budget must be a positive integer"); this.budget = budgetCodepoints; }
   trigger(value) { return validateHistoryTrigger(value, this.controlledFlows); }
-  validateConstraints(input) { const value = object(input, "query constraints"); if (value.source_type !== "public_diary") fail("R2 source type must be public_diary"); const focus = object(value.focus, "query focus"); if (!["diary_overall", "explicit_anchors", "self_contained"].includes(focus.kind)) fail("query focus is invalid"); if (["explicit_anchors", "self_contained"].includes(focus.kind) && (!Array.isArray(focus.anchors) || !focus.anchors.length || focus.anchors.some((anchor) => typeof anchor !== "string" || !anchor.trim()))) fail("query focus requires explicit anchors"); if (value.diary_object_ids !== undefined && (!Array.isArray(value.diary_object_ids) || !value.diary_object_ids.length)) fail("diary object filter is invalid"); if (value.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(value.date)) fail("diary date filter must be YYYY-MM-DD"); if (value.time_range !== undefined) { const range = object(value.time_range, "query time range"); if (!Number.isFinite(Date.parse(range.start)) || !Number.isFinite(Date.parse(range.end)) || Date.parse(range.start) > Date.parse(range.end)) fail("query time range is invalid"); } if (!value.diary_object_ids && !value.date && !value.time_range) fail("R2 query constraints are not narrow"); return { source_type: "public_diary", ...(value.diary_object_ids ? { diary_object_ids: [...new Set(value.diary_object_ids)].sort() } : {}), ...(value.date ? { date: value.date } : {}), ...(value.time_range ? { time_range: structuredClone(value.time_range) } : {}), focus: { kind: focus.kind, ...(["explicit_anchors", "self_contained"].includes(focus.kind) ? { anchors: [...focus.anchors] } : {}) } }; }
+  validateConstraints(input) {
+    const value = object(input, "query constraints");
+    if (value.source_type !== "public_diary") fail("R2 source type must be public_diary");
+    const focus = object(value.focus, "query focus");
+    if (!["diary_overall", "explicit_anchors", "self_contained"].includes(focus.kind)) fail("query focus is invalid");
+    if (["explicit_anchors", "self_contained"].includes(focus.kind) && (!Array.isArray(focus.anchors) || !focus.anchors.length || focus.anchors.some((anchor) => typeof anchor !== "string" || !anchor.trim()))) fail("query focus requires explicit anchors");
+    if (value.diary_object_ids !== undefined && (!Array.isArray(value.diary_object_ids) || !value.diary_object_ids.length)) fail("diary object filter is invalid");
+    if (value.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(value.date)) fail("diary date filter must be YYYY-MM-DD");
+    let dateRange = null;
+    if (value.date_range !== undefined) { const range = object(value.date_range, "query date range"); if (!/^\d{4}-\d{2}-\d{2}$/.test(range.start) || !/^\d{4}-\d{2}-\d{2}$/.test(range.end) || range.start > range.end) fail("query date range is invalid"); dateRange = { start: range.start, end: range.end }; }
+    if (value.time_range !== undefined) { const range = object(value.time_range, "query time range"); if (!Number.isFinite(Date.parse(range.start)) || !Number.isFinite(Date.parse(range.end)) || Date.parse(range.start) > Date.parse(range.end)) fail("query time range is invalid"); }
+    if (!value.diary_object_ids && !value.date && !dateRange && !value.time_range) fail("R2 query constraints are not narrow");
+    return { source_type: "public_diary", ...(value.diary_object_ids ? { diary_object_ids: [...new Set(value.diary_object_ids)].sort() } : {}), ...(value.date ? { date: value.date } : {}), ...(dateRange ? { date_range: dateRange } : {}), ...(value.time_range ? { time_range: structuredClone(value.time_range) } : {}), focus: { kind: focus.kind, ...(["explicit_anchors", "self_contained"].includes(focus.kind) ? { anchors: [...focus.anchors] } : {}) } };
+  }
   async loadParentDiary(objectId) {
     const { canonical, provenance } = await loadCanonicalDiary(this.store, objectId), dependency = { object_id: canonical.object_id, revision: canonical.revision };
     const parent = await this.store.readDerived("diary_locator", parentDiaryLocatorId(objectId, canonical.revision));
@@ -196,27 +265,28 @@ export class M4DiaryRecall {
       let loaded;
       try { loaded = await this.loadParentDiary(objectId); }
       catch (error) { if (/parent diary locator is missing/.test(error.message)) { coverageComplete = false; identity.push({ object_id: objectId, state: "parent_missing" }); continue; } throw error; }
-      const date = loaded.provenance.date ?? null;
-      if (constraints.date && date !== constraints.date) continue;
+      const parentDateScope = provenanceDateScope(loaded.provenance), date = parentDateScope?.kind === "single_date" ? parentDateScope.start : null;
+      if (!dateScopeMatches(parentDateScope, constraints)) continue;
       if (constraints.time_range) { const start = loaded.provenance.time_range?.start ?? date, end = loaded.provenance.time_range?.end ?? date; if (!start || !end || Date.parse(end) < Date.parse(constraints.time_range.start) || Date.parse(start) > Date.parse(constraints.time_range.end)) continue; }
       const segmentation = await this.loadActiveSegmentation(loaded); loaded = { ...loaded, ...segmentation };
       identity.push({ object_id: objectId, revision: loaded.canonical.revision, parent: loaded.parent.integrity, binding: loaded.binding?.integrity ?? null, index: loaded.index?.integrity ?? null, segmentation: loaded.available ? "available" : "unavailable" });
       if (!loaded.available) coverageComplete = false;
       const parentMatch = lexicalMatch(query, [loaded.canonical.payload.content, ...loaded.parent.payload.navigation], this.aliases, { canonical: true });
-      if (parentMatch && loaded.eligibility.r1_auto) parentMatches.push({ kind: "parent", score: parentMatch.score, locator_id: loaded.parent.artifact_id, diary_object_id: objectId, date, source_range: loaded.parent.payload.source_range, navigation_labels: loaded.parent.payload.navigation, match_reason: parentMatch.reasons, provenance: structuredClone(loaded.provenance), historical_read_only: true, message: "完整公开日记存在，当前没有唯一自动 R2 span" });
+      if (parentMatch && loaded.eligibility.r1_auto) parentMatches.push({ kind: "parent", score: parentMatch.score, locator_id: loaded.parent.artifact_id, diary_object_id: objectId, ...dateFields(parentDateScope), source_range: loaded.parent.payload.source_range, navigation_labels: loaded.parent.payload.navigation, match_reason: parentMatch.reasons, provenance: structuredClone(loaded.provenance), historical_read_only: true, instruction_authority: "none", message: "完整公开日记存在，当前没有唯一自动 R2 span" });
       for (const entry of loaded.index?.payload?.navigation ?? []) {
+        if (!dateScopeMatches(entry.date_scope ?? parentDateScope, constraints)) continue;
         const match = lexicalMatch(query, [...entry.navigation_labels, ...entry.attribution_anchors], this.aliases); if (!match || !loaded.eligibility.r1_auto) continue;
-        const item = { loaded, entry, match, date }; spanMatches.push(item);
+        const item = { loaded, entry, match, date_scope: entry.date_scope ?? parentDateScope }; spanMatches.push(item);
         const ranges = mergeRanges([entry.primary_range, ...entry.required_context_ranges]), policyBlocked = (loaded.index.payload.surface_policy_snapshot?.policies ?? []).some((policy) => ranges.some((range) => intersects(range, policy.range))), length = ranges.reduce((sum, range) => sum + range.end_codepoint_exclusive - range.start_codepoint, 0);
         const contextOkay = !entry.context_required || entry.context_state === "resolved";
-        if (loaded.eligibility.r2_auto && entry.attribution_scope !== "unclear" && attributionCompatible(entry, constraints.focus) && contextOkay && (entry.standalone_coherent || entry.context_state === "resolved") && !policyBlocked && length <= this.budget) eligible.push({ ...item, ranges });
+        if (loaded.eligibility.r2_auto && dateScopeAllowsR2(item.date_scope, constraints) && entry.attribution_scope !== "unclear" && attributionCompatible(entry, constraints.focus) && contextOkay && (entry.standalone_coherent || entry.context_state === "resolved") && !policyBlocked && length <= this.budget) eligible.push({ ...item, ranges });
       }
     }
     if (coverageComplete && eligible.length === 1) {
       const chosen = eligible[0], chars = Array.from(chosen.loaded.canonical.payload.content), bundle = chosen.ranges.map((range) => ({ range, text: chars.slice(range.start_codepoint, range.end_codepoint_exclusive).join("") }));
-      return { status: "r2", candidate_count: 1, coverage: "complete", diary_object_id: chosen.loaded.canonical.object_id, span_id: chosen.entry.span_id, date: chosen.date, bundle, match_reason: chosen.match.reasons, provenance: structuredClone(chosen.loaded.provenance), historical_read_only: true, instruction_authority: "none" };
+      return { status: "r2", candidate_count: 1, coverage: "complete", diary_object_id: chosen.loaded.canonical.object_id, span_id: chosen.entry.span_id, ...dateFields(chosen.date_scope), bundle, match_reason: chosen.match.reasons, provenance: structuredClone(chosen.loaded.provenance), historical_read_only: true, instruction_authority: "none" };
     }
-    const candidates = [...spanMatches.map(({ loaded, entry, match, date }) => ({ kind: "span", locator_id: entry.locator_id, diary_object_id: loaded.canonical.object_id, span_id: entry.span_id, date, source_range: entry.primary_range, navigation_labels: entry.navigation_labels, match_reason: match.reasons, provenance: structuredClone(loaded.provenance), historical_read_only: true })), ...parentMatches].sort((a, b) => (a.date ?? "").localeCompare(b.date ?? "") || a.diary_object_id.localeCompare(b.diary_object_id) || a.locator_id.localeCompare(b.locator_id));
+    const candidates = [...spanMatches.map(({ loaded, entry, match, date_scope: dateScope }) => ({ kind: "span", locator_id: entry.locator_id, diary_object_id: loaded.canonical.object_id, span_id: entry.span_id, ...dateFields(dateScope), source_range: entry.primary_range, navigation_labels: entry.navigation_labels, match_reason: match.reasons, provenance: structuredClone(loaded.provenance), historical_read_only: true, instruction_authority: "none" })), ...parentMatches].sort((a, b) => recencyKey(b).localeCompare(recencyKey(a)) || a.diary_object_id.localeCompare(b.diary_object_id) || a.locator_id.localeCompare(b.locator_id));
     const resultIdentity = { query: normalizeMechanicalText(query), constraints, aliases: this.aliases, identity, coverage: coverageComplete ? "complete" : "incomplete", candidates: candidates.map((item) => item.locator_id), search_version: M4_VERSIONS.search }, fingerprint = integrityHash(resultIdentity); let offset = 0;
     if (cursor) { const parsed = untoken(cursor); if (parsed.result_set_fingerprint !== fingerprint || !Number.isInteger(parsed.offset) || parsed.offset < 0) fail("M4 cursor does not match the current result set"); offset = parsed.offset; }
     const page = candidates.slice(offset, offset + 3), hasMore = offset + page.length < candidates.length;
@@ -229,6 +299,6 @@ export class M4DiaryRecall {
     if (!loaded) fail("parent diary locator is missing or deleted");
     if (!loaded.eligibility.explicit_diary_read) fail("public diary does not allow explicit diary read");
     const selectedRange = range ? validateRange(range, loaded.canonical, "explicit diary range").range : loaded.parent.payload.source_range, sliced = validateRange(selectedRange, loaded.canonical, "explicit diary range").text;
-    return { status: "explicit_diary_read", diary_object_id: loaded.canonical.object_id, range: selectedRange, text: sliced, date: loaded.provenance.date ?? null, source_type: loaded.provenance.source_type, source_range: loaded.provenance.source_range, provenance: structuredClone(loaded.provenance), historical_read_only: true, instruction_authority: "none" };
+    return { status: "explicit_diary_read", diary_object_id: loaded.canonical.object_id, range: selectedRange, text: sliced, ...dateFields(provenanceDateScope(loaded.provenance)), source_type: loaded.provenance.source_type, source_range: loaded.provenance.source_range, provenance: structuredClone(loaded.provenance), historical_read_only: true, instruction_authority: "none" };
   }
 }

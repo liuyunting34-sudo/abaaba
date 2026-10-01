@@ -9,6 +9,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:memory-m6": "node --test tests/memory-m6.test.mjs",
     "start:memory-m6-rp": "node scripts/start-memory-m6-rp.mjs",
+    "prepare:memory-diary": "node scripts/prepare-real-diary.mjs",
+    "start:memory-diary-canary": "node scripts/diary-real-canary-panel.mjs",
     "test:smoke": "node tests/stage2-smoke.mjs",
     "test:attachment-smoke": "node tests/stage2-attachment-smoke.mjs",
     "test:stage3-smoke": "node tests/stage3-smoke.mjs"
