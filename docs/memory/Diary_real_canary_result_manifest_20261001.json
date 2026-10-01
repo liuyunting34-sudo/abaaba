@@ -1,0 +1,206 @@
+{
+  "schema_version": "real-diary-canary-result-manifest-v1",
+  "contains_private_body": false,
+  "source_state_sha256": "80fb447d1c86d858559ee8daf42c79be6105bf47c3c0634a733fef2055ae8ffa",
+  "execution_counts": {
+    "primary": 3,
+    "review": 3,
+    "rerun": 0
+  },
+  "summary": {
+    "pass": 2,
+    "flagged": 1
+  },
+  "results": [
+    {
+      "package_id": "DIARY-CANARY-SINGLE",
+      "status": "flagged",
+      "unit_id": "diary.unit.c730694c5d5c96e31673145911030061",
+      "date_scope": {
+        "kind": "single_date",
+        "start": "2026-05-19",
+        "end": "2026-05-19",
+        "basis": "source_heading"
+      },
+      "canonical_input_fingerprint": "19c2679e15a3acc4cca30136f29315c8b211c32379c70d6fecf0ce8654c553be",
+      "primary_model": "Gemini 3.8 Flash High",
+      "reviewer_model": "GLM 5.3 extreme",
+      "segmentation_prompt_version": "diary-primary-marker-v1",
+      "review_prompt_version": "diary-thin-review-v1",
+      "config_version": "real-diary-canary-config-v1",
+      "primary_output_hash": "40c11e3eb915cb82755a96081be3d4ef791edc86fb8005c39163822c4385dd22",
+      "review_output_hash": "07ff6f4040c5a97d7aec2ac1dd64e89b2986164ac72c8ae3f594f8eaad1515b2",
+      "primary_span_count": 3,
+      "review_label_count": 3,
+      "flag_count": 1,
+      "flag_targets": [
+        {
+          "unit_id": "diary.unit.c730694c5d5c96e31673145911030061",
+          "span_index": 1
+        }
+      ],
+      "preflight": {
+        "version": "real_diary_context_preflight_v1",
+        "budget_source": "user-confirmed-gemini-1m-context-conservative-codepoint-cap",
+        "budget_version": "2026-10-01-v1",
+        "effective_input_budget": 300000,
+        "components": {
+          "known_system_and_developer": 0,
+          "agents": 2758,
+          "skill": 4269,
+          "first_read_instruction": 974,
+          "output_contract": 783,
+          "units": 14287,
+          "structure_and_file_framing": 74,
+          "output_reserve": 40000,
+          "hidden_runtime_overhead_reserve": 50000,
+          "safety_margin": 20000
+        },
+        "required_input_budget": 133145,
+        "fits": true,
+        "preflight_identity": "4fb5b6bbf067c784d6466c246a15d352e27b13ef70fde97d756821c1b6500069",
+        "accounting_note": "Hidden system/developer text is not claimed as visible; hidden_runtime_overhead_reserve is the conservative substitute."
+      },
+      "final_evidence": null
+    },
+    {
+      "package_id": "DIARY-CANARY-RANGE",
+      "status": "pass",
+      "unit_id": "diary.unit.e6b04558064cee212f5dc3ce345756bc",
+      "date_scope": {
+        "kind": "source_date_range",
+        "start": "2026-05-25",
+        "end": "2026-05-26",
+        "basis": "source_heading"
+      },
+      "canonical_input_fingerprint": "19c2679e15a3acc4cca30136f29315c8b211c32379c70d6fecf0ce8654c553be",
+      "primary_model": "Gemini 3.8 Flash High",
+      "reviewer_model": "GLM 5.3 extreme",
+      "segmentation_prompt_version": "diary-primary-marker-v1",
+      "review_prompt_version": "diary-thin-review-v1",
+      "config_version": "real-diary-canary-config-v1",
+      "primary_output_hash": "64ea851b61f12cd2f421a7f1212a0690ca38f033a7f3044cdf560faa077fece9",
+      "review_output_hash": "be30d04b3c4406d8be97735ddf22310a861d2ec8956d03683af0e5e327e0ed11",
+      "primary_span_count": 4,
+      "review_label_count": 4,
+      "flag_count": 0,
+      "flag_targets": [],
+      "preflight": {
+        "version": "real_diary_context_preflight_v1",
+        "budget_source": "user-confirmed-gemini-1m-context-conservative-codepoint-cap",
+        "budget_version": "2026-10-01-v1",
+        "effective_input_budget": 300000,
+        "components": {
+          "known_system_and_developer": 0,
+          "agents": 2758,
+          "skill": 4269,
+          "first_read_instruction": 972,
+          "output_contract": 783,
+          "units": 38379,
+          "structure_and_file_framing": 74,
+          "output_reserve": 40000,
+          "hidden_runtime_overhead_reserve": 50000,
+          "safety_margin": 20000
+        },
+        "required_input_budget": 157235,
+        "fits": true,
+        "preflight_identity": "1a105a31d9a5dae23a968f591b8218363bb9532402cd7365aeef85f38bca5d98",
+        "accounting_note": "Hidden system/developer text is not claimed as visible; hidden_runtime_overhead_reserve is the conservative substitute."
+      },
+      "final_evidence": {
+        "kind": "real_diary_two_step_v1",
+        "version": "real-diary-canary-v1",
+        "config_version": "real-diary-canary-config-v1",
+        "primary_model": "Gemini 3.8 Flash High",
+        "reviewer_model": "GLM 5.3 extreme",
+        "segmentation_prompt_version": "diary-primary-marker-v1",
+        "review_prompt_version": "diary-thin-review-v1",
+        "batch_id": "DIARY-CANARY-RANGE",
+        "canonical_input_fingerprint": "19c2679e15a3acc4cca30136f29315c8b211c32379c70d6fecf0ce8654c553be",
+        "first_level_unit_ids": [
+          "diary.unit.e6b04558064cee212f5dc3ce345756bc"
+        ],
+        "primary_output_hash": "64ea851b61f12cd2f421a7f1212a0690ca38f033a7f3044cdf560faa077fece9",
+        "review_output_hash": "be30d04b3c4406d8be97735ddf22310a861d2ec8956d03683af0e5e327e0ed11",
+        "final_status": "PASS"
+      }
+    },
+    {
+      "package_id": "DIARY-CANARY-DAILY",
+      "status": "pass",
+      "unit_id": "diary.unit.75528d3eef7a657eb0b28a71552f7d5d",
+      "date_scope": {
+        "kind": "single_date",
+        "start": "2026-06-25",
+        "end": "2026-06-25",
+        "basis": "filename_only"
+      },
+      "canonical_input_fingerprint": "4a07da7689003a5955c61381745b3ff83bfa4643fad5f9ca7018be3df4d5eb96",
+      "primary_model": "Gemini 3.8 Flash High",
+      "reviewer_model": "GLM 5.3 extreme",
+      "segmentation_prompt_version": "diary-primary-marker-v1",
+      "review_prompt_version": "diary-thin-review-v1",
+      "config_version": "real-diary-canary-config-v1",
+      "primary_output_hash": "5483a4f4f16d57e5c452b948f201b9dbe631ea4a62ce125e65421a2f2faca254",
+      "review_output_hash": "3b18cc25713b8d22c8bf8939dcf801fd0ed2e2e172fe189097a514bd3b6d6cf8",
+      "primary_span_count": 8,
+      "review_label_count": 8,
+      "flag_count": 0,
+      "flag_targets": [],
+      "preflight": {
+        "version": "real_diary_context_preflight_v1",
+        "budget_source": "user-confirmed-gemini-1m-context-conservative-codepoint-cap",
+        "budget_version": "2026-10-01-v1",
+        "effective_input_budget": 300000,
+        "components": {
+          "known_system_and_developer": 0,
+          "agents": 2758,
+          "skill": 4269,
+          "first_read_instruction": 972,
+          "output_contract": 783,
+          "units": 5788,
+          "structure_and_file_framing": 74,
+          "output_reserve": 40000,
+          "hidden_runtime_overhead_reserve": 50000,
+          "safety_margin": 20000
+        },
+        "required_input_budget": 124644,
+        "fits": true,
+        "preflight_identity": "38bb97d71dd29029c901420a7780d48cfbc12aa297d99e109f236a43f55909e6",
+        "accounting_note": "Hidden system/developer text is not claimed as visible; hidden_runtime_overhead_reserve is the conservative substitute."
+      },
+      "final_evidence": {
+        "kind": "real_diary_two_step_v1",
+        "version": "real-diary-canary-v1",
+        "config_version": "real-diary-canary-config-v1",
+        "primary_model": "Gemini 3.8 Flash High",
+        "reviewer_model": "GLM 5.3 extreme",
+        "segmentation_prompt_version": "diary-primary-marker-v1",
+        "review_prompt_version": "diary-thin-review-v1",
+        "batch_id": "DIARY-CANARY-DAILY",
+        "canonical_input_fingerprint": "4a07da7689003a5955c61381745b3ff83bfa4643fad5f9ca7018be3df4d5eb96",
+        "first_level_unit_ids": [
+          "diary.unit.75528d3eef7a657eb0b28a71552f7d5d"
+        ],
+        "primary_output_hash": "5483a4f4f16d57e5c452b948f201b9dbe631ea4a62ce125e65421a2f2faca254",
+        "review_output_hash": "3b18cc25713b8d22c8bf8939dcf801fd0ed2e2e172fe189097a514bd3b6d6cf8",
+        "final_status": "PASS"
+      }
+    }
+  ],
+  "private_review_bundle": {
+    "package_id": "DIARY-CANARY-SINGLE",
+    "filename": "Sol_DIARY_CANARY_SINGLE_FLAGGED审查包.txt",
+    "sha256": "3eb43b4c0cb9d0feeaae7d3ddc05e06904c30bc11d9e949c44b5f3e33c3b8c39",
+    "bytes": 22477,
+    "contains_private_body": true,
+    "committed_to_repository": false
+  },
+  "stops": {
+    "fourth_canary_started": false,
+    "full_91_unit_started": false,
+    "formal_store_imported": false,
+    "m7_started": false
+  },
+  "manifest_hash": "518786607541bbc27f37c02cb270b6f28de816ec77cffb45823f19e3167fcce6"
+}
