@@ -45,6 +45,6 @@
 ## 输出纪律
 
 - `PASS` 时 `flags` 必须为空；
-- `FLAGGED` 时每条 flag 只包含 unit ID、span index、问题和局部建议；
+- `FLAGGED` 时每条 flag 只包含 unit ID、span index、问题和局部建议；unit ID 必须来自当前输入，绑定现有候选时 span index 必须是该 unit 的有效下标；若问题是没有现成 span 可指的 unit-level 遗漏，span index 使用 `null`；
 - 不附加 Markdown、解释文字、施工感想或后续步骤；
 - 信息缺失或合同无法执行时，报告最小错误事实并停止，不输出部分结果。

@@ -41,11 +41,14 @@ function validatePrimarySpan(input, renderedUnit, index) {
   if (span.attribution_scope === "single_anchor" && span.attribution_anchors.length !== 1) fail("single_anchor requires one anchor");
   if (span.attribution_scope === "multi_anchor" && span.attribution_anchors.length < 2) fail("multi_anchor requires multiple anchors");
   if (typeof span.context_required !== "boolean") fail("primary span context_required must be boolean");
-  const contextState = span.context_required ? span.context_state : "not_required", context = span.required_context ?? [];
+  if (!Object.hasOwn(span, "context_state") || !new Set(["not_required", "resolved", "unresolved"]).has(span.context_state)) fail("primary span context_state is invalid");
+  const contextState = span.context_state, context = span.required_context ?? [];
   if (!Array.isArray(context)) fail("primary span required_context must be an array");
+  if (!span.context_required && contextState !== "not_required") fail("context-free span requires context_state not_required");
+  if (!span.context_required && context.length) fail("not_required context must not contain ranges");
+  if (span.context_required && contextState === "not_required") fail("required context cannot use context_state not_required");
   if (span.context_required && contextState === "resolved" && !context.length) fail("resolved context requires marker ranges");
   if (span.context_required && contextState === "unresolved" && context.length) fail("unresolved context must not guess ranges");
-  if (!span.context_required && context.length) fail("context-free span must not contain ranges");
   const primaryRange = rangeFromPositions(renderedUnit, span.start, span.end, `primary span ${index + 1}`);
   return { primary_range: primaryRange, standalone_coherent: span.standalone_coherent, attribution_scope: span.attribution_scope, attribution_anchors: [...span.attribution_anchors], context_required: span.context_required, context_state: contextState, required_context_ranges: context.map((range, rangeIndex) => { const value = object(range, `primary span ${index + 1} context ${rangeIndex + 1}`); exactKeys(value, new Set(["start", "end"]), `primary span ${index + 1} context ${rangeIndex + 1}`); return rangeFromPositions(renderedUnit, value.start, value.end, `primary span ${index + 1} context ${rangeIndex + 1}`); }) };
 }
@@ -86,7 +89,12 @@ export function validateDiaryReviewOutput(input, primary, batchId) {
     return { unit_id: unit.unit_id, date_scope: original.date_scope, spans };
   });
   const flags = value.flags ?? []; if (!Array.isArray(flags)) fail("Diary review flags must be an array");
-  const normalizedFlags = flags.map((inputFlag, index) => { const flag = object(inputFlag, `Diary review flag ${index + 1}`); exactKeys(flag, new Set(["unit_id", "span_index", "issue", "suggestion"]), `Diary review flag ${index + 1}`); text(flag.unit_id, "Diary review flag unit_id"); if (!Number.isInteger(flag.span_index) || flag.span_index < 0) fail("Diary review flag span_index is invalid"); text(flag.issue, "Diary review flag issue"); text(flag.suggestion, "Diary review flag suggestion"); return structuredClone(flag); });
+  const normalizedFlags = flags.map((inputFlag, index) => {
+    const flag = object(inputFlag, `Diary review flag ${index + 1}`); exactKeys(flag, new Set(["unit_id", "span_index", "issue", "suggestion"]), `Diary review flag ${index + 1}`);
+    const unitId = text(flag.unit_id, "Diary review flag unit_id"), target = primaryById.get(unitId); if (!target) fail("Diary review flag unit_id is unknown");
+    if (flag.span_index !== null && (!Number.isInteger(flag.span_index) || flag.span_index < 0 || flag.span_index >= target.spans.length)) fail("Diary review flag span_index is invalid");
+    text(flag.issue, "Diary review flag issue"); text(flag.suggestion, "Diary review flag suggestion"); return structuredClone(flag);
+  });
   if (value.status === "PASS" && flags.length) fail("PASS review cannot contain flags");
   if (value.status === "FLAGGED" && !flags.length) fail("FLAGGED review requires local disagreement evidence");
   return { batch_id: batchId, status: value.status, units, flags: normalizedFlags };
@@ -98,6 +106,7 @@ export function buildDiaryReviewInput(primary) {
 
 export function buildFinalDiaryPlan({ canonical, firstLevelUnits, review, evidence }) {
   const checked = validateRealDiaryEvidence(evidence);
+  if (checked.final_status === "SOL_RESOLVED") fail("manual Sol final payload path is not implemented in PRE-CANARY");
   if (review.status !== "PASS" && checked.final_status !== "SOL_RESOLVED") fail("FLAGGED Diary review requires a final resolution");
   const unitIds = firstLevelUnits.map((unit) => unit.unit_id);
   if (JSON.stringify([...unitIds].sort()) !== JSON.stringify([...checked.first_level_unit_ids].sort())) fail("final Diary evidence does not cover the canonical unit set");

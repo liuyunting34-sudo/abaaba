@@ -7,7 +7,7 @@ import { integrityHash, validateProvenance } from "../src/memory/contracts.mjs";
 import { M1MemoryStore } from "../src/memory/m1-store.mjs";
 import { M4DiaryRecall, buildM4Segmentation, diaryRange } from "../src/memory/m4-diary.mjs";
 import { batchDiaryUnits, buildRealDiaryIngressManifest, importPreparedDiaryDocuments, invokeDiaryFirstRead, preparePublicDiaryMarkdown, repoSafeDerivationManifest } from "../src/memory/diary-real.mjs";
-import { buildDiaryReviewInput, renderDiaryUnitForModel, validateDiaryPrimaryOutput, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
+import { buildDiaryReviewInput, buildFinalDiaryPlan, renderDiaryUnitForModel, validateDiaryPrimaryOutput, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
 
 const NOW = () => new Date("2026-10-01T08:00:00.000Z");
 const HASH = "a".repeat(64);
@@ -142,7 +142,7 @@ test("first-read preflight stops before the model call when the complete input d
 test("canary contracts express two exact spans inside one line and fail closed on unknown fields", () => {
   const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:canary", source_name: "canary.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: "第一件事。第二件事。\n" });
   const rendered = renderDiaryUnitForModel({ canonicalContent: prepared.canonical_input.content, unit: prepared.first_level_units[0] });
-  const base = { standalone_coherent: true, attribution_scope: "self_contained", attribution_anchors: [], context_required: false, required_context: [] };
+  const base = { standalone_coherent: true, attribution_scope: "self_contained", attribution_anchors: [], context_required: false, context_state: "not_required", required_context: [] };
   const rawPrimary = { batch_id: "canary-1", units: [{ unit_id: rendered.unit_id, date_scope: rendered.date_scope, spans: [{ start: { marker: "L00001", offset: 0 }, end: { marker: "L00001", offset: 5 }, ...base }, { start: { marker: "L00001", offset: 5 }, end: { marker: "L00001", offset: 10 }, ...base }] }] };
   const primary = validateDiaryPrimaryOutput(rawPrimary, [rendered], "canary-1");
   assert.deepEqual(primary.units[0].spans.map((span) => [span.primary_range.start_codepoint, span.primary_range.end_codepoint_exclusive]), [[0, 5], [5, 10]]);
@@ -152,4 +152,29 @@ test("canary contracts express two exact spans inside one line and fail closed o
   assert.throws(() => validateDiaryPrimaryOutput({ ...rawPrimary, units: [{ ...rawPrimary.units[0], spans: [{ ...rawPrimary.units[0].spans[0], confidence: 0.9 }, rawPrimary.units[0].spans[1]] }] }, [rendered], "canary-1"), /unknown field/);
   assert.throws(() => validateDiaryReviewOutput({ batch_id: "canary-1", status: "PASS", units: [{ unit_id: rendered.unit_id, spans: reviewInput.units[0].spans.map((span) => ({ candidate_hash: span.candidate_hash, navigation_labels: ["标签"], summary: "额外" })) }], flags: [] }, primary, "canary-1"), /unknown field/);
   assert.throws(() => validateDiaryReviewOutput({ batch_id: "canary-1", status: "PASS", units: [{ unit_id: rendered.unit_id, spans: reviewInput.units[0].spans.map((span) => ({ candidate_hash: "stale", navigation_labels: ["标签"] })) }], flags: [] }, primary, "canary-1"), /stale/);
+});
+
+test("canary context states, FLAGGED targets, and unresolved Sol finals fail closed", () => {
+  const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:strict-canary", source_name: "strict-canary.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: "第一件事。第二件事。\n" });
+  const rendered = renderDiaryUnitForModel({ canonicalContent: prepared.canonical_input.content, unit: prepared.first_level_units[0] });
+  const span = { start: { marker: "L00001", offset: 0 }, end: { marker: "L00001", offset: 5 }, standalone_coherent: true, attribution_scope: "self_contained", attribution_anchors: [], context_required: false, context_state: "not_required", required_context: [] };
+  const output = (candidate) => ({ batch_id: "strict-1", units: [{ unit_id: rendered.unit_id, date_scope: rendered.date_scope, spans: [candidate] }] });
+  assert.throws(() => validateDiaryPrimaryOutput(output((({ context_state: _state, ...rest }) => rest)(span)), [rendered], "strict-1"), /context_state is invalid/);
+  assert.throws(() => validateDiaryPrimaryOutput(output({ ...span, context_required: true, context_state: "unknown" }), [rendered], "strict-1"), /context_state is invalid/);
+  assert.throws(() => validateDiaryPrimaryOutput(output({ ...span, context_state: "resolved" }), [rendered], "strict-1"), /context-free span requires/);
+  assert.throws(() => validateDiaryPrimaryOutput(output({ ...span, context_state: "unresolved" }), [rendered], "strict-1"), /context-free span requires/);
+  assert.throws(() => validateDiaryPrimaryOutput(output({ ...span, context_required: true }), [rendered], "strict-1"), /required context cannot use/);
+  assert.throws(() => validateDiaryPrimaryOutput(output({ ...span, required_context: [{ start: span.start, end: span.end }] }), [rendered], "strict-1"), /not_required context/);
+  const primary = validateDiaryPrimaryOutput(output(span), [rendered], "strict-1"), reviewInput = buildDiaryReviewInput(primary);
+  const units = [{ unit_id: rendered.unit_id, spans: reviewInput.units[0].spans.map((item) => ({ candidate_hash: item.candidate_hash, navigation_labels: ["事件"] })) }];
+  const flagged = (flag) => ({ batch_id: "strict-1", status: "FLAGGED", units, flags: [flag] });
+  const baseFlag = { unit_id: rendered.unit_id, span_index: 0, issue: "局部问题", suggestion: "局部建议" };
+  assert.equal(validateDiaryReviewOutput(flagged(baseFlag), primary, "strict-1").flags[0].span_index, 0);
+  assert.equal(validateDiaryReviewOutput(flagged({ ...baseFlag, span_index: null }), primary, "strict-1").flags[0].span_index, null);
+  assert.throws(() => validateDiaryReviewOutput(flagged({ ...baseFlag, unit_id: "missing-unit" }), primary, "strict-1"), /unit_id is unknown/);
+  assert.throws(() => validateDiaryReviewOutput(flagged({ ...baseFlag, span_index: 1 }), primary, "strict-1"), /span_index is invalid/);
+  const passReview = validateDiaryReviewOutput({ batch_id: "strict-1", status: "PASS", units, flags: [] }, primary, "strict-1");
+  const evidence = { kind: "real_diary_two_step_v1", primary_model: "p", reviewer_model: "r", segmentation_prompt_version: "s", review_prompt_version: "v", config_version: "c", batch_id: "strict-1", canonical_input_fingerprint: HASH, first_level_unit_ids: [rendered.unit_id], primary_output_hash: HASH, review_output_hash: HASH, final_status: "PASS" };
+  assert.equal(buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: passReview, evidence }).spans.length, 1);
+  assert.throws(() => buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: passReview, evidence: { ...evidence, final_status: "SOL_RESOLVED", sol_decision_identity: "decision-1" } }), /manual Sol final payload path is not implemented/);
 });

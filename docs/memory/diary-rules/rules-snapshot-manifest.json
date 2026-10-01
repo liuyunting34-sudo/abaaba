@@ -14,7 +14,7 @@
   "second_read": {
     "thin_review_rules": {
       "path": "docs/memory/diary-rules/second-read-thin-review.snapshot.md",
-      "sha256": "876c0f72372876077f3c300e8b57c6d80d4d122df253e3e495c3154cd0fbf848"
+      "sha256": "ac6e62d844da10fd44896622d9b3bff689205e9d155e0a988a1c563e827e3213"
     }
   }
 }
