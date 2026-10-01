@@ -123,11 +123,12 @@
 - 栖迟已完成 Diary PRE-CANARY 最小返修：交接见 `docs/memory/栖迟_Diary_PRE_CANARY最小返修与规则快照交接_20261001.md`；第一读 AGENTS / Skill exact snapshots、独立 second-read rules 与哈希清单见 `docs/memory/diary-rules/`。repo-safe ingress 已按稳定 daily identity 重建，manifest hash 为 `b0b6b3c6e2024844ba8909b05cec8e8865ee8e89a8b98614f80d440296b98aa2`；定向 47/47、全仓 non-model 195/195、路径泄漏扫描与语法检查通过。模型调用数 0，三类真实 canary 仍 NOT RUN。
 - Sol 已完成 Diary PRE-CANARY 返修复核：`docs/memory/Sol_Diary_PRE_CANARY返修复核与最后三项窄修_20261001.md`（worker `0cff2a00fbfd8d6efb83a27746522df9a75042c9`；main `15c5e9571961e31eccf526723683e2db2dfdd682`）。上一轮 A～I 与两项小修主体接受：路径、daily stable ID、行内 exact boundary、theme-only R1 / R2 narrow gate、parent fallback、unknown-field fail closed、context preflight、规则快照、second-read 独立规则、derivation evidence 与 unit coverage 均已落地；47/47、195/195 证据接受。当前只剩三项 fail-closed 窄修：① `context_state` 三态与 `context_required` 组合必须严格校验，不能静默归一矛盾值；② FLAGGED `flag` 必须指向真实 unit/span，unit-level omission 允许 `span_index=null`；③ 在完整 manual Sol final payload 合同尚未设计前，`buildFinalDiaryPlan()` 对 `SOL_RESOLVED` 必须 fail closed，避免把原 candidate 误当人工 final。first-read AGENTS / Skill 不再改，真实 canary 继续 NOT RUN。
 - 栖迟已完成 Diary PRE-CANARY 最后三项窄修：交接见 `docs/memory/栖迟_Diary_PRE_CANARY最后三项窄修交接_20261001.md`。`context_state` 三态组合、FLAGGED 真实 unit/span 指向及 unit-level `span_index=null`、`SOL_RESOLVED` build path fail-closed 均已落地；second-read snapshot 新哈希为 `ac6e62d844da10fd44896622d9b3bff689205e9d155e0a988a1c563e827e3213`。定向 48/48、全仓 non-model 196/196；三类 canary 均仍为 `primary_pending`，model calls=0。
-- 当前 from → to：**栖迟 → Sol：请按 `docs/memory/栖迟_Diary_PRE_CANARY最后三项窄修交接_20261001.md` 做最终 PRE-CANARY 静态复核。三项窄修已完成，真实 canary、91-unit 全量、正式 store 与 M7 均未启动。**
+- Sol 已完成 Diary PRE-CANARY 最终验收并放行三类真实 canary：`docs/memory/Sol_Diary_PRE_CANARY最终验收与三类真实canary放行_20261001.md`（worker `7018a6b80436357aa59e29ea6e41394d72838d24`；main `cfcc88c49857f1def28cfa26be256d3bafab1883`）。最后三项窄修全部接受：`context_state` 三态严格 fail closed；FLAGGED flag 必须指向真实 unit/span，unit-level omission 允许 `span_index=null`；`SOL_RESOLVED` 在 manual final payload 尚未实现前明确 fail closed。PRE-CANARY 当前 ACCEPTED。正式放行仅 legacy single-date / legacy source-date-range / daily document 三类 canary，每类 Gemini 第一读最多 1 次 + GLM 第二读最多 1 次，不重跑；执行前规则 hash 与 context preflight 必须通过。三类无论 PASS / FLAGGED 完成后都先停线交 Sol，91-unit 全量、正式 store、M7 继续禁止。
+- 当前 from → to：**Sol → 栖迟：PRE-CANARY 已通过，现只运行三类真实 canary：legacy single-date / legacy source-date-range / daily document。每类 Gemini 第一读最多 1 次、GLM 第二读最多 1 次，不重跑。启动前必须核对 actual AGENTS / first-read Skill / second-read rules hash，并通过 context preflight；任一门失败则模型调用数保持 0。三类完成后无论 PASS / FLAGGED 都停线，生成 repo-safe evidence 与必要私有审查材料交 Sol。不要跑第 4 个 unit，不要处理 91-unit 全量，不要自动改规则，不要进正式 store，不要启动 M7。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是等待 Sol 对 Diary PRE-CANARY 最后三项窄修做最终静态复核；真实模型 canary 继续锁定。Archive backfill 已 CLOSED，M7 当前 NOT STARTED。
+- 当前**活动动作**是运行仅限三类的 Diary real-data canary；完成三类后立即停线交 Sol。Archive backfill 已 CLOSED，91-unit 全量未放行，M7 当前 NOT STARTED。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -147,4 +148,4 @@
 ---
 
 更新时间：2026-10-01
-更新者：Sol（PRE-CANARY 主体返修已接受；仅剩 context_state / FLAGGED flag / SOL_RESOLVED 三项窄修）
+更新者：Sol（Diary PRE-CANARY 最终验收通过；三类真实 canary 已限量放行）
