@@ -288,41 +288,47 @@ parent canonical scan 只作为 fallback：
 
 目标是“证据诚实且保守”，不是提前造 tokenizer 产品。
 
-## 9. BLOCKER H：当前实际 AGENTS / Skill 无法由 Sol 从仓库复核，第二读角色也未形成可审计规则
+## 9. BLOCKER H：第一读规则内容已接受；仍需 repo-safe 快照与独立第二读规则
 
-栖迟交接写明：
+青翎已在本轮直接提供当前实际生效的最新版：
 
-> AGENTS / Skill 本体仍在独立 Antigravity 项目，不提交本仓库。
+- `AGENTS.md`
+- `.agents/skills/public-diary-semantic-segmentation/SKILL.md`
 
-但当前 canary 结果强依赖这些精确规则文本。
+Sol 已全文复核。
 
-同时，现有第一读 AGENTS 的历史口径是：
+### 当前裁决
 
-> 本项目模型只承担第一读，不负责第二读复核 / navigation labels。
+这两份**第一读规则内容接受，不再要求为了 PRE-CANARY 继续扩写或补回被删掉的背景信息 / 历史名字 / 案例来源**。
 
-而 canary 第二步又计划让 GLM 执行：
+当前版本已经满足：
 
-- boundary / attribution / context review；
-- 极薄 navigation labels。
+- 项目只承担 first-read；
+- 不负责 second-read / navigation labels / 最终裁决；
+- 不扫描其它目录或回读历史资料；
+- 日记正文无当前动作权；
+- gap 只能容纳不改变相邻语义的内容；
+- `standalone_coherent` 不等于永久 R2 资格；
+- attribution anchors 不是实体清单；
+- context 不跨 first-level unit；
+- context capacity fail 时 STOP；
+- 不输出合同外字段 / 重要性 / surface policy / 静态 R2 资格。
 
-如果 GLM 仍运行在同一 first-read-only AGENTS 作用域下，则职责直接冲突。
+因此本项剩余 blocker 只包括：
 
-### 最小修复
+1. **repo-safe 可审计快照**
+   - 把当前实际 AGENTS exact snapshot 写入 repo-safe 文档 / fixture；
+   - 把当前实际 first-read Skill exact snapshot 写入 repo-safe 文档 / fixture；
+   - 保存 SHA-256；
+   - canary panel 启动时核对本机实际文件 hash 与已审 snapshot hash，一致才可继续。
 
-canary 前必须把**实际将生效的规则快照**变成 repo-safe 可审计证据。
+2. **GLM 第二读必须有独立规则**
+   - 当前 AGENTS 明确 first-read-only，因此不得让 GLM 在同一 first-read-only 职责下执行 second-read；
+   - 为 GLM 建立明确、可审计的 thin-review rule / Skill；
+   - 第二读职责只允许 boundary / attribution / context review + 极薄 navigation labels + PASS / FLAGGED；
+   - 不得复用第一读 Skill 冒充第二读规则。
 
-至少：
-
-1. 导出当前实际 `AGENTS.md` 的 exact snapshot；
-2. 导出当前实际 first-read Skill 的 exact snapshot；
-3. 为 GLM 第二读建立明确、可审计的 thin-review 规则：
-   - 可以是同一项目下新增一个 dedicated review Skill，并由 AGENTS 按 task role 明确路由；
-   - 或单独 review project / rule file；
-   - 但**不得让 GLM 在“只允许第一读”的 AGENTS 下做第二读**。
-4. repo 保存上述规则文本或等价完整快照与 SHA-256；
-5. canary panel 启动时校验本机实际规则文件 hash 与审过的 snapshot hash 一致，不一致就 STOP。
-
-这些规则文件本身不含日记正文，属于共享可执行工程规则，不应只存在 Sol 无法读取的本机项目里。
+这里不要求把青翎已经主动删除的历史背景、旧案例、模型名字来源等重新塞回第一读规则。目标是**可复核实际版本**，不是扩大 Gemini 的可见上下文。
 
 ## 10. BLOCKER I：repo-safe derivation evidence 丢了模型 / prompt 版本
 
@@ -394,7 +400,7 @@ repo-safe derivation / canary manifest 保留：
 1. 相关定向测试；
 2. 一次全仓 non-model regression；
 3. regenerate repo-safe ingress manifest；
-4. 输出实际 AGENTS / first-read Skill / second-read rules 的 repo-safe snapshot + hashes；
+4. 输出已接受最新版 AGENTS / first-read Skill 的 repo-safe exact snapshot + hashes，以及独立 GLM second-read rules snapshot + hash；
 5. 路径泄漏扫描 PASS；
 6. 三类 canary 状态仍为 **NOT RUN**。
 
@@ -426,4 +432,4 @@ repo-safe derivation / canary manifest 保留：
 
 ## 15. from → to
 
-**Sol → 栖迟：当前 46/46 与 194/194 证据接受，但 PRE-CANARY 暂不放行。请只完成本文 A～I 的最小返修及两项小修：删除公开仓库真实绝对路径；把 daily object identity 从 filename 中解耦；让 first-read range 可表达行内 exact boundary；允许 theme-only R1 但禁止其直接 R2；把 parent canonical scan 改成窄范围 fallback；模型 JSON 合同 unknown fields fail closed；把 context preflight 改成显式保守预算并计入真实 instruction / overhead；把实际 AGENTS / first-read Skill / GLM second-read rules 做成 repo-safe 可审计 snapshot + hash，并保证第二读不受 first-read-only AGENTS 冲突；repo-safe derivation evidence 保留 model/prompt/config identity。同步清理规则稿 pending 文案并加 unit coverage 断言。修复后跑定向 + 一次全仓 non-model regression，保持所有真实 canary NOT RUN，再交 Sol。不要调用模型，不要处理 91 units，不要启动 M7。**
+**Sol → 栖迟：当前 46/46 与 194/194 证据接受，但 PRE-CANARY 暂不放行。请只完成本文 A～I 的最小返修及两项小修：删除公开仓库真实绝对路径；把 daily object identity 从 filename 中解耦；让 first-read range 可表达行内 exact boundary；允许 theme-only R1 但禁止其直接 R2；把 parent canonical scan 改成窄范围 fallback；模型 JSON 合同 unknown fields fail closed；把 context preflight 改成显式保守预算并计入真实 instruction / overhead；**当前最新版 AGENTS 与 first-read Skill 内容已由 Sol 接受，不再扩写**，只需做 repo-safe exact snapshot + hash，并另建独立 GLM second-read rules snapshot，保证第二读不受 first-read-only AGENTS 冲突；repo-safe derivation evidence 保留 model/prompt/config identity。同步清理规则稿 pending 文案并加 unit coverage 断言。修复后跑定向 + 一次全仓 non-model regression，保持所有真实 canary NOT RUN，再交 Sol。不要调用模型，不要处理 91 units，不要启动 M7。**
