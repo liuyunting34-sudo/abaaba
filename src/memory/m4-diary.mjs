@@ -71,13 +71,24 @@ function validatePolicySnapshot(input, canonical) {
 
 function validateSegmentationPlan(input, canonical) {
   const plan = object(input, "segmentation plan"), generator = object(plan.generator, "segmentation generator");
-  if (!new Set(["synthetic_fixture", "real_diary_two_step_v1"]).has(generator.kind)) fail("M4 segmentation generator kind is invalid");
+  if (!new Set(["synthetic_fixture", "real_diary_two_step_v1", "real_diary_dual_review_v1"]).has(generator.kind)) fail("M4 segmentation generator kind is invalid");
   for (const field of ["version", "config_version"]) requiredText(generator[field], `generator ${field}`);
   if (generator.kind === "synthetic_fixture") requiredText(generator.prompt_version, "generator prompt_version");
   let units = null;
-  if (generator.kind === "real_diary_two_step_v1") {
-    for (const field of ["primary_model", "reviewer_model", "segmentation_prompt_version", "review_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) requiredText(generator[field], `generator ${field}`);
-    for (const field of ["canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) if (!/^[a-f0-9]{64}$/.test(generator[field])) fail(`generator ${field} must be a SHA-256 hash`);
+  if (new Set(["real_diary_two_step_v1", "real_diary_dual_review_v1"]).has(generator.kind)) {
+    const dual = generator.kind === "real_diary_dual_review_v1";
+    for (const field of dual ? ["primary_model", "segmentation_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"] : ["primary_model", "reviewer_model", "segmentation_prompt_version", "review_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) requiredText(generator[field], `generator ${field}`);
+    for (const field of dual ? ["canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"] : ["canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) if (!/^[a-f0-9]{64}$/.test(generator[field])) fail(`generator ${field} must be a SHA-256 hash`);
+    if (dual) {
+      const reviewers = object(generator.reviewers, "dual-review diary reviewers");
+      for (const role of ["glm", "grok"]) {
+        const reviewer = object(reviewers[role], `dual-review diary ${role}`);
+        for (const field of ["model", "prompt_version", "raw_output_hash"]) requiredText(reviewer[field], `dual-review diary ${role} ${field}`);
+        if (!/^[a-f0-9]{64}$/.test(reviewer.raw_output_hash)) fail(`dual-review diary ${role} raw_output_hash must be a SHA-256 hash`);
+        if (reviewer.normalized_status !== "PASS") fail("dual-review diary evidence is not final DUAL_PASS");
+      }
+      if (generator.consensus_status !== "DUAL_PASS" || generator.final_status !== "PASS" || generator.navigation_labels_source !== "glm") fail("dual-review diary evidence is not final DUAL_PASS");
+    }
     if (!new Set(["PASS", "SOL_RESOLVED"]).has(generator.final_status)) fail("real diary evidence is not final");
     if (generator.final_status === "SOL_RESOLVED") requiredText(generator.sol_decision_identity, "generator Sol decision identity");
     if (!Array.isArray(generator.first_level_unit_ids) || !generator.first_level_unit_ids.length || generator.first_level_unit_ids.some((id) => typeof id !== "string" || !id.trim())) fail("real diary evidence requires first-level unit identities");

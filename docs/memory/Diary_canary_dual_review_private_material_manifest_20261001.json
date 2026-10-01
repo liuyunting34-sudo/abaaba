@@ -1,0 +1,38 @@
+{
+  "schema_version": "diary-private-dual-review-material-manifest-v1",
+  "created_on": "2026-10-01",
+  "contains_private_body": false,
+  "grok_model": "Grok 4.7 high",
+  "evidence_class": "external_parallel_observation",
+  "retroactive_formal_evidence": false,
+  "local_root": "E:\\22334455\\Diary_canary临时包\\dual-review-20261001",
+  "bundles": [
+    {
+      "package_id": "DIARY-CANARY-SINGLE",
+      "filename": "Sol_DIARY_CANARY_SINGLE_GLM_GROK审查包.txt",
+      "bytes": 25815,
+      "sha256": "2a498b0bde4496bb248a05cf87e3bef8017c29bbe6042b880e6bc1201d5ae6d7",
+      "glm_status": "FLAGGED",
+      "grok_status": "PASS",
+      "classification": "superseded_mechanical_diagnostic"
+    },
+    {
+      "package_id": "DIARY-CANARY-RANGE",
+      "filename": "Sol_DIARY_CANARY_RANGE_GLM_GROK审查包.txt",
+      "bytes": 54162,
+      "sha256": "4fc12a5e7d9f714fd0431610cee0fa282839504dfd76d20423c6ac601244d2e8",
+      "glm_status": "PASS",
+      "grok_status": "PASS",
+      "classification": "external_dual_pass_for_sol_semantic_review"
+    },
+    {
+      "package_id": "DIARY-CANARY-DAILY",
+      "filename": "Sol_DIARY_CANARY_DAILY_GLM_GROK审查包.txt",
+      "bytes": 33132,
+      "sha256": "0168d8d11ac5ad1c2f8c1b95baa53f30e1b52b2a0b1a08967cb7bb09ef20ba2d",
+      "glm_status": "PASS",
+      "grok_status": "FLAGGED",
+      "classification": "external_semantic_disagreement_sol_review_required"
+    }
+  ]
+}

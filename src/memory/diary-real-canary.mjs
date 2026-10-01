@@ -7,6 +7,12 @@ const text = (value, label) => typeof value === "string" && value.trim() ? value
 function exactKeys(value, allowed, label) {
   for (const key of Object.keys(value)) if (!allowed.has(key)) fail(`${label} contains unknown field: ${key}`);
 }
+const graphemeSegmenter = new Intl.Segmenter("und", { granularity: "grapheme" });
+function graphemeBoundaries(value) {
+  const boundaries = new Set([0]); let codepoints = 0;
+  for (const segment of graphemeSegmenter.segment(value)) { codepoints += Array.from(segment.segment).length; boundaries.add(codepoints); }
+  return boundaries;
+}
 
 export function renderDiaryUnitForModel({ canonicalContent, unit }) {
   const all = Array.from(canonicalContent), start = unit.source_range.start_codepoint, end = unit.source_range.end_codepoint_exclusive, selected = all.slice(start, end).join("");
@@ -23,6 +29,7 @@ function codepointFromPosition(renderedUnit, input, label) {
   const position = object(input, label); exactKeys(position, new Set(["marker", "offset"]), label);
   const block = renderedUnit.blocks.find((item) => item.id === position.marker), length = block ? Array.from(block.text).length : -1;
   if (!block || !Number.isInteger(position.offset) || position.offset < 0 || position.offset > length) fail(`${label} is outside the marked line`);
+  if (!graphemeBoundaries(block.text).has(position.offset)) fail(`${label} must be a Unicode grapheme boundary`);
   return block.start_codepoint + position.offset;
 }
 
@@ -107,10 +114,36 @@ export function buildDiaryReviewInput(primary) {
   return { batch_id: primary.batch_id, units: primary.units.map((unit) => ({ unit_id: unit.unit_id, date_scope: unit.date_scope, spans: unit.spans.map((span) => ({ candidate_hash: integrityHash(span), ...span })) })) };
 }
 
+export function buildDiaryDualReviewEvidence({ primary, glmReview, grokReview, identity }) {
+  const meta = object(identity, "Diary dual-review identity");
+  if (glmReview?.batch_id !== primary?.batch_id || grokReview?.batch_id !== primary?.batch_id) fail("Diary dual reviewers must bind the same primary batch");
+  const dualPass = glmReview.status === "PASS" && grokReview.status === "PASS";
+  const evidence = validateRealDiaryEvidence({
+    kind: "real_diary_dual_review_v1",
+    version: text(meta.version, "Diary dual-review version"),
+    config_version: text(meta.config_version, "Diary dual-review config version"),
+    primary_model: text(meta.primary_model, "Diary primary model"),
+    segmentation_prompt_version: text(meta.segmentation_prompt_version, "Diary segmentation prompt version"),
+    batch_id: primary.batch_id,
+    canonical_input_fingerprint: text(meta.canonical_input_fingerprint, "Diary canonical input fingerprint"),
+    first_level_unit_ids: primary.units.map((unit) => unit.unit_id),
+    primary_output_hash: text(meta.primary_output_hash, "Diary primary output hash"),
+    review_rules_hash: text(meta.review_rules_hash, "Diary review rules hash"),
+    reviewers: {
+      glm: { model: text(meta.glm_model, "Diary GLM model"), prompt_version: text(meta.review_prompt_version, "Diary review prompt version"), raw_output_hash: text(meta.glm_output_hash, "Diary GLM output hash"), normalized_status: glmReview.status },
+      grok: { model: text(meta.grok_model, "Diary Grok model"), prompt_version: text(meta.review_prompt_version, "Diary review prompt version"), raw_output_hash: text(meta.grok_output_hash, "Diary Grok output hash"), normalized_status: grokReview.status },
+    },
+    consensus_status: dualPass ? "DUAL_PASS" : "SOL_REVIEW_REQUIRED",
+    final_status: dualPass ? "PASS" : "PENDING_SOL_REVIEW",
+    ...(dualPass ? { navigation_labels_source: "glm" } : {}),
+  });
+  return { consensus_status: evidence.consensus_status, evidence, formal_review: dualPass ? structuredClone(glmReview) : null };
+}
+
 export function buildFinalDiaryPlan({ canonical, firstLevelUnits, review, evidence }) {
   const checked = validateRealDiaryEvidence(evidence);
   if (checked.final_status === "SOL_RESOLVED") fail("manual Sol final payload path is not implemented in PRE-CANARY");
-  if (review.status !== "PASS" && checked.final_status !== "SOL_RESOLVED") fail("FLAGGED Diary review requires a final resolution");
+  if (checked.final_status !== "PASS" || review.status !== "PASS") fail("Diary final plan requires accepted review evidence");
   const unitIds = firstLevelUnits.map((unit) => unit.unit_id);
   if (JSON.stringify([...unitIds].sort()) !== JSON.stringify([...checked.first_level_unit_ids].sort())) fail("final Diary evidence does not cover the canonical unit set");
   return { generator: checked, first_level_units: structuredClone(firstLevelUnits), coverage_review: { meaning_changing_residuals: "covered", review_status: checked.final_status }, spans: review.units.flatMap((unit) => unit.spans.map((span) => ({ source_unit_id: unit.unit_id, date_scope: unit.date_scope, ...span }))) };

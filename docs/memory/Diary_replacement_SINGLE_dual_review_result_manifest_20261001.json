@@ -1,0 +1,47 @@
+{
+  "schema_version": "real-diary-dual-canary-result-manifest-v1",
+  "created_on": "2026-10-01",
+  "contains_private_body": false,
+  "package_id": "DIARY-CANARY-SINGLE-GRAPHEME-V2",
+  "model_calls": {
+    "Gemini 3.8 Flash High": 1,
+    "GLM 5.3 extreme": 1,
+    "Grok 4.7 high": 1
+  },
+  "retries": 0,
+  "consensus_status": "DUAL_PASS",
+  "final_status": "PASS",
+  "navigation_labels_source": "glm",
+  "runtime_identity_hash": "2433917399bf2d79ee81a32aed6b158c3ee631f0b3fb9259666ee5a93cc66d8b",
+  "canonical_input_fingerprint": "19c2679e15a3acc4cca30136f29315c8b211c32379c70d6fecf0ce8654c553be",
+  "primary_output_hash": "9e818c18bb2b0488221d564bd5a62690160d0d2ac66616f5d5a9d7bdbb606354",
+  "review_rules_hash": "ac6e62d844da10fd44896622d9b3bff689205e9d155e0a988a1c563e827e3213",
+  "reviewers": {
+    "glm": {
+      "raw_output_hash": "fb045d0c7c062f70d6ccf5a26bb84486d87558d27d6a915b2f01aa261374e922",
+      "normalized_status": "PASS"
+    },
+    "grok": {
+      "raw_output_hash": "813661a4f08982432c43c502963e798721dc05f91222df2e8e68a1d3871445eb",
+      "normalized_status": "PASS"
+    }
+  },
+  "preflight": {
+    "fits": true,
+    "required_input_budget": 133052,
+    "effective_input_budget": 300000,
+    "preflight_identity": "72487b347be80603a6401086719dcab1e8ebfa61a3d52d4ed4ca533128dc29fd"
+  },
+  "old_flag_source_recheck": {
+    "source_line_number": 74,
+    "observed_tail_codepoints": ["U+2764", "U+FE0F", "U+200D", "U+0020", "U+0020"],
+    "claimed_U+1FA79_present": false,
+    "marker_L00073_offset_12_is_grapheme_boundary": true,
+    "interpretation": "the former GLM flag referenced a codepoint absent from both the frozen rendered unit and original source"
+  },
+  "private_review_bundle": {
+    "local_path": "E:\\22334455\\Diary_canary临时包\\replacement-single-v2\\Sol-review\\Sol_DIARY_CANARY_SINGLE_GRAPHEME_V2_DUAL_PASS审查包.txt",
+    "bytes": 29408,
+    "sha256": "71bdd87da1200324ceb0baa9dbe384ab2fdebb3095d626d1df1409ebf244e427"
+  }
+}

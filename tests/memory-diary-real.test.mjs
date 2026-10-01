@@ -7,7 +7,7 @@ import { integrityHash, validateProvenance } from "../src/memory/contracts.mjs";
 import { M1MemoryStore } from "../src/memory/m1-store.mjs";
 import { M4DiaryRecall, buildM4Segmentation, diaryRange } from "../src/memory/m4-diary.mjs";
 import { batchDiaryUnits, buildRealDiaryIngressManifest, importPreparedDiaryDocuments, invokeDiaryFirstRead, preparePublicDiaryMarkdown, repoSafeDerivationManifest } from "../src/memory/diary-real.mjs";
-import { buildDiaryReviewInput, buildFinalDiaryPlan, renderDiaryUnitForModel, validateDiaryPrimaryOutput, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
+import { buildDiaryDualReviewEvidence, buildDiaryReviewInput, buildFinalDiaryPlan, renderDiaryUnitForModel, validateDiaryPrimaryOutput, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
 
 const NOW = () => new Date("2026-10-01T08:00:00.000Z");
 const HASH = "a".repeat(64);
@@ -188,4 +188,47 @@ test("multi-unit review requires the exact primary unit set without duplicates",
   assert.throws(() => validateDiaryReviewOutput(review([a, a]), primary, "multi-1"), /repeats a unit/);
   assert.throws(() => validateDiaryReviewOutput(review([a, { ...b, unit_id: "C" }]), primary, "multi-1"), /unknown unit/);
   assert.deepEqual(validateDiaryReviewOutput(review([b, a]), primary, "multi-1").units.map((unit) => unit.unit_id), ["B", "A"]);
+});
+
+test("primary and required-context offsets reject boundaries inside Unicode grapheme clusters", () => {
+  const content = "Ae\u0301B❤️C👍🏽D👩‍💻E\n";
+  const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:graphemes", source_name: "graphemes.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content });
+  const rendered = renderDiaryUnitForModel({ canonicalContent: prepared.canonical_input.content, unit: prepared.first_level_units[0] });
+  const base = { standalone_coherent: true, attribution_scope: "self_contained", attribution_anchors: [], context_required: false, context_state: "not_required", required_context: [] };
+  const output = (span) => ({ batch_id: "graphemes-1", units: [{ unit_id: rendered.unit_id, date_scope: rendered.date_scope, spans: [span] }] });
+  const valid = { start: { marker: "L00001", offset: 0 }, end: { marker: "L00001", offset: Array.from(content).length }, ...base };
+  assert.equal(validateDiaryPrimaryOutput(output(valid), [rendered], "graphemes-1").units[0].spans.length, 1);
+  for (const offset of [2, 5, 8, 11, 12]) assert.throws(() => validateDiaryPrimaryOutput(output({ ...valid, start: { marker: "L00001", offset } }), [rendered], "graphemes-1"), /Unicode grapheme boundary/);
+  const contextInsideCombining = { start: { marker: "L00001", offset: 0 }, end: { marker: "L00001", offset: 1 }, ...base, context_required: true, context_state: "resolved", required_context: [{ start: { marker: "L00001", offset: 2 }, end: { marker: "L00001", offset: 3 } }] };
+  assert.throws(() => validateDiaryPrimaryOutput(output(contextInsideCombining), [rendered], "graphemes-1"), /Unicode grapheme boundary/);
+});
+
+test("dual Diary review requires two valid keys and uses only GLM labels on dual PASS", () => {
+  const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:dual", source_name: "dual.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: "第一件事。\n" });
+  const rendered = renderDiaryUnitForModel({ canonicalContent: prepared.canonical_input.content, unit: prepared.first_level_units[0] });
+  const rawPrimary = { batch_id: "dual-1", units: [{ unit_id: rendered.unit_id, date_scope: rendered.date_scope, spans: [{ start: { marker: "L00001", offset: 0 }, end: { marker: "L00001", offset: 6 }, standalone_coherent: true, attribution_scope: "self_contained", attribution_anchors: [], context_required: false, context_state: "not_required", required_context: [] }] }] };
+  const primary = validateDiaryPrimaryOutput(rawPrimary, [rendered], "dual-1"), candidate = buildDiaryReviewInput(primary).units[0].spans[0];
+  const review = (status, label) => validateDiaryReviewOutput({ batch_id: "dual-1", status, units: [{ unit_id: rendered.unit_id, spans: [{ candidate_hash: candidate.candidate_hash, navigation_labels: [label] }] }], flags: status === "PASS" ? [] : [{ unit_id: rendered.unit_id, span_index: 0, issue: "边界分歧", suggestion: "交 Sol" }] }, primary, "dual-1");
+  const glm = review("PASS", "GLM 标签"), grok = review("PASS", "Grok 标签");
+  const identity = { version: "dual-v1", config_version: "cfg-v1", primary_model: "Gemini exact", segmentation_prompt_version: "primary-v2", canonical_input_fingerprint: HASH, primary_output_hash: HASH, review_rules_hash: HASH, glm_model: "GLM exact", grok_model: "Grok exact", review_prompt_version: "review-v1", glm_output_hash: HASH, grok_output_hash: HASH };
+  const passed = buildDiaryDualReviewEvidence({ primary, glmReview: glm, grokReview: grok, identity });
+  assert.equal(passed.consensus_status, "DUAL_PASS"); assert.equal(passed.formal_review.units[0].spans[0].navigation_labels[0], "GLM 标签"); assert.equal(passed.evidence.navigation_labels_source, "glm");
+  const manifest = repoSafeDerivationManifest({ ingressManifestHash: HASH, batches: [{ batch_id: "dual-1", unit_ids: [rendered.unit_id] }], evidence: [passed.evidence] });
+  assert.equal(manifest.evidence[0].reviewers.grok.model, "Grok exact"); assert.doesNotMatch(JSON.stringify(manifest), /第一件事|GLM 标签|Grok 标签/);
+  const disputed = buildDiaryDualReviewEvidence({ primary, glmReview: glm, grokReview: review("FLAGGED", "Grok 标签"), identity });
+  assert.equal(disputed.consensus_status, "SOL_REVIEW_REQUIRED"); assert.equal(disputed.formal_review, null); assert.equal(disputed.evidence.final_status, "PENDING_SOL_REVIEW");
+  assert.throws(() => buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: glm, evidence: disputed.evidence }), /accepted review evidence/);
+});
+
+test("M4 accepts complete dual PASS evidence and rejects incomplete reviewer identity", async () => {
+  await withStore(async ({ store }) => {
+    const id = "diary.public.real.dual", scope = { kind: "single_date", start: "2026-06-25", end: "2026-06-25", basis: "filename_only" };
+    const canonical = await store.createCanonical({ kind: "public_diary", objectId: id, sourcePointer: "private-diary://dual", content: "今天散步以后抱抱了。", provenance: { historical_read_only: true, source_era: "diary", source_type: "public_diary", source_range: "dual:full", date: "2026-06-25", date_basis: "filename_only" }, metadata: { diary_first_level_unit_ids: ["unit.real.0001"] } });
+    const plan = realPlan(canonical, { scope });
+    plan.generator = { kind: "real_diary_dual_review_v1", version: "dual-v1", config_version: "cfg-v1", primary_model: "Gemini exact", segmentation_prompt_version: "primary-v2", batch_id: "dual-1", canonical_input_fingerprint: HASH, first_level_unit_ids: ["unit.real.0001"], primary_output_hash: HASH, review_rules_hash: HASH, reviewers: { glm: { model: "GLM exact", prompt_version: "review-v1", raw_output_hash: HASH, normalized_status: "PASS" }, grok: { model: "Grok exact", prompt_version: "review-v1", raw_output_hash: HASH, normalized_status: "PASS" } }, consensus_status: "DUAL_PASS", final_status: "PASS", navigation_labels_source: "glm" };
+    const build = (value) => buildM4Segmentation({ store, diaryObjectId: id, segmentationPlan: value, surfacePolicySnapshot: { version: "empty", policies: [] }, parentNavigationLabels: ["2026-06-25", "公开日记"] });
+    assert.equal((await build(plan)).spans.length, 1);
+    const incomplete = structuredClone(plan); delete incomplete.generator.reviewers.grok.raw_output_hash;
+    await assert.rejects(() => build(incomplete), /raw_output_hash/);
+  });
 });

@@ -15,6 +15,7 @@ export const REAL_DIARY_VERSIONS = Object.freeze({
   ingress: "public_diary_markdown_v1",
   batch: "real_diary_batch_v1",
   evidence: "real_diary_two_step_v1",
+  dualEvidence: "real_diary_dual_review_v1",
   preflight: "real_diary_context_preflight_v1",
 });
 
@@ -149,7 +150,25 @@ export async function invokeDiaryFirstRead({ preflight, invokeModel }) {
 
 export function validateRealDiaryEvidence(input) {
   const value = object(input, "real diary evidence");
-  if (value.kind !== REAL_DIARY_VERSIONS.evidence) fail("real diary evidence kind is invalid");
+  if (!new Set([REAL_DIARY_VERSIONS.evidence, REAL_DIARY_VERSIONS.dualEvidence]).has(value.kind)) fail("real diary evidence kind is invalid");
+  if (value.kind === REAL_DIARY_VERSIONS.dualEvidence) {
+    for (const field of ["version", "primary_model", "segmentation_prompt_version", "config_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"]) text(value[field], `real diary dual evidence ${field}`);
+    for (const field of ["canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"]) if (!SHA256.test(value[field])) fail(`real diary dual evidence ${field} must be a SHA-256 hash`);
+    if (!Array.isArray(value.first_level_unit_ids) || !value.first_level_unit_ids.length) fail("real diary evidence requires first-level unit identities");
+    const reviewers = object(value.reviewers, "real diary dual reviewers");
+    for (const role of ["glm", "grok"]) {
+      const reviewer = object(reviewers[role], `real diary ${role} reviewer`);
+      for (const field of ["model", "prompt_version", "raw_output_hash", "normalized_status"]) text(reviewer[field], `real diary ${role} reviewer ${field}`);
+      if (!SHA256.test(reviewer.raw_output_hash)) fail(`real diary ${role} reviewer raw_output_hash must be a SHA-256 hash`);
+      if (!new Set(["PASS", "FLAGGED"]).has(reviewer.normalized_status)) fail(`real diary ${role} reviewer status is invalid`);
+    }
+    if (!new Set(["DUAL_PASS", "SOL_REVIEW_REQUIRED"]).has(value.consensus_status)) fail("real diary dual consensus is invalid");
+    const dualPass = reviewers.glm.normalized_status === "PASS" && reviewers.grok.normalized_status === "PASS";
+    if ((value.consensus_status === "DUAL_PASS") !== dualPass) fail("real diary dual consensus differs from reviewer statuses");
+    if (dualPass && (value.final_status !== "PASS" || value.navigation_labels_source !== "glm")) fail("dual PASS requires PASS final with GLM labels");
+    if (!dualPass && value.final_status !== "PENDING_SOL_REVIEW") fail("reviewer disagreement requires pending Sol review");
+    return structuredClone(value);
+  }
   for (const field of ["primary_model", "reviewer_model", "segmentation_prompt_version", "review_prompt_version", "config_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) text(value[field], `real diary evidence ${field}`);
   for (const field of ["canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) if (!SHA256.test(value[field])) fail(`real diary evidence ${field} must be a SHA-256 hash`);
   if (!Array.isArray(value.first_level_unit_ids) || !value.first_level_unit_ids.length) fail("real diary evidence requires first-level unit identities");
@@ -162,6 +181,6 @@ export function repoSafeDerivationManifest({ ingressManifestHash, batches, evide
   text(ingressManifestHash, "ingress manifest hash");
   if (!Array.isArray(batches) || !Array.isArray(evidence)) fail("derivation batches and evidence are required");
   const checkedEvidence = evidence.map(validateRealDiaryEvidence);
-  const body = { schema_version: "real-diary-derivation-manifest-v1", contains_private_body: false, ingress_manifest_hash: ingressManifestHash, batches: structuredClone(batches), evidence: checkedEvidence.map((item) => ({ primary_model: item.primary_model, reviewer_model: item.reviewer_model, segmentation_prompt_version: item.segmentation_prompt_version, review_prompt_version: item.review_prompt_version, config_version: item.config_version, batch_id: item.batch_id, first_level_unit_ids: item.first_level_unit_ids, canonical_input_fingerprint: item.canonical_input_fingerprint, primary_output_hash: item.primary_output_hash, review_output_hash: item.review_output_hash, final_status: item.final_status, ...(item.sol_decision_identity ? { sol_decision_identity: item.sol_decision_identity } : {}) })) };
+  const body = { schema_version: "real-diary-derivation-manifest-v1", contains_private_body: false, ingress_manifest_hash: ingressManifestHash, batches: structuredClone(batches), evidence: checkedEvidence.map((item) => item.kind === REAL_DIARY_VERSIONS.dualEvidence ? ({ kind: item.kind, primary_model: item.primary_model, segmentation_prompt_version: item.segmentation_prompt_version, config_version: item.config_version, batch_id: item.batch_id, first_level_unit_ids: item.first_level_unit_ids, canonical_input_fingerprint: item.canonical_input_fingerprint, primary_output_hash: item.primary_output_hash, review_rules_hash: item.review_rules_hash, reviewers: item.reviewers, consensus_status: item.consensus_status, final_status: item.final_status, ...(item.navigation_labels_source ? { navigation_labels_source: item.navigation_labels_source } : {}) }) : ({ kind: item.kind, primary_model: item.primary_model, reviewer_model: item.reviewer_model, segmentation_prompt_version: item.segmentation_prompt_version, review_prompt_version: item.review_prompt_version, config_version: item.config_version, batch_id: item.batch_id, first_level_unit_ids: item.first_level_unit_ids, canonical_input_fingerprint: item.canonical_input_fingerprint, primary_output_hash: item.primary_output_hash, review_output_hash: item.review_output_hash, final_status: item.final_status, ...(item.sol_decision_identity ? { sol_decision_identity: item.sol_decision_identity } : {}) })) };
   return { ...body, manifest_hash: integrityHash(body) };
 }
