@@ -68,8 +68,8 @@ Diary locator 至少保存：
 
 栖迟先盘点：
 
-1. 当前正式公开日记 canonical source 在哪里；
-2. 一共多少篇 / 日期范围 / 总字数；
+1. 两代正式公开日记 canonical source 分别在哪里：V0.4 前连续长日记、V0.4 后每日独立文档；
+2. V0.4 前日期块数量 / 日期范围 / 总字数，以及 V0.4 后独立文档篇数 / 日期范围 / 总字数；
 3. 是否已有任何真实 diary span / locator artifact；
 4. M4 已实现的 diary span / R2 代码入口与当前 schema / validator；
 5. 是否存在 suppress / delete / no_auto_surface 等正式状态；
@@ -77,6 +77,46 @@ Diary locator 至少保存：
 7. 当前公开日记在 Archive backfill verified high-water 之后是否仍有新增。
 
 先生成 repo-safe inventory / readiness report，不把私人日记正文提交公开仓库。
+
+## 4A. 已确认的真实公开日记来源结构
+
+青翎已确认当前公开日记分为两代 source：
+
+### A. V0.4 之前：连续长日记
+
+- 每天内容持续追加在同一份长文档中；
+- 有日期；
+- 不保证每天都有时间；
+- canonical 仍按原长文档完整保留；
+- 数据派生时以**日期块作为一级自然边界**，每个日期块内部再按自然记忆单元生成 diary span；
+- 缺失时间保持 `null / unknown`，禁止推算、补齐或从上下文猜测。
+
+### B. V0.4 之后：每日独立文档
+
+- 每天单独一个文档；
+- 有日期；
+- 有时间字段；
+- 当前**未知该时间字段采用何种生成 / 记录规则**；
+- 时间原样保留为 source metadata / provenance，但不赋予超出来源证据的语义；
+- 在规则未澄清前，不把该时间解释为事件真实发生时间、写作起始时间、保存时间或其他特定含义。
+
+### 统一 Diary 时间合同
+
+当前 R2 第一版按以下原则：
+
+- **date required**
+- **time optional**
+- 时间字段只保存，不解释；
+- 时间不作为 R2 eligibility 的必需条件；
+- 时间不参与第一版 R2 主召回排序；
+- 主要检索依据仍是：
+  - span 内容语义；
+  - 日期；
+  - 极薄导航；
+  - 独立可读性 / `context_required`；
+  - provenance / lifecycle / suppress-delete / no_auto_surface 门禁。
+
+因此两代日记统一进入同一套 diary span / locator schema；格式差异只保留在 `source_document / source_range / source metadata`，不建立两套 R2 检索逻辑。
 
 ## 5. 盘点后施工原则
 
@@ -113,4 +153,4 @@ Diary locator 至少保存：
 
 ## 7. from → to
 
-**Sol → 栖迟：Archive backfill 保持 CLOSED。先不要进入 M7 cutover。请盘点真实公开日记 canonical source 与现有 M4 diary tooling，生成 repo-safe diary real-data readiness report；若现有工具足够，再按当前 schema 私有派生 diary spans / locator。不要提交日记正文，不要重开 Archive 旧包，不要调用额外模型。完成盘点后交 Sol 决定真实日记施工范围。**
+**Sol → 栖迟：Archive backfill 保持 CLOSED。先不要进入 M7 cutover。请按已确认的两代公开日记结构盘点真实 canonical source：V0.4 前连续长日记按日期块识别，V0.4 后每日独立文档逐篇识别；统一采用 date required / time optional，时间原样保存但不解释、不参与第一版 R2 主排序。同步核对现有 M4 diary tooling，生成 repo-safe diary real-data readiness report；若现有工具足够，再按同一 schema 私有派生 diary spans / locator。不要提交日记正文，不要重开 Archive 旧包，不要调用额外模型。完成盘点后交 Sol 决定真实日记施工范围。**
