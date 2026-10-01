@@ -115,11 +115,12 @@
 - 青翎已补充真实公开日记 source 结构：**V0.4 前**为一份持续续写的长日记，按天有日期、时间可能缺失；**V0.4 后**为每天单独文档，有日期与时间，但时间字段规则当前未知。统一 Diary 合同锁为 `date required / time optional`：V0.4 前以日期块作一级自然边界；V0.4 后每文档天然对应一天；已有时间原样保存为 source metadata，不解释、不推算，也不参与第一版 R2 主召回排序。两代 source 统一进入同一 diary span / locator schema，不建立双轨 R2。该补充已写入 `docs/memory/Sol_M7预cutover状态修正_公开日记真实数据仍需派生_20261001.md`。
 - 真实公开日记 repo-safe inventory 已完成：`docs/memory/栖迟_真实公开日记数据盘点与M7准备阻塞报告_20261001.md`；机器清单见 `docs/memory/Diary_real_data_inventory_manifest_20261001.json`。计划纳入 69 份 canonical source documents；长文档含 23 个一级日期块，合计 91 个第一层自然单元；正文未入仓库。三处跨来源同日内容均由 NightG 写作且正文不同，全部保留、不去重；6 月 25 日独立文档按青翎确认使用 filename-derived date。
 - 当前盘点确认两个真实施工合同缺口：现有 M4 `validateSegmentationPlan()` 仍只接受 `synthetic_fixture`；长文档 23 个一级块中有 8 个跨日 source range，无法无损落入单一 `date`，也没有证据按自然日硬拆正文。另需确定真实 Markdown ingress / segmentation evidence 身份与初始 surface policy。
-- 当前 from → to：**栖迟 → Sol：请复核真实 Diary inventory，并裁决跨日 source range 的最小日期合同、真实 Markdown ingress / production segmentation plan 的身份与 evidence、语义切分职责，以及 69 份 source 的初始 surface policy。裁决前不生成真实 span / locator，不把 input 伪装成 synthetic fixture，不启动 M7。Archive 旧 backlog 保持 CLOSED。**
+- Sol 已验收真实公开日记 inventory 并放行真实派生施工：`docs/memory/Sol_Diary真实数据派生合同与施工放行_20261001.md`（worker `a6259e0698b9e2653a0d088737fa57f991e82be8`；main `b63c886fe266d9130a6be119c9253a989561ac56`）。裁决要点：69 canonical source / 91 first-level units 全纳入；8 个跨日 long-diary unit 不硬拆，新增 `date_scope` 与 provenance `date_range`；真实 Markdown 用 `public_diary_markdown_v1` 私有 ingress，长日记保持 1 个 canonical object；真实 segmentation 采用 `real_diary_two_step_v1`：Gemini 3.8 Flash High candidate + GLM 5.3 extreme thin review，按 first-level units 机械批处理、每批最多 1+1 次，FLAGGED 交 Sol 且不重跑；初始 69 source lifecycle=active、`surface_policy_snapshot.policies=[]`，模型不得生成 `no_auto_surface`。先实现代码合同并跑三类 real-data canary，M7 继续 NOT STARTED。
+- 当前 from → to：**Sol → 栖迟：按 `docs/memory/Sol_Diary真实数据派生合同与施工放行_20261001.md` 开工。先实现 provenance `date_range` / span `date_scope`、`public_diary_markdown_v1` 私有 ingress、`real_diary_two_step_v1` evidence / validator 与 R2 日期精度规则，并保持 synthetic M4 回归不变；随后只跑 3 类真实 canary（legacy single-date / legacy range-date / daily doc），每类至多 1 次 Gemini + 1 次 GLM。FLAGGED 交 Sol，不重跑。canary 通过后再按 91 first-level units 批处理全量。正文不得进公开仓库，M7 不启动。**
 - 2026-09-28 的整张施工单审核结论曾为 **RETURN FOR MINIMAL FIX**；其中 Codex stable identity / baseline + delta / high-water 缺口现已由后续实现补齐，等待本轮整体复核。
 - working branch：`qichi/archive-ingress-v2-20260927`；2026-09-30 推送提交见本文件更新所在 commit；Gemini v4 实现 commit：`003b81bfb6acd093a858ed191094fff585c57bfe`；PKG-0010 v4 结果 commit：`1e4a763e98dd98b414abe57e3913a9dd263149f4`。
 - 已接受且本次不重开的子项：Chat v2 重清洗与真实机械对账；M2 面板 / 软目标 packing / exchange + halo / 手动增量操作。
-- 当前**活动动作**是真实公开日记 M7 前数据准备盘点；Archive backfill 已 CLOSED，不再重审旧包。M7 当前 NOT STARTED。
+- 当前**活动动作**是真实公开日记派生合同实现与三类 real-data canary；Archive backfill 已 CLOSED，不再重审旧包。M7 当前 NOT STARTED。
 - 本轮完成事实：
   1. Gemini prompt 升 v2，GLM prompt 升 v3，seam-derived 升 v2；原始 Gemini / GLM 输出与旧 seam 均保留；
   2. PKG-0001/0002/0005 已写 Sol-approved `REPLACE_SEGMENTS`，PKG-0003 已写 `ACCEPT_SEGMENTS`；PKG-0006 保持完成；
@@ -139,4 +140,4 @@
 ---
 
 更新时间：2026-10-01
-更新者：Sol（补充两代公开日记 source 与 date required / time optional 合同；等待 Diary real-data readiness 盘点）
+更新者：Sol（真实 Diary inventory 已验收；date_scope / real ingress / two-step segmentation / 初始 surface policy 已裁决并放行 canary）
