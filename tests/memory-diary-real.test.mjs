@@ -178,3 +178,14 @@ test("canary context states, FLAGGED targets, and unresolved Sol finals fail clo
   assert.equal(buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: passReview, evidence }).spans.length, 1);
   assert.throws(() => buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: passReview, evidence: { ...evidence, final_status: "SOL_RESOLVED", sol_decision_identity: "decision-1" } }), /manual Sol final payload path is not implemented/);
 });
+
+test("multi-unit review requires the exact primary unit set without duplicates", () => {
+  const scope = { kind: "single_date", start: "2026-06-25", end: "2026-06-25", basis: "filename_only" };
+  const makeSpan = (offset) => ({ primary_range: { diary_object_id: `diary.${offset}`, revision: 1, start_codepoint: 0, end_codepoint_exclusive: 1 }, standalone_coherent: true, attribution_scope: "self_contained", attribution_anchors: [], context_required: false, context_state: "not_required", required_context_ranges: [] });
+  const primary = { batch_id: "multi-1", units: [{ unit_id: "A", date_scope: scope, spans: [makeSpan("a")] }, { unit_id: "B", date_scope: scope, spans: [makeSpan("b")] }] };
+  const reviewUnit = (unit) => ({ unit_id: unit.unit_id, spans: unit.spans.map((span) => ({ candidate_hash: integrityHash(span), navigation_labels: [`标签-${unit.unit_id}`] })) });
+  const [a, b] = primary.units.map(reviewUnit), review = (units) => ({ batch_id: "multi-1", status: "PASS", units, flags: [] });
+  assert.throws(() => validateDiaryReviewOutput(review([a, a]), primary, "multi-1"), /repeats a unit/);
+  assert.throws(() => validateDiaryReviewOutput(review([a, { ...b, unit_id: "C" }]), primary, "multi-1"), /unknown unit/);
+  assert.deepEqual(validateDiaryReviewOutput(review([b, a]), primary, "multi-1").units.map((unit) => unit.unit_id), ["B", "A"]);
+});

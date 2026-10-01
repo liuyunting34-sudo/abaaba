@@ -88,6 +88,9 @@ export function validateDiaryReviewOutput(input, primary, batchId) {
     });
     return { unit_id: unit.unit_id, date_scope: original.date_scope, spans };
   });
+  const reviewUnitIds = units.map((unit) => unit.unit_id), primaryUnitIds = primary.units.map((unit) => unit.unit_id);
+  if (new Set(reviewUnitIds).size !== reviewUnitIds.length) fail("Diary review repeats a unit");
+  if (JSON.stringify([...reviewUnitIds].sort()) !== JSON.stringify([...primaryUnitIds].sort())) fail("Diary review unit set differs from primary output");
   const flags = value.flags ?? []; if (!Array.isArray(flags)) fail("Diary review flags must be an array");
   const normalizedFlags = flags.map((inputFlag, index) => {
     const flag = object(inputFlag, `Diary review flag ${index + 1}`); exactKeys(flag, new Set(["unit_id", "span_index", "issue", "suggestion"]), `Diary review flag ${index + 1}`);
