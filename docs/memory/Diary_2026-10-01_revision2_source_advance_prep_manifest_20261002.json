@@ -1,0 +1,48 @@
+{
+  "schema_version": "real-diary-source-advance-prep-manifest-v1",
+  "contains_private_body": false,
+  "logical_source_key": "daily:v0.4:2026-10-01",
+  "diary_object_id": "diary.public.7a1aa6af966aa8243462be36a2bb9b8e",
+  "change_class": "source_advance",
+  "change_detail": "append_after_mechanically_verified_line_ending_normalization",
+  "previous": {
+    "canonical_revision": 1,
+    "source_hash": "f62aa2ea0093cc30b661fb262617aea242ede259876bcf333ab486ee32da38a1",
+    "unit_id": "diary.unit.3ebc6f9e08a20231e57d8e6ff64eb456",
+    "historical_package_id": "DIARY-FULL-05"
+  },
+  "current": {
+    "canonical_revision": 2,
+    "source_hash": "bfdda3b004268ae427acec8bb084e01074c0fc466106a32c557536dee8a928f5",
+    "unit_id": "diary.unit.32de46f740aa4e6c27caae83e5c6da8b",
+    "source_range": {
+      "diary_object_id": "diary.public.7a1aa6af966aa8243462be36a2bb9b8e",
+      "revision": 2,
+      "start_codepoint": 0,
+      "end_codepoint_exclusive": 768
+    },
+    "delta_package_id": "DIARY-DELTA-2026-10-01-R2",
+    "batch_id": "diary.batch.99cc46357409958805edf98d"
+  },
+  "prefix_proof": {
+    "transform_id": "normalize_both_crlf_to_lf_then_compare_prefix_v1",
+    "prefix_verified": true,
+    "previous_source_hash": "f62aa2ea0093cc30b661fb262617aea242ede259876bcf333ab486ee32da38a1",
+    "normalized_previous_hash": "f62aa2ea0093cc30b661fb262617aea242ede259876bcf333ab486ee32da38a1",
+    "current_source_hash": "bfdda3b004268ae427acec8bb084e01074c0fc466106a32c557536dee8a928f5",
+    "normalized_current_hash": "4d1bbd6c97cf569c5854b4392c840d4f175980dc5775b12f38b63350139da7a9",
+    "appended_content_hash": "7b7f3ebef8a9622e8be5de91656507be109154f335384a96e08a8013ff4d9e77",
+    "previous_codepoints": 312,
+    "normalized_previous_codepoints": 312,
+    "current_codepoints": 768,
+    "normalized_current_codepoints": 749,
+    "appended_codepoints": 437
+  },
+  "current_selection_revision": 2,
+  "supersedes_for_current_selection_revision": 1,
+  "historical_revision_retained": true,
+  "old_package_mutated": false,
+  "store_import_started": false,
+  "m7_started": false,
+  "manifest_hash": "d0eccce29a0d4a5a28ab44e3c83fae34439025edbc8abee273b18c011aad08ae"
+}

@@ -25,6 +25,28 @@ export function deterministicDiaryObjectId(logicalSourceKey) {
   return `diary.public.${sha256(key).slice(0, 32)}`;
 }
 
+export function verifyDiarySourceAdvance({ previousContent, currentContent }) {
+  const previous = text(previousContent, "previous diary content"), current = text(currentContent, "current diary content");
+  const normalizedPrevious = previous.replace(/\r\n/gu, "\n"), normalizedCurrent = current.replace(/\r\n/gu, "\n");
+  if (!normalizedCurrent.startsWith(normalizedPrevious)) fail("current diary source is not the exact normalized previous prefix");
+  const appended = normalizedCurrent.slice(normalizedPrevious.length);
+  if (!appended.length) fail("diary source advance requires appended content");
+  return {
+    transform_id: "normalize_both_crlf_to_lf_then_compare_prefix_v1",
+    prefix_verified: true,
+    previous_source_hash: sha256(previous),
+    normalized_previous_hash: sha256(normalizedPrevious),
+    current_source_hash: sha256(current),
+    normalized_current_hash: sha256(normalizedCurrent),
+    appended_content_hash: sha256(appended),
+    previous_codepoints: chars(previous).length,
+    normalized_previous_codepoints: chars(normalizedPrevious).length,
+    current_codepoints: chars(current).length,
+    normalized_current_codepoints: chars(normalizedCurrent).length,
+    appended_codepoints: chars(appended).length,
+  };
+}
+
 function lineStarts(content) {
   const starts = [0];
   for (let index = 0; index < content.length; index++) if (content[index] === "\n") starts.push(index + 1);

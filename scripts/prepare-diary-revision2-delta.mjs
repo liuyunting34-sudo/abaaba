@@ -1,0 +1,40 @@
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { preparePublicDiaryMarkdown, verifyDiarySourceAdvance } from "../src/memory/diary-real.mjs";
+import { renderDiaryUnitForModel } from "../src/memory/diary-real-canary.mjs";
+import { integrityHash } from "../src/memory/contracts.mjs";
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const arg = name => process.argv.find(value => value.startsWith(`--${name}=`))?.slice(name.length + 3);
+const requiredPath = name => { const value = arg(name); if (!value) throw new Error(`--${name}=<path> is required`); return path.resolve(value); };
+const currentSourcePath = requiredPath("current-source");
+const previousPrepPath = path.resolve(arg("previous-prep") ?? path.join(repo, ".local", "diary-real-prep", "private-prepared-diary.json"));
+const outputRoot = path.resolve(arg("output") ?? path.join(repo, ".local", "diary-revision2-delta"));
+const logicalSourceKey = "daily:v0.4:2026-10-01", expectedObjectId = "diary.public.7a1aa6af966aa8243462be36a2bb9b8e";
+const expectedPreviousHash = "f62aa2ea0093cc30b661fb262617aea242ede259876bcf333ab486ee32da38a1";
+const expectedPreviousUnitId = "diary.unit.3ebc6f9e08a20231e57d8e6ff64eb456";
+const expectedCurrentHash = "bfdda3b004268ae427acec8bb084e01074c0fc466106a32c557536dee8a928f5";
+const expectedCurrentUnitId = "diary.unit.32de46f740aa4e6c27caae83e5c6da8b";
+
+const previousPrep = JSON.parse(await readFile(previousPrepPath, "utf8"));
+const previous = previousPrep.documents.find(item => item.canonical_input.metadata.logical_source_key === logicalSourceKey);
+if (!previous) throw new Error("frozen revision 1 source is missing");
+const previousUnit = previous.first_level_units[0];
+if (previous.canonical_input.objectId !== expectedObjectId || previous.source_document_hash !== expectedPreviousHash || previousUnit?.unit_id !== expectedPreviousUnitId || previousUnit?.canonical_revision !== 1) throw new Error("frozen revision 1 identity differs from the accepted baseline");
+
+const currentContent = await readFile(currentSourcePath, "utf8");
+const sourceAdvanceProof = verifyDiarySourceAdvance({ previousContent: previous.canonical_input.content, currentContent });
+const prepared = preparePublicDiaryMarkdown({ logical_source_key: logicalSourceKey, source_name: path.basename(currentSourcePath), source_kind: "daily_document", source_era: "v0.4", date: "2026-10-01", date_basis: "body_and_filename", revision: 2, content: currentContent });
+const unit = prepared.first_level_units[0];
+if (prepared.canonical_input.objectId !== expectedObjectId || prepared.source_document_hash !== expectedCurrentHash || unit?.unit_id !== expectedCurrentUnitId || unit?.canonical_revision !== 2 || unit?.source_range.end_codepoint_exclusive !== 768) throw new Error("revision 2 identity differs from the accepted decision");
+const rendered = renderDiaryUnitForModel({ canonicalContent: currentContent, unit });
+const batchId = `diary.batch.${(await import("node:crypto")).createHash("sha256").update(unit.unit_id, "utf8").digest("hex").slice(0, 24)}`;
+const original = `${JSON.stringify({ schema_version: "real-diary-delta-input-v1", display_id: "DIARY-DELTA-2026-10-01-R2", batch_id: batchId, units: [rendered] }, null, 2)}\n`;
+const privatePayload = { schema_version: "real-diary-source-advance-private-prep-v1", display_id: "DIARY-DELTA-2026-10-01-R2", batch_id: batchId, previous: { canonical_input: previous.canonical_input, source_document_hash: previous.source_document_hash, first_level_unit: previousUnit }, current: { canonical_input: prepared.canonical_input, source_document_hash: prepared.source_document_hash, rebuild_identity: prepared.rebuild_identity, first_level_unit: unit, rendered_unit: rendered }, source_advance_proof: sourceAdvanceProof, original_input: original };
+const repoSafe = { schema_version: "real-diary-source-advance-prep-manifest-v1", contains_private_body: false, logical_source_key: logicalSourceKey, diary_object_id: expectedObjectId, change_class: "source_advance", change_detail: "append_after_mechanically_verified_line_ending_normalization", previous: { canonical_revision: 1, source_hash: expectedPreviousHash, unit_id: expectedPreviousUnitId, historical_package_id: "DIARY-FULL-05" }, current: { canonical_revision: 2, source_hash: expectedCurrentHash, unit_id: expectedCurrentUnitId, source_range: unit.source_range, delta_package_id: "DIARY-DELTA-2026-10-01-R2", batch_id: batchId }, prefix_proof: sourceAdvanceProof, current_selection_revision: 2, supersedes_for_current_selection_revision: 1, historical_revision_retained: true, old_package_mutated: false, store_import_started: false, m7_started: false };
+repoSafe.manifest_hash = integrityHash(repoSafe);
+await mkdir(outputRoot, { recursive: true });
+await writeFile(path.join(outputRoot, "private-prepared-delta.json"), `${JSON.stringify(privatePayload)}\n`, "utf8");
+await writeFile(path.join(outputRoot, "repo-safe-prep-manifest.json"), `${JSON.stringify(repoSafe, null, 2)}\n`, "utf8");
+process.stdout.write(`${JSON.stringify({ output_root: outputRoot, display_id: privatePayload.display_id, batch_id: batchId, object_id: expectedObjectId, previous_unit_id: expectedPreviousUnitId, current_unit_id: expectedCurrentUnitId, current_codepoints: sourceAdvanceProof.current_codepoints, appended_codepoints: sourceAdvanceProof.appended_codepoints, prefix_verified: true, manifest_hash: repoSafe.manifest_hash }, null, 2)}\n`);

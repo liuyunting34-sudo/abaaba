@@ -6,7 +6,7 @@ import path from "node:path";
 import { integrityHash, validateProvenance } from "../src/memory/contracts.mjs";
 import { M1MemoryStore } from "../src/memory/m1-store.mjs";
 import { M4DiaryRecall, buildM4Segmentation, diaryRange } from "../src/memory/m4-diary.mjs";
-import { batchDiaryUnits, buildRealDiaryIngressManifest, importPreparedDiaryDocuments, invokeDiaryFirstRead, preparePublicDiaryMarkdown, repoSafeDerivationManifest } from "../src/memory/diary-real.mjs";
+import { batchDiaryUnits, buildRealDiaryIngressManifest, importPreparedDiaryDocuments, invokeDiaryFirstRead, preparePublicDiaryMarkdown, repoSafeDerivationManifest, verifyDiarySourceAdvance } from "../src/memory/diary-real.mjs";
 import { buildDiaryDualReviewEvidence, buildDiaryManualResolution, buildDiaryReviewInput, buildFinalDiaryPlan, renderDiaryUnitForModel, validateDiaryPrimaryOutput, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
 
 const NOW = () => new Date("2026-10-01T08:00:00.000Z");
@@ -121,6 +121,13 @@ test("Markdown ingress preserves stable identity, exact legacy units, filename-o
   const manifest = buildRealDiaryIngressManifest([legacy, daily]); assert.equal(manifest.contains_private_body, false); assert.doesNotMatch(JSON.stringify(manifest), /没有正文日期|甲。|乙。|C:\\/);
   assert.equal(batchDiaryUnits([...legacy.first_level_units, ...daily.first_level_units], { targetMinChars: 1, targetMaxChars: 30 }).flatMap((batch) => batch.unit_ids).length, 3);
   assert.throws(() => preparePublicDiaryMarkdown({ logical_source_key: "legacy:gap", source_name: "gap.md", source_kind: "legacy_continuous", source_era: "pre-v0.4", date_range: { start: "2026-05-19", end: "2026-05-19" }, content: "遗漏正文\n**2026-5-19**\n正文" }), /omits non-format content/);
+});
+
+test("Diary source advance proves CRLF normalization plus append and rejects drift", () => {
+  const proof = verifyDiarySourceAdvance({ previousContent: "旧段。\n第二段。\n", currentContent: "旧段。\r\n第二段。\r\n新增段。\r\n" });
+  assert.equal(proof.transform_id, "normalize_both_crlf_to_lf_then_compare_prefix_v1"); assert.equal(proof.prefix_verified, true); assert.equal(proof.appended_codepoints, 5);
+  assert.throws(() => verifyDiarySourceAdvance({ previousContent: "旧段。\r\n", currentContent: "改写。\n新增。\n" }), /exact normalized previous prefix/);
+  assert.throws(() => verifyDiarySourceAdvance({ previousContent: "旧段。\r\n", currentContent: "旧段。\n" }), /requires appended content/);
 });
 
 test("repo-safe evidence requires a supported final status and never contains raw outputs", () => {
