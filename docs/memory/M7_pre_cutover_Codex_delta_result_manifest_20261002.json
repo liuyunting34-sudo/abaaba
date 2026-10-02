@@ -1,0 +1,132 @@
+{
+  "schema_version": "m7-precutover-archive-delta-result-manifest-v1",
+  "contains_private_body": false,
+  "generated_on": "2026-10-02",
+  "chat": {
+    "source_object_id": "nightg-chat-era-visible-v2",
+    "verified_baseline_message_count": 6720,
+    "verified_baseline_package_count": 35,
+    "activity_status": "QINGLING_CONFIRMED_NO_NEW_CHAT_CONVERSATION",
+    "current_export_compared": false,
+    "new_package_count": 0
+  },
+  "codex": {
+    "source_object_id": "nightg-codex-era-visible-v1",
+    "verified_baseline_message_count": 16717,
+    "verified_baseline_package_count": 69,
+    "current_message_count": 17047,
+    "delta_message_count": 330,
+    "current_package_count": 71,
+    "delta_package_count": 2,
+    "old_verified_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abb694f1e888191bd8ab28dc9fc1880",
+    "canonical_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abf404ad3d88191b030af3adc7aca83",
+    "extracted_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abf404ad3d88191b030af3adc7aca83",
+    "processed_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abb694f1e888191bd8ab28dc9fc1880",
+    "pending_delta": {
+      "message_count": 0,
+      "exchange_count": 0,
+      "rendered_chars": 0
+    },
+    "identity_mutation_detected": false,
+    "omission_count": 0,
+    "overlap_count": 0,
+    "unknown_identity_count": 0,
+    "unresolved_tail": false,
+    "packages": [
+      {
+        "package_id": "PKG-0070",
+        "input_fingerprint": "b88c294bf816c2f804eda0ee958f9ebdc3ee78a657cff2207c5b230c6eee0170",
+        "source_range": {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:01a0ee0a-086b-7d63-9ddb-bfa49dd675d3",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abe07e3628c8191985aabc9621eb07e",
+          "message_count": 202
+        },
+        "gemini": {
+          "valid": true,
+          "output_hash": "e063e66b332801cc3fb30b8a38c3c5ed499022922eec3036729a41a1266b8a83",
+          "slice_count": 16
+        },
+        "glm": {
+          "execution_status": "FAILED_BEFORE_RESULT",
+          "evidence_basis": "qingling_report",
+          "valid_result_count": 0,
+          "invalid_result_count": 0
+        },
+        "grok_supplement": {
+          "reviewer_model": "Grok",
+          "output_hash": "cb23ad6aa832051347f80039eb5f9a376418f530a3a4f5fcf898852eb5f0df64",
+          "slice_count": 16,
+          "boundary_issue_counts": {
+            "right_may_continue": 2,
+            "left_may_continue": 1,
+            "none": 13
+          },
+          "suggested_cuts": []
+        },
+        "cross_reviewer_agreement": null,
+        "routing": "REVIEWER_SUBSTITUTION_DECISION_REQUIRED"
+      },
+      {
+        "package_id": "PKG-0071",
+        "input_fingerprint": "cd209f2eb3d72a9e8616ab2c436e0bb6161dc5a47d6f173713f8011959d70ccc",
+        "source_range": {
+          "start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:01a0f651-916d-7281-8a89-7004364937ba",
+          "end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abf404ad3d88191b030af3adc7aca83",
+          "message_count": 128
+        },
+        "gemini": {
+          "valid": true,
+          "output_hash": "32f5069efd7e3b19ca67f773bccc221510c64969f7acec58eb4a97fb66ccf81e",
+          "slice_count": 12
+        },
+        "glm": {
+          "execution_status": "VALID_AFTER_ONE_CONTRACT_INVALID_ATTEMPT",
+          "valid_result_count": 1,
+          "invalid_result_count": 1,
+          "valid_output_hash": "22b1cd9afe79eb6361acf7c709b7b41b8a50365be304b66bb5e9ca37b90b2f4a",
+          "invalid_output_hashes": [
+            "2b60480f0786f411a097bfed2ea8fd11e043f215397818457539afeb041e9501"
+          ],
+          "suggested_cuts": [
+            {
+              "after": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abeb6bb2b808191ba09455affd6447f",
+              "reason": "topic_shift"
+            }
+          ]
+        },
+        "grok_supplement": {
+          "reviewer_model": "Grok",
+          "output_hash": "02cc14b7d0c65785d93560eabe64a5b34a5a52033eb07635eecb090ff10c040c",
+          "slice_count": 12,
+          "boundary_issue_counts": {
+            "left_may_continue": 1,
+            "none": 10,
+            "internal_topic_mixture": 1
+          },
+          "suggested_cuts": [
+            {
+              "after": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abeb6bb2b808191ba09455affd6447f",
+              "reason": "topic_shift"
+            }
+          ]
+        },
+        "cross_reviewer_agreement": true,
+        "routing": "MANUAL_BOUNDARY_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  "private_review_bundle": {
+    "filename": "M7_PRE_CUTOVER_CODEX_DELTA_0070_0071审查包.txt",
+    "bytes": 286093,
+    "sha256": "61cfa5982845d0887a78529b43bd2f551db90a2c9f0ef97f4e039e25c5dd8f98"
+  },
+  "private_state_evidence": {
+    "state_sha256": "e4a226aab6228071165c2f21acb2134319903967bc1e36b4c24745b57d3dc437",
+    "snapshot_sha256": "2db802c8ad69633ed36dd1e297efd2ea48610cabbf882e7dd1c9e16a25db01c3"
+  },
+  "preprocessing_status": "SOL_REVIEW_REQUIRED",
+  "test_store_build_ready": false,
+  "store_import_started": false,
+  "m7_started": false,
+  "manifest_hash": "511c27afa188b72c5bc3c1e7af001ff97ef5648f7ee8b965df23084989fdf1a6"
+}
