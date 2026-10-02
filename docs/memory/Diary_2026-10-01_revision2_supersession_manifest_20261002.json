@@ -1,0 +1,68 @@
+{
+  "schema_version": "real-diary-source-revision-supersession-v1",
+  "contains_private_body": false,
+  "logical_source_key": "daily:v0.4:2026-10-01",
+  "diary_object_id": "diary.public.7a1aa6af966aa8243462be36a2bb9b8e",
+  "change_class": "source_advance",
+  "change_detail": "append_after_mechanically_verified_line_ending_normalization",
+  "previous": {
+    "canonical_revision": 1,
+    "source_hash": "f62aa2ea0093cc30b661fb262617aea242ede259876bcf333ab486ee32da38a1",
+    "unit_id": "diary.unit.3ebc6f9e08a20231e57d8e6ff64eb456",
+    "historical_package_id": "DIARY-FULL-05",
+    "final_evidence_ref": "docs/memory/Diary_full_review_result_manifest_20261002.json",
+    "resolution_ref": "docs/memory/Diary_full_02_05_manual_resolution_manifest_20261002.json",
+    "resolution_id": "diary.manual.full.05.2026-10-02.v1",
+    "resolution_hash": "aef21c29fa9e734252202edc06c27dd2e276707b5e9e12cf629799ed70251592"
+  },
+  "current": {
+    "canonical_revision": 2,
+    "source_hash": "bfdda3b004268ae427acec8bb084e01074c0fc466106a32c557536dee8a928f5",
+    "unit_id": "diary.unit.32de46f740aa4e6c27caae83e5c6da8b",
+    "source_range": {
+      "diary_object_id": "diary.public.7a1aa6af966aa8243462be36a2bb9b8e",
+      "revision": 2,
+      "start_codepoint": 0,
+      "end_codepoint_exclusive": 768
+    },
+    "delta_package_id": "DIARY-DELTA-2026-10-01-R2",
+    "batch_id": "diary.batch.99cc46357409958805edf98d",
+    "canonical_input_fingerprint": "58eafadff9c45d4e2fbf13722f54e254b2536539c5b1b1bda218a4431bf83012",
+    "final_evidence_kind": "real_diary_dual_review_v1",
+    "final_evidence_hash": "84aeed2f6fff73765097a6597a9b024d5a0f35b7e94d9fec1030fe2e6464a0ad",
+    "consensus_status": "DUAL_PASS",
+    "final_status": "PASS"
+  },
+  "prefix_proof": {
+    "transform_id": "normalize_both_crlf_to_lf_then_compare_prefix_v1",
+    "prefix_verified": true,
+    "previous_source_hash": "f62aa2ea0093cc30b661fb262617aea242ede259876bcf333ab486ee32da38a1",
+    "normalized_previous_hash": "f62aa2ea0093cc30b661fb262617aea242ede259876bcf333ab486ee32da38a1",
+    "current_source_hash": "bfdda3b004268ae427acec8bb084e01074c0fc466106a32c557536dee8a928f5",
+    "normalized_current_hash": "4d1bbd6c97cf569c5854b4392c840d4f175980dc5775b12f38b63350139da7a9",
+    "appended_content_hash": "7b7f3ebef8a9622e8be5de91656507be109154f335384a96e08a8013ff4d9e77",
+    "previous_codepoints": 312,
+    "normalized_previous_codepoints": 312,
+    "current_codepoints": 768,
+    "normalized_current_codepoints": 749,
+    "appended_codepoints": 437
+  },
+  "private_result": {
+    "filename": "DIARY-DELTA-2026-10-01-R2_双审结果.txt",
+    "bytes": 21409,
+    "sha256": "25ba228bc0550c077b50515c52e055f1cbdf25d2554a4c1689e8515624f611ba"
+  },
+  "execution_state": {
+    "filename": "state.json",
+    "bytes": 17610,
+    "sha256": "9afbdff7e908780746e96a4e2ba322a97c9e771078130ddfe0ddfb21c52ea25c"
+  },
+  "current_selection_revision": 2,
+  "supersedes_for_current_selection_revision": 1,
+  "historical_revision_retained": true,
+  "old_package_mutated": false,
+  "other_90_units_mutated": false,
+  "store_import_started": false,
+  "m7_started": false,
+  "manifest_hash": "d7883ff704f7775beb6197cf2e4abc1ddf2659ed4b1b9dd6384f49ec817ee37b"
+}
