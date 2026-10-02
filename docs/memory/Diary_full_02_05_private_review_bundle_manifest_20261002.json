@@ -1,0 +1,54 @@
+{
+  "schema_version": "real-diary-full-private-review-bundle-manifest-v1",
+  "contains_private_body": false,
+  "source_commit": "8015d80",
+  "scope": [
+    "DIARY-FULL-02",
+    "DIARY-FULL-03",
+    "DIARY-FULL-04",
+    "DIARY-FULL-05"
+  ],
+  "package_count": 4,
+  "reviewer_flag_count": 29,
+  "unique_target_count": 24,
+  "rerun_required_package_count": 0,
+  "deferred_hard_package_count": 0,
+  "private_directory": "E:\\22334455\\Diary全量临时包\\DIARY-FULL-02-05_人工复审包",
+  "preferred_handoff_file": {
+    "name": "Sol_DIARY_FULL_02-05_24目标人工复审包.txt",
+    "bytes": 136635,
+    "sha256": "5db8def1a33a107191ace2b82b5c1c70b43aa7358d4c1d416df2865fd2a0e120"
+  },
+  "equivalent_json_file": {
+    "name": "Sol_DIARY_FULL_02-05_24目标人工复审包.json",
+    "bytes": 136484,
+    "sha256": "0d7d8691c8af896a1b38d16429bcc0fc222d0e4d21ad9ef61f9d325725da8d7a"
+  },
+  "bundle_contents": [
+    "flagged target source document, unit id, span index and candidate hash",
+    "candidate plus required-context source window with minimal surrounding context",
+    "Gemini primary candidate structure and local text",
+    "GLM and Grok navigation labels",
+    "all 29 raw reviewer issues and suggestions",
+    "blank 29-row MANUAL_RESOLVED decision draft"
+  ],
+  "validation": {
+    "package_count_matches": true,
+    "reviewer_flag_count_matches": true,
+    "unique_target_count_matches": true,
+    "unique_package_reviewer_flag_index_count": 29,
+    "targets_missing_source_window_or_candidate": 0,
+    "decision_draft_row_count": 29
+  },
+  "authority_contract": {
+    "schema_version": "real_diary_manual_resolution_v1",
+    "decision_authority": "qingling",
+    "prepared_by": "qichi",
+    "final_status": "MANUAL_RESOLVED"
+  },
+  "phase_boundaries": {
+    "model_rerun": "NOT_REQUIRED",
+    "store_import": "NOT_STARTED",
+    "M7": "NOT_STARTED"
+  }
+}

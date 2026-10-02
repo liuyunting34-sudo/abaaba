@@ -6,6 +6,8 @@
 
 ## 记忆系统
 
+- **最新私有复审材料入口**：`docs/memory/栖迟_Diary全量02_05私有复审包生成交接_20261002.md`。Sol 已恢复到 `8015d80` 当前状态；DIARY-FULL-02～05 的 29 条 flags / 24 个局部目标已整理为一个私有复审包，首选交付文件为 `E:\22334455\Diary全量临时包\DIARY-FULL-02-05_人工复审包\Sol_DIARY_FULL_02-05_24目标人工复审包.txt`。repo-safe 哈希与结构核对见 `docs/memory/Diary_full_02_05_private_review_bundle_manifest_20261002.json`。
+- 本轮只做 24 个局部目标的人工复审：不提供整包正文或已通过 spans，不重跑模型，不改 canary，不启动 store import / M7。最终仍使用通用 `real_diary_manual_resolution_v1`，`decision_authority=qingling`、`prepared_by=qichi`、`final_status=MANUAL_RESOLVED`。
 - **最新结果入口**：`docs/memory/栖迟_Diary全量双审结果与待人工裁决交接_20261002.md`。91 个 first-level units 已全部获得可验证处理结果：复用 3 个 canary units，新处理 88 units / 5 包；coverage COMPLETE。
 - 五包结果：DIARY-FULL-01 = `DUAL_PASS`；DIARY-FULL-02～05 = `MANUAL_REVIEW_REQUIRED`。共 29 条 reviewer flags，去重后 24 个局部目标；按此前 Chat / Codex 分流标准，无整包需要重跑，无难包延期。
 - repo-safe 全量结果：`docs/memory/Diary_full_review_result_manifest_20261002.json`；待人工裁决索引：`docs/memory/Diary_full_manual_review_index_20261002.json`。正文、原始模型回答和 05 GLM 拆分材料均留在私有数据面。
