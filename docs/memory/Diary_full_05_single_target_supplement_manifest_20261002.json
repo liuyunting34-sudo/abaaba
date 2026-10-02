@@ -1,0 +1,40 @@
+{
+  "schema_version": "real-diary-full-single-target-supplement-manifest-v1",
+  "contains_private_body": false,
+  "responds_to": "docs/memory/Sol_Diary全量02_05人工复审建议与单目标补证请求_20261002.md",
+  "target_id": "DIARY-FULL-05:diary.unit.e85ceea2ad079590155a1c8c3ec03bef:span-0",
+  "unit_id": "diary.unit.e85ceea2ad079590155a1c8c3ec03bef",
+  "supplied_range": {
+    "start_codepoint": 0,
+    "end_codepoint_exclusive": 794
+  },
+  "supplied_codepoint_count": 794,
+  "mechanical_name_scan": {
+    "names": [
+      "青翎",
+      "坏猫",
+      "翎翎"
+    ],
+    "occurrence_count": 0
+  },
+  "private_directory": "E:\\22334455\\Diary全量临时包\\DIARY-FULL-02-05_人工复审包",
+  "preferred_handoff_file": {
+    "name": "Sol_DIARY_FULL_05_单目标完整unit补证.txt",
+    "bytes": 2563,
+    "sha256": "534f7131339dd723258087b9e42666f7ed77d97b18787c8b1216a533d4f66ed2"
+  },
+  "equivalent_json_file": {
+    "name": "Sol_DIARY_FULL_05_单目标完整unit补证.json",
+    "bytes": 3136,
+    "sha256": "8707127fd77267497874d89bafa117a220c3cac6b9e28fa0d594f6ad50735f56"
+  },
+  "scope_guards": {
+    "model_rerun": false,
+    "candidate_changed": false,
+    "canonical_changed": false,
+    "other_target_material_added": false,
+    "manual_resolution_written": false,
+    "store_import_started": false,
+    "M7_started": false
+  }
+}

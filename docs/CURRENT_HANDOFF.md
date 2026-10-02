@@ -6,6 +6,7 @@
 
 ## 记忆系统
 
+- **Sol 单目标补证已生成**：`docs/memory/栖迟_Diary全量05单目标完整unit补证交接_20261002.md`。唯一未裁目标 `DIARY-FULL-05:diary.unit.e85ceea2ad079590155a1c8c3ec03bef:span-0` 的完整 first-level unit `[0,794)` 已写入私有文件 `E:\22334455\Diary全量临时包\DIARY-FULL-02-05_人工复审包\Sol_DIARY_FULL_05_单目标完整unit补证.txt`；完整 unit 内机械查找“青翎 / 坏猫 / 翎翎”均为 0 次。repo-safe 哈希见 `docs/memory/Diary_full_05_single_target_supplement_manifest_20261002.json`。该补证不等于最终 `MANUAL_RESOLVED`，等待 Sol 完成最后一条独立建议，再由青翎确认。
 - **Sol 最新 Diary 复审入口**：`docs/memory/Sol_Diary全量02_05人工复审建议与单目标补证请求_20261002.md`（commit `7b8e94a7936553374954fc91af7f892fcfcec568`）。Sol 已独立复审 23/24 个局部目标、对 28/29 条 flags 给出建议：24 ACCEPT / 4 REJECT；唯一未裁目标为 `DIARY-FULL-05:diary.unit.e85ceea2ad079590155a1c8c3ec03bef:span-0`，因为当前私有窗口仅覆盖 unit `[0,447)` 而 reviewer 作了 whole-unit 无先行词判断，需只补该 unit 后半段 `[447,794)` 或完整 `[0,794)`。本文件不是青翎 authority 的最终 MANUAL_RESOLVED；补证前不猜，不重跑模型，不启动 store import / M7。
 - **最新私有复审材料入口**：`docs/memory/栖迟_Diary全量02_05私有复审包生成交接_20261002.md`。Sol 已恢复到 `8015d80` 当前状态；DIARY-FULL-02～05 的 29 条 flags / 24 个局部目标已整理为一个私有复审包，首选交付文件为 `E:\22334455\Diary全量临时包\DIARY-FULL-02-05_人工复审包\Sol_DIARY_FULL_02-05_24目标人工复审包.txt`。repo-safe 哈希与结构核对见 `docs/memory/Diary_full_02_05_private_review_bundle_manifest_20261002.json`。
 - 本轮只做 24 个局部目标的人工复审：不提供整包正文或已通过 spans，不重跑模型，不改 canary，不启动 store import / M7。最终仍使用通用 `real_diary_manual_resolution_v1`，`decision_authority=qingling`、`prepared_by=qichi`、`final_status=MANUAL_RESOLVED`。
