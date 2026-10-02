@@ -1,0 +1,77 @@
+{
+  "schema_version": "real-diary-full-manual-resolution-manifest-v1",
+  "created_on": "2026-10-02",
+  "contains_private_body": false,
+  "contains_private_semantic_derivation": false,
+  "decision_authority": "qingling",
+  "prepared_by": "qichi",
+  "source_state_sha256": "7ac478416865a8e62c82834b81ba2a3f98e2a5f8607cf23c86dff34522edc506",
+  "package_count": 4,
+  "decision_count": 29,
+  "accepted_flag_count": 25,
+  "rejected_flag_count": 4,
+  "packages": [
+    {
+      "display_id": "DIARY-FULL-02",
+      "batch_id": "diary.batch.1bb9afa915e3869ded75c8fa",
+      "final_status": "MANUAL_RESOLVED",
+      "resolution_id": "diary.manual.full.02.2026-10-02.v1",
+      "resolution_hash": "bab3fa32658d7c5d9330f8d3d1ce4861728f5ce144f85d8622b64a5af8db4f2f",
+      "decision_count": 4,
+      "accepted_flag_count": 2,
+      "rejected_flag_count": 2,
+      "unit_count": 7,
+      "span_count": 28
+    },
+    {
+      "display_id": "DIARY-FULL-03",
+      "batch_id": "diary.batch.d2633ae3b4cdf2dd8599a761",
+      "final_status": "MANUAL_RESOLVED",
+      "resolution_id": "diary.manual.full.03.2026-10-02.v1",
+      "resolution_hash": "cea60fad3c7fbe17b212ea04e4eb7791b18fa5df6edbdfe905f30143bbd9b390",
+      "decision_count": 4,
+      "accepted_flag_count": 4,
+      "rejected_flag_count": 0,
+      "unit_count": 6,
+      "span_count": 34
+    },
+    {
+      "display_id": "DIARY-FULL-04",
+      "batch_id": "diary.batch.fc0ebdaddb8b53afcdd462dc",
+      "final_status": "MANUAL_RESOLVED",
+      "resolution_id": "diary.manual.full.04.2026-10-02.v1",
+      "resolution_hash": "0ed979a8bdb614c78a2b852dfb1374883bfe864a6656395748d87131baebad7f",
+      "decision_count": 5,
+      "accepted_flag_count": 5,
+      "rejected_flag_count": 0,
+      "unit_count": 32,
+      "span_count": 112
+    },
+    {
+      "display_id": "DIARY-FULL-05",
+      "batch_id": "diary.batch.703de5cff1ad2338b6ba5079",
+      "final_status": "MANUAL_RESOLVED",
+      "resolution_id": "diary.manual.full.05.2026-10-02.v1",
+      "resolution_hash": "aef21c29fa9e734252202edc06c27dd2e276707b5e9e12cf629799ed70251592",
+      "decision_count": 16,
+      "accepted_flag_count": 14,
+      "rejected_flag_count": 2,
+      "unit_count": 39,
+      "span_count": 142
+    }
+  ],
+  "private_result": {
+    "filename": "Diary_full_02-05_MANUAL_RESOLVED_private.json",
+    "bytes": 321045,
+    "sha256": "76590d61403c2e86231394d1b8d1de1a1f7a5b79b52b700f48bc1bd3f5caa66e",
+    "committed_to_repository": false
+  },
+  "stops": {
+    "model_calls": 0,
+    "canonical_changed": false,
+    "canary_reopened": false,
+    "formal_store_imported": false,
+    "m7_started": false
+  },
+  "manifest_hash": "58ac24df2ead4f02ad9139780cb4430a010c0071109e34b8efc43fdc0978c543"
+}

@@ -199,8 +199,10 @@ export function buildDiaryManualResolution({ primary, glmReview, grokReview, ren
       span.attribution_scope = action.attribution_scope; span.attribution_anchors = [...action.attribution_anchors];
     } else if (action.kind === "replace_context") {
       exactKeys(action, new Set(["kind", "unit_id", "span_index", "standalone_coherent", "context_required", "context_state", "required_context"]), "Diary context action");
-      if (typeof action.standalone_coherent !== "boolean" || action.context_required !== true || action.context_state !== "resolved" || !Array.isArray(action.required_context) || !action.required_context.length) fail("Diary context action is invalid");
-      span.standalone_coherent = action.standalone_coherent; span.context_required = true; span.context_state = "resolved";
+      if (typeof action.standalone_coherent !== "boolean" || action.context_required !== true || !Array.isArray(action.required_context)) fail("Diary context action is invalid");
+      const resolved = action.context_state === "resolved", unresolved = action.context_state === "unresolved";
+      if ((!resolved && !unresolved) || (resolved && !action.required_context.length) || (unresolved && (action.standalone_coherent !== false || action.required_context.length))) fail("Diary context action is invalid");
+      span.standalone_coherent = action.standalone_coherent; span.context_required = true; span.context_state = action.context_state;
       span.required_context_ranges = action.required_context.map((range, rangeIndex) => { const item = object(range, `Diary context action range ${rangeIndex + 1}`); exactKeys(item, new Set(["start", "end"]), `Diary context action range ${rangeIndex + 1}`); return rangeFromPositions(rendered, item.start, item.end, `Diary context action range ${rangeIndex + 1}`); });
     } else fail("Diary manual action kind is invalid");
   }

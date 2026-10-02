@@ -250,6 +250,13 @@ test("manual Diary resolution binds frozen evidence, decides every flag, and cha
   assert.equal(built.evidence.final_status, "MANUAL_RESOLVED"); assert.equal(built.evidence.source_evidence.retroactive_formal_evidence, false);
   assert.deepEqual(built.formal_review.units[0].spans[0].attribution_anchors, ["556", "熊感"]); assert.equal(built.formal_review.units[0].spans[0].attribution_scope, "multi_anchor");
   assert.equal(built.formal_review.units[0].spans[1].standalone_coherent, false); assert.equal(built.formal_review.units[0].spans[1].context_required, true); assert.deepEqual(built.formal_review.units[0].spans[1].navigation_labels, ["最后感觉"]);
+  const unresolvedDecisions = structuredClone(decisions); unresolvedDecisions[2].action = { ...unresolvedDecisions[2].action, context_state: "unresolved", required_context: [] };
+  const unresolved = buildDiaryManualResolution({ primary, glmReview: glm, grokReview: grok, renderedUnits: [rendered], sourceEvidence, resolution: { ...resolution, decisions: unresolvedDecisions } });
+  assert.equal(unresolved.formal_review.units[0].spans[1].standalone_coherent, false); assert.equal(unresolved.formal_review.units[0].spans[1].context_state, "unresolved"); assert.deepEqual(unresolved.formal_review.units[0].spans[1].required_context_ranges, []);
+  const unresolvedWithRange = structuredClone(unresolvedDecisions); unresolvedWithRange[2].action.required_context = decisions[2].action.required_context;
+  assert.throws(() => buildDiaryManualResolution({ primary, glmReview: glm, grokReview: grok, renderedUnits: [rendered], sourceEvidence, resolution: { ...resolution, decisions: unresolvedWithRange } }), /Diary context action is invalid/);
+  const resolvedWithoutRange = structuredClone(decisions); resolvedWithoutRange[2].action.required_context = [];
+  assert.throws(() => buildDiaryManualResolution({ primary, glmReview: glm, grokReview: grok, renderedUnits: [rendered], sourceEvidence, resolution: { ...resolution, decisions: resolvedWithoutRange } }), /Diary context action is invalid/);
   const plan = buildFinalDiaryPlan({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: built.formal_review, evidence: built.evidence });
   assert.equal(plan.spans.length, 2); assert.equal(plan.generator.kind, "real_diary_manual_resolution_v1");
   assert.throws(() => buildDiaryManualResolution({ primary, glmReview: glm, grokReview: grok, renderedUnits: [rendered], sourceEvidence, resolution: { ...resolution, decisions: decisions.slice(1) } }), /decide every reviewer flag/);
