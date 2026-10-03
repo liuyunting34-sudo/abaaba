@@ -24,7 +24,7 @@ const fileIdentity = async (file) => { const raw = await readFile(file); return 
 const assertIdentity = async (file, expected) => { const actual = await fileIdentity(file); if (actual.bytes !== expected.bytes || actual.sha256 !== expected.sha256) throw new Error(`private artifact preflight failed: ${path.basename(file)}`); return actual; };
 const writeJson = async (file, value) => { await mkdir(path.dirname(file), { recursive: true }); await writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8"); };
 
-const BUILD_ID = "m7.build.20261003.first.004";
+const BUILD_ID = "m7.build.20261003.first.005";
 const allowedRoot = local("m7-precutover", "test-stores");
 const testRoot = path.join(allowedRoot, BUILD_ID);
 const foregroundCanaryRoot = local("m7-precutover", "foreground-canaries", `${BUILD_ID}.first-create`);
@@ -69,8 +69,8 @@ const buildManifest = {
   },
   build_basis: {
     working_commit: currentCommit,
-    chat: { package_count: 35, message_count: 6720, processed_head: archiveStates["nightg-chat-era-visible-v2"].high_water.processed_head },
-    codex: { package_count: 71, message_count: 17047, processed_head: archiveStates["nightg-codex-era-visible-v1"].high_water.processed_head },
+    chat: { package_count: 35, message_count: 6720, processed_head: archiveStates["nightg-chat-era-visible-v2"].high_water.processed },
+    codex: { package_count: 71, message_count: 17047, processed_head: archiveStates["nightg-codex-era-visible-v1"].high_water.processed },
     diary: { logical_source_count: 69, current_first_level_unit_count: 91, revision2_object_id: revision2.current.canonical_input.objectId },
   },
   private_preflight: { full_manual: fullManualIdentity, daily_manual: dailyManualIdentity },
