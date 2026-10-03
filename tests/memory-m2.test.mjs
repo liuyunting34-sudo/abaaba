@@ -8,7 +8,7 @@ import { createAntigravityDesktopExchange, createAntigravityGeminiAdapter, creat
 import { archiveSource, assertSealable, createBoundaryResolution, createCandidateRevision, createGlmReview, createSeamArtifact, createSeamResolution, M2_DEFAULTS, packArchiveMessages, parseGeminiSeamCandidate, validateMechanicalBlocks } from "../src/memory/m2-archive.mjs";
 import { geminiSeamPrompt, glmReviewPrompt, glmSeamPrompt } from "../src/memory/m2-adapters.mjs";
 import { M2ArchivePipeline } from "../src/memory/m2-pipeline.mjs";
-import { createManualSemanticFinal, createManualSemanticSeamFinal } from "../src/memory/m2-manual-final.mjs";
+import { createManualSemanticFinal, createManualSemanticSeamFinal, MANUAL_SEMANTIC_FINAL_SCOPE, MANUAL_SEMANTIC_REVIEWER_UNAVAILABLE_SCOPE, validateManualSemanticFinal, validateManualSemanticSeamFinal } from "../src/memory/m2-manual-final.mjs";
 
 const NOW = () => new Date("2026-09-24T12:00:00.000Z");
 const provenance = { date: "2026-09-24", source_era: "codex", source_type: "archive", source_range: "synthetic:m01..m06", historical_read_only: true };
@@ -397,6 +397,26 @@ test("M2 formal sealing accepts allowlisted manual semantic final and seam evide
     assert.deepEqual(handoff.segments[0].navigation_labels, ["人工终审1", "人工终审2"]);
     assert.deepEqual(handoff.seam_ids, [null, null]);
   });
+});
+
+test("M2 reviewer-unavailable manual scope is explicit, allowlisted and leaves historical scope stable", () => {
+  const candidate = (suffix, ids) => ({ revision_id: `revision-${suffix}`, block_id: `block-${suffix}`, core: { start_id: ids[0], end_id: ids.at(-1), message_ids: ids }, segments: [{ start_id: ids[0], end_id: ids.at(-1), reason: "fixture" }] });
+  const left = candidate("70", ["m01", "m02"]), right = candidate("71", ["m03", "m04"]);
+  const identity = { source_object_id: "source-fixture", package_id: "PKG-0070", block_id: left.block_id, input_fingerprint: "input-70", source_fingerprint: "source-fingerprint", candidate_revision_id: left.revision_id };
+  const scopedIdentity = { ...identity, scope_id: MANUAL_SEMANTIC_REVIEWER_UNAVAILABLE_SCOPE };
+  const input = { reviewer: "Sol", decision_document: "reviewer-unavailable.md", decision_document_commit: "fixture-commit", final_segments: left.segments, navigation: left.segments.map((segment) => ({ start_id: segment.start_id, end_id: segment.end_id, navigation_labels: ["人工闭合"], label_provenance: [{ kind: "supplemental_grok_navigation" }] })) };
+  const historical = createManualSemanticFinal(left, identity, input, { allowlist: [identity], completeExchangeBoundaryAfterIds: [left.core.end_id] });
+  assert.equal(historical.scope_id, MANUAL_SEMANTIC_FINAL_SCOPE);
+  assert.doesNotThrow(() => validateManualSemanticFinal(historical, left, identity, { allowlist: [identity], completeExchangeBoundaryAfterIds: [left.core.end_id] }));
+  const scoped = createManualSemanticFinal(left, identity, input, { allowlist: [scopedIdentity], completeExchangeBoundaryAfterIds: [left.core.end_id] });
+  assert.equal(scoped.scope_id, MANUAL_SEMANTIC_REVIEWER_UNAVAILABLE_SCOPE);
+  assert.throws(() => validateManualSemanticFinal(scoped, left, identity, { allowlist: [identity], completeExchangeBoundaryAfterIds: [left.core.end_id] }), /differs from validated content/);
+  assert.throws(() => createManualSemanticFinal(left, identity, input, { allowlist: [{ ...identity, scope_id: "unknown-scope" }], completeExchangeBoundaryAfterIds: [left.core.end_id] }), /scope is not supported/);
+  const seamIdentity = { source_object_id: "source-fixture", left_package_id: "PKG-0070", right_package_id: "PKG-0071", left_block_id: left.block_id, right_block_id: right.block_id, left_candidate_revision_id: left.revision_id, right_candidate_revision_id: right.revision_id, left_end_id: left.core.end_id, right_start_id: right.core.start_id };
+  const scopedSeamIdentity = { ...seamIdentity, scope_id: MANUAL_SEMANTIC_REVIEWER_UNAVAILABLE_SCOPE };
+  const seam = createManualSemanticSeamFinal(left, right, seamIdentity, { reviewer: "Sol", decision: "MERGE_ACROSS_BLOCK", decision_document: "reviewer-unavailable.md", decision_document_commit: "fixture-commit" }, { allowlist: [scopedSeamIdentity] });
+  assert.equal(seam.scope_id, MANUAL_SEMANTIC_REVIEWER_UNAVAILABLE_SCOPE);
+  assert.doesNotThrow(() => validateManualSemanticSeamFinal(seam, left, right, seamIdentity, { allowlist: [scopedSeamIdentity] }));
 });
 
 test("M2 pipeline resumes unresolved seams with persisted resolution artifacts", async () => {

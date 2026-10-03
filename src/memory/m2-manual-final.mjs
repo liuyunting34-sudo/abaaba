@@ -2,6 +2,7 @@ import { integrityHash } from "./contracts.mjs";
 
 export const MANUAL_SEMANTIC_FINAL_SCHEMA = "manual-semantic-final-v1";
 export const MANUAL_SEMANTIC_FINAL_SCOPE = "final-anomaly-20261001";
+export const MANUAL_SEMANTIC_REVIEWER_UNAVAILABLE_SCOPE = "reviewer-unavailable-20261002";
 
 function fail(message) { throw new Error(message); }
 function text(value, label) { return typeof value === "string" && value.trim() ? value : fail(`${label} is required`); }
@@ -14,6 +15,12 @@ function allowed(actual, entries, fields, label) {
   const match = entries.find((entry) => fields.every((field) => entry[field] === actual[field]));
   if (!match) fail(`${label} identity is not allowlisted`);
   return match;
+}
+
+function allowlistedScope(match) {
+  const scope = match.scope_id ?? MANUAL_SEMANTIC_FINAL_SCOPE;
+  if (!new Set([MANUAL_SEMANTIC_FINAL_SCOPE, MANUAL_SEMANTIC_REVIEWER_UNAVAILABLE_SCOPE]).has(scope)) fail("manual semantic final scope is not supported");
+  return scope;
 }
 
 function contiguous(coreIds, segments) {
@@ -50,7 +57,7 @@ function normalizedNavigation(segments, navigation) {
 export function createManualSemanticFinal(candidate, identity, input, { allowlist = [], completeExchangeBoundaryAfterIds = [] } = {}) {
   if (!candidate?.revision_id || candidate.block_id !== identity?.block_id || candidate.revision_id !== identity?.candidate_revision_id) fail("manual final candidate identity mismatch");
   const fields = ["source_object_id", "package_id", "block_id", "input_fingerprint", "source_fingerprint", "candidate_revision_id"];
-  allowed(identity, allowlist, fields, "manual semantic final");
+  const scopeId = allowlistedScope(allowed(identity, allowlist, fields, "manual semantic final"));
   const segments = structuredClone(input?.final_segments);
   contiguous(candidate.core.message_ids, segments);
   const complete = new Set(completeExchangeBoundaryAfterIds);
@@ -59,7 +66,7 @@ export function createManualSemanticFinal(candidate, identity, input, { allowlis
   const basis = {
     artifact_kind: "manual_semantic_final",
     schema_version: MANUAL_SEMANTIC_FINAL_SCHEMA,
-    scope_id: MANUAL_SEMANTIC_FINAL_SCOPE,
+    scope_id: scopeId,
     reviewer: solReviewer(input?.reviewer, "manual final reviewer"),
     reviewer_kind: "human",
     ...Object.fromEntries(fields.map((field) => [field, text(identity[field], `manual final ${field}`)])),
@@ -74,7 +81,7 @@ export function createManualSemanticFinal(candidate, identity, input, { allowlis
 }
 
 export function validateManualSemanticFinal(artifact, candidate, identity, options = {}) {
-  if (!artifact || artifact.artifact_kind !== "manual_semantic_final" || artifact.schema_version !== MANUAL_SEMANTIC_FINAL_SCHEMA || artifact.scope_id !== MANUAL_SEMANTIC_FINAL_SCOPE) fail("invalid manual semantic final artifact kind");
+  if (!artifact || artifact.artifact_kind !== "manual_semantic_final" || artifact.schema_version !== MANUAL_SEMANTIC_FINAL_SCHEMA) fail("invalid manual semantic final artifact kind");
   const { integrity, created_at, ...body } = artifact;
   if (integrity !== integrityHash(body) || body.artifact_id !== stableId("m2.manual-semantic-final", Object.fromEntries(Object.entries(body).filter(([key]) => key !== "artifact_id"))) || !Number.isFinite(Date.parse(created_at))) fail("manual semantic final integrity mismatch");
   const recreated = createManualSemanticFinal(candidate, identity, {
@@ -92,13 +99,13 @@ export function validateManualSemanticFinal(artifact, candidate, identity, optio
 
 export function createManualSemanticSeamFinal(left, right, identity, input, { allowlist = [] } = {}) {
   const fields = ["source_object_id", "left_package_id", "right_package_id", "left_block_id", "right_block_id", "left_candidate_revision_id", "right_candidate_revision_id", "left_end_id", "right_start_id"];
-  allowed(identity, allowlist, fields, "manual semantic seam final");
+  const scopeId = allowlistedScope(allowed(identity, allowlist, fields, "manual semantic seam final"));
   if (left?.block_id !== identity.left_block_id || right?.block_id !== identity.right_block_id || left.revision_id !== identity.left_candidate_revision_id || right.revision_id !== identity.right_candidate_revision_id || left.core.end_id !== identity.left_end_id || right.core.start_id !== identity.right_start_id) fail("manual semantic seam final adjacency identity mismatch");
   if (!new Set(["KEEP_SPLIT", "MERGE_ACROSS_BLOCK"]).has(input?.decision)) fail("invalid manual semantic seam final decision");
   const basis = {
     artifact_kind: "manual_semantic_seam_final",
     schema_version: "manual-semantic-seam-final-v1",
-    scope_id: MANUAL_SEMANTIC_FINAL_SCOPE,
+    scope_id: scopeId,
     reviewer: solReviewer(input?.reviewer, "manual seam reviewer"),
     reviewer_kind: "human",
     ...Object.fromEntries(fields.map((field) => [field, text(identity[field], `manual seam ${field}`)])),
@@ -112,7 +119,7 @@ export function createManualSemanticSeamFinal(left, right, identity, input, { al
 }
 
 export function validateManualSemanticSeamFinal(artifact, left, right, identity, options = {}) {
-  if (!artifact || artifact.artifact_kind !== "manual_semantic_seam_final" || artifact.schema_version !== "manual-semantic-seam-final-v1" || artifact.scope_id !== MANUAL_SEMANTIC_FINAL_SCOPE) fail("invalid manual semantic seam final artifact kind");
+  if (!artifact || artifact.artifact_kind !== "manual_semantic_seam_final" || artifact.schema_version !== "manual-semantic-seam-final-v1") fail("invalid manual semantic seam final artifact kind");
   const { integrity, created_at, ...body } = artifact;
   if (integrity !== integrityHash(body) || body.artifact_id !== stableId("m2.manual-semantic-seam-final", Object.fromEntries(Object.entries(body).filter(([key]) => key !== "artifact_id"))) || !Number.isFinite(Date.parse(created_at))) fail("manual semantic seam final integrity mismatch");
   const recreated = createManualSemanticSeamFinal(left, right, identity, {
