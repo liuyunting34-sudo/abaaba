@@ -1,0 +1,86 @@
+{
+  "schema_version": "m7-m5-controlled-challenge-fixture-manifest-v1",
+  "build_id": "m7.build.20261003.first.005",
+  "test_only": true,
+  "mode": "CONTROLLED_VIABILITY_CHALLENGE_ONLY",
+  "automatic_m5": false,
+  "private_delivery_performed": false,
+  "source": {
+    "logical_source_id": "nightg-codex-era-visible-v1",
+    "archive_object_id": "provisional.nightg-codex-era-visible-v1",
+    "sealed_handoff_id": "m2.handoff.formal.d214fe8037163c67c3c17d28833e4b2e",
+    "enumerator_version": "m7-real-enumerator-v1",
+    "neighbor_policy": {
+      "version": "m7-real-neighbor-v1",
+      "max_messages_per_side": 1,
+      "max_primary_codepoints": 160,
+      "max_context_codepoints": 240
+    }
+  },
+  "challenge_count": 3,
+  "challenges": [
+    {
+      "challenge_id": "M5-CV-01",
+      "review_unit_id": "m5.unit.308f1c6d0b35883421334156af7c252eb5ba6f09",
+      "selected_primary_range_id": "m5.range.cdcf2a79e0d849ae9c154b86455b644f",
+      "selected_context_range_ids": [],
+      "source_time": "2026-07-25T12:29:13.785Z",
+      "approval_basis": "gemini_allow+grok_confirm+sol_manual_allow",
+      "candidate_id": "m5.candidate.1df5999f2a5c8a42f861df5f773c77a3ed8774ff",
+      "bundle_fingerprint": "c2a1ddcce3c31343a9c166ea81bc5ca4ae63ba1d5c0bb0b8ee1321b67c33d7d7",
+      "archive_source": {
+        "object_id": "provisional.nightg-codex-era-visible-v1",
+        "revision": 1,
+        "sealed_handoff_id": "m2.handoff.formal.d214fe8037163c67c3c17d28833e4b2e"
+      },
+      "primary_range_integrity": "23a54ac09da13705b4f4230840d5260e836159f66df54361868680d4813c24b2",
+      "context_range_integrities": [],
+      "resolution_status": "CURRENT_SEALED_RANGE_RESOLVED"
+    },
+    {
+      "challenge_id": "M5-CV-02",
+      "review_unit_id": "m5.unit.161445cbc040763145f3952dd912e9d0b95b4b7b",
+      "selected_primary_range_id": "m5.range.b3baa0c13d716db5506f43f9050afa73",
+      "selected_context_range_ids": [],
+      "source_time": "2026-07-26T13:09:48.981Z",
+      "approval_basis": "gemini_allow+grok_confirm+sol_manual_allow",
+      "candidate_id": "m5.candidate.ab149abca25933e450e776f7ec79f111bf793be5",
+      "bundle_fingerprint": "af4867fb7f1b0c9d6c5950e6828d9d302fedc8c70fa198c65ab19f78d2294c81",
+      "archive_source": {
+        "object_id": "provisional.nightg-codex-era-visible-v1",
+        "revision": 1,
+        "sealed_handoff_id": "m2.handoff.formal.d214fe8037163c67c3c17d28833e4b2e"
+      },
+      "primary_range_integrity": "93fe7552995db7ebd7cb9f1cd96dc12da55750d4d58f618b9066dd8fd7766b62",
+      "context_range_integrities": [],
+      "resolution_status": "CURRENT_SEALED_RANGE_RESOLVED"
+    },
+    {
+      "challenge_id": "M5-CV-03",
+      "review_unit_id": "m5.unit.b4cfbbc2f61bda0f36ce88ef7ddb8830b68c55de",
+      "selected_primary_range_id": "m5.range.1bdeff296512a2d61ed520188f120b66",
+      "selected_context_range_ids": [],
+      "source_time": "2026-10-01T19:13:48.988Z",
+      "approval_basis": "gemini_allow+sol_manual_allow",
+      "candidate_id": "m5.candidate.0c199cd9589d1d2ea3bfb7c6411ec032ac0b7674",
+      "bundle_fingerprint": "4732ccf1b882a3b47d0aab43ffae7a6a88b2df993d0d6c1d179f62ec21a3f6c3",
+      "archive_source": {
+        "object_id": "provisional.nightg-codex-era-visible-v1",
+        "revision": 1,
+        "sealed_handoff_id": "m2.handoff.formal.d214fe8037163c67c3c17d28833e4b2e"
+      },
+      "primary_range_integrity": "d9813733da92bd969719ce76227afd0b38b1176fbbe0a33c9a4e1fef604643b7",
+      "context_range_integrities": [],
+      "resolution_status": "CURRENT_SEALED_RANGE_RESOLVED"
+    }
+  ],
+  "checks": {
+    "registry_contains_source_body": false,
+    "current_revision_revalidated": true,
+    "sealed_handoff_revalidated": true,
+    "exact_range_identity_revalidated": true,
+    "suppress_delete_stale_fail_closed": true,
+    "existing_m5_payload_contract_reused": true,
+    "actual_challenge_started": false
+  }
+}

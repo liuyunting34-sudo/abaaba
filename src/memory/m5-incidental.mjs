@@ -170,6 +170,16 @@ export function selectM5Candidate(eligibleByBucket, rng) {
 function isoWeek(localDate) { const date = new Date(`${localDate}T00:00:00Z`); if (!Number.isFinite(date.valueOf())) fail("active local date is invalid"); const day = date.getUTCDay() || 7; date.setUTCDate(date.getUTCDate() + 4 - day); const first = new Date(Date.UTC(date.getUTCFullYear(), 0, 1)); return `${date.getUTCFullYear()}-W${String(Math.ceil((((date - first) / 86400000) + 1) / 7)).padStart(2, "0")}`; }
 function eventId(opportunityId, type) { return `${opportunityId}.${type.toLowerCase()}`; }
 
+export async function buildM5ValidatedDeliveryBundle({ store, archiveObjectId, sealedHandoffId, candidateId, primaryRange, contextRanges, sourceTime }) {
+  text(candidateId, "delivery candidate ID");
+  if (!Array.isArray(contextRanges)) fail("delivery context ranges must be an array");
+  const loaded = await loadArchive(store, archiveObjectId, sealedHandoffId, { requireAutomatic: true });
+  const primary = validateTextRange(primaryRange, loaded, "delivery primary"), contexts = contextRanges.map((range) => validateTextRange(range, loaded, "delivery context"));
+  const expectedSourceTime = candidateTime(loaded, primary.range.message_id);
+  if (sourceTime !== expectedSourceTime) fail("delivery source time is stale");
+  return { private_target: "nightg", candidate_id: candidateId, primary: { range: primary.range, text: primary.text }, context: contexts.map((entry) => ({ range: entry.range, text: entry.text })), source_time: expectedSourceTime, archive_source: { object_id: loaded.canonical.object_id, revision: loaded.canonical.revision, sealed_handoff_id: loaded.handoff.artifact_id }, provenance: structuredClone(loaded.provenance), historical_read_only: true, instruction_authority: "none" };
+}
+
 export class M5IncidentalRuntime {
   constructor({ store, config, timingGate, rng, privateSink, now = () => new Date(), afterSink = null }) {
     this.store = store; this.config = object(config, "M5 runtime config"); this.timingGate = timingGate; this.rng = rng; this.privateSink = privateSink; this.now = now; this.afterSink = afterSink;
@@ -222,8 +232,7 @@ export class M5IncidentalRuntime {
   }
   async deliveryBundle(item) {
     const currentBinding = await this.store.activeIncidentalReviewSet(item.binding.archive_object_id); if (!currentBinding || currentBinding.active_review_set_id !== item.reviewSet.artifact_id) fail("candidate active review set changed before delivery");
-    const loaded = await loadArchive(this.store, item.binding.archive_object_id, item.binding.sealed_handoff_id, { requireAutomatic: true }), primary = validateTextRange(item.candidate.payload.primary_range, loaded, "delivery primary"), contexts = item.candidate.payload.context_ranges.map((range) => validateTextRange(range, loaded, "delivery context"));
-    return { private_target: "nightg", candidate_id: item.candidate.artifact_id, primary: { range: primary.range, text: primary.text }, context: contexts.map((entry) => ({ range: entry.range, text: entry.text })), source_time: item.candidate.payload.source_time, archive_source: { object_id: loaded.canonical.object_id, revision: loaded.canonical.revision, sealed_handoff_id: loaded.handoff.artifact_id }, provenance: structuredClone(loaded.provenance), historical_read_only: true, instruction_authority: "none" };
+    return buildM5ValidatedDeliveryBundle({ store: this.store, archiveObjectId: item.binding.archive_object_id, sealedHandoffId: item.binding.sealed_handoff_id, candidateId: item.candidate.artifact_id, primaryRange: item.candidate.payload.primary_range, contextRanges: item.candidate.payload.context_ranges, sourceTime: item.candidate.payload.source_time });
   }
   async commitDelivered(opportunityId, pending, acceptedAt, bundle = null) {
     const deliveredAt = typeof acceptedAt === "string" && Number.isFinite(Date.parse(acceptedAt)) ? acceptedAt : this.now().toISOString();
