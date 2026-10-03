@@ -1,6 +1,6 @@
 import { integrityHash } from "./contracts.mjs";
 
-export const M5_REAL_VERSIONS = Object.freeze({ adapter: "m5-real-batch-v1", sample: "m5-real-canary-stratified-v1", primary_prompt: "m5-real-primary-v4", second_prompt: "m5-real-grok-confirm-v3", timing: "m5-test-hybrid-timing-v1" });
+export const M5_REAL_VERSIONS = Object.freeze({ adapter: "m5-real-batch-v1", sample: "m5-real-canary-stratified-v1", primary_prompt: "m5-real-primary-v5-clean", second_prompt: "m5-real-grok-confirm-v3", timing: "m5-test-hybrid-timing-v1" });
 const PRIMARY_GATES = new Set(["context_dependent", "high_pressure", "health_sensitive", "old_instruction_like", "private_or_not_surfaceable", "too_large_or_unbounded", "uncertain"]);
 const SECOND_REJECT_GATES = new Set([...PRIMARY_GATES, "reviewer_refusal", "contract_invalid"]);
 const MECHANICAL_TIMING = new Map([["tool_running", "tool_running"], ["pending_approval", "pending_approval"], ["history_verification", "history_verification"], ["active_r3", "history_verification"], ["explicit_work_task_flow", "work"]]);
