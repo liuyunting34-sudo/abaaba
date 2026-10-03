@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 import { integrityHash } from "../src/memory/contracts.mjs";
 import { M1MemoryStore } from "../src/memory/m1-store.mjs";
 import { archiveSource, assertSealable } from "../src/memory/m2-archive.mjs";
-import { buildM3Locator, M3_VERSIONS } from "../src/memory/m3-locator.mjs";
-import { buildM4Segmentation, M4_VERSIONS } from "../src/memory/m4-diary.mjs";
+import { buildM3Locator, M3Recall, M3_VERSIONS } from "../src/memory/m3-locator.mjs";
+import { buildM4Segmentation, M4DiaryRecall, M4_VERSIONS, parentDiaryLocatorId } from "../src/memory/m4-diary.mjs";
 import { importPreparedDiaryDocuments, REAL_DIARY_VERSIONS } from "../src/memory/diary-real.mjs";
 import { buildCombinedFinalDiaryProjection, buildDiaryDualReviewEvidence, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
 import { M5_VERSIONS } from "../src/memory/m5-incidental.mjs";
@@ -119,6 +119,20 @@ for (const document of currentDocuments) {
 
 const diaryIds = await store.listCanonicalObjectIds("public_diary"), diaryBindings = await store.listActiveDiarySegmentations();
 const diaryRevisions = Object.fromEntries(await Promise.all(diaryIds.map(async (id) => [id, await store.listCanonicalRevisions(id)])));
+const historyTrigger = { kind: "user_history_request", request_ref: "m7-precutover-build-smoke" }, aliases = { version: "m7-empty-aliases-v1", entries: [] };
+const archiveR0 = await new M3Recall({ store: { readDerived() { throw new Error("R0 touched storage"); } }, locatorArtifactId: "m7.missing", aliases }).search({ query: "history" });
+const chatLocator = await store.readDerived("sealed_locator", archiveResults[0].locator_id), chatEntry = chatLocator.payload.navigation[0], chatRecall = new M3Recall({ store, locatorArtifactId: chatLocator.artifact_id, aliases });
+const archiveR1 = await chatRecall.search({ trigger: historyTrigger, query: chatEntry.navigation_labels[0] }), archiveR3 = await chatRecall.read({ trigger: historyTrigger, locator_id: chatEntry.locator_id });
+const diaryR0 = await new M4DiaryRecall({ store: { listCanonicalObjectIds() { throw new Error("R0 touched storage"); } }, aliases }).recall({ query: "diary" });
+let diaryR2 = null;
+for (const binding of diaryBindings) {
+  const index = await store.readDerived("diary_locator", binding.active_span_index_locator_id), entry = index.payload.navigation.find((item) => item.attribution_scope !== "unclear" && (item.standalone_coherent || item.context_state === "resolved"));
+  if (!entry) continue;
+  const focus = entry.attribution_scope === "diary_overall" ? { kind: "diary_overall" } : entry.attribution_scope === "self_contained" ? { kind: "self_contained", anchors: [entry.navigation_labels[0]] } : { kind: "explicit_anchors", anchors: entry.attribution_anchors };
+  diaryR2 = await new M4DiaryRecall({ store, aliases, budgetCodepoints: 100000 }).recall({ trigger: historyTrigger, query: entry.navigation_labels[0], query_constraints: { source_type: "public_diary", diary_object_ids: [binding.diary_object_id], focus } });
+  if (diaryR2.status === "r2") break;
+}
+const diaryReadId = diaryIds[0], diaryR3 = await new M4DiaryRecall({ store, aliases }).read({ trigger: historyTrigger, parent_locator_id: parentDiaryLocatorId(diaryReadId, (await store.readCanonical(diaryReadId)).revision) });
 let productionGuard = "FAIL"; try { validateProductionImportEligibility({ test_only: true, lineage: { stage: "m7" } }, { trustedProductionRoots: [repo] }); } catch { productionGuard = "PASS"; }
 const codexResult = archiveResults.find((item) => item.logical_source_id === "nightg-codex-era-visible-v1");
 const readiness = {
@@ -128,7 +142,7 @@ const readiness = {
   diary: { logical_source_count: diaryIds.length, current_first_level_unit_count: currentDocuments.reduce((sum, item) => sum + item.first_level_units.length, 0), canonical_revision_inventory: diaryRevisions, active_segmentation_binding_count: diaryBindings.length, span_count: diarySpanCount, changed_source: { object_id: changedId, revisions: diaryRevisions[changedId], current_revision: (await store.readCanonical(changedId)).revision }, invalid_current_binding_count: diaryBindings.filter((item) => item.status !== "active").length },
   current_state_layers: { agents: "none", foreground: "none", lifecycle: { corrected: 0, suppressed: 0, deleted: 0 } },
   m5: { status: "BLOCKED", reason: "no approved real test-only classifier and timing config; stopped before classifier invocation", candidate_pool_created: false },
-  smoke: { private_artifact_preflight: "PASS", isolated_root_ownership: "PASS", production_import_guard: productionGuard, diary_revision2_current: (await store.readCanonical(changedId)).revision === 2 ? "PASS" : "FAIL", diary_active_bindings_current: diaryBindings.length === diaryIds.length ? "PASS" : "FAIL", archive_chat_r1_r3_build: archiveResults[0].status === "SEALED" ? "PASS" : "FAIL", archive_codex_r1_r3_build: codexResult.status === "SEALED" ? "PASS" : "BLOCKED" },
+  smoke: { private_artifact_preflight: "PASS", isolated_root_ownership: "PASS", production_import_guard: productionGuard, r0_no_storage: archiveR0.status === "not_searched" && diaryR0.status === "not_searched" ? "PASS" : "FAIL", archive_chat_r1: archiveR1.status === "candidates" ? "PASS" : "FAIL", archive_chat_r3: archiveR3.status === "r3" ? "PASS" : "FAIL", diary_r2: diaryR2?.status === "r2" ? "PASS" : "FAIL", diary_explicit_r3: diaryR3.status === "explicit_diary_read" ? "PASS" : "FAIL", diary_revision2_current: (await store.readCanonical(changedId)).revision === 2 ? "PASS" : "FAIL", diary_active_bindings_current: diaryBindings.length === diaryIds.length ? "PASS" : "FAIL", archive_codex_r1_r3_build: codexResult.status === "SEALED" ? "PASS" : "BLOCKED" },
   build_complete: codexResult.status === "SEALED" && diaryBindings.length === diaryIds.length && productionGuard === "PASS", blockers: [codexResult.status !== "SEALED" ? { area: "Archive Codex formal sealing", detail: codexResult.blocker } : null, { area: "M5", detail: "test-only classifier/timing requires product decision" }].filter(Boolean),
 };
 readiness.evidence_hash = integrityHash(readiness);
