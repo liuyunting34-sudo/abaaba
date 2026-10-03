@@ -12,6 +12,7 @@ import { importPreparedDiaryDocuments, REAL_DIARY_VERSIONS } from "../src/memory
 import { buildCombinedFinalDiaryProjection, buildDiaryDualReviewEvidence, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
 import { M5_VERSIONS } from "../src/memory/m5-incidental.mjs";
 import { validateProductionImportEligibility } from "../src/memory/m6-runtime.mjs";
+import { inventoryM7CurrentState, runForegroundFirstCreateCanary, stageM7CurrentState } from "../src/memory/m7-current-state.mjs";
 import { createM7PrecutoverTestStore, M7_TEST_STAGE } from "../src/memory/m7-test-store.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -23,11 +24,14 @@ const fileIdentity = async (file) => { const raw = await readFile(file); return 
 const assertIdentity = async (file, expected) => { const actual = await fileIdentity(file); if (actual.bytes !== expected.bytes || actual.sha256 !== expected.sha256) throw new Error(`private artifact preflight failed: ${path.basename(file)}`); return actual; };
 const writeJson = async (file, value) => { await mkdir(path.dirname(file), { recursive: true }); await writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8"); };
 
-const BUILD_ID = "m7.build.20261003.first.001";
+const BUILD_ID = "m7.build.20261003.first.002";
 const allowedRoot = local("m7-precutover", "test-stores");
 const testRoot = path.join(allowedRoot, BUILD_ID);
+const foregroundCanaryRoot = local("m7-precutover", "foreground-canaries", `${BUILD_ID}.first-create`);
 const fullManualFile = "E:\\22334455\\Diary全量临时包\\DIARY-FULL-02-05_MANUAL_RESOLVED\\Diary_full_02-05_MANUAL_RESOLVED_private.json";
 const dailyManualFile = "E:\\22334455\\Diary_canary临时包\\manual-resolution-20261002\\DIARY-CANARY-DAILY_MANUAL_RESOLVED.json";
+const nightgProjectRoot = "C:\\Users\\86130\\Documents\\黑风寨-大熊猫饲养计划";
+const personaLibraryRoot = "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\AI人格连续系统\\06_资料库";
 const currentCommit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repo, encoding: "utf8" }).trim();
 
 const fullManualIdentity = await assertIdentity(fullManualFile, { bytes: 321045, sha256: "76590d61403c2e86231394d1b8d1de1a1f7a5b79b52b700f48bc1bd3f5caa66e" });
@@ -44,6 +48,10 @@ const archiveStates = {}, archiveSnapshots = {};
 for (const [id, dir] of Object.entries(archivePaths)) { archiveStates[id] = await readJson(path.join(dir, "state.json")); archiveSnapshots[id] = await readJson(path.join(dir, "snapshot.json")); }
 const oldAllowlist = await readJson(docs("Final_Anomaly_manual_semantic_final_allowlist_20261001.json"));
 const deltaAllowlist = await readJson(docs("M7_pre_cutover_Codex_delta_manual_final_allowlist_20261003.json"));
+const currentStateInventory = await inventoryM7CurrentState({
+  nightgProjectRoot, personaLibraryRoot,
+  foregroundEntrypoints: [path.join(nightgProjectRoot, "NightG记忆库", "眼前页"), path.join(personaLibraryRoot, "09_AI自我记录", "眼前页")],
+});
 
 const buildManifest = {
   build_id: BUILD_ID, test_only: true, test_stage: M7_TEST_STAGE, branch_point_frozen: false, m7_started: false,
@@ -53,7 +61,12 @@ const buildManifest = {
     diary_ingress: REAL_DIARY_VERSIONS.ingress, diary_projection: "canonical-unit-projection-v1", diary_full_runtime: fullState.runtime_identity_hash,
     lifecycle_policy: "m1-lifecycle-v1", aliases: "m7-empty-aliases-v1", m5_test_config: "UNRESOLVED_STOPPED_BEFORE_CLASSIFIER",
   },
-  source_identities: { archive: Object.keys(archivePaths), diary_inventory_fingerprint: diaryIngress.manifest_hash, web_current_history: "none" },
+  source_identities: {
+    archive: Object.keys(archivePaths), diary_inventory_fingerprint: diaryIngress.manifest_hash,
+    agents: { current_sha256: currentStateInventory.agents.current.sha256, history_state: currentStateInventory.agents.history.state },
+    persona: { current_sha256: currentStateInventory.persona.current.sha256, manifest_sha256: currentStateInventory.persona.manifest.sha256, version_count: currentStateInventory.persona.versions.length },
+    foreground: { state: currentStateInventory.foreground.state, checked_entrypoint_count: currentStateInventory.foreground.checked_entrypoints.length },
+  },
   build_basis: {
     working_commit: currentCommit,
     chat: { package_count: 35, message_count: 6720, processed_head: archiveStates["nightg-chat-era-visible-v2"].high_water.processed_head },
@@ -78,7 +91,9 @@ function archiveInputs(id) {
 async function formalizeArchive(id) {
   const { state, packages, manualSemanticFinals, manualSemanticSeamFinals, resolutions } = archiveInputs(id), objectId = packages[0].block.depends_on.object_id;
   const canonical = await store.createCanonical({ kind: "archive_record", objectId, sourcePointer: `synthetic://m7-precutover/${id}`, content: archiveSnapshots[id].messages, provenance: packages[0].block.provenance, metadata: { logical_source_id: id, source_fingerprint: state.source.source_fingerprint, test_only: true, test_stage: M7_TEST_STAGE, build_id: BUILD_ID } });
-  const source = archiveSource(canonical), handoff = assertSealable({ source, blocks: packages.map((item) => item.block), candidates: packages.map((item) => item.candidate), reviews: packages.map((item) => item.review), seams: packages.slice(1).map((item) => item.seam), operation: { status: "completed", result_ref: objectId }, packingOptions: packages[0].block.processing, resolutions, manualSemanticFinals, manualSemanticSeamFinals, manualFinalAllowlist: { packages: [...oldAllowlist.packages, ...deltaAllowlist.packages], seams: [...oldAllowlist.seams, ...deltaAllowlist.seams] } });
+  const source = archiveSource(canonical), handoff = assertSealable({ source, blocks: packages.map((item) => item.block), candidates: packages.map((item) => item.candidate), reviews: packages.map((item) => item.review), seams: packages.slice(1).map((item) => item.seam), operation: { status: "completed", result_ref: objectId }, packingOptions: packages[0].block.processing,
+    appendStableEvidence: id === "nightg-codex-era-visible-v1" ? packages.map((item, ordinal) => ({ package_id: item.package_id, ordinal, source_object_id: item.source_object_id, source_fingerprint: item.source_fingerprint, block_id: item.block.block_id, candidate_revision_id: item.candidate.revision_id })) : null,
+    resolutions, manualSemanticFinals, manualSemanticSeamFinals, manualFinalAllowlist: { packages: [...oldAllowlist.packages, ...deltaAllowlist.packages], seams: [...oldAllowlist.seams, ...deltaAllowlist.seams] } });
   const artifactId = `m2.handoff.formal.${integrityHash(handoff).slice(0, 32)}`, op = await store.beginOperation({ idempotencyKey: `m7-formal:${artifactId}`, fingerprint: integrityHash(handoff) });
   await store.completeOperation(op.operation_id, objectId);
   await store.writeDerived({ kind: "sealed_archive_handoff", artifactId, dependsOn: handoff.depends_on, sourceRange: handoff.source_range, payload: handoff, status: "SEALED", processing: { schema_version: "m2-formalization-v1", test_only: true, test_stage: M7_TEST_STAGE, build_id: BUILD_ID }, operationId: op.operation_id });
@@ -119,6 +134,8 @@ for (const document of currentDocuments) {
 
 const diaryIds = await store.listCanonicalObjectIds("public_diary"), diaryBindings = await store.listActiveDiarySegmentations();
 const diaryRevisions = Object.fromEntries(await Promise.all(diaryIds.map(async (id) => [id, await store.listCanonicalRevisions(id)])));
+const stagedCurrentState = await stageM7CurrentState({ store, testRoot, inventory: currentStateInventory, buildId: BUILD_ID });
+const foregroundCanary = await runForegroundFirstCreateCanary({ canaryRoot: foregroundCanaryRoot });
 const historyTrigger = { kind: "user_history_request", request_ref: "m7-precutover-build-smoke" }, aliases = { version: "m7-empty-aliases-v1", entries: [] };
 const archiveR0 = await new M3Recall({ store: { readDerived() { throw new Error("R0 touched storage"); }, readCanonical() { throw new Error("R0 touched storage"); }, eligibility() { throw new Error("R0 touched storage"); } }, locatorArtifactId: "m7.missing", aliases }).search({ query: "history" });
 const chatLocator = await store.readDerived("sealed_locator", archiveResults[0].locator_id), chatEntry = chatLocator.payload.navigation[0], chatRecall = new M3Recall({ store, locatorArtifactId: chatLocator.artifact_id, aliases });
@@ -137,16 +154,19 @@ let productionGuard = "FAIL"; try { validateProductionImportEligibility({ test_o
 const codexResult = archiveResults.find((item) => item.logical_source_id === "nightg-codex-era-visible-v1");
 const readiness = {
   schema_version: "m7-precutover-first-build-readiness-v1", build_id: BUILD_ID, test_only: true, test_stage: M7_TEST_STAGE, root_identity: created.manifest.root_identity,
-  build_basis_commit: currentCommit, store_head: codexResult.status === "SEALED" ? buildManifest.build_basis.codex.processed_head : null,
+  build_basis_commit: currentCommit, store_heads: { archive: { chat: archiveResults.find((item) => item.logical_source_id === "nightg-chat-era-visible-v2")?.status === "SEALED" ? buildManifest.build_basis.chat.processed_head : null, codex: codexResult.status === "SEALED" ? buildManifest.build_basis.codex.processed_head : null }, diary_current_inventory: integrityHash(diaryRevisions), agents_current: stagedCurrentState.agents.source_sha256, persona_current: stagedCurrentState.persona.current_sha256, foreground: "NOT_INSTANTIATED" },
   archive: archiveResults,
   diary: { logical_source_count: diaryIds.length, current_first_level_unit_count: currentDocuments.reduce((sum, item) => sum + item.first_level_units.length, 0), canonical_revision_inventory: diaryRevisions, active_segmentation_binding_count: diaryBindings.length, span_count: diarySpanCount, changed_source: { object_id: changedId, revisions: diaryRevisions[changedId], current_revision: (await store.readCanonical(changedId)).revision }, invalid_current_binding_count: diaryBindings.filter((item) => item.status !== "active").length },
-  current_state_layers: { agents: "none", foreground: "none", lifecycle: { corrected: 0, suppressed: 0, deleted: 0 } },
-  m5: { status: "BLOCKED", reason: "no approved real test-only classifier and timing config; stopped before classifier invocation", candidate_pool_created: false },
-  smoke: { private_artifact_preflight: "PASS", isolated_root_ownership: "PASS", production_import_guard: productionGuard, r0_no_storage: archiveR0.status === "not_searched" && diaryR0.status === "not_searched" ? "PASS" : "FAIL", archive_chat_r1: archiveR1.status === "candidates" ? "PASS" : "FAIL", archive_chat_r3: archiveR3.status === "bounded_history" ? "PASS" : "FAIL", diary_r2: diaryR2?.status === "r2" ? "PASS" : "FAIL", diary_explicit_r3: diaryR3.status === "explicit_diary_read" ? "PASS" : "FAIL", diary_revision2_current: (await store.readCanonical(changedId)).revision === 2 ? "PASS" : "FAIL", diary_active_bindings_current: diaryBindings.length === diaryIds.length ? "PASS" : "FAIL", archive_codex_r1_r3_build: codexResult.status === "SEALED" ? "PASS" : "BLOCKED" },
-  build_complete: codexResult.status === "SEALED" && diaryBindings.length === diaryIds.length && productionGuard === "PASS", blockers: [codexResult.status !== "SEALED" ? { area: "Archive Codex formal sealing", detail: codexResult.blocker } : null, { area: "M5", detail: "test-only classifier/timing requires product decision" }].filter(Boolean),
+  current_state_layers: { ...stagedCurrentState, lifecycle: { corrected: 0, suppressed: 0, deleted: 0 } },
+  gates: { CORE_TEST_STORE_COMPLETE: codexResult.status === "SEALED" && diaryBindings.length === diaryIds.length && productionGuard === "PASS", M7_PRE_RUN_M5_READY: false, M7_PRE_RUN_FOREGROUND_READY: foregroundCanary.canary_root_removed === true },
+  m5: { status: "NOT_RUN_PENDING_SEPARATE_CANARY", reason: "test-only classifier and timing config remain a separate M7 pre-run gate", classifier_invocations: 0, candidate_pool_created: false },
+  foreground_first_create_canary: foregroundCanary,
+  smoke: { private_artifact_preflight: "PASS", isolated_root_ownership: "PASS", production_import_guard: productionGuard, r0_no_storage: archiveR0.status === "not_searched" && diaryR0.status === "not_searched" ? "PASS" : "FAIL", archive_chat_r1: archiveR1.status === "candidates" ? "PASS" : "FAIL", archive_chat_r3: archiveR3.status === "bounded_history" ? "PASS" : "FAIL", archive_codex_formal_sealed: codexResult.status === "SEALED" ? "PASS" : "FAIL", diary_r2: diaryR2?.status === "r2" ? "PASS" : "FAIL", diary_explicit_r3: diaryR3.status === "explicit_diary_read" ? "PASS" : "FAIL", diary_revision2_current: (await store.readCanonical(changedId)).revision === 2 ? "PASS" : "FAIL", diary_active_bindings_current: diaryBindings.length === diaryIds.length ? "PASS" : "FAIL", agents_current_staged: (await store.readCanonical("agents.nightg.current"))?.revision === 1 ? "PASS" : "FAIL", foreground_absent_no_injection: stagedCurrentState.foreground.new_thread === "NO_INJECTION" && stagedCurrentState.foreground.post_compaction === "NO_INJECTION" ? "PASS" : "FAIL" },
+  build_complete: codexResult.status === "SEALED" && diaryBindings.length === diaryIds.length && productionGuard === "PASS", blockers: [],
 };
 readiness.evidence_hash = integrityHash(readiness);
 await writeJson(path.join(testRoot, "evidence", "build-readiness.json"), readiness);
-await writeJson(docs("M7_pre_cutover_first_test_store_build_manifest_20261003.json"), { ...created.manifest, private_preflight: { full_manual: { filename: path.basename(fullManualFile), ...fullManualIdentity }, daily_manual: { filename: path.basename(dailyManualFile), ...dailyManualIdentity } }, test_root: path.relative(repo, testRoot), contains_private_body: false });
-await writeJson(docs("M7_pre_cutover_first_test_store_readiness_20261003.json"), { ...readiness, test_root: path.relative(repo, testRoot), diary: { ...readiness.diary, canonical_revision_inventory: { revision1_only_count: Object.values(diaryRevisions).filter((value) => value.length === 1).length, revision2_count: Object.values(diaryRevisions).filter((value) => value.length === 2).length } } });
+await writeJson(docs("M7_pre_cutover_core_test_store_build_manifest_20261003.json"), { ...created.manifest, private_preflight: { full_manual: { filename: path.basename(fullManualFile), ...fullManualIdentity }, daily_manual: { filename: path.basename(dailyManualFile), ...dailyManualIdentity } }, test_root: path.relative(repo, testRoot), contains_private_body: false });
+await writeJson(docs("M7_pre_cutover_core_test_store_readiness_20261003.json"), { ...readiness, test_root: path.relative(repo, testRoot), diary: { ...readiness.diary, canonical_revision_inventory: { revision1_only_count: Object.values(diaryRevisions).filter((value) => value.length === 1).length, revision2_count: Object.values(diaryRevisions).filter((value) => value.length === 2).length } } });
+await writeJson(docs("M7_pre_run_foreground_first_create_canary_20261003.json"), foregroundCanary);
 console.log(JSON.stringify({ build_id: BUILD_ID, test_root: testRoot, build_complete: readiness.build_complete, archive: archiveResults.map(({ logical_source_id, status, segment_count }) => ({ logical_source_id, status, segment_count })), diary: { sources: diaryIds.length, units: readiness.diary.current_first_level_unit_count, bindings: diaryBindings.length, spans: diarySpanCount }, m5: readiness.m5, blockers: readiness.blockers }, null, 2));

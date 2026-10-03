@@ -5,7 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { M1MemoryStore } from "../src/memory/m1-store.mjs";
 import { createAntigravityDesktopExchange, createAntigravityGeminiAdapter, createZaiGlmAdapter, M2_GEMINI_MODEL, M2_GLM_MODEL } from "../src/memory/m2-adapters.mjs";
-import { archiveSource, assertSealable, createBoundaryResolution, createCandidateRevision, createGlmReview, createSeamArtifact, createSeamResolution, M2_DEFAULTS, packArchiveMessages, parseGeminiSeamCandidate, validateMechanicalBlocks } from "../src/memory/m2-archive.mjs";
+import { archiveSource, assertSealable, createBoundaryResolution, createCandidateRevision, createGlmReview, createSeamArtifact, createSeamResolution, M2_DEFAULTS, packArchiveMessageRange, packArchiveMessages, parseGeminiSeamCandidate, validateAppendStableMechanicalBlocks, validateMechanicalBlocks } from "../src/memory/m2-archive.mjs";
+import { integrityHash } from "../src/memory/contracts.mjs";
 import { geminiSeamPrompt, glmReviewPrompt, glmSeamPrompt } from "../src/memory/m2-adapters.mjs";
 import { M2ArchivePipeline } from "../src/memory/m2-pipeline.mjs";
 import { createManualSemanticFinal, createManualSemanticSeamFinal, MANUAL_SEMANTIC_FINAL_SCOPE, MANUAL_SEMANTIC_REVIEWER_UNAVAILABLE_SCOPE, validateManualSemanticFinal, validateManualSemanticSeamFinal } from "../src/memory/m2-manual-final.mjs";
@@ -331,6 +332,38 @@ test("M2 formal sealing accepts PASS REPLACE_SEGMENTS and rejects invalid PASS r
     assert.throws(() => assertSealable({ ...input, resolutions: { boundaries: { [candidates[0].revision_id]: badLabels }, seams: {} } }), /label mismatch/);
     assert.throws(() => assertSealable({ ...input, resolutions: { boundaries: { unrelated: replacement }, seams: {} } }), /unrelated review/);
   });
+});
+
+test("M2 append-stable validator preserves frozen prefix epochs without weakening strict validation", async () => {
+  await withStore(async ({ canonical }) => {
+    const source = archiveSource(canonical);
+    const oldEnd = 4;
+    const oldPrefix = { ...source, messages: source.messages.slice(0, oldEnd) };
+    const oldBlocks = packArchiveMessageRange(oldPrefix, options, { start_index: 0, end_index: oldEnd });
+    const deltaBlocks = packArchiveMessageRange(source, options, { start_index: oldEnd, end_index: source.messages.length }).map((block, local) => ({ ...block, ordinal: oldBlocks.length + local }));
+    const blocks = [...oldBlocks, ...deltaBlocks];
+    const processing = { schema_version: "m2-v1", prompt_version: "split-v1", model_version: M2_GEMINI_MODEL };
+    const candidates = blocks.map((block) => createCandidateRevision(block, { segments: [{ start_id: block.core.start_id, end_id: block.core.end_id, reason: "same" }] }, processing));
+    const oldFingerprint = integrityHash(source.messages.slice(0, oldEnd));
+    const currentFingerprint = integrityHash(source.messages);
+    const evidence = blocks.map((block, index) => ({ package_id: `PKG-${String(index + 1).padStart(4, "0")}`, ordinal: index, source_object_id: source.object_id, source_fingerprint: index < oldBlocks.length ? oldFingerprint : currentFingerprint, block_id: block.block_id, candidate_revision_id: candidates[index].revision_id }));
+    assert.throws(() => validateMechanicalBlocks(source, blocks, options), /CORE source range mismatch|mechanical block count mismatch/);
+    assert.equal(validateAppendStableMechanicalBlocks(source, blocks, candidates, evidence, options), true);
+
+    const reject = (mutate, pattern) => { const b = structuredClone(blocks), c = structuredClone(candidates), e = structuredClone(evidence); mutate({ blocks: b, candidates: c, evidence: e }); assert.throws(() => validateAppendStableMechanicalBlocks(source, b, c, e, options), pattern); };
+    reject(({ evidence: e }) => { e[0].source_fingerprint = "0".repeat(64); }, /epoch source fingerprint mismatch/);
+    reject(({ blocks: b }) => { b[oldBlocks.length].core.message_ids.shift(); b[oldBlocks.length].core.start_id = b[oldBlocks.length].core.message_ids[0]; }, /CORE omission|source order/);
+    reject(({ blocks: b }) => { b[0].right_halo.message_ids.pop(); b[0].right_halo.end_id = b[0].right_halo.message_ids.at(-1) ?? null; }, /halo boundary mismatch/);
+    reject(({ blocks: b }) => { b[0].block_id = "m2.block.tampered"; }, /identity binding mismatch|block identity mismatch/);
+    reject(({ blocks: b }) => { b[0].processing = { ...b[0].processing, packing_version: "tampered" }; }, /packing version or block identity mismatch/);
+    reject(({ evidence: e }) => { e[1].source_fingerprint = currentFingerprint; e[2].source_fingerprint = oldFingerprint; }, /reappears non-contiguously|epoch source fingerprint mismatch/);
+    reject(({ evidence: e }) => { e.at(-1).source_fingerprint = oldFingerprint; }, /reappears non-contiguously|final epoch fingerprint|epoch source fingerprint mismatch/);
+    reject(({ blocks: b }) => { b[1].core.message_ids[0] = b[0].core.message_ids[0]; }, /overlap|source order/);
+    reject(({ blocks: b }) => { [b[0], b[1]] = [b[1], b[0]]; }, /source order|ordinal/);
+
+    const strictBlocks = packArchiveMessages(source, options);
+    assert.equal(validateMechanicalBlocks(source, strictBlocks, options), true);
+  }, messages(8));
 });
 
 test("M2 formal sealing accepts allowlisted manual semantic final and seam evidence without fake model reviews", async () => {
