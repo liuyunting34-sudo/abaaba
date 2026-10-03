@@ -19,6 +19,7 @@
     "prepare:memory-m5-pre-full": "node scripts/m5-real-pre-full-evidence.mjs",
     "prepare:memory-m5-semantic-regression": "node scripts/m5-real-regression-evidence.mjs",
     "prepare:memory-m7-m5-challenges": "node scripts/prepare-m7-m5-controlled-challenges.mjs",
+    "prepare:memory-m7-runtime-bundle": "node scripts/prepare-m7-runtime-bundle.mjs",
     "test:smoke": "node tests/stage2-smoke.mjs",
     "test:attachment-smoke": "node tests/stage2-attachment-smoke.mjs",
     "test:stage3-smoke": "node tests/stage3-smoke.mjs"

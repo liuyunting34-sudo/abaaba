@@ -1,0 +1,424 @@
+{
+  "schema_version": "m7-resource-path-bundle-readiness-v1",
+  "bundle_id": "m7.bundle.20261004.pre-freeze.001",
+  "inventory": {
+    "schema_version": "m7-runtime-resource-inventory-v1",
+    "resources": [
+      {
+        "resource_id": "nightg/project-readme",
+        "classification": "M7_LOCAL_READONLY_COPY",
+        "observation": {
+          "exists": true,
+          "source_kind": "file",
+          "bytes": 5066,
+          "sha256": "6c5d7632c7030422411ae00264c98241954ffd542607988e906a52d329af8fa4"
+        },
+        "bundle_target": "workspace\\README.md",
+        "notes": "rewrite canonical absolute paths to logical M7 resources"
+      },
+      {
+        "resource_id": "nightg/agents-current",
+        "classification": "M7_LOCAL_READONLY_COPY",
+        "observation": {
+          "exists": true,
+          "source_kind": "file",
+          "bytes": 8097,
+          "sha256": "56606ec7b06fef7eda04eb23aa952f06dd56f058264088cdcadd1ca0a4ba08b8"
+        },
+        "bundle_target": "workspace\\AGENTS.md"
+      },
+      {
+        "resource_id": "nightg/project-config",
+        "classification": "M7_LOCAL_READONLY_COPY",
+        "observation": {
+          "exists": true,
+          "source_kind": "file",
+          "bytes": 506,
+          "sha256": "60d310809289f465ec698e5789b9d2b158d13d1e0fde5246fe0f4f0106ee7910"
+        },
+        "bundle_target": "workspace\\.codex\\config.toml"
+      },
+      {
+        "resource_id": "nightg/project-hooks",
+        "classification": "DISABLED_OR_TEST_OBJECT_ONLY",
+        "observation": {
+          "exists": true,
+          "source_kind": "file",
+          "bytes": 1221,
+          "sha256": "e1c6fa9723ef221f0457d52d47ccbd82a3c8b637a896eb9622c9016de8c3f552"
+        },
+        "notes": "canonical hook hardcodes current session and canonical co-reading roots; generate an M7-local replacement",
+        "bundle_target": null
+      },
+      {
+        "resource_id": "nightg/life-archive",
+        "classification": "M7_LOCAL_MUTABLE",
+        "observation": {
+          "exists": true,
+          "source_kind": "directory",
+          "immediate_entry_count": 10
+        },
+        "bundle_target": "workspace\\NightG记忆库"
+      },
+      {
+        "resource_id": "nightg/dropbox",
+        "classification": "M7_LOCAL_MUTABLE",
+        "observation": {
+          "exists": true,
+          "source_kind": "directory",
+          "immediate_entry_count": 3
+        },
+        "bundle_target": "data\\dropbox"
+      },
+      {
+        "resource_id": "nightg/house-games",
+        "classification": "M7_LOCAL_MUTABLE",
+        "observation": {
+          "exists": true,
+          "source_kind": "directory",
+          "immediate_entry_count": 7
+        },
+        "bundle_target": "workspace\\黑风寨小屋游戏",
+        "notes": "preserve the relative image link into the M7-local NightG记忆库 copy"
+      },
+      {
+        "resource_id": "nightg/temporary-games",
+        "classification": "M7_LOCAL_MUTABLE",
+        "observation": {
+          "exists": true,
+          "source_kind": "directory",
+          "immediate_entry_count": 9
+        },
+        "bundle_target": "workspace\\临时试玩"
+      },
+      {
+        "resource_id": "qichi/v04-library",
+        "classification": "M7_LOCAL_MUTABLE",
+        "observation": {
+          "exists": true,
+          "source_kind": "directory",
+          "immediate_entry_count": 13
+        },
+        "bundle_target": "data\\v04-library"
+      },
+      {
+        "resource_id": "qichi/v04-capability-map",
+        "classification": "M7_LOCAL_READONLY_COPY",
+        "observation": {
+          "exists": true,
+          "source_kind": "file",
+          "bytes": 14502,
+          "sha256": "baf235c85d185be04fc33f7990852a7e678a0d86cc92132f0096934cdbbd2152"
+        },
+        "bundle_target": "workspace\\resources\\guidance\\v04-capability-map.md"
+      },
+      {
+        "resource_id": "qichi/current-handoff",
+        "classification": "M7_LOCAL_READONLY_COPY",
+        "observation": {
+          "exists": true,
+          "source_kind": "file",
+          "bytes": 4215,
+          "sha256": "c03e13194cecfef96a6cd9e038dcda14c9355b11f46f10ef8126d25f5fb3f91d"
+        },
+        "bundle_target": "workspace\\resources\\handoff\\current.md"
+      },
+      {
+        "resource_id": "qichi/migration-v5",
+        "classification": "M7_LOCAL_READONLY_COPY",
+        "observation": {
+          "exists": true,
+          "source_kind": "file",
+          "bytes": 17302,
+          "sha256": "554859c912042c71a4a4fbe3a399a28e78c52ccbd7f7140c6edb9613a747a150"
+        },
+        "bundle_target": "workspace\\resources\\handoff\\migration-v5.md"
+      },
+      {
+        "resource_id": "qichi/persona-current-manifest",
+        "classification": "M7_LOCAL_READONLY_COPY",
+        "observation": {
+          "exists": true,
+          "source_kind": "file",
+          "bytes": 268,
+          "sha256": "a3fdf5eeec7e3fa1a62e32e80ef2194e9409051c7a2d70887d37653c0a5f2ea4"
+        },
+        "bundle_target": "workspace\\resources\\persona\\current-manifest.json"
+      },
+      {
+        "resource_id": "qichi/coreading-state",
+        "classification": "M7_LOCAL_MUTABLE",
+        "observation": {
+          "exists": true,
+          "source_kind": "directory",
+          "immediate_entry_count": 1
+        },
+        "bundle_target": "state\\tools\\coreading"
+      },
+      {
+        "resource_id": "qichi/coreading-library",
+        "classification": "M7_LOCAL_READONLY_COPY",
+        "observation": {
+          "exists": true,
+          "source_kind": "directory",
+          "immediate_entry_count": 0
+        },
+        "bundle_target": "workspace\\resources\\coreading-library"
+      },
+      {
+        "resource_id": "profile/v04-nightg-main",
+        "classification": "DISABLED_OR_TEST_OBJECT_ONLY",
+        "observation": {
+          "exists": true,
+          "source_kind": "directory",
+          "immediate_entry_count": 3
+        },
+        "notes": "canonical profile hardcodes both projects, current visible-history session, and canonical archive path; derive an M7 profile",
+        "bundle_target": null
+      },
+      {
+        "resource_id": "code/v04-continuity",
+        "classification": "SHARED_IMMUTABLE_CODE",
+        "observation": {
+          "exists": true,
+          "source_kind": "directory",
+          "immediate_entry_count": 9
+        },
+        "notes": "share executable code only; bind an M7-local profile",
+        "bundle_target": null
+      },
+      {
+        "resource_id": "code/nightg-coreading",
+        "classification": "SHARED_IMMUTABLE_CODE",
+        "observation": {
+          "exists": true,
+          "source_kind": "directory",
+          "immediate_entry_count": 9
+        },
+        "notes": "stdio process; roots are explicit arguments; no fixed port",
+        "bundle_target": null
+      },
+      {
+        "resource_id": "code/gemini-media-adapter",
+        "classification": "DISABLED_OR_TEST_OBJECT_ONLY",
+        "observation": {
+          "exists": true,
+          "source_kind": "directory",
+          "immediate_entry_count": 8
+        },
+        "notes": "current code hardcodes canonical 给NightG; parameterize an M7 delivery root before enablement; do not copy API secret",
+        "bundle_target": null
+      },
+      {
+        "resource_id": "external/openrouter-gemini",
+        "classification": "EXTERNAL_LIVE_CAPABILITY",
+        "notes": "OPENROUTER_API_KEY remains external environment configuration",
+        "bundle_target": null
+      },
+      {
+        "resource_id": "external/galatea-garden",
+        "classification": "EXTERNAL_LIVE_CAPABILITY",
+        "bundle_target": null
+      },
+      {
+        "resource_id": "external/rhysen",
+        "classification": "EXTERNAL_LIVE_CAPABILITY",
+        "bundle_target": null
+      },
+      {
+        "resource_id": "external/lutopia",
+        "classification": "EXTERNAL_LIVE_CAPABILITY",
+        "bundle_target": null
+      },
+      {
+        "resource_id": "external/nightg-virtual-base",
+        "classification": "EXTERNAL_LIVE_CAPABILITY",
+        "bundle_target": null
+      }
+    ],
+    "navigation_edges": [
+      {
+        "from": "nightg/project-readme",
+        "to": "nightg/agents-current",
+        "disposition": "MAP_TO_M7"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "nightg/life-archive",
+        "disposition": "REWRITE_TO_LOGICAL_RESOURCE"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "nightg/dropbox",
+        "disposition": "REWRITE_TO_LOGICAL_RESOURCE"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "nightg/house-games",
+        "disposition": "REWRITE_TO_LOGICAL_RESOURCE"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "nightg/temporary-games",
+        "disposition": "REWRITE_TO_LOGICAL_RESOURCE"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "qichi/v04-library",
+        "disposition": "REWRITE_TO_LOGICAL_RESOURCE"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "qichi/current-handoff",
+        "disposition": "REWRITE_TO_LOGICAL_RESOURCE"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "qichi/migration-v5",
+        "disposition": "REWRITE_TO_LOGICAL_RESOURCE"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "qichi/persona-current-manifest",
+        "disposition": "REWRITE_TO_LOGICAL_RESOURCE"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "external/galatea-garden",
+        "disposition": "EXTERNAL_CAPABILITY"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "external/rhysen",
+        "disposition": "EXTERNAL_CAPABILITY"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "external/lutopia",
+        "disposition": "EXTERNAL_CAPABILITY"
+      },
+      {
+        "from": "nightg/project-readme",
+        "to": "external/nightg-virtual-base",
+        "disposition": "EXTERNAL_CAPABILITY"
+      },
+      {
+        "from": "qichi/v04-library",
+        "to": "qichi/v04-capability-map",
+        "disposition": "REWRITE_TO_LOGICAL_RESOURCE"
+      },
+      {
+        "from": "nightg/project-hooks",
+        "to": "qichi/coreading-state",
+        "disposition": "DISABLE"
+      },
+      {
+        "from": "nightg/project-hooks",
+        "to": "qichi/coreading-library",
+        "disposition": "DISABLE"
+      },
+      {
+        "from": "code/gemini-media-adapter",
+        "to": "external/openrouter-gemini",
+        "disposition": "EXTERNAL_CAPABILITY"
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "M7-PATH-001",
+        "status": "MUST_REWRITE",
+        "fact": "NightG README contains canonical absolute paths into the Qichi project",
+        "action": "M7 README uses logical resource names and bundle-relative paths"
+      },
+      {
+        "finding_id": "M7-PATH-002",
+        "status": "MUST_REPLACE",
+        "fact": "NightG hooks.json binds the current session and canonical co-reading data/library roots",
+        "action": "generate an M7-only hook config with M7 state and snapshot library roots"
+      },
+      {
+        "finding_id": "M7-PATH-003",
+        "status": "MUST_DERIVE_PROFILE",
+        "fact": "V0.4 nightg-main profile binds canonical project/library/archive/session paths",
+        "action": "derive a run-local profile; never reuse nightg-main"
+      },
+      {
+        "finding_id": "M7-PATH-004",
+        "status": "READY_FOR_ISOLATED_ROOT",
+        "fact": "dropbox currently contains content directories only; no local daemon/port/lock/cache was observed there",
+        "action": "use M7-local inbox/outbox/work/cache and inspect adapter config before enablement"
+      },
+      {
+        "finding_id": "M7-PATH-005",
+        "status": "EXTERNAL_SECRET",
+        "fact": "Gemini media adapter consumes OPENROUTER_API_KEY from the environment",
+        "action": "keep the secret external; do not write it into bundle files"
+      },
+      {
+        "finding_id": "M7-PATH-006",
+        "status": "MUST_PARAMETERIZE_OR_DISABLE",
+        "fact": "Gemini media server and both Python bridges hardcode the canonical 给NightG directory",
+        "action": "bind an M7-local delivery root before enabling the tool; otherwise keep it disabled"
+      }
+    ],
+    "closure_complete": true,
+    "contains_private_body": false,
+    "contains_absolute_source_paths": false,
+    "inventory_hash": "d3c8ad3f794c38059e75519ebc33b5c3d9c037ee50cdc2da9dcaca654d9d229e"
+  },
+  "path_map": {
+    "schema_version": "nightg-runtime-path-map-v1",
+    "paths": {
+      "runtime_root": ".",
+      "workspace_root": "workspace",
+      "data_root": "data",
+      "agents_current": "workspace\\AGENTS.md",
+      "agents_history": "workspace\\resources\\agents\\history",
+      "persona_current": "workspace\\resources\\persona\\current.md",
+      "persona_history": "workspace\\resources\\persona\\history",
+      "foreground_current": "data\\foreground\\current.json",
+      "foreground_history": "data\\foreground\\history",
+      "diary_root": "data\\v04-library\\01_日记",
+      "ledger_root": "workspace\\NightG记忆库\\黑风寨小账本.md",
+      "memory_root": "data\\memory",
+      "dropbox_root": "data\\dropbox",
+      "dropbox_inbox": "data\\dropbox\\inbox",
+      "dropbox_outbox": "data\\dropbox\\outbox",
+      "dropbox_work": "data\\dropbox\\work",
+      "dropbox_cache": "data\\dropbox\\cache",
+      "tool_state_root": "state\\tools",
+      "tmp_root": "tmp",
+      "log_root": "logs"
+    },
+    "fallback": "NONE_FAIL_CLOSED"
+  },
+  "bundle": {
+    "test_only": true,
+    "relative_root": ".local\\m7-precutover\\runtime-bundles\\m7.bundle.20261004.pre-freeze.001",
+    "resource_count": 24,
+    "source_copy_performed": false,
+    "branch_point_frozen": false,
+    "m7_started": false
+  },
+  "dropbox": {
+    "independent_root_created": true,
+    "inbox_created": true,
+    "outbox_created": true,
+    "work_created": true,
+    "cache_created": true,
+    "canonical_dropbox_reused": false
+  },
+  "secrets": {
+    "copied_into_bundle": false,
+    "provider_key_source": "EXTERNAL_ENVIRONMENT_ONLY"
+  },
+  "gates": {
+    "RESOURCE_PATH_INVENTORY_COMPLETE": true,
+    "PATH_MAP_SKELETON_READY": true,
+    "SOURCE_SNAPSHOT_COPIES_FINALIZED": false,
+    "FULL_INTEGRATION_AUDIT_STARTED": false,
+    "BRANCH_POINT_FROZEN": false,
+    "M7_STARTED": false
+  },
+  "evidence_hash": "87f7757d44021077e28a51b03fb4215de3625d191bdef9d0c32dd455cbd019c6"
+}
