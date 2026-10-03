@@ -1,0 +1,118 @@
+{
+  "schema_version": "m5-real-semantic-regression-result-manifest-v1",
+  "status": "COMPLETE_PENDING_SOL_SEMANTIC_REVIEW",
+  "sample": {
+    "sample_units": 200,
+    "mechanical_excludes": 56,
+    "modeled_units": 144,
+    "packet_count": 11,
+    "complete_packets": 11,
+    "missing_duplicate_unknown": 0,
+    "raw_output_contract": "PASS"
+  },
+  "totals": {
+    "primary_allow": 34,
+    "primary_exclude": 110,
+    "grok_confirm": 15,
+    "grok_reject": 19,
+    "final_allow": 15
+  },
+  "execution_cohorts": [
+    {
+      "primary_prompt": "m5-real-primary-v4",
+      "second_prompt": "m5-real-grok-confirm-v3",
+      "packet_count": 4,
+      "modeled_units": 56,
+      "primary_allow": 6,
+      "grok_confirm": 4,
+      "grok_reject": 2
+    },
+    {
+      "primary_prompt": "m5-real-primary-v5-clean",
+      "second_prompt": "m5-real-grok-confirm-v3",
+      "packet_count": 4,
+      "modeled_units": 55,
+      "primary_allow": 13,
+      "grok_confirm": 8,
+      "grok_reject": 5
+    },
+    {
+      "primary_prompt": "m5-real-primary-v6-context-budget",
+      "second_prompt": "m5-real-grok-confirm-v4-clean",
+      "packet_count": 2,
+      "modeled_units": 32,
+      "primary_allow": 14,
+      "grok_confirm": 3,
+      "grok_reject": 11
+    },
+    {
+      "primary_prompt": "m5-real-primary-v5-clean",
+      "second_prompt": "m5-real-grok-confirm-v4-clean",
+      "packet_count": 1,
+      "modeled_units": 1,
+      "primary_allow": 1,
+      "grok_confirm": 0,
+      "grok_reject": 1
+    }
+  ],
+  "private_review_bundle": {
+    "directory": "E:\\33445566\\M5_REAL_SEMANTIC_REGRESSION_200\\SOL_REVIEW",
+    "filename": "Sol_M5_SEMANTIC_REGRESSION_34_PRIMARY_ALLOW_复审包.json",
+    "bytes": 176506,
+    "sha256": "c59318b985c5c7b4b1e1f4abbd061fe96f521c5eddf283486db859439a37b9b1",
+    "target_count": 34,
+    "contains_every_primary_allow": true,
+    "no_repo_body": true
+  },
+  "private_state": {
+    "filename": "state.json",
+    "bytes": 235520,
+    "sha256": "19ae283295459b1794302114a06919e3240ab9c0ac22af00aa836e675acba9a4",
+    "runtime_identity_hash": "0e5839fcd561a56c8e49a37cc5d63deabe46601d9930b45e95b9f6394576d09b",
+    "no_repo_body": true
+  },
+  "failed_attempt_diagnostics": [
+    {
+      "packet_id": "M5-REGRESSION-CODEX-003",
+      "filename": "failed-context-budget-CODEX-003_Gemini.json",
+      "bytes": 2858,
+      "sha256": "bc5d187839b40b2bf26ae877e077dc4a6caa5a3a288a8a98eaa3db6119a0f19d",
+      "formal_state_evidence": false,
+      "failure": "selected context 335 > budget 240"
+    },
+    {
+      "packet_id": "M5-REGRESSION-CODEX-004",
+      "filename": "failed-context-budget-CODEX-004_Gemini.json",
+      "bytes": 2554,
+      "sha256": "957d7f85fcdc7b584c26ba9ef5adcfd3f3ae2dc0d64f72183ca7cc221cab58cd",
+      "formal_state_evidence": false,
+      "failure": "selected context 425 > budget 240"
+    }
+  ],
+  "prompt_change_commits": [
+    "f7097a2",
+    "a038d17",
+    "3bb67fc"
+  ],
+  "interpretation": {
+    "mechanical_completion": "PASS",
+    "semantic_pass": "NOT_CLAIMED",
+    "reason": "The preserved A/B execution used four prompt cohorts and Grok rejected 19 of 34 primary ALLOW candidates; Sol spot review is required by the existing gate."
+  },
+  "verification": {
+    "private_bundle_generation": "PASS",
+    "packet_reconstruction_and_fingerprint_match": "PASS_ALL_11",
+    "result_reconciliation": "PASS",
+    "repository_tests": "220/220 PASS",
+    "model_calls_during_evidence_generation": 0
+  },
+  "locked": [
+    "token_estimator",
+    "limited_capacity_probe",
+    "full_23767_unit_model_run",
+    "controlled_delivery_canary",
+    "M7_natural_conversation",
+    "cutover",
+    "production_import"
+  ]
+}
