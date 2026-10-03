@@ -349,6 +349,11 @@ test("M2 append-stable validator preserves frozen prefix epochs without weakenin
     const evidence = blocks.map((block, index) => ({ package_id: `PKG-${String(index + 1).padStart(4, "0")}`, ordinal: index, source_object_id: source.object_id, source_fingerprint: index < oldBlocks.length ? oldFingerprint : currentFingerprint, block_id: block.block_id, candidate_revision_id: candidates[index].revision_id }));
     assert.throws(() => validateMechanicalBlocks(source, blocks, options), /CORE source range mismatch|mechanical block count mismatch/);
     assert.equal(validateAppendStableMechanicalBlocks(source, blocks, candidates, evidence, options), true);
+    const fingerprintMessages = source.messages.map((message, source_order) => ({ ...message, source_order, source_frame: "fixture-frame" }));
+    const fingerprintEvidence = evidence.map((item, index) => ({ ...item, source_fingerprint: index < oldBlocks.length ? integrityHash(fingerprintMessages.slice(0, oldEnd)) : integrityHash(fingerprintMessages) }));
+    assert.equal(validateAppendStableMechanicalBlocks(source, blocks, candidates, fingerprintEvidence, options, fingerprintMessages), true);
+    const driftedFingerprintMessages = structuredClone(fingerprintMessages); driftedFingerprintMessages[0].text = "drifted";
+    assert.throws(() => validateAppendStableMechanicalBlocks(source, blocks, candidates, fingerprintEvidence, options, driftedFingerprintMessages), /differs from canonical/);
 
     const reject = (mutate, pattern) => { const b = structuredClone(blocks), c = structuredClone(candidates), e = structuredClone(evidence); mutate({ blocks: b, candidates: c, evidence: e }); assert.throws(() => validateAppendStableMechanicalBlocks(source, b, c, e, options), pattern); };
     reject(({ evidence: e }) => { e[0].source_fingerprint = "0".repeat(64); }, /epoch source fingerprint mismatch/);

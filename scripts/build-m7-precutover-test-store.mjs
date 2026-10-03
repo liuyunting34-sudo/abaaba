@@ -24,7 +24,7 @@ const fileIdentity = async (file) => { const raw = await readFile(file); return 
 const assertIdentity = async (file, expected) => { const actual = await fileIdentity(file); if (actual.bytes !== expected.bytes || actual.sha256 !== expected.sha256) throw new Error(`private artifact preflight failed: ${path.basename(file)}`); return actual; };
 const writeJson = async (file, value) => { await mkdir(path.dirname(file), { recursive: true }); await writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8"); };
 
-const BUILD_ID = "m7.build.20261003.first.003";
+const BUILD_ID = "m7.build.20261003.first.004";
 const allowedRoot = local("m7-precutover", "test-stores");
 const testRoot = path.join(allowedRoot, BUILD_ID);
 const foregroundCanaryRoot = local("m7-precutover", "foreground-canaries", `${BUILD_ID}.first-create`);
@@ -93,6 +93,7 @@ async function formalizeArchive(id) {
   const canonical = await store.createCanonical({ kind: "archive_record", objectId, sourcePointer: `synthetic://m7-precutover/${id}`, content: archiveSnapshots[id].messages, provenance: packages[0].block.provenance, metadata: { logical_source_id: id, source_fingerprint: state.source.source_fingerprint, test_only: true, test_stage: M7_TEST_STAGE, build_id: BUILD_ID } });
   const source = archiveSource(canonical), handoff = assertSealable({ source, blocks: packages.map((item) => item.block), candidates: packages.map((item) => item.candidate), reviews: packages.map((item) => item.review), seams: packages.slice(1).map((item) => item.seam), operation: { status: "completed", result_ref: objectId }, packingOptions: packages[0].block.processing,
     appendStableEvidence: id === "nightg-codex-era-visible-v1" ? packages.map((item, ordinal) => ({ package_id: item.package_id, ordinal, source_object_id: item.block.depends_on.object_id, source_fingerprint: item.source_fingerprint, block_id: item.block.block_id, candidate_revision_id: item.candidate.revision_id })) : null,
+    appendStableSourceMessages: id === "nightg-codex-era-visible-v1" ? archiveSnapshots[id].messages : null,
     resolutions, manualSemanticFinals, manualSemanticSeamFinals, manualFinalAllowlist: { packages: [...oldAllowlist.packages, ...deltaAllowlist.packages], seams: [...oldAllowlist.seams, ...deltaAllowlist.seams] } });
   const artifactId = `m2.handoff.formal.${integrityHash(handoff).slice(0, 32)}`, op = await store.beginOperation({ idempotencyKey: `m7-formal:${artifactId}`, fingerprint: integrityHash(handoff) });
   await store.completeOperation(op.operation_id, objectId);

@@ -198,8 +198,11 @@ function validateMechanicalCoverage(source, blocks) {
   if (!equal(flattened, source.messages.map((message) => message.id))) throw new Error("CORE source order or range mismatch");
 }
 
-export function validateAppendStableMechanicalBlocks(source, blocks, candidates, evidence, options = {}) {
+export function validateAppendStableMechanicalBlocks(source, blocks, candidates, evidence, options = {}, fingerprintMessages = source.messages) {
   validateMechanicalCoverage(source, blocks);
+  if (!Array.isArray(fingerprintMessages) || fingerprintMessages.length !== source.messages.length) throw new Error("append-stable fingerprint source length mismatch");
+  const normalizedFingerprintMessages = fingerprintMessages.map((raw, index) => ({ id: requiredText(raw?.id, `fingerprint message ${index} ID`), ...normalizeVisibleMainlineRecord(raw) }));
+  if (!equal(normalizedFingerprintMessages, source.messages)) throw new Error("append-stable fingerprint source differs from canonical messages");
   if (!Array.isArray(candidates) || candidates.length !== blocks.length) throw new Error("append-stable validation requires every candidate");
   if (!Array.isArray(evidence) || evidence.length !== blocks.length) throw new Error("append-stable validation requires per-package evidence");
   const positions = new Map(source.messages.map((message, index) => [message.id, index]));
@@ -236,7 +239,7 @@ export function validateAppendStableMechanicalBlocks(source, blocks, candidates,
     if (startIndex === undefined || lastIndex === undefined || lastIndex < startIndex) throw new Error("append-stable epoch CORE boundary is unknown");
     const endIndex = lastIndex + 1;
     if (startIndex !== nextStartIndex) throw new Error("append-stable epoch coverage is not continuous");
-    if (integrityHash(source.messages.slice(0, endIndex)) !== epoch.fingerprint) throw new Error("append-stable epoch source fingerprint mismatch");
+    if (integrityHash(fingerprintMessages.slice(0, endIndex)) !== epoch.fingerprint) throw new Error("append-stable epoch source fingerprint mismatch");
     const prefixSource = { ...source, messages: source.messages.slice(0, endIndex) };
     const expected = packArchiveMessageRange(prefixSource, options, { start_index: startIndex, end_index: endIndex });
     if (expected.length !== epochBlocks.length) throw new Error("append-stable epoch mechanical block count mismatch");
@@ -252,7 +255,7 @@ export function validateAppendStableMechanicalBlocks(source, blocks, candidates,
     nextStartIndex = endIndex;
   }
   if (nextStartIndex !== source.messages.length) throw new Error("append-stable final epoch does not reach current source head");
-  if (epochs.at(-1).fingerprint !== integrityHash(source.messages)) throw new Error("append-stable final epoch fingerprint is not current");
+  if (epochs.at(-1).fingerprint !== integrityHash(fingerprintMessages)) throw new Error("append-stable final epoch fingerprint is not current");
   return true;
 }
 
@@ -366,9 +369,9 @@ export function createSeamArtifact(left, right, leftCandidate, rightCandidate, g
   };
 }
 
-export function assertSealable({ source, blocks, candidates, reviews, seams, operation, packingOptions = {}, appendStableEvidence = null, resolutions = {}, manualSemanticFinals = {}, manualSemanticSeamFinals = {}, manualFinalAllowlist = { packages: [], seams: [] } }) {
+export function assertSealable({ source, blocks, candidates, reviews, seams, operation, packingOptions = {}, appendStableEvidence = null, appendStableSourceMessages = null, resolutions = {}, manualSemanticFinals = {}, manualSemanticSeamFinals = {}, manualFinalAllowlist = { packages: [], seams: [] } }) {
   if (appendStableEvidence === null) validateMechanicalBlocks(source, blocks, packingOptions);
-  else validateAppendStableMechanicalBlocks(source, blocks, candidates, appendStableEvidence, packingOptions);
+  else validateAppendStableMechanicalBlocks(source, blocks, candidates, appendStableEvidence, packingOptions, appendStableSourceMessages ?? source.messages);
   if (operation?.status !== "completed") throw new Error("unfinished operation cannot SEALED archive");
   if (operation.result_ref !== source.object_id) throw new Error("completed operation does not belong to this canonical archive");
   if (candidates?.length !== blocks.length || reviews?.length !== blocks.length) throw new Error("every block requires a candidate and a semantic evidence slot");
