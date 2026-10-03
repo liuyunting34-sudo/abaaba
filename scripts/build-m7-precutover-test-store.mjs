@@ -120,7 +120,7 @@ for (const document of currentDocuments) {
 const diaryIds = await store.listCanonicalObjectIds("public_diary"), diaryBindings = await store.listActiveDiarySegmentations();
 const diaryRevisions = Object.fromEntries(await Promise.all(diaryIds.map(async (id) => [id, await store.listCanonicalRevisions(id)])));
 const historyTrigger = { kind: "user_history_request", request_ref: "m7-precutover-build-smoke" }, aliases = { version: "m7-empty-aliases-v1", entries: [] };
-const archiveR0 = await new M3Recall({ store: { readDerived() { throw new Error("R0 touched storage"); } }, locatorArtifactId: "m7.missing", aliases }).search({ query: "history" });
+const archiveR0 = await new M3Recall({ store: { readDerived() { throw new Error("R0 touched storage"); }, readCanonical() { throw new Error("R0 touched storage"); }, eligibility() { throw new Error("R0 touched storage"); } }, locatorArtifactId: "m7.missing", aliases }).search({ query: "history" });
 const chatLocator = await store.readDerived("sealed_locator", archiveResults[0].locator_id), chatEntry = chatLocator.payload.navigation[0], chatRecall = new M3Recall({ store, locatorArtifactId: chatLocator.artifact_id, aliases });
 const archiveR1 = await chatRecall.search({ trigger: historyTrigger, query: chatEntry.navigation_labels[0] }), archiveR3 = await chatRecall.read({ trigger: historyTrigger, locator_id: chatEntry.locator_id });
 const diaryR0 = await new M4DiaryRecall({ store: { listCanonicalObjectIds() { throw new Error("R0 touched storage"); } }, aliases }).recall({ query: "diary" });
