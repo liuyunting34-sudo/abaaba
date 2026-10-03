@@ -1,0 +1,137 @@
+{
+  "schema_version": "m5-real-packet-v2-full-dry-run-v1",
+  "model_calls": 0,
+  "input_schema": "m5-real-classifier-input-v2",
+  "max_modeled_units_per_packet": 200,
+  "profiles": [
+    {
+      "profile_id": "A",
+      "soft_target_codepoints": 120000,
+      "hard_ceiling_codepoints": 160000,
+      "max_modeled_units": 200,
+      "total_units": 23767,
+      "mechanical_excludes": 7975,
+      "modeled_units": 15792,
+      "primary_packet_count": 208,
+      "packet_codepoints": {
+        "min": 46456,
+        "p50": 119224,
+        "p95": 119915,
+        "max": 120000
+      },
+      "units_per_packet": {
+        "min": 25,
+        "p50": 77,
+        "p95": 95,
+        "max": 98
+      },
+      "total_serialized_codepoints": 24681807,
+      "v1_equivalent_serialized_codepoints": 40529779,
+      "v2_to_v1_ratio": 0.60898,
+      "reduction_percent": 39.1,
+      "p95_to_hard_ceiling_ratio": 0.749469,
+      "single_unit_hard_ceiling_excludes": 0,
+      "equivalence_validation": "PASS_ALL_PACKETS",
+      "source_summary": {
+        "nightg-chat-era-visible-v2": {
+          "total_units": 6720,
+          "modeled_units": 3855,
+          "mechanical_excludes": 2865,
+          "primary_packet_count": 61
+        },
+        "nightg-codex-era-visible-v1": {
+          "total_units": 17047,
+          "modeled_units": 11937,
+          "mechanical_excludes": 5110,
+          "primary_packet_count": 147
+        }
+      }
+    },
+    {
+      "profile_id": "B",
+      "soft_target_codepoints": 200000,
+      "hard_ceiling_codepoints": 260000,
+      "max_modeled_units": 200,
+      "total_units": 23767,
+      "mechanical_excludes": 7975,
+      "modeled_units": 15792,
+      "primary_packet_count": 125,
+      "packet_codepoints": {
+        "min": 9319,
+        "p50": 199323,
+        "p95": 199951,
+        "max": 199990
+      },
+      "units_per_packet": {
+        "min": 6,
+        "p50": 128,
+        "p95": 156,
+        "max": 160
+      },
+      "total_serialized_codepoints": 24637466,
+      "v1_equivalent_serialized_codepoints": 40523886,
+      "v2_to_v1_ratio": 0.607974,
+      "reduction_percent": 39.2,
+      "p95_to_hard_ceiling_ratio": 0.769042,
+      "single_unit_hard_ceiling_excludes": 0,
+      "equivalence_validation": "PASS_ALL_PACKETS",
+      "source_summary": {
+        "nightg-chat-era-visible-v2": {
+          "total_units": 6720,
+          "modeled_units": 3855,
+          "mechanical_excludes": 2865,
+          "primary_packet_count": 37
+        },
+        "nightg-codex-era-visible-v1": {
+          "total_units": 17047,
+          "modeled_units": 11937,
+          "mechanical_excludes": 5110,
+          "primary_packet_count": 88
+        }
+      }
+    },
+    {
+      "profile_id": "C",
+      "soft_target_codepoints": 300000,
+      "hard_ceiling_codepoints": 400000,
+      "max_modeled_units": 200,
+      "total_units": 23767,
+      "mechanical_excludes": 7975,
+      "modeled_units": 15792,
+      "primary_packet_count": 86,
+      "packet_codepoints": {
+        "min": 212945,
+        "p50": 297492,
+        "p95": 299837,
+        "max": 299981
+      },
+      "units_per_packet": {
+        "min": 132,
+        "p50": 194,
+        "p95": 200,
+        "max": 200
+      },
+      "total_serialized_codepoints": 24609816,
+      "v1_equivalent_serialized_codepoints": 40521117,
+      "v2_to_v1_ratio": 0.607333,
+      "reduction_percent": 39.27,
+      "p95_to_hard_ceiling_ratio": 0.749592,
+      "single_unit_hard_ceiling_excludes": 0,
+      "equivalence_validation": "PASS_ALL_PACKETS",
+      "source_summary": {
+        "nightg-chat-era-visible-v2": {
+          "total_units": 6720,
+          "modeled_units": 3855,
+          "mechanical_excludes": 2865,
+          "primary_packet_count": 24
+        },
+        "nightg-codex-era-visible-v1": {
+          "total_units": 17047,
+          "modeled_units": 11937,
+          "mechanical_excludes": 5110,
+          "primary_packet_count": 62
+        }
+      }
+    }
+  ]
+}

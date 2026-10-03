@@ -40,14 +40,15 @@ export function selectM5RealCanary(units, { count, seed = "m7-m5-real-canary-v1"
   return selected.sort((a, b) => a.logical_source_id.localeCompare(b.logical_source_id) || a.source_order - b.source_order);
 }
 
-function modelUnit(unit) {
+export function modelM5RealUnit(unit) {
   const messages = new Map([unit.center, ...unit.neighbors].map((message) => [message.message_id, message]));
   const value = (range) => { const message = messages.get(range.message_id); return range.field === "text" ? message?.text : message?.visible_multimodal_text?.[Number(/\[(\d+)]/.exec(range.field)?.[1])]; };
   return { review_unit_id: unit.review_unit_id, logical_source_id: unit.logical_source_id, role: unit.role, source_time: unit.source_time, center: unit.center, neighbors: unit.neighbors, selectable_primary_ranges: unit.selectable_primary_ranges.map(({ range_id, range }) => ({ range_id, field: range.field, text: value(range) })), selectable_context_ranges: unit.selectable_context_ranges.map(({ range_id, range }) => ({ range_id, message_id: range.message_id, field: range.field, text: value(range) })) };
 }
+export function serializeM5RealV1Input(units) { return `${JSON.stringify({ schema_version: "m5-real-classifier-input-v1", units: units.map(modelM5RealUnit) }, null, 2)}\n`; }
 export function packM5RealPackets(units, { softTargetCodepoints = 30000, hardCeilingCodepoints = 45000, packetPrefix = "M5-REAL" } = {}) {
   const packets = [], mechanicalExcludes = []; let pending = [];
-  const serialized = (values) => `${JSON.stringify({ schema_version: "m5-real-classifier-input-v1", units: values.map(modelUnit) }, null, 2)}\n`;
+  const serialized = serializeM5RealV1Input;
   for (const unit of units) {
     if (!unit.selectable_primary_ranges.length) { mechanicalExcludes.push({ review_unit_id: unit.review_unit_id, decision: "EXCLUDE", gate_code: "too_large_or_unbounded" }); continue; }
     if (cp(serialized([unit])) > hardCeilingCodepoints) { mechanicalExcludes.push({ review_unit_id: unit.review_unit_id, decision: "EXCLUDE", gate_code: "too_large_or_unbounded" }); continue; }
@@ -56,6 +57,82 @@ export function packM5RealPackets(units, { softTargetCodepoints = 30000, hardCei
   }
   if (pending.length) packets.push(pending);
   return { packets: packets.map((values, index) => { const packet_id = `${packetPrefix}-${String(index + 1).padStart(3, "0")}`, input = serialized(values), fingerprint = stable({ packet_id, input }); return { packet_id, units: values, input, packet_fingerprint: fingerprint, codepoints: cp(input) }; }), mechanical_excludes: mechanicalExcludes };
+}
+
+function sameMessage(left, right) { return JSON.stringify(left) === JSON.stringify(right); }
+function packetTables(units) {
+  const messages = new Map(), ranges = new Map(), refs = [];
+  for (const unit of units) {
+    for (const message of [unit.center, ...unit.neighbors]) {
+      const existing = messages.get(message.message_id);
+      if (existing && !sameMessage(existing, message)) fail(`message identity collision: ${message.message_id}`);
+      messages.set(message.message_id, structuredClone(message));
+    }
+    for (const { range_id, range } of [...unit.selectable_primary_ranges, ...unit.selectable_context_ranges]) {
+      const ref = { range_id, message_id: range.message_id, field: range.field };
+      const existing = ranges.get(range_id);
+      if (existing && !sameMessage(existing, ref)) fail(`range identity collision: ${range_id}`);
+      ranges.set(range_id, ref);
+    }
+    refs.push({ review_unit_id: unit.review_unit_id, logical_source_id: unit.logical_source_id, role: unit.role, source_time: unit.source_time, center_message_id: unit.center.message_id, neighbor_message_ids: unit.neighbors.map((message) => message.message_id), selectable_primary_range_ids: unit.selectable_primary_ranges.map((item) => item.range_id), selectable_context_range_ids: unit.selectable_context_ranges.map((item) => item.range_id) });
+  }
+  return { message_table: [...messages.values()], range_table: [...ranges.values()], units: refs };
+}
+export function serializeM5RealV2Input(units, packetId) {
+  text(packetId, "packet ID");
+  return `${JSON.stringify({ schema_version: "m5-real-classifier-input-v2", packet_id: packetId, ...packetTables(units) })}\n`;
+}
+function rangeValue(message, field) { return field === "text" ? message?.text : message?.visible_multimodal_text?.[Number(/\[(\d+)]/.exec(field)?.[1])]; }
+export function expandM5RealV2Input(raw) {
+  const packet = typeof raw === "string" ? JSON.parse(raw) : structuredClone(raw);
+  obj(packet, "v2 packet"); strict(packet, new Set(["schema_version", "packet_id", "message_table", "range_table", "units"]), "v2 packet");
+  if (packet.schema_version !== "m5-real-classifier-input-v2") fail("v2 packet schema is invalid"); text(packet.packet_id, "packet ID");
+  if (!Array.isArray(packet.message_table) || !Array.isArray(packet.range_table) || !Array.isArray(packet.units)) fail("v2 packet tables are invalid");
+  const messages = new Map(), ranges = new Map();
+  for (const message of packet.message_table) { obj(message, "message table entry"); text(message.message_id, "message ID"); if (messages.has(message.message_id)) fail("v2 message table contains duplicate ID"); messages.set(message.message_id, message); }
+  for (const range of packet.range_table) { obj(range, "range table entry"); strict(range, new Set(["range_id", "message_id", "field"]), "range table entry"); text(range.range_id, "range ID"); text(range.message_id, "range message ID"); text(range.field, "range field"); if (ranges.has(range.range_id) || !messages.has(range.message_id)) fail("v2 range table contains duplicate or unknown identity"); ranges.set(range.range_id, range); }
+  const seen = new Set();
+  return packet.units.map((unit) => {
+    obj(unit, "v2 unit"); strict(unit, new Set(["review_unit_id", "logical_source_id", "role", "source_time", "center_message_id", "neighbor_message_ids", "selectable_primary_range_ids", "selectable_context_range_ids"]), "v2 unit");
+    text(unit.review_unit_id, "review unit ID"); if (seen.has(unit.review_unit_id)) fail("v2 units contain duplicate ID"); seen.add(unit.review_unit_id);
+    const center = messages.get(unit.center_message_id); if (!center || !Array.isArray(unit.neighbor_message_ids) || !Array.isArray(unit.selectable_primary_range_ids) || !Array.isArray(unit.selectable_context_range_ids)) fail("v2 unit references are invalid");
+    const neighbors = unit.neighbor_message_ids.map((id) => messages.get(id) ?? fail("v2 unit references unknown neighbor"));
+    const visibleMessages = new Map([center, ...neighbors].map((message) => [message.message_id, message]));
+    const primary = unit.selectable_primary_range_ids.map((id) => { const range = ranges.get(id) ?? fail("v2 unit references unknown primary range"); return { range_id: id, field: range.field, text: rangeValue(visibleMessages.get(range.message_id), range.field) }; });
+    const context = unit.selectable_context_range_ids.map((id) => { const range = ranges.get(id) ?? fail("v2 unit references unknown context range"); return { range_id: id, message_id: range.message_id, field: range.field, text: rangeValue(visibleMessages.get(range.message_id), range.field) }; });
+    return { review_unit_id: unit.review_unit_id, logical_source_id: unit.logical_source_id, role: unit.role, source_time: unit.source_time, center, neighbors, selectable_primary_ranges: primary, selectable_context_ranges: context };
+  });
+}
+export function validateM5RealV2Equivalence(units, raw) {
+  const expected = units.map(modelM5RealUnit), expanded = expandM5RealV2Input(raw);
+  if (JSON.stringify(expanded) !== JSON.stringify(expected)) fail("v2 packet does not expand to the canonical v1 semantic view");
+  return expanded;
+}
+export function packM5RealPacketsV2(units, { softTargetCodepoints, hardCeilingCodepoints, maxModeledUnits = 200, packetPrefix = "M5-REAL-V2" } = {}) {
+  if (!Number.isInteger(softTargetCodepoints) || !Number.isInteger(hardCeilingCodepoints) || softTargetCodepoints < 1 || hardCeilingCodepoints < softTargetCodepoints || !Number.isInteger(maxModeledUnits) || maxModeledUnits < 1) fail("v2 packing profile is invalid");
+  const packets = [], mechanicalExcludes = []; let pending = [], accumulator = null;
+  const materialize = (values, index) => { const packet_id = `${packetPrefix}-${String(index + 1).padStart(3, "0")}`, input = serializeM5RealV2Input(values, packet_id); validateM5RealV2Equivalence(values, input); return { packet_id, units: values, input, packet_fingerprint: stable({ packet_id, input }), codepoints: cp(input), v1_equivalent_codepoints: cp(serializeM5RealV1Input(values)) }; };
+  const createAccumulator = (index) => { const packet_id = `${packetPrefix}-${String(index + 1).padStart(3, "0")}`, empty = `${JSON.stringify({ schema_version: "m5-real-classifier-input-v2", packet_id, message_table: [], range_table: [], units: [] })}\n`; return { packet_id, messages: new Map(), ranges: new Map(), message_codepoints: 0, range_codepoints: 0, unit_codepoints: 0, codepoints: cp(empty) }; };
+  const contribution = (base, unit) => {
+    const newMessages = [], newRanges = [];
+    for (const message of [unit.center, ...unit.neighbors]) { const existing = base.messages.get(message.message_id); if (existing && !sameMessage(existing, message)) fail(`message identity collision: ${message.message_id}`); if (!existing && !newMessages.some((item) => item.message_id === message.message_id)) newMessages.push(message); }
+    for (const { range_id, range } of [...unit.selectable_primary_ranges, ...unit.selectable_context_ranges]) { const ref = { range_id, message_id: range.message_id, field: range.field }, existing = base.ranges.get(range_id); if (existing && !sameMessage(existing, ref)) fail(`range identity collision: ${range_id}`); if (!existing && !newRanges.some((item) => item.range_id === range_id)) newRanges.push(ref); }
+    const ref = { review_unit_id: unit.review_unit_id, logical_source_id: unit.logical_source_id, role: unit.role, source_time: unit.source_time, center_message_id: unit.center.message_id, neighbor_message_ids: unit.neighbors.map((message) => message.message_id), selectable_primary_range_ids: unit.selectable_primary_ranges.map((item) => item.range_id), selectable_context_range_ids: unit.selectable_context_ranges.map((item) => item.range_id) };
+    const messageDelta = newMessages.reduce((sum, item, index) => sum + cp(JSON.stringify(item)) + (base.messages.size + index ? 1 : 0), 0), rangeDelta = newRanges.reduce((sum, item, index) => sum + cp(JSON.stringify(item)) + (base.ranges.size + index ? 1 : 0), 0), unitDelta = cp(JSON.stringify(ref)) + (pending.length ? 1 : 0);
+    return { newMessages, newRanges, ref, delta: messageDelta + rangeDelta + unitDelta };
+  };
+  const apply = (base, item) => { for (const message of item.newMessages) base.messages.set(message.message_id, message); for (const range of item.newRanges) base.ranges.set(range.range_id, range); base.codepoints += item.delta; };
+  for (const unit of units) {
+    if (!unit.selectable_primary_ranges.length) { mechanicalExcludes.push({ review_unit_id: unit.review_unit_id, decision: "EXCLUDE", gate_code: "too_large_or_unbounded", reason: "no_selectable_primary" }); continue; }
+    if (!accumulator) accumulator = createAccumulator(packets.length);
+    let next = contribution(accumulator, unit);
+    if (!pending.length && accumulator.codepoints + next.delta > hardCeilingCodepoints) { mechanicalExcludes.push({ review_unit_id: unit.review_unit_id, decision: "EXCLUDE", gate_code: "too_large_or_unbounded", reason: "single_unit_hard_ceiling" }); accumulator = null; continue; }
+    if (pending.length && (pending.length >= maxModeledUnits || accumulator.codepoints + next.delta > softTargetCodepoints)) { packets.push(materialize(pending, packets.length)); pending = []; accumulator = createAccumulator(packets.length); next = contribution(accumulator, unit); }
+    apply(accumulator, next);
+    pending.push(unit);
+  }
+  if (pending.length) packets.push(materialize(pending, packets.length));
+  return { packets, mechanical_excludes: mechanicalExcludes };
 }
 
 export function validateM5PrimaryOutput(raw, packet) {
@@ -76,7 +153,7 @@ export function validateM5PrimaryOutput(raw, packet) {
 
 export function buildM5SecondReviewInput(packet, primaryDecisions) {
   const byId = new Map(packet.units.map((unit) => [unit.review_unit_id, unit]));
-  return { schema_version: "m5-real-second-review-input-v1", packet_id: packet.packet_id, candidates: primaryDecisions.filter((item) => item.decision === "ALLOW_CANDIDATE").map((item) => ({ review_unit_id: item.review_unit_id, bounded_unit: modelUnit(byId.get(item.review_unit_id)), selected_primary_range_id: item.primary_range_id, selected_context_range_ids: item.context_range_ids })) };
+  return { schema_version: "m5-real-second-review-input-v1", packet_id: packet.packet_id, candidates: primaryDecisions.filter((item) => item.decision === "ALLOW_CANDIDATE").map((item) => ({ review_unit_id: item.review_unit_id, bounded_unit: modelM5RealUnit(byId.get(item.review_unit_id)), selected_primary_range_id: item.primary_range_id, selected_context_range_ids: item.context_range_ids })) };
 }
 
 export function validateM5SecondOutput(raw, secondInput) {

@@ -1,0 +1,11 @@
+{
+  "schema_version": "m5-real-primary-allow-private-review-manifest-v1",
+  "filename": "Sol_M5_CANARY_17_PRIMARY_ALLOW_复审包.json",
+  "bytes": 74563,
+  "sha256": "700edf2e94171027def2b5318a95dbf1d248b69f60cb2a3ccdbad7e72c3bf436",
+  "target_count": 17,
+  "confirm_count": 8,
+  "reject_count": 9,
+  "model_calls": 0,
+  "no_repo_body": true
+}
