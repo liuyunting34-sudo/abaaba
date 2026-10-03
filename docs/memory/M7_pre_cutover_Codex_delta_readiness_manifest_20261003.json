@@ -1,0 +1,49 @@
+{
+  "format": "m7-precutover-codex-delta-readiness-v1",
+  "generated_on": "2026-10-03",
+  "source_object_id": "nightg-codex-era-visible-v1",
+  "baseline_message_count": 16717,
+  "canonical_message_count": 17047,
+  "delta_message_count": 330,
+  "package_count": 71,
+  "delta_packages": [
+    {
+      "package_id": "PKG-0070",
+      "status": "provisional-complete",
+      "final_segment_count": 15,
+      "semantic_final_artifact_id": "m2.manual-semantic-final.dc5d7cab1d1befb82e70fe5750a4e8ee",
+      "left_seam": "KEEP_SPLIT",
+      "left_seam_artifact_id": "m2.manual-semantic-seam-final.9a81e78c405f419b45a7fc2c2db27fc3",
+      "navigation_provenance": "Sol manual decision plus supplemental Grok navigation"
+    },
+    {
+      "package_id": "PKG-0071",
+      "status": "provisional-complete",
+      "final_segment_count": 13,
+      "boundary_resolution_id": "m2.boundary-resolution.c62206c5e4d07a1105edb8f0db69e2fb",
+      "left_seam": "MERGE_ACROSS_BLOCK",
+      "left_seam_artifact_id": "m2.manual-semantic-seam-final.3f3dc9af312d20b3bf514ff2c7ebf1dc"
+    }
+  ],
+  "high_water": {
+    "canonical": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abf404ad3d88191b030af3adc7aca83",
+    "extracted": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abf404ad3d88191b030af3adc7aca83",
+    "processed": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abf404ad3d88191b030af3adc7aca83"
+  },
+  "coverage": {
+    "continuous": true,
+    "omissions": 0,
+    "overlaps": 0,
+    "unknown_ids": 0
+  },
+  "raw_model_evidence_preserved": true,
+  "grok_role": "named supplemental evidence",
+  "all_packages_provisional_complete": true,
+  "preprocessing_status": "READY_FOR_SOL_REVIEW",
+  "test_store_build_ready": false,
+  "store_import_started": false,
+  "m7_started": false,
+  "model_calls_performed": 0,
+  "private_text_omitted": true,
+  "manifest_hash": "d2730f484c80db5fc7ca901001edaa4ef2e320a383d5d585c6f65ec1fd18176c"
+}

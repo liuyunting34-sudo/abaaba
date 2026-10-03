@@ -1,0 +1,43 @@
+{
+  "format": "m7-precutover-codex-delta-manual-final-allowlist-v1",
+  "scope_id": "reviewer-unavailable-20261002",
+  "generated_on": "2026-10-03",
+  "packages": [
+    {
+      "scope_id": "reviewer-unavailable-20261002",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "package_id": "PKG-0070",
+      "block_id": "m2.block.2c7ed0e02eb3ac6edfdc31154d7cf6c6",
+      "input_fingerprint": "b88c294bf816c2f804eda0ee958f9ebdc3ee78a657cff2207c5b230c6eee0170",
+      "source_fingerprint": "cfc1009e15b6beb2cfb29ac2b312e2f9fb7778fe3ee1896f221fe8ec1aa06613",
+      "candidate_revision_id": "m2.revision.54bc1ffe4e9d2cfe3256f817ee99b46c"
+    }
+  ],
+  "seams": [
+    {
+      "scope_id": "reviewer-unavailable-20261002",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0069",
+      "right_package_id": "PKG-0070",
+      "left_block_id": "m2.block.946bc3e1fd392d8394bb28fdfa99c6b1",
+      "right_block_id": "m2.block.2c7ed0e02eb3ac6edfdc31154d7cf6c6",
+      "left_candidate_revision_id": "m2.revision.f70e21ac0d6e1c8420f10f893f58bad7",
+      "right_candidate_revision_id": "m2.revision.54bc1ffe4e9d2cfe3256f817ee99b46c",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abb694f1e888191bd8ab28dc9fc1880",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:01a0ee0a-086b-7d63-9ddb-bfa49dd675d3"
+    },
+    {
+      "scope_id": "reviewer-unavailable-20261002",
+      "source_object_id": "nightg-codex-era-visible-v1",
+      "left_package_id": "PKG-0070",
+      "right_package_id": "PKG-0071",
+      "left_block_id": "m2.block.2c7ed0e02eb3ac6edfdc31154d7cf6c6",
+      "right_block_id": "m2.block.90e204fbd64fa3cdda22a65d3a22843f",
+      "left_candidate_revision_id": "m2.revision.54bc1ffe4e9d2cfe3256f817ee99b46c",
+      "right_candidate_revision_id": "m2.revision.14cfbe5c7a56545e5575564be52483c4",
+      "left_end_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abe07e3628c8191985aabc9621eb07e",
+      "right_start_id": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:01a0f651-916d-7281-8a89-7004364937ba"
+    }
+  ],
+  "private_text_omitted": true
+}
