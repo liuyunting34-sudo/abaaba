@@ -1,0 +1,111 @@
+{
+  "schema_version": "m7-pre-run-m5-real-canary-result-v1",
+  "status": "COMPLETE_PENDING_SOL_REVIEW",
+  "build_id": "m7.build.20261003.first.005",
+  "runtime_identity_hash": "2a17a59800a8f3c4879ce635fd072b8fdb8b8230dff067bc12761f2a39cf1a8c",
+  "models": {
+    "primary": "Gemini 3.8 Flash High via Antigravity",
+    "second": "Grok 4.7 high"
+  },
+  "versions": {
+    "adapter": "m5-real-batch-v1",
+    "sample": "m5-real-canary-stratified-v1",
+    "primary_prompt": "m5-real-primary-v3",
+    "second_prompt": "m5-real-grok-confirm-v2",
+    "timing": "m5-test-hybrid-timing-v1"
+  },
+  "rules": {
+    "agents_sha256": "f342d600e6334fc2edc453666401b8f3b02b3f6c06a5ad1d7de21aaaf2157798",
+    "skill_sha256": "de2fb01ab544743c4ecc48adebd04008abff430e8ff45e5ebcc18c79c8e5214b"
+  },
+  "sample": {
+    "total_units": 200,
+    "chat_units": 100,
+    "codex_units": 100,
+    "modeled_units": 144,
+    "mechanical_excludes": 56,
+    "coverage": "200/200"
+  },
+  "packing": {
+    "soft_target_codepoints": 30000,
+    "hard_ceiling_codepoints": 45000,
+    "packet_count": 13,
+    "completed_packet_count": 13,
+    "total_serialized_codepoints": 340852,
+    "minimum_packet_codepoints": 1518,
+    "maximum_packet_codepoints": 29943,
+    "average_packet_codepoints": 26219
+  },
+  "primary": {
+    "allow_candidate": 17,
+    "exclude": 127,
+    "gate_counts": {
+      "context_dependent": 79,
+      "high_pressure": 10,
+      "old_instruction_like": 25,
+      "private_or_not_surfaceable": 11,
+      "too_large_or_unbounded": 1,
+      "uncertain": 1
+    }
+  },
+  "second_review": {
+    "packets_with_candidates": 7,
+    "confirm_allow": 8,
+    "reject_allow": 9,
+    "reject_gate_counts": {
+      "private_or_not_surfaceable": 8,
+      "uncertain": 1
+    }
+  },
+  "final": {
+    "allow_candidate": 8,
+    "exclude": 192,
+    "missing": 0,
+    "duplicate": 0,
+    "unknown": 0
+  },
+  "source_summary": {
+    "nightg-chat-era-visible-v2": {
+      "sample_units": 100,
+      "modeled_units": 73,
+      "mechanical_excludes": 27,
+      "packet_count": 7,
+      "primary_allow": 2,
+      "second_confirm": 2,
+      "second_reject": 0,
+      "final_allow": 2
+    },
+    "nightg-codex-era-visible-v1": {
+      "sample_units": 100,
+      "modeled_units": 71,
+      "mechanical_excludes": 29,
+      "packet_count": 6,
+      "primary_allow": 15,
+      "second_confirm": 6,
+      "second_reject": 9,
+      "final_allow": 6
+    }
+  },
+  "scale_observation": {
+    "full_population_units": 23767,
+    "projection_method": "linear from 13 primary packets per 200 deterministic sampled units under the current packing contract",
+    "estimated_full_primary_packets": 1545,
+    "estimate_only": true,
+    "decision": "STOP_BEFORE_FULL_RUN_FOR_PACKING_REVIEW"
+  },
+  "tests": {
+    "command": "npm test",
+    "passed": 218,
+    "failed": 0
+  },
+  "privacy": {
+    "raw_archive_body_committed": false,
+    "raw_model_output_committed": false,
+    "private_state_location_committed": false
+  },
+  "stage_flags": {
+    "M7_PRE_RUN_M5_READY": false,
+    "M7_STARTED": false,
+    "FULL_REAL_POOL_STARTED": false
+  }
+}

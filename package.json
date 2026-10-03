@@ -14,6 +14,7 @@
     "start:memory-diary-dual-canary": "node scripts/diary-dual-review-canary-panel.mjs",
     "start:memory-diary-full": "node scripts/diary-full-review-panel.mjs",
     "start:memory-diary-delta": "node scripts/diary-revision2-delta-panel.mjs",
+    "start:memory-m5-real-canary": "node scripts/m5-real-canary-panel.mjs",
     "test:smoke": "node tests/stage2-smoke.mjs",
     "test:attachment-smoke": "node tests/stage2-attachment-smoke.mjs",
     "test:stage3-smoke": "node tests/stage3-smoke.mjs"
