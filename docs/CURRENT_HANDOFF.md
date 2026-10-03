@@ -6,6 +6,7 @@
 
 ## 记忆系统
 
+- **M7 pre-cutover 首次增量 readiness 已由 Sol ACCEPTED，现只放行 first test-store build**：验收见 `docs/memory/Sol_M7预cutover首次增量readiness最终验收与test-store放行_20261003.md`（working branch commit `7cc46e32971f919d5d70f55ae83e452b17ec8e4e`）；当前施工单见 `docs/memory/Sol_M7_test-store首次构建施工单_20261003.md`（working branch `qichi/archive-ingress-v2-20260927`，commit `9299457c485037c2f629f3b2a3162bf9e4b99a4f`）。当前只构建隔离 test store：formalize Archive SEALED/locator、导入 current Diary，并为 2026-10-01 补正常 public-Diary source-advance revision 入口；允许 M5 real test-only derivation。不得冻结 `snapshot_cutoff / branch_point`，不得启动 M7 natural conversation、production import、M8/M9。完成 first build 后写 repo-safe build/readiness report，STOP 交 Sol。
 - 当前阶段基线：**M6_ACCEPTED_CLOSED**。M6 merge：PR #7 / `f17003fb4e4889fa676d8ad9397738340601e83d`。
 - M6 最终验收：`docs/memory/Sol_M6最终验收与关账_20260927.md`。
 - M7～M9 设计入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。
