@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { createM7RuntimeBundleSkeleton, defineM7PathMap, defineM7ResourceInventory, M7_REQUIRED_PATHS, repoSafeM7ResourceInventory } from "../src/memory/m7-runtime-bundle.mjs";
+import { createM7RuntimeBundleSkeleton, defineM7PathMap, defineM7ResourceInventory, M7_REQUIRED_PATHS, repoSafeM7ResourceInventory, scanM7RuntimePathReferences } from "../src/memory/m7-runtime-bundle.mjs";
 
 const PATHS = Object.fromEntries(M7_REQUIRED_PATHS.map((key) => [key, ({ runtime_root: ".", workspace_root: "workspace", data_root: "data", agents_current: "workspace/AGENTS.md", agents_history: "workspace/resources/agents/history", persona_current: "workspace/resources/persona/current.md", persona_history: "workspace/resources/persona/history", foreground_current: "data/foreground/current.json", foreground_history: "data/foreground/history", diary_root: "data/diary", ledger_root: "data/ledger/current.md", memory_root: "data/memory", dropbox_root: "data/dropbox", dropbox_inbox: "data/dropbox/inbox", dropbox_outbox: "data/dropbox/outbox", dropbox_work: "data/dropbox/work", dropbox_cache: "data/dropbox/cache", tool_state_root: "state/tools", tmp_root: "tmp", log_root: "logs" })[key]]));
 const INVENTORY = { resources: [
@@ -34,8 +34,25 @@ test("M7 bundle skeleton owns isolated roots without copying canonical content",
     const allowed = path.join(temporary, "bundles"); await mkdir(allowed);
     const root = path.join(allowed, "bundle-001"), result = await createM7RuntimeBundleSkeleton({ allowedRoot: allowed, bundleRoot: root, bundleId: "bundle-001", pathMap: { paths: PATHS }, resourceInventory: INVENTORY });
     assert.equal(result.source_copy_performed, false); assert.equal(result.branch_point_frozen, false); assert.equal(result.m7_started, false);
-    assert.equal(JSON.parse(await readFile(path.join(root, "engineering", "owner.json"), "utf8")).test_only, true);
+    assert.equal(JSON.parse(await readFile(path.join(root, "control", "owner.json"), "utf8")).test_only, true);
+    assert.equal(JSON.parse(await readFile(path.join(root, "runtime", "resource-map.json"), "utf8")).fallback, "NONE_FAIL_CLOSED");
+    assert.deepEqual((await readdir(path.join(root, "runtime"))).includes("control"), false);
+    assert.doesNotMatch(await readFile(path.join(root, "runtime", "resource-map.json"), "utf8"), /source_path|test_only|M7_PRE_FREEZE/);
     await assert.rejects(() => createM7RuntimeBundleSkeleton({ allowedRoot: allowed, bundleRoot: root, bundleId: "bundle-001", pathMap: { paths: PATHS }, resourceInventory: INVENTORY }), /already exists/);
     await assert.rejects(() => createM7RuntimeBundleSkeleton({ allowedRoot: allowed, bundleRoot: path.join(temporary, "outside"), bundleId: "bad", pathMap: { paths: PATHS }, resourceInventory: INVENTORY }), /dedicated child/);
+  } finally { await rm(temporary, { recursive: true, force: true }); }
+});
+
+test("M7 static path scan resolves runtime and shared code but blocks canonical and fallback paths", async () => {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "m7-path-scan-"));
+  try {
+    const runtime = path.join(temporary, "runtime"), shared = path.join(temporary, "shared"), canonical = path.join(temporary, "canonical"); await mkdir(runtime); await mkdir(shared); await mkdir(canonical);
+    const good = path.join(runtime, "good.json"), bad = path.join(runtime, "bad.md");
+    await writeFile(good, JSON.stringify({ local: path.join(runtime, "data"), code: path.join(shared, "tool.mjs") }));
+    await writeFile(bad, `canonical=${path.join(canonical, "records")}\nfallback=home\n`);
+    const pass = await scanM7RuntimePathReferences({ files: [good], canonicalRoots: [canonical], runtimeRoot: runtime, sharedImmutableRoots: [shared] });
+    assert.equal(pass.status, "PASS"); assert.deepEqual(new Set(pass.hits.map((item) => item.disposition)), new Set(["REWRITE_TO_M7", "SHARED_IMMUTABLE_ALLOWLIST"]));
+    const blocked = await scanM7RuntimePathReferences({ files: [bad], canonicalRoots: [canonical], runtimeRoot: runtime, sharedImmutableRoots: [shared] });
+    assert.equal(blocked.status, "BLOCKED"); assert.equal(blocked.unresolved_canonical_path_refs, 2);
   } finally { await rm(temporary, { recursive: true, force: true }); }
 });

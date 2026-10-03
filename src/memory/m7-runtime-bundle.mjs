@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, realpath, rename, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { integrityHash } from "./contracts.mjs";
 
@@ -76,6 +76,42 @@ export function repoSafeM7ResourceInventory(inventory) {
   return safe;
 }
 
+const escaped = (value) => value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+const lineNumber = (textValue, index) => textValue.slice(0, index).split(/\r?\n/u).length;
+export async function scanM7RuntimePathReferences({ files, canonicalRoots, runtimeRoot, sharedImmutableRoots = [], disabledFiles = [] }) {
+  if (!Array.isArray(files) || !files.length) fail("M7 static path scan requires files");
+  const runtime = path.resolve(text(runtimeRoot, "M7 scan runtime root"));
+  const canonical = canonicalRoots.map((item) => path.resolve(text(item, "canonical root")));
+  const shared = sharedImmutableRoots.map((item) => path.resolve(text(item, "shared immutable root")));
+  const disabled = new Set(disabledFiles.map((item) => path.resolve(item))), hits = [];
+  const patterns = [...canonical, runtime, ...shared].flatMap((root) => [root, root.replaceAll("\\", "\\\\")]).map((root) => new RegExp(escaped(root), "giu"));
+  const drivePattern = /[A-Za-z]:(?:\\\\|\\)[^"'`\r\n]*/gu;
+  const fallbackPattern = /(?:process\.cwd\s*\(|os\.homedir\s*\(|Path\.home\s*\(|%USERPROFILE%|\$HOME|fallback\s*[:=]\s*["']?(?:cwd|home|default|canonical))/giu;
+  for (const filename of files) {
+    const file = path.resolve(filename), raw = await readFile(file, "utf8"), candidates = [];
+    for (const pattern of patterns) for (const match of raw.matchAll(pattern)) candidates.push({ index: match.index, reference: match[0], kind: "path" });
+    for (const match of raw.matchAll(drivePattern)) candidates.push({ index: match.index, reference: match[0], kind: "path" });
+    for (const match of raw.matchAll(fallbackPattern)) candidates.push({ index: match.index, reference: match[0], kind: "fallback" });
+    const longestPathAtIndex = new Map();
+    for (const candidate of candidates) if (candidate.kind === "path" && (!longestPathAtIndex.has(candidate.index) || candidate.reference.length > longestPathAtIndex.get(candidate.index).length)) longestPathAtIndex.set(candidate.index, candidate.reference);
+    const seen = new Set();
+    for (const candidate of candidates.sort((a, b) => a.index - b.index)) {
+      if (candidate.kind === "path" && candidate.reference !== longestPathAtIndex.get(candidate.index)) continue;
+      const key = `${candidate.index}:${candidate.reference}`; if (seen.has(key)) continue; seen.add(key);
+      const unescaped = candidate.reference.replaceAll("\\\\", "\\"), resolved = /^[A-Za-z]:\\/u.test(unescaped) ? path.resolve(unescaped) : null;
+      let disposition = "UNRESOLVED";
+      if (disabled.has(file)) disposition = "DISABLED";
+      else if (resolved && inside(runtime, resolved)) disposition = "REWRITE_TO_M7";
+      else if (resolved && shared.some((root) => inside(root, resolved))) disposition = "SHARED_IMMUTABLE_ALLOWLIST";
+      else if (candidate.kind === "fallback") disposition = "UNRESOLVED_FALLBACK";
+      else if (resolved && canonical.some((root) => inside(root, resolved))) disposition = "UNRESOLVED_CANONICAL";
+      hits.push({ file, line: lineNumber(raw, candidate.index), reference: candidate.reference, reference_hash: integrityHash(candidate.reference), disposition });
+    }
+  }
+  const unresolved = hits.filter((item) => item.disposition.startsWith("UNRESOLVED"));
+  return { schema_version: "m7-static-path-reference-scan-v1", scanned_file_count: files.length, hits, unresolved_count: unresolved.length, unresolved_canonical_path_refs: unresolved.length, status: unresolved.length ? "BLOCKED" : "PASS" };
+}
+
 export async function createM7RuntimeBundleSkeleton({ allowedRoot, bundleRoot, bundleId, pathMap, resourceInventory }) {
   const allowed = path.resolve(text(allowedRoot, "M7 bundle allowed root")), root = path.resolve(text(bundleRoot, "M7 bundle root"));
   if (!inside(allowed, root) || allowed === root) fail("M7 bundle root must be a dedicated child of its allowed root");
@@ -84,15 +120,15 @@ export async function createM7RuntimeBundleSkeleton({ allowedRoot, bundleRoot, b
   await mkdir(root, { recursive: false });
   const physicalAllowed = await realpath(allowed), physicalRoot = await realpath(root);
   if (!inside(physicalAllowed, physicalRoot)) fail("M7 bundle root escapes through a link");
+  const runtimeRoot = path.join(root, "runtime"), controlRoot = path.join(root, "control");
+  await mkdir(runtimeRoot); await mkdir(controlRoot);
   for (const [key, relative] of Object.entries(map.paths)) {
     if (key === "runtime_root") continue;
-    const target = path.join(root, relative), isFile = ["agents_current", "persona_current", "foreground_current", "ledger_root"].includes(key);
+    const target = path.join(runtimeRoot, relative), isFile = ["agents_current", "persona_current", "foreground_current", "ledger_root"].includes(key);
     await mkdir(isFile ? path.dirname(target) : target, { recursive: true });
   }
   const owner = { schema_version: M7_RUNTIME_BUNDLE_SCHEMA, bundle_id: text(bundleId, "M7 bundle ID"), test_only: true, stage: "M7_PRE_FREEZE_PREPARATION", branch_point_frozen: false, m7_started: false };
-  const engineeringRoot = path.join(root, "engineering");
-  await atomicJson(path.join(engineeringRoot, "owner.json"), { ...owner, root_identity: integrityHash({ ...owner, bundle_root: root }) });
-  await atomicJson(path.join(engineeringRoot, "path-map.json"), map);
-  await atomicJson(path.join(engineeringRoot, "resource-inventory-private.json"), inventory);
-  return { allowed_root: allowed, bundle_root: root, owner, path_map: map, resource_count: inventory.resources.length, source_copy_performed: false, branch_point_frozen: false, m7_started: false };
+  await atomicJson(path.join(controlRoot, "owner.json"), { ...owner, root_identity: integrityHash({ ...owner, bundle_root: root }) });
+  await atomicJson(path.join(runtimeRoot, "resource-map.json"), map);
+  return { allowed_root: allowed, bundle_root: root, runtime_root: runtimeRoot, control_root: controlRoot, owner, path_map: map, resource_count: inventory.resources.length, source_copy_performed: false, branch_point_frozen: false, m7_started: false };
 }

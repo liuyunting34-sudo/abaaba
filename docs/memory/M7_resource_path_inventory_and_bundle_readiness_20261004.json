@@ -394,11 +394,139 @@
   },
   "bundle": {
     "test_only": true,
-    "relative_root": ".local\\m7-precutover\\runtime-bundles\\m7.bundle.20261004.pre-freeze.001",
+    "relative_control_root": ".local\\m7-precutover\\runtime-bundles\\m7.bundle.20261004.pre-freeze.001",
+    "relative_runtime_root": ".local\\m7-precutover\\runtime-bundles\\m7.bundle.20261004.pre-freeze.001\\runtime",
     "resource_count": 24,
-    "source_copy_performed": false,
+    "final_source_snapshot_copy_performed": false,
+    "pre_freeze_guidance_derivation_performed": true,
     "branch_point_frozen": false,
     "m7_started": false
+  },
+  "control_plane": {
+    "physically_outside_runtime_root": true,
+    "private_inventory_path": ".local\\m7-precutover\\resource-inventory\\private-resource-inventory.json",
+    "owner_metadata_inside_runtime": false,
+    "private_source_paths_inside_runtime": false
+  },
+  "static_path_scan": {
+    "schema_version": "m7-static-path-reference-scan-v1",
+    "scanned_file_count": 12,
+    "hits": [
+      {
+        "file": "workspace\\.codex\\hooks.json",
+        "line": 11,
+        "reference_hash": "2ad63f7dc94b1f32be9e5a15da20f8d2aee37ae35682964d281d317e97e619b6",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "workspace\\.codex\\hooks.json",
+        "line": 11,
+        "reference_hash": "f470d5a0c1fcd231163a4144de7ee9de1f7301a4290212919cd6cd328eeba8a5",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "workspace\\.codex\\hooks.json",
+        "line": 11,
+        "reference_hash": "6a09497fb8ad989f1ab59a0402720475e5aa355ad642513dca31df2eb8d5aea2",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\profile.json",
+        "line": 4,
+        "reference_hash": "d79ce4dfa432af55296be36d1bb3805d4456b67bd1325f797e610c9e8c80ae79",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\profile.json",
+        "line": 5,
+        "reference_hash": "6ec66015056c0bf9346ad8516e523a6c367372f3fdf7526ae70b8e1ada625e03",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\profile.json",
+        "line": 7,
+        "reference_hash": "e0f4866659d781253de0b282c0451c2e6ca2a4b8457d007777874038d68ee9ac",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\profile.json",
+        "line": 8,
+        "reference_hash": "db3c1a922b5f6f6e07f25558cf1c24b46c27aef44a786b146fb352c9cdcfcdd0",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\profile.json",
+        "line": 18,
+        "reference_hash": "61a7a73874d5bb391029ac26868bbfb9b2c5170f26365bc351a49b3ad903a28b",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\config\\collections.json",
+        "line": 26,
+        "reference_hash": "92b4ac391c180bd2e32e2be62ddd17d8ed8dcf9b139160746b7c32ef9cd509db",
+        "disposition": "REWRITE_TO_M7"
+      }
+    ],
+    "unresolved_canonical_path_refs": 0,
+    "status": "PASS"
+  },
+  "finding_resolutions": [
+    {
+      "finding_id": "M7-PATH-001",
+      "status": "FIXED",
+      "evidence": "M7 README uses only runtime-relative resource navigation"
+    },
+    {
+      "finding_id": "M7-PATH-002",
+      "status": "FIXED_DISABLED_UNTIL_SESSION_BINDING",
+      "evidence": "M7-only hook template points to run-local state/library and is disabled"
+    },
+    {
+      "finding_id": "M7-PATH-003",
+      "status": "FIXED",
+      "evidence": "run-local V0.4 profile points only to runtime-local project/library/archive"
+    },
+    {
+      "finding_id": "M7-PATH-004",
+      "status": "FIXED",
+      "evidence": "independent inbox/outbox/work/cache roots"
+    },
+    {
+      "finding_id": "M7-PATH-005",
+      "status": "FIXED",
+      "evidence": "secret remains external environment only"
+    },
+    {
+      "finding_id": "M7-PATH-006",
+      "status": "DISABLED_PENDING_PARAMETERIZATION",
+      "evidence": "canonical-root adapter is absent from runtime; identity retained for later narrow patch"
+    }
+  ],
+  "runtime_identities": {
+    "readme_sha256": "5b544846a471ba36272bff0b0638fa665c743c69829f840b6492754d04ff88c9",
+    "hooks_sha256": "47cb75b18cdab2c4e7eeb6765ef5700932f9fb54b52a90b4b3d3c027bde14a91",
+    "v04_profile_sha256": "6979d65bd7cbb2f2d3fb6e81f8a69e29ae50b029dc97fbf87182c573017f824d",
+    "gemini_adapter": {
+      "status": "DISABLED_PENDING_PARAMETERIZATION",
+      "files": [
+        {
+          "name": "server.mjs",
+          "bytes": 10596,
+          "sha256": "9d3eebe92c9dc4104c7090c5460b03e36153b82fd12ddfbd2c63a43040dce4a3"
+        },
+        {
+          "name": "gemini_media_bridge.py",
+          "bytes": 17823,
+          "sha256": "7584cc55fdc1fb9ced7a0447708423e1bf393889eb4eb237b3730039f169ad59"
+        },
+        {
+          "name": "gemini_audio_bridge.py",
+          "bytes": 13485,
+          "sha256": "02fa9dd16b146070d232965c2efd1c5652230738d1bd1e702bcf12856d61ffe8"
+        }
+      ],
+      "combined_sha256": "40b8c1d964229d61e77059844bb0794169fae363977cf34d6b194a8334031c4e"
+    }
   },
   "dropbox": {
     "independent_root_created": true,
@@ -415,10 +543,12 @@
   "gates": {
     "RESOURCE_PATH_INVENTORY_COMPLETE": true,
     "PATH_MAP_SKELETON_READY": true,
+    "UNRESOLVED_CANONICAL_PATH_REFS": 0,
+    "CONTROL_PLANE_SEPARATED": true,
     "SOURCE_SNAPSHOT_COPIES_FINALIZED": false,
     "FULL_INTEGRATION_AUDIT_STARTED": false,
     "BRANCH_POINT_FROZEN": false,
     "M7_STARTED": false
   },
-  "evidence_hash": "87f7757d44021077e28a51b03fb4215de3625d191bdef9d0c32dd455cbd019c6"
+  "evidence_hash": "71abde80ce23383dedca53d14641863c28e0649c419866e301184095a6298a39"
 }

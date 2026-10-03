@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createM7RuntimeBundleSkeleton, defineM7PathMap, defineM7ResourceInventory, repoSafeM7ResourceInventory } from "../src/memory/m7-runtime-bundle.mjs";
+import { createM7RuntimeBundleSkeleton, defineM7PathMap, defineM7ResourceInventory, repoSafeM7ResourceInventory, scanM7RuntimePathReferences } from "../src/memory/m7-runtime-bundle.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const local = (...parts) => path.join(repo, ".local", "m7-precutover", ...parts);
@@ -94,14 +94,75 @@ await mkdir(allowedRoot, { recursive: true });
 const bundle = await createM7RuntimeBundleSkeleton({ allowedRoot, bundleRoot, bundleId: BUNDLE_ID, pathMap, resourceInventory: inventory });
 const privateOutput = local("resource-inventory", "private-resource-inventory.json");
 await mkdir(path.dirname(privateOutput), { recursive: true }); await writeFile(privateOutput, `${JSON.stringify(inventory, null, 2)}\n`, "utf8");
+const runtimeRoot = bundle.runtime_root, workspaceRoot = path.join(runtimeRoot, "workspace"), runtimeFiles = [];
+async function runtimeWrite(relative, content) { const target = path.join(runtimeRoot, relative); await mkdir(path.dirname(target), { recursive: true }); await writeFile(target, content, "utf8"); runtimeFiles.push(target); return target; }
+async function sourceCopy(source, relative, transform = (value) => value) { return runtimeWrite(relative, transform(await readFile(source, "utf8"))); }
+const replacements = [
+  [path.join(QICHI, "AI人格连续系统", "06_资料库", "05_承接材料", "当前轻量承接包.md"), "resources/handoff/current.md"],
+  [path.join(QICHI, "AI人格连续系统", "06_资料库", "09_AI自我记录", "人格自述", "当前人格自述.json"), "resources/persona/current-manifest.json"],
+  [path.join(QICHI, "AI人格连续系统", "06_资料库", "05_承接材料", "NightG迁移文档_v5.0.md"), "resources/handoff/migration-v5.md"],
+  [path.join(QICHI, "AI人格连续系统", "06_资料库"), "../data/v04-library"],
+].sort((a, b) => b[0].length - a[0].length);
+const rewriteReadme = (value) => {
+  let result = value;
+  for (const [from, to] of replacements) result = result.replaceAll(from, to).replaceAll(from.replaceAll("\\", "\\\\"), to);
+  return result.replaceAll("`黑风寨递物箱/`", "`../data/dropbox/`");
+};
+await sourceCopy(path.join(NIGHTG, "README.md"), "workspace/README.md", rewriteReadme);
+await sourceCopy(path.join(NIGHTG, "AGENTS.md"), "workspace/AGENTS.md");
+await sourceCopy(path.join(NIGHTG, ".codex", "config.toml"), "workspace/.codex/config.toml");
+await sourceCopy(path.join(QICHI, "AI人格连续系统", "06_资料库", "05_承接材料", "当前轻量承接包.md"), "workspace/resources/handoff/current.md");
+await sourceCopy(path.join(QICHI, "AI人格连续系统", "06_资料库", "05_承接材料", "NightG迁移文档_v5.0.md"), "workspace/resources/handoff/migration-v5.md");
+await sourceCopy(path.join(QICHI, "AI人格连续系统", "00_方案", "V0.4_桌面端单入口能力地图_20260715.md"), "workspace/resources/guidance/v04-capability-map.md");
+const personaSource = JSON.parse(await readFile(path.join(QICHI, "AI人格连续系统", "06_资料库", "09_AI自我记录", "人格自述", "当前人格自述.json"), "utf8"));
+await runtimeWrite("workspace/resources/persona/current-manifest.json", `${JSON.stringify({ ...personaSource, current: { ...personaSource.current, path: "current.md" } }, null, 2)}\n`);
+
+const coreadingCode = "C:\\Users\\86130\\plugins\\nightg-coreading";
+const hookConfig = { description: "Project-local co-reading hook.", enabled: false, enable_after_session_binding: true, hooks: { UserPromptSubmit: [{ hooks: [{ type: "command", command: `node.exe "${path.join(coreadingCode, "hooks", "user-prompt-hook.mjs")}" --session-id __SESSION_ID_REQUIRED__ --data-root "${path.join(runtimeRoot, "state", "tools", "coreading")}" --library-root "${path.join(runtimeRoot, "workspace", "resources", "coreading-library")}"`, timeout: 10, statusMessage: "Checking the current co-reading window" }] }] } };
+await runtimeWrite("workspace/.codex/hooks.json", `${JSON.stringify(hookConfig, null, 2)}\n`);
+
+const canonicalProfile = JSON.parse(await readFile(path.join(V04_PROFILE, "profile.json"), "utf8"));
+const profileRoot = path.join(runtimeRoot, "state", "tools", "v04-profile"), profile = {
+  version: canonicalProfile.version, profile_id: "isolated_runtime", project_dir: workspaceRoot, library_dir: path.join(runtimeRoot, "data", "v04-library"), runtime: canonicalProfile.runtime,
+  capabilities: { config: "config/capabilities.json" }, navigation: { collections_config: "config/collections.json", state_dir: "state" },
+  continuity_review: { archive_dir: path.join(runtimeRoot, "data", "memory", "visible-history"), session_id: "__SESSION_ID_REQUIRED__" },
+};
+await runtimeWrite(path.relative(runtimeRoot, path.join(profileRoot, "profile.json")), `${JSON.stringify(profile, null, 2)}\n`);
+await sourceCopy(path.join(V04_PROFILE, "config", "capabilities.json"), path.relative(runtimeRoot, path.join(profileRoot, "config", "capabilities.json")));
+const collections = JSON.parse(await readFile(path.join(V04_PROFILE, "config", "collections.json"), "utf8"));
+for (const collection of collections.collections) if (collection.id === "historical_diary") collection.root = { scope: "external", path: path.join(runtimeRoot, "workspace", "NightG记忆库", "历史日记") };
+await runtimeWrite(path.relative(runtimeRoot, path.join(profileRoot, "config", "collections.json")), `${JSON.stringify(collections, null, 2)}\n`);
+runtimeFiles.push(path.join(runtimeRoot, "resource-map.json"));
+
+const adapterFiles = ["server.mjs", "gemini_media_bridge.py", "gemini_audio_bridge.py"].map((name) => path.join(QICHI, "AI人格连续系统", "05_原型工具", "openrouter_gemini_mcp", name));
+const adapterIdentity = { files: [] };
+for (const file of adapterFiles) { const raw = await readFile(file); adapterIdentity.files.push({ name: path.basename(file), bytes: raw.byteLength, sha256: sha256(raw) }); }
+adapterIdentity.combined_sha256 = sha256(Buffer.from(JSON.stringify(adapterIdentity.files)));
+
+const sharedRoots = [coreadingCode, path.dirname(canonicalProfile.runtime.node_exe), path.dirname(canonicalProfile.runtime.python_exe)];
+const pathScan = await scanM7RuntimePathReferences({ files: runtimeFiles, canonicalRoots: [NIGHTG, QICHI, V04_PROFILE], runtimeRoot, sharedImmutableRoots: sharedRoots });
+if (pathScan.unresolved_canonical_path_refs !== 0) throw new Error(`M7 static path closure failed: ${pathScan.unresolved_canonical_path_refs}`);
+await writeFile(path.join(bundle.control_root, "path-scan-private.json"), `${JSON.stringify(pathScan, null, 2)}\n`, "utf8");
+const safePathScan = { schema_version: pathScan.schema_version, scanned_file_count: pathScan.scanned_file_count, hits: pathScan.hits.map((item) => ({ file: path.relative(runtimeRoot, item.file), line: item.line, reference_hash: item.reference_hash, disposition: item.disposition })), unresolved_canonical_path_refs: 0, status: "PASS" };
+const findingResolutions = [
+  { finding_id: "M7-PATH-001", status: "FIXED", evidence: "M7 README uses only runtime-relative resource navigation" },
+  { finding_id: "M7-PATH-002", status: "FIXED_DISABLED_UNTIL_SESSION_BINDING", evidence: "M7-only hook template points to run-local state/library and is disabled" },
+  { finding_id: "M7-PATH-003", status: "FIXED", evidence: "run-local V0.4 profile points only to runtime-local project/library/archive" },
+  { finding_id: "M7-PATH-004", status: "FIXED", evidence: "independent inbox/outbox/work/cache roots" },
+  { finding_id: "M7-PATH-005", status: "FIXED", evidence: "secret remains external environment only" },
+  { finding_id: "M7-PATH-006", status: "DISABLED_PENDING_PARAMETERIZATION", evidence: "canonical-root adapter is absent from runtime; identity retained for later narrow patch" },
+];
 const safe = repoSafeM7ResourceInventory(inventory);
 const report = {
   schema_version: "m7-resource-path-bundle-readiness-v1", bundle_id: BUNDLE_ID, inventory: safe,
-  path_map: pathMap, bundle: { test_only: true, relative_root: path.relative(repo, bundle.bundle_root), resource_count: bundle.resource_count, source_copy_performed: false, branch_point_frozen: false, m7_started: false },
+  path_map: pathMap, bundle: { test_only: true, relative_control_root: path.relative(repo, bundle.bundle_root), relative_runtime_root: path.relative(repo, bundle.runtime_root), resource_count: bundle.resource_count, final_source_snapshot_copy_performed: false, pre_freeze_guidance_derivation_performed: true, branch_point_frozen: false, m7_started: false },
+  control_plane: { physically_outside_runtime_root: true, private_inventory_path: path.relative(repo, privateOutput), owner_metadata_inside_runtime: false, private_source_paths_inside_runtime: false },
+  static_path_scan: safePathScan, finding_resolutions: findingResolutions,
+  runtime_identities: { readme_sha256: sha256(await readFile(path.join(workspaceRoot, "README.md"))), hooks_sha256: sha256(await readFile(path.join(workspaceRoot, ".codex", "hooks.json"))), v04_profile_sha256: sha256(await readFile(path.join(profileRoot, "profile.json"))), gemini_adapter: { status: "DISABLED_PENDING_PARAMETERIZATION", ...adapterIdentity } },
   dropbox: { independent_root_created: true, inbox_created: true, outbox_created: true, work_created: true, cache_created: true, canonical_dropbox_reused: false },
   secrets: { copied_into_bundle: false, provider_key_source: "EXTERNAL_ENVIRONMENT_ONLY" },
-  gates: { RESOURCE_PATH_INVENTORY_COMPLETE: true, PATH_MAP_SKELETON_READY: true, SOURCE_SNAPSHOT_COPIES_FINALIZED: false, FULL_INTEGRATION_AUDIT_STARTED: false, BRANCH_POINT_FROZEN: false, M7_STARTED: false },
+  gates: { RESOURCE_PATH_INVENTORY_COMPLETE: true, PATH_MAP_SKELETON_READY: true, UNRESOLVED_CANONICAL_PATH_REFS: 0, CONTROL_PLANE_SEPARATED: true, SOURCE_SNAPSHOT_COPIES_FINALIZED: false, FULL_INTEGRATION_AUDIT_STARTED: false, BRANCH_POINT_FROZEN: false, M7_STARTED: false },
 };
 report.evidence_hash = sha256(Buffer.from(JSON.stringify(report)));
 await writeFile(docs("M7_resource_path_inventory_and_bundle_readiness_20261004.json"), `${JSON.stringify(report, null, 2)}\n`, "utf8");
-console.log(JSON.stringify({ bundle_id: BUNDLE_ID, resources: resources.length, findings: findings.length, bundle_root: bundle.bundle_root, source_copy_performed: false, m7_started: false }, null, 2));
+console.log(JSON.stringify({ bundle_id: BUNDLE_ID, resources: resources.length, findings: findings.length, runtime_root: bundle.runtime_root, unresolved_canonical_path_refs: 0, final_source_snapshot_copy_performed: false, m7_started: false }, null, 2));
