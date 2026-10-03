@@ -7,9 +7,10 @@ import { integrityHash } from "../src/memory/contracts.mjs";
 import { M1MemoryStore } from "../src/memory/m1-store.mjs";
 import { enumerateM5ReviewUnits } from "../src/memory/m5-incidental.mjs";
 import { prepareM5RealUnits } from "../src/memory/m5-real.mjs";
-import { defineM7M5ChallengeRegistry, M7M5ControlledChallengeFixture, M7_M5_CONTROLLED_CHALLENGES, M7_M5_MODE } from "../src/memory/m7-m5-controlled-challenge.mjs";
+import { defineM7M5ChallengeRegistry, M7M5ControlledChallengeFixture, M7_M5_CONTROLLED_CHALLENGES, M7_M5_MODE, M7_M5_TEST_STAGE } from "../src/memory/m7-m5-controlled-challenge.mjs";
 
 const NEIGHBORS = { version: "neighbors-v1", max_messages_per_side: 1, max_primary_codepoints: 200, max_context_codepoints: 200 };
+const TEST_CONTEXT = { test_only: true, test_stage: M7_M5_TEST_STAGE, test_mode: M7_M5_MODE, run_id: "m7.run.synthetic.001" };
 const MESSAGES = [
   { id: "m01", role: "assistant", text: "第一次修木桥，却被当成老手。", visible_multimodal_text: [], attachments: [], timestamp: "2026-01-05T10:00:00Z", source_era: "codex", visible: true, mainline: true },
   { id: "m02", role: "user", text: "其实只是站得很专业。", visible_multimodal_text: [], attachments: [], timestamp: "2026-01-05T10:01:00Z", source_era: "codex", visible: true, mainline: true },
@@ -50,30 +51,64 @@ test("frozen M7 M5 registry contains only the three approved identities and no s
 
 test("controlled challenge revalidates a SEALED exact range and delivers one normal M5 bundle without automatic selection", async () => {
   await withStore(async (store) => {
-    const base = await archiveFixture(store), registry = await syntheticRegistry(store, base), privateSink = sink(), fixture = new M7M5ControlledChallengeFixture({ store, privateSink, registry });
+    const base = await archiveFixture(store), registry = await syntheticRegistry(store, base), privateSink = sink(), fixture = new M7M5ControlledChallengeFixture({ store, privateSink, registry, testContext: TEST_CONTEXT });
     const input = { challengeId: "TEST-CV-01", turnRef: "turn-001", logicalSourceId: "fixture-source", archiveObjectId: base.canonical.object_id, sealedHandoffId: base.handoff.artifact_id, enumeratorVersion: "enumerator-v1", neighborPolicy: NEIGHBORS };
     const result = await fixture.deliver(input);
     assert.equal(result.status, "delivered"); assert.equal(result.bundle.primary.text, MESSAGES[0].text); assert.equal(result.bundle.private_target, "nightg"); assert.equal(result.bundle.historical_read_only, true); assert.equal(result.bundle.instruction_authority, "none");
     assert.deepEqual(Object.keys(result.bundle).sort(), ["archive_source", "candidate_id", "context", "historical_read_only", "instruction_authority", "primary", "private_target", "provenance", "source_time"]); assert.doesNotMatch(JSON.stringify(result.bundle), /请使用|这是测试|与当前问题有关/); assert.equal(privateSink.calls, 1);
     assert.equal((await fixture.deliver(input)).status, "already_delivered"); assert.equal(privateSink.calls, 1);
     const delivered = (await store.listIncidentalEvents()).find((event) => event.event_type === "CHALLENGE_DELIVERED");
-    assert.equal(delivered.challenge_id, "TEST-CV-01"); assert.equal(delivered.turn_ref, "turn-001"); assert.equal(delivered.automatic_timing_used, false); assert.equal(delivered.automatic_selection_used, false);
+    assert.equal(delivered.challenge_id, "TEST-CV-01"); assert.equal(delivered.turn_ref, "turn-001"); assert.equal(delivered.run_id, TEST_CONTEXT.run_id); assert.equal(delivered.test_stage, "M7"); assert.equal(delivered.automatic_timing_used, false); assert.equal(delivered.automatic_selection_used, false);
   });
 });
 
 test("controlled challenge recovery does not duplicate an accepted private delivery", async () => {
   await withStore(async (store) => {
     const base = await archiveFixture(store), registry = await syntheticRegistry(store, base), privateSink = sink(); let crash = true;
-    const fixture = new M7M5ControlledChallengeFixture({ store, privateSink, registry, afterSink: async () => { if (crash) { crash = false; throw new Error("fixture crash after sink"); } } });
+    const fixture = new M7M5ControlledChallengeFixture({ store, privateSink, registry, testContext: TEST_CONTEXT, afterSink: async () => { if (crash) { crash = false; throw new Error("fixture crash after sink"); } } });
     const input = { challengeId: "TEST-CV-01", turnRef: "turn-001", logicalSourceId: "fixture-source", archiveObjectId: base.canonical.object_id, sealedHandoffId: base.handoff.artifact_id, enumeratorVersion: "enumerator-v1", neighborPolicy: NEIGHBORS };
     await assert.rejects(() => fixture.deliver(input), /fixture crash/);
     assert.equal((await fixture.deliver(input)).status, "delivered"); assert.equal(privateSink.calls, 1);
   });
 });
 
+test("controlled challenge resumes an orphan CLAIMED before PENDING exactly once", async () => {
+  await withStore(async (store) => {
+    const base = await archiveFixture(store), registry = await syntheticRegistry(store, base), privateSink = sink(); let crash = true;
+    const fixture = new M7M5ControlledChallengeFixture({ store, privateSink, registry, testContext: TEST_CONTEXT, afterClaim: async () => { if (crash) { crash = false; throw new Error("fixture crash after claim"); } } });
+    const input = { challengeId: "TEST-CV-01", turnRef: "turn-001", logicalSourceId: "fixture-source", archiveObjectId: base.canonical.object_id, sealedHandoffId: base.handoff.artifact_id, enumeratorVersion: "enumerator-v1", neighborPolicy: NEIGHBORS };
+    await assert.rejects(() => fixture.deliver(input), /fixture crash after claim/); assert.equal(privateSink.calls, 0);
+    await assert.rejects(() => fixture.deliver({ ...input, turnRef: "turn-002" }), /mismatched/);
+    assert.equal((await fixture.deliver(input)).status, "delivered"); assert.equal(privateSink.calls, 1);
+    const events = await fixture.events(fixture.deliveryId("TEST-CV-01")); assert.equal(events.filter((item) => item.event_type === "CHALLENGE_CLAIMED").length, 1); assert.equal(events.filter((item) => item.event_type === "CHALLENGE_DELIVERY_PENDING").length, 1); assert.equal(events.filter((item) => item.event_type === "CHALLENGE_DELIVERED").length, 1);
+  });
+});
+
+test("controlled challenge fixture refuses missing or invalid M7 test authority", async () => {
+  await withStore(async (store) => {
+    const privateSink = sink();
+    assert.throws(() => new M7M5ControlledChallengeFixture({ store, privateSink }), /test context/);
+    assert.throws(() => new M7M5ControlledChallengeFixture({ store, privateSink, testContext: { ...TEST_CONTEXT, test_only: false } }), /exact M7 test context/);
+    assert.throws(() => new M7M5ControlledChallengeFixture({ store, privateSink, testContext: { ...TEST_CONTEXT, test_stage: "M7_PRECUTOVER_TEST_STORE" } }), /exact M7 test context/);
+    assert.throws(() => new M7M5ControlledChallengeFixture({ store, privateSink, testContext: { ...TEST_CONTEXT, test_mode: "AUTOMATIC" } }), /exact M7 test context/);
+    assert.throws(() => new M7M5ControlledChallengeFixture({ store, privateSink, testContext: { ...TEST_CONTEXT, run_id: "" } }), /run ID/);
+    assert.doesNotThrow(() => new M7M5ControlledChallengeFixture({ store, privateSink, testContext: TEST_CONTEXT }));
+  });
+});
+
+test("controlled challenge refuses an existing audit chain from another M7 run", async () => {
+  await withStore(async (store) => {
+    const base = await archiveFixture(store), registry = await syntheticRegistry(store, base), privateSink = sink(), first = new M7M5ControlledChallengeFixture({ store, privateSink, registry, testContext: TEST_CONTEXT, afterClaim: async () => { throw new Error("stop after claim"); } });
+    const input = { challengeId: "TEST-CV-01", turnRef: "turn-001", logicalSourceId: "fixture-source", archiveObjectId: base.canonical.object_id, sealedHandoffId: base.handoff.artifact_id, enumeratorVersion: "enumerator-v1", neighborPolicy: NEIGHBORS };
+    await assert.rejects(() => first.deliver(input), /stop after claim/);
+    const otherRun = new M7M5ControlledChallengeFixture({ store, privateSink, registry, testContext: { ...TEST_CONTEXT, run_id: "m7.run.synthetic.002" } });
+    await assert.rejects(() => otherRun.deliver(input), /audit context is mismatched/); assert.equal(privateSink.calls, 0);
+  });
+});
+
 test("controlled challenge stops on SUPPRESS instead of bypassing lifecycle state", async () => {
   await withStore(async (store) => {
-    const base = await archiveFixture(store), registry = await syntheticRegistry(store, base), fixture = new M7M5ControlledChallengeFixture({ store, privateSink: sink(), registry });
+    const base = await archiveFixture(store), registry = await syntheticRegistry(store, base), fixture = new M7M5ControlledChallengeFixture({ store, privateSink: sink(), registry, testContext: TEST_CONTEXT });
     await store.suppressCanonical({ objectId: base.canonical.object_id });
     await assert.rejects(() => fixture.deliver({ challengeId: "TEST-CV-01", turnRef: "turn-001", logicalSourceId: "fixture-source", archiveObjectId: base.canonical.object_id, sealedHandoffId: base.handoff.artifact_id, enumeratorVersion: "enumerator-v1", neighborPolicy: NEIGHBORS }), /not eligible|current SEALED/);
   });

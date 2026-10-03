@@ -1,5 +1,5 @@
 {
-  "schema_version": "m7-m5-controlled-challenge-fixture-manifest-v1",
+  "schema_version": "m7-m5-controlled-challenge-fixture-manifest-v2",
   "build_id": "m7.build.20261003.first.005",
   "test_only": true,
   "mode": "CONTROLLED_VIABILITY_CHALLENGE_ONLY",
@@ -74,6 +74,12 @@
       "resolution_status": "CURRENT_SEALED_RANGE_RESOLVED"
     }
   ],
+  "fixture_admission_contract": {
+    "test_only": true,
+    "test_stage": "M7",
+    "test_mode": "CONTROLLED_VIABILITY_CHALLENGE_ONLY",
+    "run_id": "REQUIRED_NON_EMPTY_FROM_FROZEN_M7_RUN"
+  },
   "checks": {
     "registry_contains_source_body": false,
     "current_revision_revalidated": true,
@@ -81,6 +87,9 @@
     "exact_range_identity_revalidated": true,
     "suppress_delete_stale_fail_closed": true,
     "existing_m5_payload_contract_reused": true,
+    "orphan_claimed_recovery_tested": true,
+    "strict_test_context_admission_tested": true,
+    "audit_bound_to_run_id": true,
     "actual_challenge_started": false
   }
 }

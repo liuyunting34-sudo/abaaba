@@ -4,6 +4,7 @@ import { prepareM5RealUnits } from "./m5-real.mjs";
 
 export const M7_M5_CHALLENGE_SCHEMA = "m7-m5-controlled-challenge-v1";
 export const M7_M5_MODE = "CONTROLLED_VIABILITY_CHALLENGE_ONLY";
+export const M7_M5_TEST_STAGE = "M7";
 
 const fail = (message) => { throw new Error(message); };
 const text = (value, label) => typeof value === "string" && value.trim() ? value : fail(`${label} is required`);
@@ -40,6 +41,12 @@ function challengeFrom(registry, challengeId) {
   return registry.challenges.find((item) => item.challenge_id === text(challengeId, "challenge ID")) ?? fail("controlled challenge is unknown");
 }
 
+function normalizeTestContext(input) {
+  const value = object(input, "controlled challenge test context");
+  if (value.test_only !== true || value.test_stage !== M7_M5_TEST_STAGE || value.test_mode !== M7_M5_MODE) fail("controlled challenge requires exact M7 test context");
+  return Object.freeze({ test_only: true, test_stage: M7_M5_TEST_STAGE, test_mode: M7_M5_MODE, run_id: text(value.run_id, "controlled challenge run ID") });
+}
+
 export async function prepareM7M5ControlledChallenge({ store, challengeId, logicalSourceId, archiveObjectId, sealedHandoffId, enumeratorVersion, neighborPolicy, registry = M7_M5_CONTROLLED_CHALLENGES }) {
   const challenge = challengeFrom(registry, challengeId);
   if (logicalSourceId !== challenge.logical_source_id) fail("controlled challenge logical source is mismatched");
@@ -57,13 +64,14 @@ export async function prepareM7M5ControlledChallenge({ store, challengeId, logic
 function eventId(deliveryId, type) { return `${deliveryId}.${type.toLowerCase()}`; }
 
 export class M7M5ControlledChallengeFixture {
-  constructor({ store, privateSink, registry = M7_M5_CONTROLLED_CHALLENGES, now = () => new Date(), afterSink = null }) {
-    this.store = store; this.privateSink = privateSink; this.registry = registry; this.now = now; this.afterSink = afterSink;
+  constructor({ store, privateSink, testContext, registry = M7_M5_CONTROLLED_CHALLENGES, now = () => new Date(), afterClaim = null, afterSink = null }) {
+    this.store = store; this.privateSink = privateSink; this.testContext = normalizeTestContext(testContext); this.registry = registry; this.now = now; this.afterClaim = afterClaim; this.afterSink = afterSink;
     if (!store?.appendIncidentalEvent || !store?.listIncidentalEvents || !privateSink?.deliver || !privateSink?.deliveryStatus) fail("controlled challenge fixture dependencies are missing");
   }
   deliveryId(challengeId) { const challenge = challengeFrom(this.registry, challengeId); return `m5.challenge.delivery.${integrityHash({ schema: M7_M5_CHALLENGE_SCHEMA, challenge_id: challenge.challenge_id }).slice(0, 40)}`; }
   async events(deliveryId) { return (await this.store.listIncidentalEvents()).filter((event) => event.opportunity_id === deliveryId); }
-  async append(deliveryId, type, body) { return this.store.appendIncidentalEvent({ eventId: eventId(deliveryId, type), event: { event_type: type, opportunity_id: deliveryId, test_only: true, test_mode: M7_M5_MODE, ...body } }); }
+  async append(deliveryId, type, body) { return this.store.appendIncidentalEvent({ eventId: eventId(deliveryId, type), event: { event_type: type, opportunity_id: deliveryId, ...this.testContext, ...body } }); }
+  assertAuditContext(event) { if (event.test_only !== true || event.test_stage !== this.testContext.test_stage || event.test_mode !== this.testContext.test_mode || event.run_id !== this.testContext.run_id) fail("controlled challenge audit context is mismatched"); }
   async commit(deliveryId, pending, acceptedAt, bundle = null) {
     const deliveredAt = typeof acceptedAt === "string" && Number.isFinite(Date.parse(acceptedAt)) ? acceptedAt : this.now().toISOString();
     await this.append(deliveryId, "CHALLENGE_DELIVERED", { challenge_id: pending.challenge_id, turn_ref: pending.turn_ref, delivery_id: deliveryId, candidate_id: pending.candidate_id, review_unit_id: pending.review_unit_id, selected_primary_range_id: pending.selected_primary_range_id, bundle_fingerprint: pending.bundle_fingerprint, delivered_at: deliveredAt, automatic_timing_used: false, automatic_selection_used: false });
@@ -82,15 +90,25 @@ export class M7M5ControlledChallengeFixture {
   }
   async deliver({ challengeId, turnRef, ...prepareArgs }) {
     text(turnRef, "controlled challenge turn reference");
-    const deliveryId = this.deliveryId(challengeId), existing = await this.events(deliveryId), delivered = existing.find((event) => event.event_type === "CHALLENGE_DELIVERED"), failed = existing.find((event) => event.event_type === "CHALLENGE_DELIVERY_FAILED");
+    const deliveryId = this.deliveryId(challengeId), existing = await this.events(deliveryId); for (const event of existing) this.assertAuditContext(event);
+    const delivered = existing.find((event) => event.event_type === "CHALLENGE_DELIVERED"), failed = existing.find((event) => event.event_type === "CHALLENGE_DELIVERY_FAILED");
     if (delivered) return { status: "already_delivered", challenge_id: challengeId, delivery_id: deliveryId };
     if (failed) return { status: "delivery_failed", challenge_id: challengeId, delivery_id: deliveryId };
     const pending = existing.find((event) => event.event_type === "CHALLENGE_DELIVERY_PENDING");
     if (pending) { if (pending.turn_ref !== turnRef) fail("controlled challenge is already bound to another turn"); return this.resume(deliveryId, pending, prepareArgs); }
     const prepared = await prepareM7M5ControlledChallenge({ ...prepareArgs, store: this.store, registry: this.registry, challengeId });
-    const claimed = await this.append(deliveryId, "CHALLENGE_CLAIMED", { challenge_id: challengeId, turn_ref: turnRef, claimed_at: this.now().toISOString() });
-    if (claimed.idempotent_replay) return { status: "already_claimed", challenge_id: challengeId, delivery_id: deliveryId };
     const pendingBody = { challenge_id: challengeId, turn_ref: turnRef, candidate_id: prepared.candidate_id, review_unit_id: prepared.range_identity.review_unit_id, selected_primary_range_id: prepared.range_identity.selected_primary_range_id, selected_context_range_ids: prepared.range_identity.selected_context_range_ids, bundle_fingerprint: prepared.bundle_fingerprint, pending_at: this.now().toISOString() };
+    const priorClaim = existing.find((event) => event.event_type === "CHALLENGE_CLAIMED");
+    if (priorClaim) {
+      if (priorClaim.challenge_id !== challengeId || priorClaim.turn_ref !== turnRef || priorClaim.run_id !== this.testContext.run_id) fail("orphan controlled challenge claim identity is mismatched");
+      for (const key of ["candidate_id", "review_unit_id", "selected_primary_range_id", "selected_context_range_ids", "bundle_fingerprint"]) if (JSON.stringify(priorClaim[key]) !== JSON.stringify(pendingBody[key])) fail("orphan controlled challenge claim became stale");
+      await this.append(deliveryId, "CHALLENGE_DELIVERY_PENDING", pendingBody);
+      return this.resume(deliveryId, pendingBody, prepareArgs);
+    }
+    const claimBody = { ...pendingBody, claimed_at: this.now().toISOString() }; delete claimBody.pending_at;
+    const claimed = await this.append(deliveryId, "CHALLENGE_CLAIMED", claimBody);
+    if (claimed.idempotent_replay) return { status: "already_claimed", challenge_id: challengeId, delivery_id: deliveryId };
+    if (this.afterClaim) await this.afterClaim({ delivery_id: deliveryId, challenge_id: challengeId, claim: structuredClone(claimBody) });
     await this.append(deliveryId, "CHALLENGE_DELIVERY_PENDING", pendingBody);
     return this.resume(deliveryId, pendingBody, prepareArgs);
   }

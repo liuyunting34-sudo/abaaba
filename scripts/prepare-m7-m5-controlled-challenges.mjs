@@ -24,7 +24,7 @@ for (const challenge of M7_M5_CONTROLLED_CHALLENGES.challenges) {
 }
 
 const manifest = {
-  schema_version: "m7-m5-controlled-challenge-fixture-manifest-v1",
+  schema_version: "m7-m5-controlled-challenge-fixture-manifest-v2",
   build_id: "m7.build.20261003.first.005",
   test_only: true,
   mode: M7_M5_MODE,
@@ -33,7 +33,8 @@ const manifest = {
   source,
   challenge_count: results.length,
   challenges: results,
-  checks: { registry_contains_source_body: false, current_revision_revalidated: true, sealed_handoff_revalidated: true, exact_range_identity_revalidated: true, suppress_delete_stale_fail_closed: true, existing_m5_payload_contract_reused: true, actual_challenge_started: false },
+  fixture_admission_contract: { test_only: true, test_stage: "M7", test_mode: M7_M5_MODE, run_id: "REQUIRED_NON_EMPTY_FROM_FROZEN_M7_RUN" },
+  checks: { registry_contains_source_body: false, current_revision_revalidated: true, sealed_handoff_revalidated: true, exact_range_identity_revalidated: true, suppress_delete_stale_fail_closed: true, existing_m5_payload_contract_reused: true, orphan_claimed_recovery_tested: true, strict_test_context_admission_tested: true, audit_bound_to_run_id: true, actual_challenge_started: false },
 };
 await mkdir(path.dirname(output), { recursive: true });
 await writeFile(output, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
