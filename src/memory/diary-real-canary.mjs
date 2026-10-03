@@ -232,3 +232,33 @@ export function buildFinalDiaryPlan({ canonical, firstLevelUnits, review, eviden
   if (JSON.stringify([...unitIds].sort()) !== JSON.stringify([...checked.first_level_unit_ids].sort())) fail("final Diary evidence does not cover the canonical unit set");
   return { generator: checked, first_level_units: structuredClone(firstLevelUnits), coverage_review: { meaning_changing_residuals: "covered", review_status: checked.final_status }, spans: review.units.flatMap((unit) => unit.spans.map((span) => ({ source_unit_id: unit.unit_id, date_scope: unit.date_scope, ...span }))) };
 }
+
+export function buildCombinedFinalDiaryProjection({ canonical, firstLevelUnits, acceptedGroups }) {
+  if (!Array.isArray(acceptedGroups) || !acceptedGroups.length) fail("Diary projection requires accepted evidence groups");
+  const requested = firstLevelUnits.map((unit) => unit.unit_id), requestedSet = new Set(requested), projected = new Map(), bindings = [];
+  for (const group of acceptedGroups) {
+    const checked = validateRealDiaryEvidence(group.evidence);
+    const accepted = checked.final_status === "PASS" ? group.review?.status === "PASS" : checked.final_status === "MANUAL_RESOLVED" && group.review?.status === "MANUAL_RESOLVED";
+    if (!accepted) fail("Diary projection requires accepted review evidence");
+    const evidenceRef = text(group.evidenceRef, "Diary projection evidence ref"), reviewById = new Map(group.review.units.map((unit) => [unit.unit_id, unit]));
+    for (const unitId of checked.first_level_unit_ids) {
+      if (!requestedSet.has(unitId)) continue;
+      if (projected.has(unitId) || !reviewById.has(unitId)) fail("Diary projection unit is missing or repeated across accepted evidence");
+      projected.set(unitId, reviewById.get(unitId));
+    }
+    bindings.push({ source_evidence_kind: checked.kind, source_evidence_hash: integrityHash(checked), source_review_hash: integrityHash(group.review), source_batch_id: checked.batch_id, source_final_status: checked.final_status, source_first_level_unit_ids: [...checked.first_level_unit_ids], evidence_ref: evidenceRef });
+  }
+  if (!requested.length || requested.some((id) => !projected.has(id))) fail("Diary projection does not cover the canonical unit set");
+  return {
+    generator: {
+      kind: "real_diary_final_projection_v1", version: "projection-v1", config_version: "canonical-unit-projection-v1",
+      source_evidence_bindings: bindings, first_level_unit_ids: [...requested], projection_rule: "canonical_first_level_unit_union_v1",
+    },
+    first_level_units: structuredClone(firstLevelUnits), coverage_review: { meaning_changing_residuals: "covered", review_status: "accepted_final_union", projection_only: true },
+    spans: requested.flatMap((unitId) => projected.get(unitId).spans.map((span) => ({ source_unit_id: unitId, date_scope: projected.get(unitId).date_scope, ...span }))),
+  };
+}
+
+export function buildFinalDiaryProjection({ canonical, firstLevelUnits, review, evidence, evidenceRef }) {
+  return buildCombinedFinalDiaryProjection({ canonical, firstLevelUnits, acceptedGroups: [{ review, evidence, evidenceRef }] });
+}

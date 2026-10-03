@@ -298,7 +298,7 @@ export function assertSealable({ source, blocks, candidates, reviews, seams, ope
   if (candidates?.length !== blocks.length || reviews?.length !== blocks.length) throw new Error("every block requires a candidate and a semantic evidence slot");
   if (seams?.length !== Math.max(0, blocks.length - 1)) throw new Error("every adjacent mechanical block requires seam evidence slot");
   for (const id of Object.keys(resolutions.boundaries ?? {})) if (!candidates.some((candidate, i) => candidate.revision_id === id && ["PASS", "FLAGGED"].includes(reviews[i]?.boundary_review))) throw new Error("boundary resolution refers to an unrelated review");
-  for (const id of Object.keys(resolutions.seams ?? {})) if (!seams.some((seam) => seam.seam_id === id && ["FLAGGED", "NEEDS_REVIEW"].includes(seam.decision))) throw new Error("seam resolution refers to an unrelated or resolved seam");
+  for (const id of Object.keys(resolutions.seams ?? {})) if (!seams.some((seam) => seam?.seam_id === id && ["FLAGGED", "NEEDS_REVIEW"].includes(seam.decision))) throw new Error("seam resolution refers to an unrelated or resolved seam");
   for (let i = 0; i < blocks.length; i++) {
     const candidate = candidates[i]; const review = reviews[i]; const block = blocks[i];
     if (candidate?.block_id !== block.block_id || !equal(candidate.depends_on, block.depends_on) || !equal(candidate.core, block.core) || !equal(candidate.source_range, block.source_range) || !equal(candidate.halo, { left: block.left_halo, right: block.right_halo })) throw new Error("candidate revision or source range mismatch");

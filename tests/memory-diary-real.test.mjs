@@ -7,7 +7,7 @@ import { integrityHash, validateProvenance } from "../src/memory/contracts.mjs";
 import { M1MemoryStore } from "../src/memory/m1-store.mjs";
 import { M4DiaryRecall, buildM4Segmentation, diaryRange } from "../src/memory/m4-diary.mjs";
 import { batchDiaryUnits, buildRealDiaryIngressManifest, importPreparedDiaryDocuments, invokeDiaryFirstRead, preparePublicDiaryMarkdown, repoSafeDerivationManifest, verifyDiarySourceAdvance } from "../src/memory/diary-real.mjs";
-import { buildDiaryDualReviewEvidence, buildDiaryManualResolution, buildDiaryReviewInput, buildFinalDiaryPlan, renderDiaryUnitForModel, validateDiaryPrimaryOutput, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
+import { buildDiaryDualReviewEvidence, buildDiaryManualResolution, buildDiaryReviewInput, buildFinalDiaryPlan, buildFinalDiaryProjection, renderDiaryUnitForModel, validateDiaryPrimaryOutput, validateDiaryReviewOutput } from "../src/memory/diary-real-canary.mjs";
 
 const NOW = () => new Date("2026-10-01T08:00:00.000Z");
 const HASH = "a".repeat(64);
@@ -66,6 +66,33 @@ test("prepared ingress creates canonical and parent locator before segmentation 
     const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:parent", source_name: "2026-06-25_日记.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-06-25", date_basis: "filename_only", content: "当天原文。" });
     const first = await importPreparedDiaryDocuments({ store, preparedDocuments: [prepared] }), second = await importPreparedDiaryDocuments({ store, preparedDocuments: [prepared] });
     assert.equal(first.length, 1); assert.equal(second[0].idempotent_replay, true); assert(await store.readDerived("diary_locator", first[0].parent_locator_id)); assert.equal(await store.activeDiarySegmentation(first[0].diary_object_id), null);
+  });
+});
+
+test("advanced public diary revision can build and activate a fresh segmentation", async () => {
+  await withStore(async ({ store }) => {
+    const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:advance", source_name: "2026-10-01_日记.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-10-01", date_basis: "filename_only", content: "旧正文。" });
+    await importPreparedDiaryDocuments({ store, preparedDocuments: [prepared] });
+    const canonical = await store.advancePublicDiaryCanonical({ objectId: prepared.canonical_input.objectId, expectedCurrentRevision: 1, sourcePointer: "private-diary://daily:advance?r=2", content: "旧正文。\n新增正文。", provenance: { ...prepared.canonical_input.provenance, source_range: "daily:advance:r2:full" }, metadata: { ...prepared.canonical_input.metadata, diary_first_level_unit_ids: ["diary.unit.advance.r2"] } });
+    const scope = { kind: "single_date", start: "2026-10-01", end: "2026-10-01", basis: "filename_only" };
+    const built = await buildM4Segmentation({ store, diaryObjectId: canonical.object_id, segmentationPlan: realPlan(canonical, { scope, text: canonical.payload.content, unitId: "diary.unit.advance.r2" }), surfacePolicySnapshot: { version: "empty", policies: [] }, parentNavigationLabels: ["2026-10-01", "公开日记"], changeSource: "source_advance_test", evidenceRef: "r2" });
+    const active = await store.activeDiarySegmentation(canonical.object_id);
+    assert.equal(active.canonical_revision, 2); assert.equal(active.active_segmentation_set_id, built.segmentation_set_id);
+    assert.deepEqual(await store.listCanonicalRevisions(canonical.object_id), [1, 2]);
+  });
+});
+
+test("accepted multi-source Diary evidence projects only the canonical document units", async () => {
+  await withStore(async ({ store }) => {
+    const prepared = preparePublicDiaryMarkdown({ logical_source_key: "daily:projection", source_name: "2026-10-01_日记.md", source_kind: "daily_document", source_era: "v0.4", date: "2026-10-01", date_basis: "filename_only", content: "投影正文。" });
+    await importPreparedDiaryDocuments({ store, preparedDocuments: [prepared] });
+    const canonical = await store.readCanonical(prepared.canonical_input.objectId), unit = prepared.first_level_units[0], base = realPlan(canonical, { scope: unit.date_scope, text: canonical.payload.content, unitId: unit.unit_id });
+    const otherId = "diary.unit.other.accepted", evidence = { ...base.generator, kind: "real_diary_two_step_v1", first_level_unit_ids: [unit.unit_id, otherId] };
+    const reviewUnit = { unit_id: unit.unit_id, spans: base.spans.map(({ source_unit_id: _id, ...span }) => span) }, otherUnit = { unit_id: otherId, spans: [] };
+    const projection = buildFinalDiaryProjection({ canonical: prepared.canonical_input, firstLevelUnits: prepared.first_level_units, review: { batch_id: evidence.batch_id, status: "PASS", units: [reviewUnit, otherUnit], flags: [] }, evidence, evidenceRef: "fixture://accepted-batch" });
+    assert.deepEqual(projection.generator.first_level_unit_ids, [unit.unit_id]); assert.deepEqual(projection.generator.source_evidence_bindings[0].source_first_level_unit_ids, [unit.unit_id, otherId]);
+    const built = await buildM4Segmentation({ store, diaryObjectId: canonical.object_id, segmentationPlan: projection, surfacePolicySnapshot: { version: "empty", policies: [] }, parentNavigationLabels: ["2026-10-01", "公开日记", "daily_document"], changeSource: "projection_test", evidenceRef: "fixture://accepted-batch" });
+    assert.equal(built.spans.length, 1); assert.equal((await store.activeDiarySegmentation(canonical.object_id)).canonical_revision, 1);
   });
 });
 

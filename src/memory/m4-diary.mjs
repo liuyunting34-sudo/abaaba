@@ -71,15 +71,28 @@ function validatePolicySnapshot(input, canonical) {
 
 function validateSegmentationPlan(input, canonical) {
   const plan = object(input, "segmentation plan"), generator = object(plan.generator, "segmentation generator");
-  if (!new Set(["synthetic_fixture", "real_diary_two_step_v1", "real_diary_dual_review_v1", "real_diary_manual_resolution_v1"]).has(generator.kind)) fail("M4 segmentation generator kind is invalid");
+  if (!new Set(["synthetic_fixture", "real_diary_two_step_v1", "real_diary_dual_review_v1", "real_diary_manual_resolution_v1", "real_diary_final_projection_v1"]).has(generator.kind)) fail("M4 segmentation generator kind is invalid");
   for (const field of ["version", "config_version"]) requiredText(generator[field], `generator ${field}`);
   if (generator.kind === "synthetic_fixture") requiredText(generator.prompt_version, "generator prompt_version");
   let units = null;
-  if (new Set(["real_diary_two_step_v1", "real_diary_dual_review_v1", "real_diary_manual_resolution_v1"]).has(generator.kind)) {
+  if (new Set(["real_diary_two_step_v1", "real_diary_dual_review_v1", "real_diary_manual_resolution_v1", "real_diary_final_projection_v1"]).has(generator.kind)) {
     const dual = generator.kind === "real_diary_dual_review_v1";
     const manual = generator.kind === "real_diary_manual_resolution_v1";
-    for (const field of manual ? ["batch_id", "canonical_input_fingerprint"] : dual ? ["primary_model", "segmentation_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"] : ["primary_model", "reviewer_model", "segmentation_prompt_version", "review_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) requiredText(generator[field], `generator ${field}`);
-    for (const field of manual ? ["canonical_input_fingerprint"] : dual ? ["canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"] : ["canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) if (!/^[a-f0-9]{64}$/.test(generator[field])) fail(`generator ${field} must be a SHA-256 hash`);
+    const projection = generator.kind === "real_diary_final_projection_v1";
+    if (projection) {
+      if (generator.projection_rule !== "canonical_first_level_unit_union_v1" || !Array.isArray(generator.source_evidence_bindings) || !generator.source_evidence_bindings.length) fail("Diary projection requires accepted source evidence bindings");
+      const available = new Set();
+      for (const [index, inputBinding] of generator.source_evidence_bindings.entries()) {
+        const binding = object(inputBinding, `projection evidence binding ${index + 1}`);
+        for (const field of ["source_evidence_kind", "source_evidence_hash", "source_review_hash", "source_batch_id", "source_final_status", "evidence_ref"]) requiredText(binding[field], `projection evidence binding ${index + 1} ${field}`);
+        for (const field of ["source_evidence_hash", "source_review_hash"]) if (!/^[a-f0-9]{64}$/.test(binding[field])) fail(`projection evidence binding ${index + 1} ${field} must be a SHA-256 hash`);
+        if (!new Set(["PASS", "MANUAL_RESOLVED"]).has(binding.source_final_status) || !Array.isArray(binding.source_first_level_unit_ids) || !binding.source_first_level_unit_ids.length) fail("Diary projection source is not an accepted final");
+        binding.source_first_level_unit_ids.forEach((id) => available.add(id));
+      }
+      if (!Array.isArray(generator.first_level_unit_ids) || !generator.first_level_unit_ids.length || generator.first_level_unit_ids.some((id) => !available.has(id))) fail("Diary projection units are outside source evidence");
+    }
+    for (const field of projection ? [] : manual ? ["batch_id", "canonical_input_fingerprint"] : dual ? ["primary_model", "segmentation_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"] : ["primary_model", "reviewer_model", "segmentation_prompt_version", "review_prompt_version", "batch_id", "canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) requiredText(generator[field], `generator ${field}`);
+    for (const field of projection ? [] : manual ? ["canonical_input_fingerprint"] : dual ? ["canonical_input_fingerprint", "primary_output_hash", "review_rules_hash"] : ["canonical_input_fingerprint", "primary_output_hash", "review_output_hash"]) if (!/^[a-f0-9]{64}$/.test(generator[field])) fail(`generator ${field} must be a SHA-256 hash`);
     if (dual) {
       const reviewers = object(generator.reviewers, "dual-review diary reviewers");
       for (const role of ["glm", "grok"]) {
@@ -103,7 +116,7 @@ function validateSegmentationPlan(input, canonical) {
       for (const field of ["source_artifact_hash", "primary_normalized_hash", "glm_normalized_hash", "grok_normalized_hash"]) { requiredText(bindings[field], `manual diary binding ${field}`); if (!/^[a-f0-9]{64}$/.test(bindings[field])) fail(`manual diary binding ${field} must be a SHA-256 hash`); }
       if (bindings.source_artifact_hash !== source.source_artifact_hash) fail("manual diary source artifact binding differs from source evidence");
       if (generator.final_status !== "MANUAL_RESOLVED" || generator.navigation_labels_source !== "glm") fail("manual diary evidence is not final MANUAL_RESOLVED");
-    } else if (generator.final_status !== "PASS") fail("real diary evidence is not final");
+    } else if (!projection && generator.final_status !== "PASS") fail("real diary evidence is not final");
     if (!Array.isArray(generator.first_level_unit_ids) || !generator.first_level_unit_ids.length || generator.first_level_unit_ids.some((id) => typeof id !== "string" || !id.trim())) fail("real diary evidence requires first-level unit identities");
     const expectedUnitIds = canonical.payload?.metadata?.diary_first_level_unit_ids;
     if (!Array.isArray(expectedUnitIds) || !expectedUnitIds.length || !same([...expectedUnitIds].sort(), [...new Set(generator.first_level_unit_ids)].sort())) fail("real diary plan does not cover the canonical first-level unit set");
