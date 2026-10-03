@@ -1,0 +1,146 @@
+{
+  "schema_version": "m7-precutover-first-build-readiness-v1",
+  "build_id": "m7.build.20261003.first.005",
+  "test_only": true,
+  "test_stage": "M7_PRECUTOVER_TEST_STORE",
+  "root_identity": "2028fc20ff69013b0f6c616cc10fc2d9f92d43a665aa5acf65cd45edecebe7aa",
+  "build_basis_commit": "97c988d07c86f3feb765e827982c96ea6e4dedae",
+  "store_heads": {
+    "archive": {
+      "chat": "chat:6a282386-d884-83e8-bc87-68f3040267d5:4e90653a-314e-4af9-8a60-2a851878f436",
+      "codex": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abf404ad3d88191b030af3adc7aca83"
+    },
+    "diary_current_inventory": "930b086a2e5d971930adcb585dd8e7b9bcf8c2304e557670a79c74ba8f5f507e",
+    "agents_current": "56606ec7b06fef7eda04eb23aa952f06dd56f058264088cdcadd1ca0a4ba08b8",
+    "persona_current": "2f197743f7741933a4d9c7b209735c6be63f2c38cc2d2c6c3aa79426ef1df0f1",
+    "foreground": "NOT_INSTANTIATED"
+  },
+  "archive": [
+    {
+      "logical_source_id": "nightg-chat-era-visible-v2",
+      "object_id": "provisional.nightg-chat-era-visible-v2",
+      "message_count": 6720,
+      "package_count": 35,
+      "segment_count": 221,
+      "locator_count": 221,
+      "handoff_id": "m2.handoff.formal.7d8e1171227ae001c281df5d48cbb109",
+      "locator_id": "m3.index.960e92e61e6b7224bd2e8683c4c0fe01",
+      "coverage": {
+        "omissions": 0,
+        "overlaps": 0,
+        "unknown_ids": 0
+      },
+      "status": "SEALED"
+    },
+    {
+      "logical_source_id": "nightg-codex-era-visible-v1",
+      "object_id": "provisional.nightg-codex-era-visible-v1",
+      "message_count": 17047,
+      "package_count": 71,
+      "segment_count": 924,
+      "locator_count": 924,
+      "handoff_id": "m2.handoff.formal.d214fe8037163c67c3c17d28833e4b2e",
+      "locator_id": "m3.index.b79e823be855456351f655f215ff5c2e",
+      "coverage": {
+        "omissions": 0,
+        "overlaps": 0,
+        "unknown_ids": 0
+      },
+      "status": "SEALED"
+    }
+  ],
+  "diary": {
+    "logical_source_count": 69,
+    "current_first_level_unit_count": 91,
+    "canonical_revision_inventory": {
+      "revision1_only_count": 68,
+      "revision2_count": 1
+    },
+    "active_segmentation_binding_count": 69,
+    "span_count": 358,
+    "changed_source": {
+      "object_id": "diary.public.7a1aa6af966aa8243462be36a2bb9b8e",
+      "revisions": [
+        1,
+        2
+      ],
+      "current_revision": 2
+    },
+    "invalid_current_binding_count": 0
+  },
+  "current_state_layers": {
+    "agents": {
+      "object_id": "agents.nightg.current",
+      "revision": 1,
+      "source_sha256": "56606ec7b06fef7eda04eb23aa952f06dd56f058264088cdcadd1ca0a4ba08b8",
+      "history_version_count": 0
+    },
+    "persona": {
+      "current_source_identity": "persona/version/人格自述_v2.md",
+      "current_sha256": "2f197743f7741933a4d9c7b209735c6be63f2c38cc2d2c6c3aa79426ef1df0f1",
+      "version_count": 2,
+      "historical_version_count": 1,
+      "runtime_contract": "test-only read-only runtime source; no new canonical kind"
+    },
+    "foreground": {
+      "state": "NOT_INSTANTIATED",
+      "current_object_created": false,
+      "history_count": 0,
+      "new_thread": "NO_INJECTION",
+      "post_compaction": "NO_INJECTION"
+    },
+    "lifecycle": {
+      "corrected": 0,
+      "suppressed": 0,
+      "deleted": 0
+    }
+  },
+  "gates": {
+    "CORE_TEST_STORE_COMPLETE": true,
+    "M7_PRE_RUN_M5_READY": false,
+    "M7_PRE_RUN_FOREGROUND_READY": true
+  },
+  "m5": {
+    "status": "NOT_RUN_PENDING_SEPARATE_CANARY",
+    "reason": "test-only classifier and timing config remain a separate M7 pre-run gate",
+    "classifier_invocations": 0,
+    "candidate_pool_created": false
+  },
+  "foreground_first_create_canary": {
+    "schema_version": "m7-foreground-first-create-canary-v1",
+    "test_only": true,
+    "checks": {
+      "absent_no_injection": true,
+      "first_create": true,
+      "trigger_matrix": true,
+      "replace_history": true,
+      "archive_no_injection": true,
+      "delete_no_injection": true,
+      "disable_no_injection": true,
+      "permission_negatives": true,
+      "active_empty": "NOT_SUPPORTED_BY_CURRENT_CONTRACT"
+    },
+    "content_retained": false,
+    "canary_root_removed": true,
+    "evidence_hash": "c8e2bb13ebbe3dbc8c3eb9bd684efe27b10a2b9820b08bf9237297d0b1ebab12"
+  },
+  "smoke": {
+    "private_artifact_preflight": "PASS",
+    "isolated_root_ownership": "PASS",
+    "production_import_guard": "PASS",
+    "r0_no_storage": "PASS",
+    "archive_chat_r1": "PASS",
+    "archive_chat_r3": "PASS",
+    "archive_codex_formal_sealed": "PASS",
+    "diary_r2": "PASS",
+    "diary_explicit_r3": "PASS",
+    "diary_revision2_current": "PASS",
+    "diary_active_bindings_current": "PASS",
+    "agents_current_staged": "PASS",
+    "foreground_absent_no_injection": "PASS"
+  },
+  "build_complete": true,
+  "blockers": [],
+  "evidence_hash": "dfec30af2ea51d9afecd022d956f9d96ad01415405667d18a6f975c7a592388c",
+  "test_root": ".local\\m7-precutover\\test-stores\\m7.build.20261003.first.005"
+}

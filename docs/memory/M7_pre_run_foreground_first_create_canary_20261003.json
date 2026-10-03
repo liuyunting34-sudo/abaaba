@@ -1,0 +1,18 @@
+{
+  "schema_version": "m7-foreground-first-create-canary-v1",
+  "test_only": true,
+  "checks": {
+    "absent_no_injection": true,
+    "first_create": true,
+    "trigger_matrix": true,
+    "replace_history": true,
+    "archive_no_injection": true,
+    "delete_no_injection": true,
+    "disable_no_injection": true,
+    "permission_negatives": true,
+    "active_empty": "NOT_SUPPORTED_BY_CURRENT_CONTRACT"
+  },
+  "content_retained": false,
+  "canary_root_removed": true,
+  "evidence_hash": "c8e2bb13ebbe3dbc8c3eb9bd684efe27b10a2b9820b08bf9237297d0b1ebab12"
+}

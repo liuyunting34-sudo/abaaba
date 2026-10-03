@@ -1,0 +1,79 @@
+{
+  "build_id": "m7.build.20261003.first.005",
+  "test_only": true,
+  "test_stage": "M7_PRECUTOVER_TEST_STORE",
+  "branch_point_frozen": false,
+  "m7_started": false,
+  "versions": {
+    "m1_schema": "m1-envelope-v1",
+    "m2_schema": "m2-archive-v1",
+    "m3_schema": "m3-locator-v1",
+    "m4_schema": "m4-diary-v1",
+    "m5_schema": "m5-incidental-v1",
+    "m2_packing": "m2-packing-v2",
+    "m2_workflow": "two-step-file-panel-v4",
+    "m2_gemini_prompt": "m2-gemini-split-v4",
+    "m2_glm_prompt": "m2-glm-review-v2",
+    "diary_ingress": "public_diary_markdown_v1",
+    "diary_projection": "canonical-unit-projection-v1",
+    "diary_full_runtime": "35a98b469a21d27bb8d9a20f7279a672792a49321b3c15b0507c6d40d6b0e10b",
+    "lifecycle_policy": "m1-lifecycle-v1",
+    "aliases": "m7-empty-aliases-v1",
+    "m5_test_config": "UNRESOLVED_STOPPED_BEFORE_CLASSIFIER"
+  },
+  "source_identities": {
+    "archive": [
+      "nightg-chat-era-visible-v2",
+      "nightg-codex-era-visible-v1"
+    ],
+    "diary_inventory_fingerprint": "b0b6b3c6e2024844ba8909b05cec8e8865ee8e89a8b98614f80d440296b98aa2",
+    "agents": {
+      "current_sha256": "56606ec7b06fef7eda04eb23aa952f06dd56f058264088cdcadd1ca0a4ba08b8",
+      "history_state": "SOURCE_ABSENT"
+    },
+    "persona": {
+      "current_sha256": "2f197743f7741933a4d9c7b209735c6be63f2c38cc2d2c6c3aa79426ef1df0f1",
+      "manifest_sha256": "a3fdf5eeec7e3fa1a62e32e80ef2194e9409051c7a2d70887d37653c0a5f2ea4",
+      "version_count": 2
+    },
+    "foreground": {
+      "state": "NOT_INSTANTIATED",
+      "checked_entrypoint_count": 2
+    }
+  },
+  "build_basis": {
+    "working_commit": "97c988d07c86f3feb765e827982c96ea6e4dedae",
+    "chat": {
+      "package_count": 35,
+      "message_count": 6720,
+      "processed_head": "chat:6a282386-d884-83e8-bc87-68f3040267d5:4e90653a-314e-4af9-8a60-2a851878f436"
+    },
+    "codex": {
+      "package_count": 71,
+      "message_count": 17047,
+      "processed_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abf404ad3d88191b030af3adc7aca83"
+    },
+    "diary": {
+      "logical_source_count": 69,
+      "current_first_level_unit_count": 91,
+      "revision2_object_id": "diary.public.7a1aa6af966aa8243462be36a2bb9b8e"
+    }
+  },
+  "private_preflight": {
+    "full_manual": {
+      "filename": "Diary_full_02-05_MANUAL_RESOLVED_private.json",
+      "bytes": 321045,
+      "sha256": "76590d61403c2e86231394d1b8d1de1a1f7a5b79b52b700f48bc1bd3f5caa66e"
+    },
+    "daily_manual": {
+      "filename": "DIARY-CANARY-DAILY_MANUAL_RESOLVED.json",
+      "bytes": 22081,
+      "sha256": "bbf86cae4bc30adb73acce4d11d44a0186396a5cb0f7c79a7895d7dac6a0cd14"
+    }
+  },
+  "schema": "m7-precutover-test-store-v1",
+  "test_root": ".local\\m7-precutover\\test-stores\\m7.build.20261003.first.005",
+  "root_identity": "2028fc20ff69013b0f6c616cc10fc2d9f92d43a665aa5acf65cd45edecebe7aa",
+  "manifest_integrity": "86c71b94dd36d0062c599b8dbfd7c066a480f44744b84a8f30ba8886d186845f",
+  "contains_private_body": false
+}
