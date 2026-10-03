@@ -32,7 +32,8 @@
 
 盘点至少覆盖：
 
-- NightG 项目中的 AGENTS、项目级配置、人格自述、眼前页、小账本、公开日记入口、工具配置、递物箱、游戏/生活工具等；
+- NightG 项目中的 `README`、AGENTS、项目级配置、人格自述、眼前页、小账本、公开日记入口、工具配置、递物箱、游戏/生活工具等；
+- **尤其检查 NightG 项目 `README` 中写明的“某资料/工具/目录在哪里”这类导航内容**：README 本身视为 model-visible runtime resource；其中出现的本地路径、相对路径、资源名、项目名、工具入口和跳转说明都必须继续追踪到实际目标，不能只复制 README 后就停止；
 - 栖迟项目中实际上被 NightG 日常能力引用的文档、脚本、配置、数据目录或 helper；
 - 记忆系统 runtime/data/store/cache/log/tmp/backup；
 - 所有文档、AGENTS、脚本、配置、工具中写死的本地绝对路径；
@@ -62,6 +63,7 @@ M7 在 freeze 前先准备一个独立 runtime bundle / project root 的结构�
 - 所有 `M7_LOCAL_MUTABLE` 都位于 M7 自己根目录；
 - 所有 snapshot 语义上需要固定的 model-visible 本地资料使用 M7 副本；
 - 所有工具、文档与配置的可变资料路径都解析到 M7 对应位置；
+- M7 自己的 `README` / AGENTS / 说明文档若承担“资料导航”职责，其中的路径与入口必须重写为 M7 对应位置或稳定逻辑资源名，不得继续指向 canonical NightG 项目或栖迟施工项目；
 - 找不到 M7 路径直接 fail closed，不回退 NightG 正式项目或栖迟项目；
 - 不用 junction/symlink/隐式 fallback 把“看起来在 M7”实际指回正式可写资料；
 - 工程 audit/run metadata 可以与 NightG model-visible workspace 分层保存，避免无必要地把 `test_only/run_id` 文案塞进 NightG 的普通资料。
@@ -154,7 +156,9 @@ M7 与未来 Web rehearsal/production 可以使用同一份**schema**，但绑�
 - 是否还有任何 M7 model/tool 可写路径指向 NightG 正式项目；
 - 是否还有任何可写路径指向栖迟施工项目；
 - 是否存在测试路径缺失后 fallback 到 cwd/home/default/canonical 的逻辑；
-- AGENTS、文档、脚本、工具配置中的绝对路径是否已映射；
+- README、AGENTS、说明文档、脚本、工具配置中的绝对路径是否已映射；
+- README/AGENTS/说明文档中的**间接导航**是否继续指向 canonical NightG 项目：例如“去某目录看”“文件在某项目下”“调用某工具时读取某位置”等；
+- 对 README 中引用的每个本地目标是否做了闭包检查：目标若继续引用其它本地位置，也必须继续追踪，直到落到 M7-local、显式 shared immutable code、external live capability 或被禁用路径；
 - mutable/read-only/external resource 分类是否与实际权限一致；
 - 递物箱 inbox/outbox/work/cache/state 是否 test-local；
 - API secret 是否未被复制进测试正文；
@@ -174,4 +178,4 @@ M7 与未来 Web rehearsal/production 可以使用同一份**schema**，但绑�
 
 ## 10. from → to
 
-**Sol → 栖迟：M5 fixture 已放行后，下一步不要直接做原计划 integration audit。先完成 M7 `resource/path inventory` 与独立 runtime bundle/path-map skeleton，重点盘点 NightG项目 + 栖迟项目中被 NightG 实际引用的资料/工具/绝对路径，并为递物箱建立 M7 独立数据根，检查共享 daemon/port/lock/cache/state。为未来 CLI 只做稳定 manifest/相对路径层，不迁移或重排 canonical 正式资料。完成 inventory + bundle readiness 后 STOP 给 Sol，再放行 full integration audit；不要 freeze branch point、不要启动 M7。**
+**Sol → 栖迟：M5 fixture 已放行后，下一步不要直接做原计划 integration audit。先完成 M7 `resource/path inventory` 与独立 runtime bundle/path-map skeleton，重点盘点 NightG项目 + 栖迟项目中被 NightG 实际引用的资料/工具/绝对路径，**包括 NightG 项目 README 中记录的资料位置和间接导航**，并为递物箱建立 M7 独立数据根，检查共享 daemon/port/lock/cache/state。为未来 CLI 只做稳定 manifest/相对路径层，不迁移或重排 canonical 正式资料。完成 inventory + bundle readiness 后 STOP 给 Sol，再放行 full integration audit；不要 freeze branch point、不要启动 M7。**
