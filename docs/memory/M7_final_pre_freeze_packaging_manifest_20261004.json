@@ -1,0 +1,245 @@
+{
+  "schema_version": "m7-final-pre-freeze-packaging-manifest-v1",
+  "generated_on": "2026-10-04",
+  "contains_private_body": false,
+  "status": "PASS_STOP_FOR_SOL",
+  "four_heads": {
+    "canonical_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "extracted_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "processed_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "store_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "exact_identity": true,
+    "chat_store_head": "chat:6a282386-d884-83e8-bc87-68f3040267d5:4e90653a-314e-4af9-8a60-2a851878f436"
+  },
+  "final_store": {
+    "build_id": "m7.build.20261004.final.001",
+    "root_identity": "a24a5602dfc3715fa12174124f70e8e479865646c6f19b5250d8e3afc06cc13f",
+    "chat_handoff_id": "m2.handoff.formal.7d8e1171227ae001c281df5d48cbb109",
+    "codex_handoff_id": "m2.handoff.formal.5a027ce357cdc3dbd88a2e6885569fc4",
+    "codex_packages": 72,
+    "codex_messages": 17051,
+    "codex_segments": 925,
+    "codex_locators": 925
+  },
+  "diary_identities": {
+    "diary_ingress_manifest_hash": "b0b6b3c6e2024844ba8909b05cec8e8865ee8e89a8b98614f80d440296b98aa2",
+    "diary_current_revision_inventory_hash": "930b086a2e5d971930adcb585dd8e7b9bcf8c2304e557670a79c74ba8f5f507e",
+    "logical_source_count": 69,
+    "first_level_unit_count": 91,
+    "active_segmentation_binding_count": 69,
+    "revision2_count": 1
+  },
+  "current_state": {
+    "agents_sha256": "56606ec7b06fef7eda04eb23aa952f06dd56f058264088cdcadd1ca0a4ba08b8",
+    "persona_current_sha256": "2f197743f7741933a4d9c7b209735c6be63f2c38cc2d2c6c3aa79426ef1df0f1",
+    "persona_version_count": 2,
+    "foreground": "NOT_INSTANTIATED"
+  },
+  "live_runtime": {
+    "bundle_id": "m7.bundle.20261004.pre-freeze.001",
+    "root_identity": "096597fa1dc762c397c522b54a32dfde9125231a53078c3e114ddc345ea41b86",
+    "path_map_schema": "nightg-runtime-path-map-v1",
+    "source_snapshot_copy_performed": true,
+    "resources": [
+      {
+        "resource_id": "final-store/memory",
+        "target_relative_path": "data\\memory",
+        "file_count": 1216,
+        "bytes": 35637935,
+        "tree_sha256": "fab119befe8c2c29d655f038b1afa1e90ca1226b4c9a930eddb8792b1c1378a7",
+        "entries_hash": "d1c25a87d66ee151b293d118cf85f7059b6c6cc65a62263ae32d9c0f030d87ae",
+        "source_target_exact": true
+      },
+      {
+        "resource_id": "qichi/v04-library",
+        "target_relative_path": "data\\v04-library",
+        "file_count": 434,
+        "bytes": 809521,
+        "tree_sha256": "de3ddeef2ec35092a98af24f7dab8ec94b099b1ac725c3b530092b86012a6068",
+        "entries_hash": "8d40e5a897b336efc4ed7301ac0050e042c06b670d00dcf23e579b5036d3e198",
+        "source_target_exact": true
+      },
+      {
+        "resource_id": "nightg/life-archive",
+        "target_relative_path": "NightG记忆库",
+        "file_count": 51,
+        "bytes": 9740678,
+        "tree_sha256": "2623f685c242455d20aca4c3a7a3e5c4be05491019cfb44eeb54cc2b7f8a4bb7",
+        "entries_hash": "c823c62a406da80b52d5823a4c8ebfae0803822d56336ddff7866daee0496052",
+        "source_target_exact": true
+      },
+      {
+        "resource_id": "nightg/house-games",
+        "target_relative_path": "黑风寨小屋游戏",
+        "file_count": 11,
+        "bytes": 71912,
+        "tree_sha256": "9fb780bcb92bb89a9abf5825a57eb8d18d906fe78a63669361bba749a672228b",
+        "entries_hash": "0001fbd32d40d595f4b8d4b31008bfb60a79c0604282fc3600f91cbe4e5f2363",
+        "source_target_exact": true
+      },
+      {
+        "resource_id": "nightg/temporary-games",
+        "target_relative_path": "临时试玩",
+        "file_count": 115,
+        "bytes": 10659267,
+        "tree_sha256": "3ffaed6aa3f6a4e88394f04ddd109d02adf5bb1e64e7509bfa579e5d49e561bc",
+        "entries_hash": "ebe9203fe2c68fca3a26c2b4e33454814013ec8dc1d1bde9e567273eecac9dee",
+        "source_target_exact": true
+      }
+    ]
+  },
+  "versions": {
+    "m1_schema": "m1-envelope-v1",
+    "m2_schema": "m2-archive-v1",
+    "m3_schema": "m3-locator-v1",
+    "m4_schema": "m4-diary-v1",
+    "m5_schema": "m5-incidental-v1",
+    "m2_packing": "m2-packing-v2",
+    "m2_workflow": "two-step-file-panel-v4",
+    "m2_gemini_prompt": "m2-gemini-split-v4",
+    "m2_glm_prompt": "m2-glm-review-v2",
+    "diary_ingress": "public_diary_markdown_v1",
+    "diary_projection": "canonical-unit-projection-v1",
+    "diary_full_runtime": "35a98b469a21d27bb8d9a20f7279a672792a49321b3c15b0507c6d40d6b0e10b",
+    "lifecycle_policy": "m1-lifecycle-v1",
+    "aliases": "m7-empty-aliases-v1",
+    "m5_test_config": "CONTROLLED_VIABILITY_CHALLENGE_ONLY",
+    "m5_fixture_schema": "m7-m5-controlled-challenge-fixture-manifest-v2",
+    "m5_final_store_binding_evidence_hash": "7ccf989f469055db002e7da7f68897d3f44b99d5c636dc7825cac87ab8a3ad02"
+  },
+  "m5": {
+    "ready": true,
+    "mode": "CONTROLLED_VIABILITY_CHALLENGE_ONLY",
+    "challenge_count": 3,
+    "automatic_m5": false,
+    "delivered": 0,
+    "binding_evidence_hash": "7ccf989f469055db002e7da7f68897d3f44b99d5c636dc7825cac87ab8a3ad02"
+  },
+  "plugin_and_memory_state": {
+    "official_memory_read": false,
+    "official_memory_generation": false,
+    "canonical_v04_enabled": false,
+    "canonical_coreading_enabled": false,
+    "canonical_gemini_media_enabled": false,
+    "continuity_a_enabled": true
+  },
+  "active_path_scan": {
+    "schema_version": "m7-static-path-reference-scan-v1",
+    "scanned_file_count": 18,
+    "hits": [
+      {
+        "file": ".codex\\hooks.json",
+        "line": 11,
+        "reference_hash": "2ad63f7dc94b1f32be9e5a15da20f8d2aee37ae35682964d281d317e97e619b6",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": ".codex\\hooks.json",
+        "line": 11,
+        "reference_hash": "929a973b3f59f82015df02010c5dcf5f21bfd5d99c302357e45643a928b1b2e5",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": ".codex\\hooks.json",
+        "line": 11,
+        "reference_hash": "b3ab77ec47915db8f40fcd5caef048602aaee052416f349d4aea659a75859cd4",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "plugins\\v04-continuity-a\\.mcp.json",
+        "line": 7,
+        "reference_hash": "f8c5b7d7a1b69b4a3cc3ead6549a5cb3e8dc6343c33d016707f637dccdb99a8b",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "plugins\\v04-continuity-a\\.mcp.json",
+        "line": 9,
+        "reference_hash": "b3e4fb7024866a85b12be9f6ad8c0e2b653ffd30fef9ccdc05d4473f40f9a880",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "plugins\\v04-continuity-a\\.mcp.json",
+        "line": 17,
+        "reference_hash": "f8c5b7d7a1b69b4a3cc3ead6549a5cb3e8dc6343c33d016707f637dccdb99a8b",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "plugins\\v04-continuity-a\\.mcp.json",
+        "line": 19,
+        "reference_hash": "b3e4fb7024866a85b12be9f6ad8c0e2b653ffd30fef9ccdc05d4473f40f9a880",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "plugins\\v04-continuity-a\\.mcp.json",
+        "line": 27,
+        "reference_hash": "f8c5b7d7a1b69b4a3cc3ead6549a5cb3e8dc6343c33d016707f637dccdb99a8b",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "plugins\\v04-continuity-a\\.mcp.json",
+        "line": 29,
+        "reference_hash": "b3e4fb7024866a85b12be9f6ad8c0e2b653ffd30fef9ccdc05d4473f40f9a880",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\profile.json",
+        "line": 4,
+        "reference_hash": "b98c8acbdbc03326a6d3d37868ccaaabd51315866aeb296d828db4f60fda0b82",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\profile.json",
+        "line": 5,
+        "reference_hash": "804d0583909342a709a757c140b773dc09ff75c7c8753974f152e061c3afc32b",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\profile.json",
+        "line": 7,
+        "reference_hash": "e0f4866659d781253de0b282c0451c2e6ca2a4b8457d007777874038d68ee9ac",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\profile.json",
+        "line": 8,
+        "reference_hash": "44bccc7c43cb13a8a6a59fab09837e9e44b339571d633da1a11878a8e2210b0c",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\profile.json",
+        "line": 18,
+        "reference_hash": "bbf9647f4ff33eebf6082ff057944d35a7a264961eead75d06d4ca5fb564404a",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "state\\tools\\v04-profile\\config\\collections.json",
+        "line": 26,
+        "reference_hash": "de862e4857d9e16576505c3c054fb78c75bc66163c85baae4863119c102972f9",
+        "disposition": "REWRITE_TO_M7"
+      }
+    ],
+    "unresolved_canonical_path_refs": 0,
+    "status": "PASS"
+  },
+  "smoke_residue_exclusion": {
+    "smoke_thread_id_hash": "b6277b490158790b0d1f79ccb1f19981959bfa3be805ec923cf69ed2154a848c",
+    "excluded_from_codex_source_snapshot": true,
+    "excluded_from_archive_and_foreground": true,
+    "tmp_or_log_residue_file_count": 0,
+    "state_files_referencing_smoke_thread": [],
+    "formal_branch_requires_new_thread_identity": true
+  },
+  "source_resource_inventory": {
+    "prior_inventory_hash": "82a978f9bedaaaec32dcf79668402c0fff3bf8e10d43880e7e4ffa79d35c533d",
+    "staged_resource_count": 5,
+    "active_file_count": 18
+  },
+  "boundaries": {
+    "branch_point_frozen": false,
+    "run_id_issued": false,
+    "snapshot_id_issued": false,
+    "m7_started": false,
+    "m5_challenge_delivered": false
+  },
+  "evidence_hash": "b67938b866146f5a10f478c846a0ce07aaf9663f3206680a0fdeccc7d5d456fe"
+}

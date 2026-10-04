@@ -101,9 +101,12 @@
     "M7_PRE_RUN_FOREGROUND_READY": true
   },
   "m5": {
-    "status": "CONTROLLED_CHALLENGES_READY_NOT_DELIVERED",
-    "automatic_classifier": "OFF",
+    "status": "CONTROLLED_CHALLENGES_FINAL_STORE_BOUND",
+    "mode": "CONTROLLED_VIABILITY_CHALLENGE_ONLY",
+    "fixture_schema_version": "m7-m5-controlled-challenge-fixture-manifest-v2",
+    "final_store_binding_evidence_hash": "7ccf989f469055db002e7da7f68897d3f44b99d5c636dc7825cac87ab8a3ad02",
     "controlled_challenge_count": 3,
+    "automatic_classifier": "OFF",
     "controlled_challenge_delivered": false,
     "classifier_invocations": 0,
     "candidate_pool_created": false
@@ -143,6 +146,6 @@
   },
   "build_complete": true,
   "blockers": [],
-  "evidence_hash": "c70e4f1e60b3c3abd5ac7069e5b57ae16de3ceb73a500c23421690b6b5142c83",
-  "test_root": ".local\\m7-precutover\\test-stores\\m7.build.20261004.final.001"
+  "test_root": ".local\\m7-precutover\\test-stores\\m7.build.20261004.final.001",
+  "evidence_hash": "0b1551d0927fdca67ef2f7d10e28bb4cb354ae09633daf7e7f0442bde9f844e1"
 }

@@ -79,7 +79,7 @@ const buildManifest = {
     m1_schema: "m1-envelope-v1", m2_schema: "m2-archive-v1", m3_schema: M3_VERSIONS.schema, m4_schema: M4_VERSIONS.schema, m5_schema: M5_VERSIONS.schema,
     m2_packing: "m2-packing-v2", m2_workflow: "two-step-file-panel-v4", m2_gemini_prompt: "m2-gemini-split-v4", m2_glm_prompt: "m2-glm-review-v2",
     diary_ingress: REAL_DIARY_VERSIONS.ingress, diary_projection: "canonical-unit-projection-v1", diary_full_runtime: fullState.runtime_identity_hash,
-    lifecycle_policy: "m1-lifecycle-v1", aliases: "m7-empty-aliases-v1", m5_test_config: "UNRESOLVED_STOPPED_BEFORE_CLASSIFIER",
+    lifecycle_policy: "m1-lifecycle-v1", aliases: "m7-empty-aliases-v1", m5_test_config: FINAL_PRE_FREEZE ? "CONTROLLED_VIABILITY_CHALLENGE_ONLY_PENDING_FINAL_STORE_BINDING" : "UNRESOLVED_STOPPED_BEFORE_CLASSIFIER",
   },
   source_identities: {
     archive: Object.keys(archivePaths), diary_inventory_fingerprint: diaryIngress.manifest_hash,
@@ -175,7 +175,7 @@ let productionGuard = "FAIL"; try { validateProductionImportEligibility({ test_o
 const codexResult = archiveResults.find((item) => item.logical_source_id === "nightg-codex-era-visible-v1");
 if (codexResult.status === "SEALED" && codexResult.segment_count !== EXPECTED.codexSegments) throw new Error(`Codex final segment count differs from expected ${EXPECTED.codexSegments}`);
 const m5State = FINAL_PRE_FREEZE
-  ? { status: "CONTROLLED_CHALLENGES_READY_NOT_DELIVERED", automatic_classifier: "OFF", controlled_challenge_count: 3, controlled_challenge_delivered: false, classifier_invocations: 0, candidate_pool_created: false }
+  ? { status: "PENDING_FINAL_STORE_BINDING", automatic_classifier: "OFF", controlled_challenge_count: 3, controlled_challenge_delivered: false, classifier_invocations: 0, candidate_pool_created: false }
   : { status: "NOT_RUN_PENDING_SEPARATE_CANARY", reason: "test-only classifier and timing config remain a separate M7 pre-run gate", classifier_invocations: 0, candidate_pool_created: false };
 const readiness = {
   schema_version: FINAL_PRE_FREEZE ? "m7-final-pre-freeze-store-readiness-v1" : "m7-precutover-first-build-readiness-v1", build_id: BUILD_ID, test_only: true, test_stage: M7_TEST_STAGE, root_identity: created.manifest.root_identity,
@@ -183,7 +183,7 @@ const readiness = {
   archive: archiveResults,
   diary: { logical_source_count: diaryIds.length, current_first_level_unit_count: currentDocuments.reduce((sum, item) => sum + item.first_level_units.length, 0), canonical_revision_inventory: diaryRevisions, active_segmentation_binding_count: diaryBindings.length, span_count: diarySpanCount, changed_source: { object_id: changedId, revisions: diaryRevisions[changedId], current_revision: (await store.readCanonical(changedId)).revision }, invalid_current_binding_count: diaryBindings.filter((item) => item.status !== "active").length },
   current_state_layers: { ...stagedCurrentState, lifecycle: { corrected: 0, suppressed: 0, deleted: 0 } },
-  gates: { CORE_TEST_STORE_COMPLETE: codexResult.status === "SEALED" && diaryBindings.length === diaryIds.length && productionGuard === "PASS", M7_PRE_RUN_M5_READY: FINAL_PRE_FREEZE, M7_PRE_RUN_FOREGROUND_READY: foregroundCanary.canary_root_removed === true },
+  gates: { CORE_TEST_STORE_COMPLETE: codexResult.status === "SEALED" && diaryBindings.length === diaryIds.length && productionGuard === "PASS", M7_PRE_RUN_M5_READY: false, M7_PRE_RUN_FOREGROUND_READY: foregroundCanary.canary_root_removed === true },
   m5: m5State,
   foreground_first_create_canary: foregroundCanary,
   smoke: { private_artifact_preflight: "PASS", isolated_root_ownership: "PASS", production_import_guard: productionGuard, r0_no_storage: archiveR0.status === "not_searched" && diaryR0.status === "not_searched" ? "PASS" : "FAIL", archive_chat_r1: archiveR1.status === "candidates" ? "PASS" : "FAIL", archive_chat_r3: archiveR3.status === "bounded_history" ? "PASS" : "FAIL", archive_codex_formal_sealed: codexResult.status === "SEALED" ? "PASS" : "FAIL", diary_r2: diaryR2?.status === "r2" ? "PASS" : "FAIL", diary_explicit_r3: diaryR3.status === "explicit_diary_read" ? "PASS" : "FAIL", diary_revision2_current: (await store.readCanonical(changedId)).revision === 2 ? "PASS" : "FAIL", diary_active_bindings_current: diaryBindings.length === diaryIds.length ? "PASS" : "FAIL", agents_current_staged: (await store.readCanonical("agents.nightg.current"))?.revision === 1 ? "PASS" : "FAIL", foreground_absent_no_injection: stagedCurrentState.foreground.new_thread === "NO_INJECTION" && stagedCurrentState.foreground.post_compaction === "NO_INJECTION" ? "PASS" : "FAIL" },
