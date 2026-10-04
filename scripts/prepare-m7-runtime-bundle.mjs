@@ -11,6 +11,7 @@ const NIGHTG = "C:\\Users\\86130\\Documents\\黑风寨-大熊猫饲养计划";
 const QICHI = "C:\\Users\\86130\\Documents\\黑风寨养熊基地";
 const V04_PROFILE = "C:\\Users\\86130\\AppData\\Local\\V04Continuity\\profiles\\nightg-main";
 const V04_CODE = "C:\\Users\\86130\\plugins\\v04-continuity";
+const CODEX_PYTHON_EXE = "C:\\Users\\86130\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe";
 const BUNDLE_ID = "m7.bundle.20261004.pre-freeze.001";
 const allowedRoot = local("runtime-bundles"), bundleRoot = path.join(allowedRoot, BUNDLE_ID);
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
@@ -87,7 +88,7 @@ const pathMap = defineM7PathMap({ paths: {
   diary_root: "data/v04-library/01_日记", ledger_root: "workspace/NightG记忆库/黑风寨小账本.md",
   memory_root: "data/memory", dropbox_root: "data/dropbox", dropbox_inbox: "data/dropbox/inbox",
   dropbox_outbox: "data/dropbox/outbox", dropbox_work: "data/dropbox/work", dropbox_cache: "data/dropbox/cache",
-  tool_state_root: "state/tools", tmp_root: "tmp", log_root: "logs",
+  tool_state_root: "state/tools", tmp_root: "workspace/.m7-runtime/tmp", log_root: "logs",
 } });
 
 await mkdir(allowedRoot, { recursive: true });
@@ -143,7 +144,7 @@ await runtimeWrite("workspace/.codex/hooks.json", `${JSON.stringify(hookConfig, 
 
 const canonicalProfile = JSON.parse(await readFile(path.join(V04_PROFILE, "profile.json"), "utf8"));
 const profileRoot = path.join(runtimeRoot, "state", "tools", "v04-profile"), profile = {
-  version: canonicalProfile.version, profile_id: "continuity-a", project_dir: workspaceRoot, library_dir: path.join(runtimeRoot, "data", "v04-library"), runtime: canonicalProfile.runtime,
+  version: canonicalProfile.version, profile_id: "continuity-a", project_dir: workspaceRoot, library_dir: path.join(runtimeRoot, "data", "v04-library"), runtime: { ...canonicalProfile.runtime, python_exe: CODEX_PYTHON_EXE },
   capabilities: { config: "config/capabilities.json" }, navigation: { collections_config: "config/collections.json", state_dir: "state" },
   continuity_review: { archive_dir: path.join(runtimeRoot, "data", "memory", "visible-history"), session_id: "__SESSION_ID_REQUIRED__" },
 };
@@ -160,16 +161,13 @@ const pluginManifest = {
   mcpServers: "./.mcp.json",
 };
 const pluginMcp = Object.fromEntries(["formal-records", "inner-reading", "ordinary-navigation"].map((name) => [name, { command: "node", args: [`./mcp/${name}.mjs`], cwd: V04_CODE, env: { V04_PROFILE_DIR: profileRoot } }]));
-const portablePluginManifest = { $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", name: pluginManifest.name, version: pluginManifest.version, description: pluginManifest.description, author: pluginManifest.author };
-await runtimeWrite(path.relative(runtimeRoot, path.join(pluginRoot, "plugin.json")), `${JSON.stringify(portablePluginManifest, null, 2)}\n`);
-await runtimeWrite(path.relative(runtimeRoot, path.join(pluginRoot, "mcp.json")), `${JSON.stringify(pluginMcp, null, 2)}\n`);
 await runtimeWrite(path.relative(runtimeRoot, path.join(pluginRoot, ".codex-plugin", "plugin.json")), `${JSON.stringify(pluginManifest, null, 2)}\n`);
 await runtimeWrite(path.relative(runtimeRoot, path.join(pluginRoot, ".mcp.json")), `${JSON.stringify(pluginMcp, null, 2)}\n`);
 await sourceCopy(path.join(V04_CODE, "skills", "v04-continuity-workflows", "SKILL.md"), path.relative(runtimeRoot, path.join(pluginRoot, "skills", "v04-continuity-workflows", "SKILL.md")));
 await sourceCopy(path.join(V04_CODE, "skills", "v04-continuity-workflows", "agents", "openai.yaml"), path.relative(runtimeRoot, path.join(pluginRoot, "skills", "v04-continuity-workflows", "agents", "openai.yaml")));
 const marketplace = { name: "continuity-a-local", interface: { displayName: "Continuity A" }, plugins: [{ name: "v04-continuity-a", source: { source: "local", path: "./plugins/v04-continuity-a" }, policy: { installation: "INSTALLED_BY_DEFAULT", authentication: "ON_INSTALL" }, category: "Productivity" }] };
 await runtimeWrite("workspace/.agents/plugins/marketplace.json", `${JSON.stringify(marketplace, null, 2)}\n`);
-const pluginIsolation = validateM7ProjectPluginIsolation({ configText: await readFile(path.join(workspaceRoot, ".codex", "config.toml"), "utf8"), marketplace, pluginManifest: portablePluginManifest, pluginMcp, profileRoot, runtimeRoot });
+const pluginIsolation = validateM7ProjectPluginIsolation({ configText: await readFile(path.join(workspaceRoot, ".codex", "config.toml"), "utf8"), marketplace, pluginManifest, pluginMcp, profileRoot, runtimeRoot });
 runtimeFiles.push(path.join(runtimeRoot, "resource-map.json"));
 
 const adapterFiles = ["server.mjs", "gemini_media_bridge.py", "gemini_audio_bridge.py"].map((name) => path.join(QICHI, "AI人格连续系统", "05_原型工具", "openrouter_gemini_mcp", name));
@@ -177,7 +175,7 @@ const adapterIdentity = { files: [] };
 for (const file of adapterFiles) { const raw = await readFile(file); adapterIdentity.files.push({ name: path.basename(file), bytes: raw.byteLength, sha256: sha256(raw) }); }
 adapterIdentity.combined_sha256 = sha256(Buffer.from(JSON.stringify(adapterIdentity.files)));
 
-const sharedRoots = [coreadingCode, V04_CODE, path.dirname(canonicalProfile.runtime.node_exe), path.dirname(canonicalProfile.runtime.python_exe)];
+const sharedRoots = [coreadingCode, V04_CODE, path.dirname(profile.runtime.node_exe), path.dirname(profile.runtime.python_exe)];
 const pathScan = await scanM7RuntimePathReferences({ files: runtimeFiles, canonicalRoots: [NIGHTG, QICHI, V04_PROFILE], runtimeRoot, sharedImmutableRoots: sharedRoots });
 if (pathScan.unresolved_canonical_path_refs !== 0) throw new Error(`M7 static path closure failed: ${pathScan.unresolved_canonical_path_refs}`);
 await writeFile(path.join(bundle.control_root, "path-scan-private.json"), `${JSON.stringify(pathScan, null, 2)}\n`, "utf8");

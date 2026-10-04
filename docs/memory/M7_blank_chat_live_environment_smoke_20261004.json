@@ -1,0 +1,59 @@
+{
+  "schema_version": "m7_blank_chat_live_environment_smoke_v1",
+  "date": "2026-10-04",
+  "project_root": "C:\\Users\\86130\\Documents\\NightG-Continuity-A",
+  "project_id": "4d0e8f88-41d4-48fa-9719-462f3d9add57",
+  "thread_id": "01a10569-6c35-7220-ad91-86cd01ee49da",
+  "scope": "blank-chat environment smoke only",
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "project_binding",
+      "status": "PASS",
+      "evidence": "The smoke chat was created against the NightG-Continuity-A local project and its project root."
+    },
+    {
+      "check": "continuity_a_tool_discovery",
+      "status": "PASS",
+      "evidence": {
+        "formal_records": 9,
+        "inner_reading": 4,
+        "ordinary_navigation": 5,
+        "total_callable_tools": 18
+      }
+    },
+    {
+      "check": "run_local_profile_binding",
+      "status": "PASS",
+      "evidence": "All three MCP groups resolved to the project-local state/tools/v04-profile binding."
+    },
+    {
+      "check": "canonical_plugin_fallback_absent",
+      "status": "PASS",
+      "evidence": "Project config kept canonical V0.4, co-reading, and Gemini media plugins disabled while Continuity A was enabled."
+    },
+    {
+      "check": "local_tmp_write_read_delete",
+      "status": "PASS",
+      "evidence": "A project-local temporary file was written, read back byte-for-byte, deleted, and its probe directory removed."
+    },
+    {
+      "check": "missing_profile_fail_closed",
+      "status": "PASS",
+      "evidence": "Unset profile environment, missing profile.json, and nonexistent profile directory were each rejected without canonical fallback."
+    }
+  ],
+  "privacy_and_scope": {
+    "formal_records_read": false,
+    "history_body_read": false,
+    "final_snapshot_imported": false,
+    "foreground_created": false,
+    "m5_delivered": false,
+    "natural_dialogue_started": false
+  },
+  "supporting_non_model_checks": {
+    "runtime_bundle_tests": "5/5 PASS",
+    "full_pre_run_integration_audit": "21/21 PASS, 0 findings"
+  },
+  "next_state": "STOP_FOR_SOL_REVIEW"
+}
