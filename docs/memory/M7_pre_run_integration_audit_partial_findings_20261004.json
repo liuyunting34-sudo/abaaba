@@ -1,6 +1,6 @@
 {
   "schema_version": "m7-pre-run-integration-audit-partial-v1",
-  "status": "BLOCKED_ON_ONE_KNOWN_TOOL_BINDING",
+  "status": "KNOWN_TOOL_BINDING_BLOCKERS_CLEARED",
   "completed_fixes": [
     {
       "id": "M7-AUDIT-ENTRY-001",
@@ -16,18 +16,14 @@
       "id": "M7-AUDIT-PLUGIN-002",
       "status": "PASS",
       "result": "canonical v04-continuity@personal is disabled and neutral V0.4 Continuity A binds all three MCP groups to the run-local profile"
-    }
-  ],
-  "open_findings": [
+    },
     {
       "id": "M7-AUDIT-PLUGIN-003",
-      "status": "BLOCKING",
-      "fact": "the enabled account-level co-reading plugin binds canonical mutable state and library roots",
-      "impact": "the derived project could access canonical co-reading state or library through inherited plugin configuration",
-      "minimal_proposed_fix": "create a neutral project-local co-reading plugin bound to run-local roots and disable the canonical co-reading plugin only in the derived project",
-      "implemented": false
+      "status": "PASS_DISABLED_BY_USER_DECISION",
+      "result": "nightg-coreading@personal is disabled by derived project config; no derived co-reading copy is created"
     }
   ],
+  "open_findings": [],
   "evidence": {
     "targeted_tests": "5/5 PASS",
     "full_non_model_tests": "232/232 PASS",
@@ -38,6 +34,7 @@
     "confirm V0.4 Continuity A discovery after the derived project is opened as a trusted project and the local client is restarted"
   ],
   "gates": {
+    "KNOWN_TOOL_BINDING_BLOCKERS_CLEARED": true,
     "FULL_INTEGRATION_AUDIT_PASS": false,
     "FINAL_SOURCE_SNAPSHOT_COPIED": false,
     "BRANCH_POINT_FROZEN": false,

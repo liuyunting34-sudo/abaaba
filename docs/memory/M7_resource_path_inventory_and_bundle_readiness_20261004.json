@@ -572,12 +572,13 @@
   "runtime_identities": {
     "readme_sha256": "6ac0102ef8bd652e19c14ef287ec092c657c5e1f8a3595f28f06c5e447754576",
     "hooks_sha256": "47cb75b18cdab2c4e7eeb6765ef5700932f9fb54b52a90b4b3d3c027bde14a91",
-    "project_config_sha256": "40864ae2c2beed015fa5980826a2d7a903b201d40a2cfea0516fc03b309ef7d3",
+    "project_config_sha256": "6225e9505c0095fccd63be093762e4901b21b01698f8e42b743e5a9098d73b66",
     "v04_profile_sha256": "ef6bc5f591b8dba8fc62dcb5db1b8e0e5c677955ad9049ece42c63f5127b67cd",
     "v04_plugin_sha256": "d6fd30d72f24dcbd38dd4f8cb11f4abe4345a43239f4e0a9c17fc66703e97da1",
     "plugin_isolation": {
       "gemini_media_enabled": false,
       "canonical_v04_enabled": false,
+      "canonical_coreading_enabled": false,
       "continuity_a_enabled": true,
       "mcp_group_count": 3,
       "run_local_profile_bound": true,
@@ -628,5 +629,5 @@
     "BRANCH_POINT_FROZEN": false,
     "M7_STARTED": false
   },
-  "evidence_hash": "48306fff12fb0b468163277ee4dc43d07b75bff08872f8980a591d72643adf0c"
+  "evidence_hash": "0095ea72608ed1862bc99c4b557be7ef20469bbabdc5d2ffb034cc2984f270a9"
 }

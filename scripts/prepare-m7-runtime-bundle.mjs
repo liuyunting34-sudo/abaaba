@@ -124,6 +124,9 @@ enabled = false
 [plugins."v04-continuity@personal"]
 enabled = false
 
+[plugins."nightg-coreading@personal"]
+enabled = false
+
 [plugins."v04-continuity-a@continuity-a-local"]
 enabled = true
 `;

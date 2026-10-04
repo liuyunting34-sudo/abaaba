@@ -116,6 +116,7 @@ export function validateM7ProjectPluginIsolation({ configText, marketplace, plug
   const config = text(configText, "M7 project config"), required = new Map([
     ["nightg-gemini-media@personal", false],
     ["v04-continuity@personal", false],
+    ["nightg-coreading@personal", false],
     ["v04-continuity-a@continuity-a-local", true],
   ]);
   for (const [plugin, expected] of required) {
@@ -131,7 +132,7 @@ export function validateM7ProjectPluginIsolation({ configText, marketplace, plug
   const names = ["formal-records", "inner-reading", "ordinary-navigation"];
   if (Object.keys(servers).sort().join("|") !== names.sort().join("|")) fail("M7 V0.4 MCP groups are incomplete");
   for (const name of names) if (servers[name]?.env?.V04_PROFILE_DIR !== profile) fail(`M7 V0.4 MCP group does not bind the run-local profile: ${name}`);
-  return { gemini_media_enabled: false, canonical_v04_enabled: false, continuity_a_enabled: true, mcp_group_count: names.length, run_local_profile_bound: true, model_visible_identity_neutral: true };
+  return { gemini_media_enabled: false, canonical_v04_enabled: false, canonical_coreading_enabled: false, continuity_a_enabled: true, mcp_group_count: names.length, run_local_profile_bound: true, model_visible_identity_neutral: true };
 }
 
 export async function createM7RuntimeBundleSkeleton({ allowedRoot, bundleRoot, bundleId, pathMap, resourceInventory }) {

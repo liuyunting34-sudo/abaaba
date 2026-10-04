@@ -1,6 +1,6 @@
 # 栖迟：M7 项目入口隐藏与 Continuity A 隔离修复交接（2026-10-04）
 
-> 状态：**两项已修复 / 主项目未改 / FULL INTEGRATION AUDIT 仍有单项阻塞 / M7 未启动**
+> 状态：**三项已修复 / 主项目未改 / 已知插件绑定阻塞清零 / M7 未启动**
 
 ## 1. 青翎确认的处理方式
 
@@ -56,25 +56,23 @@ Skill 快速校验脚本依赖 PyYAML，本机两个现有 Python 环境均未�
 
 项目本地插件同时提供当前标准入口 `plugin.json` / `mcp.json` 与既有兼容入口。命令行在临时 probe 中只列出了个人 marketplace，没有枚举 repo marketplace；官方文档说明 repo marketplace 由受信任项目的本地客户端读取并在重启后刷新，因此实际测试框首次打开时仍需做一次可见性检查。该检查只确认 Continuity A 是否出现及三个能力组是否可用，不改变主项目配置。
 
-## 4. 新发现的 integration audit 单项阻塞
+## 4. 共读插件的后续裁决与处理
 
 窄查项目插件绑定时发现：账户级 `nightg-coreading@personal` 当前启用，其 MCP 配置仍固定指向正式共读 state 与 library。派生项目如果直接继承它，仍可能碰到正式共读资料。
 
-这不推翻上面两项修复，但意味着 **full integration audit 现在不能宣称 PASS**。
+青翎确认共读目前尚未实际使用，派生项目可以暂时关闭。当前处理为：
 
-最小建议是沿用本轮做法：
+- 派生项目 `.codex/config.toml` 明确设置 `nightg-coreading@personal = false`；
+- 不生成共读副本；
+- 不复制或连接正式共读 state/library；
+- 主项目与账户级共读插件保持原样，以后需要时仍可恢复使用。
 
-1. 为派生项目生成中性命名的项目本地共读插件；
-2. 绑定派生 runtime 自己的共读 state 与 snapshot library；
-3. 只在派生项目禁用全局共读插件；
-4. 主项目继续使用原共读插件。
-
-该项涉及另一个工具的可见能力与资料边界，本轮没有自行修改，等待青翎讨论确认。
+该项已不再阻塞后续 integration audit，但本文件不据此宣称整项 audit 已经 PASS。
 
 ## 5. 当前停止点
 
-- 已完成：递物箱入口隐藏、Gemini media 项目级禁用、V0.4 Continuity A 隔离；
-- 未完成：共读插件的派生项目隔离；
+- 已完成：递物箱入口隐藏、Gemini media 项目级禁用、V0.4 Continuity A 隔离、共读插件项目级禁用；
+- 已知插件绑定阻塞：0；
 - 未执行：final snapshot copy、final catch-up、四水位对齐、branch freeze、M7 启动。
 
-**栖迟 → 后续复核者：请把本轮两项修复视为已完成，把共读插件固定正式根视为 integration audit 的一个明确待处理项；在该项闭合前，不签发 full integration audit PASS。**
+**栖迟 → 后续复核者：递物箱入口、Gemini media、canonical V0.4 与 canonical 共读均已在派生项目中按青翎决定处置；主项目配置未修改。请继续其余 full integration audit，仍不要把本交接单独视为整项 audit PASS。**

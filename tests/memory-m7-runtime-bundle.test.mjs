@@ -59,11 +59,11 @@ test("M7 static path scan resolves runtime and shared code but blocks canonical 
 
 test("M7 project disables canonical plugins and binds neutral Continuity A to its local profile", () => {
   const runtime = path.resolve("C:/fixture/continuity-a"), profile = path.join(runtime, "state/tools/v04-profile");
-  const configText = `[plugins."nightg-gemini-media@personal"]\nenabled = false\n[plugins."v04-continuity@personal"]\nenabled = false\n[plugins."v04-continuity-a@continuity-a-local"]\nenabled = true\n`;
+  const configText = `[plugins."nightg-gemini-media@personal"]\nenabled = false\n[plugins."v04-continuity@personal"]\nenabled = false\n[plugins."nightg-coreading@personal"]\nenabled = false\n[plugins."v04-continuity-a@continuity-a-local"]\nenabled = true\n`;
   const marketplace = { name: "continuity-a-local", plugins: [{ name: "v04-continuity-a", source: { source: "local", path: "./plugins/v04-continuity-a" }, policy: { installation: "INSTALLED_BY_DEFAULT" } }] };
   const pluginManifest = { name: "v04-continuity-a", interface: { displayName: "V0.4 Continuity A" } };
   const pluginMcp = Object.fromEntries(["formal-records", "inner-reading", "ordinary-navigation"].map((name) => [name, { env: { V04_PROFILE_DIR: profile } }]));
   const result = validateM7ProjectPluginIsolation({ configText, marketplace, pluginManifest, pluginMcp, profileRoot: profile, runtimeRoot: runtime });
-  assert.equal(result.gemini_media_enabled, false); assert.equal(result.canonical_v04_enabled, false); assert.equal(result.run_local_profile_bound, true);
+  assert.equal(result.gemini_media_enabled, false); assert.equal(result.canonical_v04_enabled, false); assert.equal(result.canonical_coreading_enabled, false); assert.equal(result.run_local_profile_bound, true);
   assert.throws(() => validateM7ProjectPluginIsolation({ configText: configText.replace("v04-continuity@personal\"]\nenabled = false", "v04-continuity@personal\"]\nenabled = true"), marketplace, pluginManifest, pluginMcp, profileRoot: profile, runtimeRoot: runtime }), /plugin state/);
 });
