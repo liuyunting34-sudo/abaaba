@@ -78,27 +78,33 @@
 - targeted `5/5 PASS`；
 - full non-model `232/232 PASS`。
 
-## 4. 唯一保留的 live check
+## 4. 启动前 live check 改并入“空白框环境 smoke”
 
-当前本地 CLI probe 只列出 personal marketplace，repo-local marketplace 的实际客户端发现仍需在派生项目作为 trusted project 打开并重启/刷新后确认。
+青翎与 Sol 后续确认：**不再单独做一轮 Continuity A 专项 live discovery**。
 
-因此以下作为 **M7_START 前硬检查** 保留：
+改为在 full integration audit 收口后、final short catch-up 之前，使用派生项目建立一个**不承载 M7 正式人生内容的空白对话框**，做一次极小 live environment smoke。这个 smoke 同时完成 Continuity A 的真实客户端发现检查。
 
-`CONTINUITY_A_LIVE_DISCOVERY = PENDING`
+该空白框只验证环境，不导入最终 snapshot、不开始自然聊天、不投递 M5、不形成 M7 branch life evidence；结束后可直接丢弃。
 
-检查只回答：
+至少检查：
 
-- `V0.4 Continuity A` 是否可见；
-- 三个能力组是否实际可调用；
-- 实际进程拿到的 `V04_PROFILE_DIR` 是否仍为本次 run-local profile。
+- 实际加载的是派生项目自己的 README / AGENTS / project config；
+- cwd / workspace / runtime root 均落在派生 runtime；
+- `V0.4 Continuity A` 在 trusted 派生项目重启/刷新后实际可见；
+- `formal-records / inner-reading / ordinary-navigation` 三个能力组实际可调用；
+- 实际进程拿到的 `V04_PROFILE_DIR` 仍为本次 run-local profile；
+- canonical `v04-continuity@personal` 没有被重新启用；
+- `nightg-coreading@personal` 与 `nightg-gemini-media@personal` 仍为关闭状态；
+- 允许在专用 M7-local tmp/test 路径做一次“写入 → 读取 → 删除”小验证，证明写入不落 canonical；
+- 测试路径缺失时 fail closed，不回退主 NightG 项目。
 
-若失败：
+若 Continuity A 在该 smoke 中不可见或绑定错误：
 
 - fail closed；
-- 修 repo-local plugin discovery/binding；
+- 只修 repo-local plugin discovery/binding；
 - **不得临时重新启用 canonical `v04-continuity@personal` 作为 fallback**。
 
-该 live check 不要求现在提前创建正式 M7 branch；在首次真实派生项目入口具备可检查条件时完成即可，但必须早于第一条实质性 M7 对话。
+止损规则：如果为了执行这个 smoke 需要新增复杂 harness、重构插件架构、改记忆系统或引入大量新状态机，则取消该 smoke，不继续扩建。它的角色只是“真实打开一次派生项目，确认门锁确实锁上”，不是新增 M7 前置工程阶段。
 
 ## 5. 当前 known tool-binding blockers
 
@@ -160,4 +166,4 @@
 
 ## 8. from → to
 
-**Sol → 栖迟：两次 push 已复核接受。青翎确认的共读关闭、递物箱/Gemini 入口关闭、项目本地 `V0.4 Continuity A` 方案不再重审；当前 known tool-binding blockers=0。保留 `CONTINUITY_A_LIVE_DISCOVERY=PENDING` 作为首条实质性 M7 对话前硬检查，失败时只能修 local discovery/binding，禁止 fallback canonical V0.4。现在继续完成其余 full pre-run integration audit，产出整项 PASS 或精确现实 finding；仍不要 catch-up、freeze 或启动 M7。**
+**Sol → 栖迟：两次 push 已复核接受。青翎确认的共读关闭、递物箱/Gemini 入口关闭、项目本地 `V0.4 Continuity A` 方案不再重审；当前 known tool-binding blockers=0。Continuity A 不再单独做 live discovery，改并入 full integration audit PASS 后、final catch-up 前的一次极小空白框环境 smoke；该 smoke 同时确认派生 README/AGENTS/config、cwd/workspace/runtime、Continuity A 三能力组与 run-local profile、canonical 插件关闭状态，以及一次 M7-local tmp 写读删。若为做 smoke 需要大规模新增工程则取消，不扩建。现在继续完成其余 full pre-run integration audit；仍不要 catch-up、freeze 或启动 M7。**
