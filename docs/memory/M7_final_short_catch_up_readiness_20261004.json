@@ -1,0 +1,83 @@
+{
+  "schema_version": "m7-final-short-catch-up-readiness-v1",
+  "generated_on": "2026-10-04",
+  "contains_private_body": false,
+  "status": "CATCH_UP_COMPLETE_STOP_FOR_SOL",
+  "chat": {
+    "source_object_id": "nightg-chat-era-visible-v2",
+    "source_available": false,
+    "basis": "QINGLING_CONFIRMED_NO_REMAINING_CHAT_SOURCE_AND_NO_NEW_CHAT_CONVERSATION",
+    "message_count": 6720,
+    "package_count": 35,
+    "new_message_count": 0,
+    "new_package_count": 0
+  },
+  "codex": {
+    "source_object_id": "nightg-codex-era-visible-v1",
+    "previous_message_count": 17047,
+    "current_message_count": 17051,
+    "delta_message_count": 4,
+    "delta_exchange_count": 2,
+    "previous_package_count": 71,
+    "current_package_count": 72,
+    "delta_package_count": 1,
+    "package": {
+      "package_id": "PKG-0072",
+      "block_id": "m2.block.7db592679ffa2886bb767728199818c4",
+      "input_fingerprint": "0673e67df8e8e14289bdc2b60a0cf706f71229199d135f9644f08d1628e315a3",
+      "message_count": 4,
+      "gemini_valid": true,
+      "gemini_warning_count": 0,
+      "gemini_raw_sha256": "fa160c30a06b752401bf09c2d3ec4b7c52ad126236e056309cf35511ec5697fd",
+      "glm_valid": true,
+      "glm_warning_count": 0,
+      "glm_raw_sha256": "fca84ce9863ae899a532cd7c9e2ee7e4846b5063af8c1cc66db3e1f48b82bf4d",
+      "final_segment_count": 1,
+      "left_seam_decision": "KEEP_SPLIT",
+      "status": "provisional-complete"
+    },
+    "canonical_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "extracted_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "processed_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "pending_delta_message_count": 0,
+    "unresolved_tail": false,
+    "identity_mutation_detected": false,
+    "omission_count": 0,
+    "overlap_count": 0,
+    "unknown_identity_count": 0
+  },
+  "diary": {
+    "canonical_document_count": 69,
+    "first_level_unit_count": 91,
+    "new_source_count": 0,
+    "changed_existing_source_count": 0,
+    "current_revision2_source_hash": "bfdda3b004268ae427acec8bb084e01074c0fc466106a32c557536dee8a928f5",
+    "revision2_matches_previous_accepted_delta": true,
+    "old_units_rerun": false
+  },
+  "current_state": {
+    "agents_sha256": "56606ec7b06fef7eda04eb23aa952f06dd56f058264088cdcadd1ca0a4ba08b8",
+    "agents_changed": false,
+    "persona_current_sha256": "2f197743f7741933a4d9c7b209735c6be63f2c38cc2d2c6c3aa79426ef1df0f1",
+    "persona_version_count": 2,
+    "persona_changed": false,
+    "foreground_state": "NOT_INSTANTIATED",
+    "foreground_changed": false
+  },
+  "growth_control": {
+    "canonical_main_heartbeat_status": "PAUSED",
+    "m7_test_thread_heartbeat_created": false
+  },
+  "four_head_alignment": {
+    "canonical_equals_extracted_equals_processed": true,
+    "store_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016abf404ad3d88191b030af3adc7aca83",
+    "canonical_equals_store": false,
+    "status": "STORE_ADVANCE_NOT_YET_RELEASED"
+  },
+  "boundaries": {
+    "final_snapshot_copied": false,
+    "branch_point_frozen": false,
+    "m7_started": false,
+    "m5_challenge_delivered": false
+  }
+}
