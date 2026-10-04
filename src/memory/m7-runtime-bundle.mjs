@@ -112,6 +112,28 @@ export async function scanM7RuntimePathReferences({ files, canonicalRoots, runti
   return { schema_version: "m7-static-path-reference-scan-v1", scanned_file_count: files.length, hits, unresolved_count: unresolved.length, unresolved_canonical_path_refs: unresolved.length, status: unresolved.length ? "BLOCKED" : "PASS" };
 }
 
+export function validateM7ProjectPluginIsolation({ configText, marketplace, pluginManifest, pluginMcp, profileRoot, runtimeRoot }) {
+  const config = text(configText, "M7 project config"), required = new Map([
+    ["nightg-gemini-media@personal", false],
+    ["v04-continuity@personal", false],
+    ["v04-continuity-a@continuity-a-local", true],
+  ]);
+  for (const [plugin, expected] of required) {
+    const pattern = new RegExp(`\\[plugins\\."${escaped(plugin)}"\\]\\s*enabled\\s*=\\s*(true|false)`, "iu"), match = config.match(pattern);
+    if (!match || (match[1].toLowerCase() === "true") !== expected) fail(`M7 project plugin state is invalid: ${plugin}`);
+  }
+  const market = object(marketplace, "M7 plugin marketplace"), manifest = object(pluginManifest, "M7 V0.4 plugin manifest"), servers = object(pluginMcp, "M7 V0.4 MCP config");
+  const entry = market.plugins?.[0];
+  if (market.name !== "continuity-a-local" || market.plugins?.length !== 1 || entry?.name !== "v04-continuity-a" || entry?.source?.source !== "local" || entry?.source?.path !== "./plugins/v04-continuity-a" || entry?.policy?.installation !== "INSTALLED_BY_DEFAULT") fail("M7 plugin marketplace identity is invalid");
+  if (manifest.name !== "v04-continuity-a" || /(?:test|m7)/iu.test(JSON.stringify(manifest))) fail("M7 V0.4 model-visible identity must remain neutral");
+  const runtime = path.resolve(text(runtimeRoot, "M7 plugin runtime root")), profile = path.resolve(text(profileRoot, "M7 V0.4 profile root"));
+  if (!inside(runtime, profile)) fail("M7 V0.4 profile must stay inside runtime root");
+  const names = ["formal-records", "inner-reading", "ordinary-navigation"];
+  if (Object.keys(servers).sort().join("|") !== names.sort().join("|")) fail("M7 V0.4 MCP groups are incomplete");
+  for (const name of names) if (servers[name]?.env?.V04_PROFILE_DIR !== profile) fail(`M7 V0.4 MCP group does not bind the run-local profile: ${name}`);
+  return { gemini_media_enabled: false, canonical_v04_enabled: false, continuity_a_enabled: true, mcp_group_count: names.length, run_local_profile_bound: true, model_visible_identity_neutral: true };
+}
+
 export async function createM7RuntimeBundleSkeleton({ allowedRoot, bundleRoot, bundleId, pathMap, resourceInventory }) {
   const allowed = path.resolve(text(allowedRoot, "M7 bundle allowed root")), root = path.resolve(text(bundleRoot, "M7 bundle root"));
   if (!inside(allowed, root) || allowed === root) fail("M7 bundle root must be a dedicated child of its allowed root");

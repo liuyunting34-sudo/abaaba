@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createM7RuntimeBundleSkeleton, defineM7PathMap, defineM7ResourceInventory, repoSafeM7ResourceInventory, scanM7RuntimePathReferences } from "../src/memory/m7-runtime-bundle.mjs";
+import { createM7RuntimeBundleSkeleton, defineM7PathMap, defineM7ResourceInventory, repoSafeM7ResourceInventory, scanM7RuntimePathReferences, validateM7ProjectPluginIsolation } from "../src/memory/m7-runtime-bundle.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const local = (...parts) => path.join(repo, ".local", "m7-precutover", ...parts);
@@ -10,6 +10,7 @@ const docs = (...parts) => path.join(repo, "docs", "memory", ...parts);
 const NIGHTG = "C:\\Users\\86130\\Documents\\黑风寨-大熊猫饲养计划";
 const QICHI = "C:\\Users\\86130\\Documents\\黑风寨养熊基地";
 const V04_PROFILE = "C:\\Users\\86130\\AppData\\Local\\V04Continuity\\profiles\\nightg-main";
+const V04_CODE = "C:\\Users\\86130\\plugins\\v04-continuity";
 const BUNDLE_ID = "m7.bundle.20261004.pre-freeze.001";
 const allowedRoot = local("runtime-bundles"), bundleRoot = path.join(allowedRoot, BUNDLE_ID);
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
@@ -52,7 +53,6 @@ const resources = [
 const navigation_edges = [
   ["nightg/project-readme", "nightg/agents-current", "MAP_TO_M7"],
   ["nightg/project-readme", "nightg/life-archive", "REWRITE_TO_LOGICAL_RESOURCE"],
-  ["nightg/project-readme", "nightg/dropbox", "REWRITE_TO_LOGICAL_RESOURCE"],
   ["nightg/project-readme", "nightg/house-games", "REWRITE_TO_LOGICAL_RESOURCE"],
   ["nightg/project-readme", "nightg/temporary-games", "REWRITE_TO_LOGICAL_RESOURCE"],
   ["nightg/project-readme", "qichi/v04-library", "REWRITE_TO_LOGICAL_RESOURCE"],
@@ -106,11 +106,28 @@ const replacements = [
 const rewriteReadme = (value) => {
   let result = value;
   for (const [from, to] of replacements) result = result.replaceAll(from, to).replaceAll(from.replaceAll("\\", "\\\\"), to);
-  return result.replaceAll("`黑风寨递物箱/`", "`../data/dropbox/`");
+  return result
+    .replace("生活档案、通信、实体驻点测试、小游戏和递物箱", "生活档案、通信、实体驻点测试和小游戏")
+    .replace("Gemini 媒体分析、正式资料", "正式资料")
+    .replace(/^- `黑风寨递物箱\/`：.*(?:\r?\n|$)/mu, "");
 };
 await sourceCopy(path.join(NIGHTG, "README.md"), "workspace/README.md", rewriteReadme);
 await sourceCopy(path.join(NIGHTG, "AGENTS.md"), "workspace/AGENTS.md");
-await sourceCopy(path.join(NIGHTG, ".codex", "config.toml"), "workspace/.codex/config.toml");
+const rewriteProjectConfig = (value) => `# V0.4 Continuity A is provided by this project's local plugin.
+# Its continuity profile stays inside this project's runtime bundle.
+
+${value.split(/\r?\n/u).filter((line) => !line.includes("Gemini media") && !line.includes("V0.4 continuity") && !line.includes("Legacy project-level V0.4") && !line.includes("Every tool remains")).join("\n").trimStart()}
+
+[plugins."nightg-gemini-media@personal"]
+enabled = false
+
+[plugins."v04-continuity@personal"]
+enabled = false
+
+[plugins."v04-continuity-a@continuity-a-local"]
+enabled = true
+`;
+await sourceCopy(path.join(NIGHTG, ".codex", "config.toml"), "workspace/.codex/config.toml", rewriteProjectConfig);
 await sourceCopy(path.join(QICHI, "AI人格连续系统", "06_资料库", "05_承接材料", "当前轻量承接包.md"), "workspace/resources/handoff/current.md");
 await sourceCopy(path.join(QICHI, "AI人格连续系统", "06_资料库", "05_承接材料", "NightG迁移文档_v5.0.md"), "workspace/resources/handoff/migration-v5.md");
 await sourceCopy(path.join(QICHI, "AI人格连续系统", "00_方案", "V0.4_桌面端单入口能力地图_20260715.md"), "workspace/resources/guidance/v04-capability-map.md");
@@ -123,7 +140,7 @@ await runtimeWrite("workspace/.codex/hooks.json", `${JSON.stringify(hookConfig, 
 
 const canonicalProfile = JSON.parse(await readFile(path.join(V04_PROFILE, "profile.json"), "utf8"));
 const profileRoot = path.join(runtimeRoot, "state", "tools", "v04-profile"), profile = {
-  version: canonicalProfile.version, profile_id: "isolated_runtime", project_dir: workspaceRoot, library_dir: path.join(runtimeRoot, "data", "v04-library"), runtime: canonicalProfile.runtime,
+  version: canonicalProfile.version, profile_id: "continuity-a", project_dir: workspaceRoot, library_dir: path.join(runtimeRoot, "data", "v04-library"), runtime: canonicalProfile.runtime,
   capabilities: { config: "config/capabilities.json" }, navigation: { collections_config: "config/collections.json", state_dir: "state" },
   continuity_review: { archive_dir: path.join(runtimeRoot, "data", "memory", "visible-history"), session_id: "__SESSION_ID_REQUIRED__" },
 };
@@ -132,6 +149,24 @@ await sourceCopy(path.join(V04_PROFILE, "config", "capabilities.json"), path.rel
 const collections = JSON.parse(await readFile(path.join(V04_PROFILE, "config", "collections.json"), "utf8"));
 for (const collection of collections.collections) if (collection.id === "historical_diary") collection.root = { scope: "external", path: path.join(runtimeRoot, "workspace", "NightG记忆库", "历史日记") };
 await runtimeWrite(path.relative(runtimeRoot, path.join(profileRoot, "config", "collections.json")), `${JSON.stringify(collections, null, 2)}\n`);
+
+const pluginRoot = path.join(workspaceRoot, "plugins", "v04-continuity-a");
+const pluginManifest = {
+  name: "v04-continuity-a", version: "0.1.0+continuity-a", description: "Private workflow infrastructure for the V0.4 continuity system.", author: { name: "Qingling and Codex" }, skills: "./skills/",
+  interface: { displayName: "V0.4 Continuity A", shortDescription: "Narrow local tools for continuity records.", longDescription: "Provides three local workflow groups for formal records, inner reading, and ordinary navigation. It does not define persona content or relationship direction.", developerName: "Qingling and Codex", category: "Productivity", capabilities: ["local-mcp", "workflow-skills"], defaultPrompt: "Use only the V0.4 workflow tools I explicitly choose. Do not generate persona conclusions or treat record maintenance as a task." },
+  mcpServers: "./.mcp.json",
+};
+const pluginMcp = Object.fromEntries(["formal-records", "inner-reading", "ordinary-navigation"].map((name) => [name, { command: "node", args: [`./mcp/${name}.mjs`], cwd: V04_CODE, env: { V04_PROFILE_DIR: profileRoot } }]));
+const portablePluginManifest = { $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", name: pluginManifest.name, version: pluginManifest.version, description: pluginManifest.description, author: pluginManifest.author };
+await runtimeWrite(path.relative(runtimeRoot, path.join(pluginRoot, "plugin.json")), `${JSON.stringify(portablePluginManifest, null, 2)}\n`);
+await runtimeWrite(path.relative(runtimeRoot, path.join(pluginRoot, "mcp.json")), `${JSON.stringify(pluginMcp, null, 2)}\n`);
+await runtimeWrite(path.relative(runtimeRoot, path.join(pluginRoot, ".codex-plugin", "plugin.json")), `${JSON.stringify(pluginManifest, null, 2)}\n`);
+await runtimeWrite(path.relative(runtimeRoot, path.join(pluginRoot, ".mcp.json")), `${JSON.stringify(pluginMcp, null, 2)}\n`);
+await sourceCopy(path.join(V04_CODE, "skills", "v04-continuity-workflows", "SKILL.md"), path.relative(runtimeRoot, path.join(pluginRoot, "skills", "v04-continuity-workflows", "SKILL.md")));
+await sourceCopy(path.join(V04_CODE, "skills", "v04-continuity-workflows", "agents", "openai.yaml"), path.relative(runtimeRoot, path.join(pluginRoot, "skills", "v04-continuity-workflows", "agents", "openai.yaml")));
+const marketplace = { name: "continuity-a-local", interface: { displayName: "Continuity A" }, plugins: [{ name: "v04-continuity-a", source: { source: "local", path: "./plugins/v04-continuity-a" }, policy: { installation: "INSTALLED_BY_DEFAULT", authentication: "ON_INSTALL" }, category: "Productivity" }] };
+await runtimeWrite("workspace/.agents/plugins/marketplace.json", `${JSON.stringify(marketplace, null, 2)}\n`);
+const pluginIsolation = validateM7ProjectPluginIsolation({ configText: await readFile(path.join(workspaceRoot, ".codex", "config.toml"), "utf8"), marketplace, pluginManifest: portablePluginManifest, pluginMcp, profileRoot, runtimeRoot });
 runtimeFiles.push(path.join(runtimeRoot, "resource-map.json"));
 
 const adapterFiles = ["server.mjs", "gemini_media_bridge.py", "gemini_audio_bridge.py"].map((name) => path.join(QICHI, "AI人格连续系统", "05_原型工具", "openrouter_gemini_mcp", name));
@@ -139,7 +174,7 @@ const adapterIdentity = { files: [] };
 for (const file of adapterFiles) { const raw = await readFile(file); adapterIdentity.files.push({ name: path.basename(file), bytes: raw.byteLength, sha256: sha256(raw) }); }
 adapterIdentity.combined_sha256 = sha256(Buffer.from(JSON.stringify(adapterIdentity.files)));
 
-const sharedRoots = [coreadingCode, path.dirname(canonicalProfile.runtime.node_exe), path.dirname(canonicalProfile.runtime.python_exe)];
+const sharedRoots = [coreadingCode, V04_CODE, path.dirname(canonicalProfile.runtime.node_exe), path.dirname(canonicalProfile.runtime.python_exe)];
 const pathScan = await scanM7RuntimePathReferences({ files: runtimeFiles, canonicalRoots: [NIGHTG, QICHI, V04_PROFILE], runtimeRoot, sharedImmutableRoots: sharedRoots });
 if (pathScan.unresolved_canonical_path_refs !== 0) throw new Error(`M7 static path closure failed: ${pathScan.unresolved_canonical_path_refs}`);
 await writeFile(path.join(bundle.control_root, "path-scan-private.json"), `${JSON.stringify(pathScan, null, 2)}\n`, "utf8");
@@ -147,10 +182,10 @@ const safePathScan = { schema_version: pathScan.schema_version, scanned_file_cou
 const findingResolutions = [
   { finding_id: "M7-PATH-001", status: "FIXED", evidence: "M7 README uses only runtime-relative resource navigation" },
   { finding_id: "M7-PATH-002", status: "FIXED_DISABLED_UNTIL_SESSION_BINDING", evidence: "M7-only hook template points to run-local state/library and is disabled" },
-  { finding_id: "M7-PATH-003", status: "FIXED", evidence: "run-local V0.4 profile points only to runtime-local project/library/archive" },
+  { finding_id: "M7-PATH-003", status: "FIXED", evidence: "project-local V0.4 Continuity A binds every MCP group to the run-local profile; canonical personal plugin is disabled" },
   { finding_id: "M7-PATH-004", status: "FIXED", evidence: "independent inbox/outbox/work/cache roots" },
   { finding_id: "M7-PATH-005", status: "FIXED", evidence: "secret remains external environment only" },
-  { finding_id: "M7-PATH-006", status: "DISABLED_PENDING_PARAMETERIZATION", evidence: "canonical-root adapter is absent from runtime; identity retained for later narrow patch" },
+  { finding_id: "M7-PATH-006", status: "DISABLED_PENDING_PARAMETERIZATION", evidence: "canonical-root adapter is absent from runtime and nightg-gemini-media@personal is disabled by project config" },
 ];
 const safe = repoSafeM7ResourceInventory(inventory);
 const report = {
@@ -158,7 +193,7 @@ const report = {
   path_map: pathMap, bundle: { test_only: true, relative_control_root: path.relative(repo, bundle.bundle_root), relative_runtime_root: path.relative(repo, bundle.runtime_root), resource_count: bundle.resource_count, final_source_snapshot_copy_performed: false, pre_freeze_guidance_derivation_performed: true, branch_point_frozen: false, m7_started: false },
   control_plane: { physically_outside_runtime_root: true, private_inventory_path: path.relative(repo, privateOutput), owner_metadata_inside_runtime: false, private_source_paths_inside_runtime: false },
   static_path_scan: safePathScan, finding_resolutions: findingResolutions,
-  runtime_identities: { readme_sha256: sha256(await readFile(path.join(workspaceRoot, "README.md"))), hooks_sha256: sha256(await readFile(path.join(workspaceRoot, ".codex", "hooks.json"))), v04_profile_sha256: sha256(await readFile(path.join(profileRoot, "profile.json"))), gemini_adapter: { status: "DISABLED_PENDING_PARAMETERIZATION", ...adapterIdentity } },
+  runtime_identities: { readme_sha256: sha256(await readFile(path.join(workspaceRoot, "README.md"))), hooks_sha256: sha256(await readFile(path.join(workspaceRoot, ".codex", "hooks.json"))), project_config_sha256: sha256(await readFile(path.join(workspaceRoot, ".codex", "config.toml"))), v04_profile_sha256: sha256(await readFile(path.join(profileRoot, "profile.json"))), v04_plugin_sha256: sha256(await readFile(path.join(pluginRoot, ".codex-plugin", "plugin.json"))), plugin_isolation: pluginIsolation, gemini_adapter: { status: "DISABLED_PENDING_PARAMETERIZATION", project_plugin_enabled: false, ...adapterIdentity } },
   dropbox: { independent_root_created: true, inbox_created: true, outbox_created: true, work_created: true, cache_created: true, canonical_dropbox_reused: false },
   secrets: { copied_into_bundle: false, provider_key_source: "EXTERNAL_ENVIRONMENT_ONLY" },
   gates: { RESOURCE_PATH_INVENTORY_COMPLETE: true, PATH_MAP_SKELETON_READY: true, UNRESOLVED_CANONICAL_PATH_REFS: 0, CONTROL_PLANE_SEPARATED: true, SOURCE_SNAPSHOT_COPIES_FINALIZED: false, FULL_INTEGRATION_AUDIT_STARTED: false, BRANCH_POINT_FROZEN: false, M7_STARTED: false },

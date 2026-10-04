@@ -249,11 +249,6 @@
       },
       {
         "from": "nightg/project-readme",
-        "to": "nightg/dropbox",
-        "disposition": "REWRITE_TO_LOGICAL_RESOURCE"
-      },
-      {
-        "from": "nightg/project-readme",
         "to": "nightg/house-games",
         "disposition": "REWRITE_TO_LOGICAL_RESOURCE"
       },
@@ -364,7 +359,7 @@
     "closure_complete": true,
     "contains_private_body": false,
     "contains_absolute_source_paths": false,
-    "inventory_hash": "d3c8ad3f794c38059e75519ebc33b5c3d9c037ee50cdc2da9dcaca654d9d229e"
+    "inventory_hash": "82a978f9bedaaaec32dcf79668402c0fff3bf8e10d43880e7e4ffa79d35c533d"
   },
   "path_map": {
     "schema_version": "nightg-runtime-path-map-v1",
@@ -410,7 +405,7 @@
   },
   "static_path_scan": {
     "schema_version": "m7-static-path-reference-scan-v1",
-    "scanned_file_count": 12,
+    "scanned_file_count": 19,
     "hits": [
       {
         "file": "workspace\\.codex\\hooks.json",
@@ -465,6 +460,78 @@
         "line": 26,
         "reference_hash": "92b4ac391c180bd2e32e2be62ddd17d8ed8dcf9b139160746b7c32ef9cd509db",
         "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\mcp.json",
+        "line": 7,
+        "reference_hash": "f8c5b7d7a1b69b4a3cc3ead6549a5cb3e8dc6343c33d016707f637dccdb99a8b",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\mcp.json",
+        "line": 9,
+        "reference_hash": "d6fca8e17a3cb485cc0c8c9e66e64ed542e93bfae4c049981876b131ff3641dd",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\mcp.json",
+        "line": 17,
+        "reference_hash": "f8c5b7d7a1b69b4a3cc3ead6549a5cb3e8dc6343c33d016707f637dccdb99a8b",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\mcp.json",
+        "line": 19,
+        "reference_hash": "d6fca8e17a3cb485cc0c8c9e66e64ed542e93bfae4c049981876b131ff3641dd",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\mcp.json",
+        "line": 27,
+        "reference_hash": "f8c5b7d7a1b69b4a3cc3ead6549a5cb3e8dc6343c33d016707f637dccdb99a8b",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\mcp.json",
+        "line": 29,
+        "reference_hash": "d6fca8e17a3cb485cc0c8c9e66e64ed542e93bfae4c049981876b131ff3641dd",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\.mcp.json",
+        "line": 7,
+        "reference_hash": "f8c5b7d7a1b69b4a3cc3ead6549a5cb3e8dc6343c33d016707f637dccdb99a8b",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\.mcp.json",
+        "line": 9,
+        "reference_hash": "d6fca8e17a3cb485cc0c8c9e66e64ed542e93bfae4c049981876b131ff3641dd",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\.mcp.json",
+        "line": 17,
+        "reference_hash": "f8c5b7d7a1b69b4a3cc3ead6549a5cb3e8dc6343c33d016707f637dccdb99a8b",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\.mcp.json",
+        "line": 19,
+        "reference_hash": "d6fca8e17a3cb485cc0c8c9e66e64ed542e93bfae4c049981876b131ff3641dd",
+        "disposition": "REWRITE_TO_M7"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\.mcp.json",
+        "line": 27,
+        "reference_hash": "f8c5b7d7a1b69b4a3cc3ead6549a5cb3e8dc6343c33d016707f637dccdb99a8b",
+        "disposition": "SHARED_IMMUTABLE_ALLOWLIST"
+      },
+      {
+        "file": "workspace\\plugins\\v04-continuity-a\\.mcp.json",
+        "line": 29,
+        "reference_hash": "d6fca8e17a3cb485cc0c8c9e66e64ed542e93bfae4c049981876b131ff3641dd",
+        "disposition": "REWRITE_TO_M7"
       }
     ],
     "unresolved_canonical_path_refs": 0,
@@ -484,7 +551,7 @@
     {
       "finding_id": "M7-PATH-003",
       "status": "FIXED",
-      "evidence": "run-local V0.4 profile points only to runtime-local project/library/archive"
+      "evidence": "project-local V0.4 Continuity A binds every MCP group to the run-local profile; canonical personal plugin is disabled"
     },
     {
       "finding_id": "M7-PATH-004",
@@ -499,15 +566,26 @@
     {
       "finding_id": "M7-PATH-006",
       "status": "DISABLED_PENDING_PARAMETERIZATION",
-      "evidence": "canonical-root adapter is absent from runtime; identity retained for later narrow patch"
+      "evidence": "canonical-root adapter is absent from runtime and nightg-gemini-media@personal is disabled by project config"
     }
   ],
   "runtime_identities": {
-    "readme_sha256": "5b544846a471ba36272bff0b0638fa665c743c69829f840b6492754d04ff88c9",
+    "readme_sha256": "6ac0102ef8bd652e19c14ef287ec092c657c5e1f8a3595f28f06c5e447754576",
     "hooks_sha256": "47cb75b18cdab2c4e7eeb6765ef5700932f9fb54b52a90b4b3d3c027bde14a91",
-    "v04_profile_sha256": "6979d65bd7cbb2f2d3fb6e81f8a69e29ae50b029dc97fbf87182c573017f824d",
+    "project_config_sha256": "40864ae2c2beed015fa5980826a2d7a903b201d40a2cfea0516fc03b309ef7d3",
+    "v04_profile_sha256": "ef6bc5f591b8dba8fc62dcb5db1b8e0e5c677955ad9049ece42c63f5127b67cd",
+    "v04_plugin_sha256": "d6fd30d72f24dcbd38dd4f8cb11f4abe4345a43239f4e0a9c17fc66703e97da1",
+    "plugin_isolation": {
+      "gemini_media_enabled": false,
+      "canonical_v04_enabled": false,
+      "continuity_a_enabled": true,
+      "mcp_group_count": 3,
+      "run_local_profile_bound": true,
+      "model_visible_identity_neutral": true
+    },
     "gemini_adapter": {
       "status": "DISABLED_PENDING_PARAMETERIZATION",
+      "project_plugin_enabled": false,
       "files": [
         {
           "name": "server.mjs",
@@ -550,5 +628,5 @@
     "BRANCH_POINT_FROZEN": false,
     "M7_STARTED": false
   },
-  "evidence_hash": "71abde80ce23383dedca53d14641863c28e0649c419866e301184095a6298a39"
+  "evidence_hash": "48306fff12fb0b468163277ee4dc43d07b75bff08872f8980a591d72643adf0c"
 }
