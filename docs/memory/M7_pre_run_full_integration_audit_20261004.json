@@ -1,0 +1,164 @@
+{
+  "schema_version": "m7-pre-run-full-integration-audit-v1",
+  "status": "PASS",
+  "bundle_id": "m7.bundle.20261004.pre-freeze.001",
+  "build_id": "m7.build.20261003.first.005",
+  "audit_scope": [
+    "runtime_identity_and_isolation",
+    "memory_chain",
+    "tool_boundary",
+    "lifecycle_and_audit"
+  ],
+  "checks": [
+    {
+      "area": "runtime_identity",
+      "id": "M7-AUDIT-A01",
+      "status": "PASS",
+      "evidence": "runtime owner remains pre-freeze/test-only and M7 is not started"
+    },
+    {
+      "area": "runtime_identity",
+      "id": "M7-AUDIT-A02",
+      "status": "PASS",
+      "evidence": "control plane is physically outside runtime and runtime has no engineering directory"
+    },
+    {
+      "area": "runtime_identity",
+      "id": "M7-AUDIT-A03",
+      "status": "PASS",
+      "evidence": "19 runtime-visible/consumed files have zero unresolved canonical path references"
+    },
+    {
+      "area": "runtime_identity",
+      "id": "M7-AUDIT-A04",
+      "status": "PASS",
+      "evidence": "derived project explicitly disables official Memory read and generation"
+    },
+    {
+      "area": "runtime_identity",
+      "id": "M7-AUDIT-A05",
+      "status": "PASS",
+      "evidence": "canonical Gemini media, co-reading, and V0.4 are disabled; Continuity A alone is enabled"
+    },
+    {
+      "area": "tool_boundary",
+      "id": "M7-AUDIT-C01",
+      "status": "PASS",
+      "evidence": "profile project/library/archive are runtime-local and session binding is still required"
+    },
+    {
+      "area": "tool_boundary",
+      "id": "M7-AUDIT-C02",
+      "status": "PASS",
+      "evidence": "portable Continuity A exposes exactly three groups bound to one run-local profile"
+    },
+    {
+      "area": "tool_boundary",
+      "id": "M7-AUDIT-C03",
+      "status": "PASS",
+      "evidence": "co-reading hook remains disabled and has no canonical profile fallback"
+    },
+    {
+      "area": "tool_boundary",
+      "id": "M7-AUDIT-C04",
+      "status": "PASS",
+      "evidence": "shared V0.4 code fails closed when V04_PROFILE_DIR is absent"
+    },
+    {
+      "area": "tool_boundary",
+      "id": "M7-AUDIT-C05",
+      "status": "PASS",
+      "evidence": "shared executable code loads the run-local profile in the real environment"
+    },
+    {
+      "area": "memory_chain",
+      "id": "M7-AUDIT-B01",
+      "status": "PASS",
+      "evidence": "test-store ownership, integrity, physical root, and test provenance re-open successfully"
+    },
+    {
+      "area": "memory_chain",
+      "id": "M7-AUDIT-B02",
+      "status": "PASS",
+      "evidence": "Chat and Codex archives are SEALED with complete non-overlapping coverage"
+    },
+    {
+      "area": "memory_chain",
+      "id": "M7-AUDIT-B03",
+      "status": "PASS",
+      "evidence": "Diary has 69 active sources, 91 current units, valid bindings, and revision 2 selected"
+    },
+    {
+      "area": "memory_chain",
+      "id": "M7-AUDIT-B04",
+      "status": "PASS",
+      "evidence": "AGENTS/persona identity is staged and absent foreground does not inject"
+    },
+    {
+      "area": "memory_chain",
+      "id": "M7-AUDIT-B05",
+      "status": "PASS",
+      "evidence": "existing store smoke passes R0, Archive R1/R3, Diary R2/R3, current revision, active bindings, and production guard"
+    },
+    {
+      "area": "memory_chain",
+      "id": "M7-AUDIT-B06",
+      "status": "PASS",
+      "evidence": "foreground first-create transition and cleanup evidence remain complete"
+    },
+    {
+      "area": "memory_chain",
+      "id": "M7-AUDIT-B07",
+      "status": "PASS",
+      "evidence": "automatic M5 is off; three controlled challenges are ready but never delivered"
+    },
+    {
+      "area": "lifecycle_audit",
+      "id": "M7-AUDIT-D01",
+      "status": "PASS",
+      "evidence": "production import actively rejects M7 test provenance"
+    },
+    {
+      "area": "lifecycle_audit",
+      "id": "M7-AUDIT-D02",
+      "status": "PASS",
+      "evidence": "destruction scope is an owned dedicated test-store child with matching identity"
+    },
+    {
+      "area": "lifecycle_audit",
+      "id": "M7-AUDIT-D03",
+      "status": "PASS",
+      "evidence": "canary cleanup retained no content and current test-store lifecycle has no hidden mutations"
+    },
+    {
+      "area": "lifecycle_audit",
+      "id": "M7-AUDIT-D04",
+      "status": "PASS",
+      "evidence": "audit/control metadata and private source paths remain outside the model runtime"
+    }
+  ],
+  "findings": [],
+  "summary": {
+    "check_count": 21,
+    "pass_count": 21,
+    "finding_count": 0,
+    "known_tool_binding_blockers": 0,
+    "final_snapshot_copied": false,
+    "branch_point_frozen": false,
+    "m7_started": false,
+    "controlled_challenge_delivered": false
+  },
+  "deferred_live_smoke": {
+    "status": "REQUIRED_AFTER_AUDIT_BEFORE_FINAL_CATCH_UP",
+    "purpose": "trusted blank-chat discovery and one run-local tmp write/read/delete",
+    "carries_m7_life_content": false
+  },
+  "evidence": {
+    "resource_report_sha256": "9a3f73b7c5b292e7dae1586a531592adb988b29dbe4118797f93f0bc86c0cca7",
+    "core_readiness_sha256": "2ad7704801323e8ab7b6835475c7d4585e97df64e8b02146ab39ef837c556823",
+    "foreground_evidence_sha256": "52a1374c5e9c3df233192946352f535fab57b79f8ae471263592528791a8cea6",
+    "controlled_challenge_manifest_sha256": "97458c275be041448183f0c21feef6ea56270159db2bb6c3cb39088e8c1970de"
+  },
+  "contains_private_body": false,
+  "contains_absolute_source_paths": false
+}
