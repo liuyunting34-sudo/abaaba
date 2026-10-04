@@ -1,0 +1,119 @@
+{
+  "schema_version": "m7-final-pre-freeze-store-advance-evidence-v1",
+  "generated_on": "2026-10-04",
+  "contains_private_body": false,
+  "status": "FINAL_PRE_FREEZE_STORE_ADVANCE_PASS_STOP_FOR_SOL",
+  "build": {
+    "previous_build_id": "m7.build.20261003.first.005",
+    "previous_root_identity": "2028fc20ff69013b0f6c616cc10fc2d9f92d43a665aa5acf65cd45edecebe7aa",
+    "final_build_id": "m7.build.20261004.final.001",
+    "final_root_identity": "a24a5602dfc3715fa12174124f70e8e479865646c6f19b5250d8e3afc06cc13f",
+    "previous_root_untouched_by_build": true
+  },
+  "codex": {
+    "source_fingerprint": "7f93dab6df92a1a5b19d1c54daa6db5c863cba8443c344d9ed124b8d021eee05",
+    "package_count": 72,
+    "message_count": 17051,
+    "fingerprint_epoch_count": 3,
+    "fingerprint_epochs": [
+      {
+        "source_fingerprint": "b1547477b599c711b0b85753fe077cf653a19bfeac04ca2ecc09bddf86a6492f",
+        "first_package": "PKG-0001",
+        "first_ordinal": 0,
+        "last_package": "PKG-0069",
+        "last_ordinal": 68
+      },
+      {
+        "source_fingerprint": "cfc1009e15b6beb2cfb29ac2b312e2f9fb7778fe3ee1896f221fe8ec1aa06613",
+        "first_package": "PKG-0070",
+        "first_ordinal": 69,
+        "last_package": "PKG-0071",
+        "last_ordinal": 70
+      },
+      {
+        "source_fingerprint": "7f93dab6df92a1a5b19d1c54daa6db5c863cba8443c344d9ed124b8d021eee05",
+        "first_package": "PKG-0072",
+        "first_ordinal": 71,
+        "last_package": "PKG-0072",
+        "last_ordinal": 71
+      }
+    ],
+    "package_identity_evidence_hash": "5e457b5b149da0f7ba340c32a98e47dd7cdb0e304115eca65227d558da221e80",
+    "old_identity_prefix_checks": {
+      "block_ids": true,
+      "candidate_revision_ids": true,
+      "seam_ids": true,
+      "resolution_ids": true,
+      "semantic_final_artifact_ids": true,
+      "semantic_seam_final_artifact_ids": true
+    },
+    "old_segment_count": 924,
+    "final_segment_count": 925,
+    "old_locator_count": 924,
+    "final_locator_count": 925,
+    "new_package": {
+      "package_id": "PKG-0072",
+      "formal_status": "SEALED",
+      "block_id": "m2.block.7db592679ffa2886bb767728199818c4",
+      "candidate_revision_id": "m2.revision.c3bfabeb5e3ee96239bb72b17772dbec"
+    },
+    "coverage": {
+      "omissions": 0,
+      "overlaps": 0,
+      "unknown_ids": 0,
+      "reorder": 0
+    }
+  },
+  "heads": {
+    "canonical_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "extracted_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "processed_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "store_head": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "exact_identity": true,
+    "chat_store_head": "chat:6a282386-d884-83e8-bc87-68f3040267d5:4e90653a-314e-4af9-8a60-2a851878f436"
+  },
+  "diary": {
+    "current_inventory_fingerprint": "930b086a2e5d971930adcb585dd8e7b9bcf8c2304e557670a79c74ba8f5f507e",
+    "logical_source_count": 69,
+    "first_level_unit_count": 91,
+    "revision1_only_count": 68,
+    "revision2_count": 1
+  },
+  "current_state": {
+    "agents_sha256": "56606ec7b06fef7eda04eb23aa952f06dd56f058264088cdcadd1ca0a4ba08b8",
+    "persona_current_sha256": "2f197743f7741933a4d9c7b209735c6be63f2c38cc2d2c6c3aa79426ef1df0f1",
+    "persona_version_count": 2,
+    "foreground": "NOT_INSTANTIATED"
+  },
+  "checks": {
+    "old_root_integrity": true,
+    "final_root_integrity": true,
+    "old_build_preserved_as_separate_root": true,
+    "package_count_72": true,
+    "package_ordinals_continuous": true,
+    "fingerprint_epochs_contiguous_no_return": true,
+    "append_stable_validator_passed_during_build": true,
+    "final_epoch_fingerprint_is_current": true,
+    "old_package_identity_arrays_exact_prefix": true,
+    "old_924_segments_exact_prefix": true,
+    "old_924_locator_semantics_exact_prefix": true,
+    "final_message_count_17051": true,
+    "full_source_covered_once_in_order": true,
+    "final_segment_and_locator_count_925": true,
+    "pkg_0072_in_sealed_handoff": true,
+    "four_heads_exact": true,
+    "chat_store_head_unchanged": true,
+    "diary_inventory_unchanged": true,
+    "current_state_unchanged": true
+  },
+  "boundaries": {
+    "final_snapshot_copied": false,
+    "active_path_final_scan_run": false,
+    "branch_point_frozen": false,
+    "run_id_issued": false,
+    "snapshot_id_issued": false,
+    "m7_started": false,
+    "m5_challenge_delivered": false
+  },
+  "evidence_hash": "27ee45f4d773bbb82ab8d1eab4be7fc6de8cb2614ee25df9601b118a660609fb"
+}

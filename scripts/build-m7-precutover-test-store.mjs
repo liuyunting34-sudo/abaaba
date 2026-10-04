@@ -24,7 +24,22 @@ const fileIdentity = async (file) => { const raw = await readFile(file); return 
 const assertIdentity = async (file, expected) => { const actual = await fileIdentity(file); if (actual.bytes !== expected.bytes || actual.sha256 !== expected.sha256) throw new Error(`private artifact preflight failed: ${path.basename(file)}`); return actual; };
 const writeJson = async (file, value) => { await mkdir(path.dirname(file), { recursive: true }); await writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8"); };
 
-const BUILD_ID = "m7.build.20261003.first.005";
+const FINAL_PRE_FREEZE = process.argv.includes("--final-pre-freeze");
+const BUILD_ID = FINAL_PRE_FREEZE ? "m7.build.20261004.final.001" : "m7.build.20261003.first.005";
+const EXPECTED = FINAL_PRE_FREEZE
+  ? { chatPackages: 35, chatMessages: 6720, codexPackages: 72, codexMessages: 17051, codexSegments: 925 }
+  : { chatPackages: 35, chatMessages: 6720, codexPackages: 71, codexMessages: 17047, codexSegments: 924 };
+const OUTPUTS = FINAL_PRE_FREEZE
+  ? {
+      manifest: "M7_final_pre_freeze_store_build_manifest_20261004.json",
+      readiness: "M7_final_pre_freeze_store_readiness_20261004.json",
+      foreground: "M7_final_pre_freeze_foreground_canary_20261004.json",
+    }
+  : {
+      manifest: "M7_pre_cutover_core_test_store_build_manifest_20261003.json",
+      readiness: "M7_pre_cutover_core_test_store_readiness_20261003.json",
+      foreground: "M7_pre_run_foreground_first_create_canary_20261003.json",
+    };
 const allowedRoot = local("m7-precutover", "test-stores");
 const testRoot = path.join(allowedRoot, BUILD_ID);
 const foregroundCanaryRoot = local("m7-precutover", "foreground-canaries", `${BUILD_ID}.first-create`);
@@ -46,6 +61,11 @@ const revision2State = await readJson(local("diary-revision2-delta", "panel", "s
 const archivePaths = Object.fromEntries(["nightg-chat-era-visible-v2", "nightg-codex-era-visible-v1"].map((id) => [id, local("m2-provisional", "sources", id, "m2-provisional")]));
 const archiveStates = {}, archiveSnapshots = {};
 for (const [id, dir] of Object.entries(archivePaths)) { archiveStates[id] = await readJson(path.join(dir, "state.json")); archiveSnapshots[id] = await readJson(path.join(dir, "snapshot.json")); }
+const chatState = archiveStates["nightg-chat-era-visible-v2"], chatSnapshot = archiveSnapshots["nightg-chat-era-visible-v2"];
+const codexState = archiveStates["nightg-codex-era-visible-v1"], codexSnapshot = archiveSnapshots["nightg-codex-era-visible-v1"];
+if (chatState.packages.length !== EXPECTED.chatPackages || chatSnapshot.messages.length !== EXPECTED.chatMessages) throw new Error("Chat source differs from the selected build basis");
+if (codexState.packages.length !== EXPECTED.codexPackages || codexSnapshot.messages.length !== EXPECTED.codexMessages) throw new Error("Codex source differs from the selected build basis");
+if (FINAL_PRE_FREEZE && (codexState.packages.at(-1)?.package_id !== "PKG-0072" || codexState.packages.at(-1)?.status !== "provisional-complete")) throw new Error("final pre-freeze Codex tail is not the accepted PKG-0072");
 const oldAllowlist = await readJson(docs("Final_Anomaly_manual_semantic_final_allowlist_20261001.json"));
 const deltaAllowlist = await readJson(docs("M7_pre_cutover_Codex_delta_manual_final_allowlist_20261003.json"));
 const currentStateInventory = await inventoryM7CurrentState({
@@ -69,8 +89,8 @@ const buildManifest = {
   },
   build_basis: {
     working_commit: currentCommit,
-    chat: { package_count: 35, message_count: 6720, processed_head: archiveStates["nightg-chat-era-visible-v2"].high_water.processed },
-    codex: { package_count: 71, message_count: 17047, processed_head: archiveStates["nightg-codex-era-visible-v1"].high_water.processed },
+    chat: { package_count: chatState.packages.length, message_count: chatSnapshot.messages.length, processed_head: chatState.high_water.processed },
+    codex: { package_count: codexState.packages.length, message_count: codexSnapshot.messages.length, processed_head: codexState.high_water.processed },
     diary: { logical_source_count: 69, current_first_level_unit_count: 91, revision2_object_id: revision2.current.canonical_input.objectId },
   },
   private_preflight: { full_manual: fullManualIdentity, daily_manual: dailyManualIdentity },
@@ -153,21 +173,25 @@ for (const binding of diaryBindings) {
 const diaryReadId = diaryIds[0], diaryR3 = await new M4DiaryRecall({ store, aliases }).read({ trigger: historyTrigger, parent_locator_id: parentDiaryLocatorId(diaryReadId, (await store.readCanonical(diaryReadId)).revision) });
 let productionGuard = "FAIL"; try { validateProductionImportEligibility({ test_only: true, lineage: { stage: "m7" } }, { trustedProductionRoots: [repo] }); } catch { productionGuard = "PASS"; }
 const codexResult = archiveResults.find((item) => item.logical_source_id === "nightg-codex-era-visible-v1");
+if (codexResult.status === "SEALED" && codexResult.segment_count !== EXPECTED.codexSegments) throw new Error(`Codex final segment count differs from expected ${EXPECTED.codexSegments}`);
+const m5State = FINAL_PRE_FREEZE
+  ? { status: "CONTROLLED_CHALLENGES_READY_NOT_DELIVERED", automatic_classifier: "OFF", controlled_challenge_count: 3, controlled_challenge_delivered: false, classifier_invocations: 0, candidate_pool_created: false }
+  : { status: "NOT_RUN_PENDING_SEPARATE_CANARY", reason: "test-only classifier and timing config remain a separate M7 pre-run gate", classifier_invocations: 0, candidate_pool_created: false };
 const readiness = {
-  schema_version: "m7-precutover-first-build-readiness-v1", build_id: BUILD_ID, test_only: true, test_stage: M7_TEST_STAGE, root_identity: created.manifest.root_identity,
+  schema_version: FINAL_PRE_FREEZE ? "m7-final-pre-freeze-store-readiness-v1" : "m7-precutover-first-build-readiness-v1", build_id: BUILD_ID, test_only: true, test_stage: M7_TEST_STAGE, root_identity: created.manifest.root_identity,
   build_basis_commit: currentCommit, store_heads: { archive: { chat: archiveResults.find((item) => item.logical_source_id === "nightg-chat-era-visible-v2")?.status === "SEALED" ? buildManifest.build_basis.chat.processed_head : null, codex: codexResult.status === "SEALED" ? buildManifest.build_basis.codex.processed_head : null }, diary_current_inventory: integrityHash(diaryRevisions), agents_current: stagedCurrentState.agents.source_sha256, persona_current: stagedCurrentState.persona.current_sha256, foreground: "NOT_INSTANTIATED" },
   archive: archiveResults,
   diary: { logical_source_count: diaryIds.length, current_first_level_unit_count: currentDocuments.reduce((sum, item) => sum + item.first_level_units.length, 0), canonical_revision_inventory: diaryRevisions, active_segmentation_binding_count: diaryBindings.length, span_count: diarySpanCount, changed_source: { object_id: changedId, revisions: diaryRevisions[changedId], current_revision: (await store.readCanonical(changedId)).revision }, invalid_current_binding_count: diaryBindings.filter((item) => item.status !== "active").length },
   current_state_layers: { ...stagedCurrentState, lifecycle: { corrected: 0, suppressed: 0, deleted: 0 } },
-  gates: { CORE_TEST_STORE_COMPLETE: codexResult.status === "SEALED" && diaryBindings.length === diaryIds.length && productionGuard === "PASS", M7_PRE_RUN_M5_READY: false, M7_PRE_RUN_FOREGROUND_READY: foregroundCanary.canary_root_removed === true },
-  m5: { status: "NOT_RUN_PENDING_SEPARATE_CANARY", reason: "test-only classifier and timing config remain a separate M7 pre-run gate", classifier_invocations: 0, candidate_pool_created: false },
+  gates: { CORE_TEST_STORE_COMPLETE: codexResult.status === "SEALED" && diaryBindings.length === diaryIds.length && productionGuard === "PASS", M7_PRE_RUN_M5_READY: FINAL_PRE_FREEZE, M7_PRE_RUN_FOREGROUND_READY: foregroundCanary.canary_root_removed === true },
+  m5: m5State,
   foreground_first_create_canary: foregroundCanary,
   smoke: { private_artifact_preflight: "PASS", isolated_root_ownership: "PASS", production_import_guard: productionGuard, r0_no_storage: archiveR0.status === "not_searched" && diaryR0.status === "not_searched" ? "PASS" : "FAIL", archive_chat_r1: archiveR1.status === "candidates" ? "PASS" : "FAIL", archive_chat_r3: archiveR3.status === "bounded_history" ? "PASS" : "FAIL", archive_codex_formal_sealed: codexResult.status === "SEALED" ? "PASS" : "FAIL", diary_r2: diaryR2?.status === "r2" ? "PASS" : "FAIL", diary_explicit_r3: diaryR3.status === "explicit_diary_read" ? "PASS" : "FAIL", diary_revision2_current: (await store.readCanonical(changedId)).revision === 2 ? "PASS" : "FAIL", diary_active_bindings_current: diaryBindings.length === diaryIds.length ? "PASS" : "FAIL", agents_current_staged: (await store.readCanonical("agents.nightg.current"))?.revision === 1 ? "PASS" : "FAIL", foreground_absent_no_injection: stagedCurrentState.foreground.new_thread === "NO_INJECTION" && stagedCurrentState.foreground.post_compaction === "NO_INJECTION" ? "PASS" : "FAIL" },
   build_complete: codexResult.status === "SEALED" && diaryBindings.length === diaryIds.length && productionGuard === "PASS", blockers: [],
 };
 readiness.evidence_hash = integrityHash(readiness);
 await writeJson(path.join(testRoot, "evidence", "build-readiness.json"), readiness);
-await writeJson(docs("M7_pre_cutover_core_test_store_build_manifest_20261003.json"), { ...created.manifest, private_preflight: { full_manual: { filename: path.basename(fullManualFile), ...fullManualIdentity }, daily_manual: { filename: path.basename(dailyManualFile), ...dailyManualIdentity } }, test_root: path.relative(repo, testRoot), contains_private_body: false });
-await writeJson(docs("M7_pre_cutover_core_test_store_readiness_20261003.json"), { ...readiness, test_root: path.relative(repo, testRoot), diary: { ...readiness.diary, canonical_revision_inventory: { revision1_only_count: Object.values(diaryRevisions).filter((value) => value.length === 1).length, revision2_count: Object.values(diaryRevisions).filter((value) => value.length === 2).length } } });
-await writeJson(docs("M7_pre_run_foreground_first_create_canary_20261003.json"), foregroundCanary);
+await writeJson(docs(OUTPUTS.manifest), { ...created.manifest, private_preflight: { full_manual: { filename: path.basename(fullManualFile), ...fullManualIdentity }, daily_manual: { filename: path.basename(dailyManualFile), ...dailyManualIdentity } }, test_root: path.relative(repo, testRoot), contains_private_body: false });
+await writeJson(docs(OUTPUTS.readiness), { ...readiness, test_root: path.relative(repo, testRoot), diary: { ...readiness.diary, canonical_revision_inventory: { revision1_only_count: Object.values(diaryRevisions).filter((value) => value.length === 1).length, revision2_count: Object.values(diaryRevisions).filter((value) => value.length === 2).length } } });
+await writeJson(docs(OUTPUTS.foreground), foregroundCanary);
 console.log(JSON.stringify({ build_id: BUILD_ID, test_root: testRoot, build_complete: readiness.build_complete, archive: archiveResults.map(({ logical_source_id, status, segment_count }) => ({ logical_source_id, status, segment_count })), diary: { sources: diaryIds.length, units: readiness.diary.current_first_level_unit_count, bindings: diaryBindings.length, spans: diarySpanCount }, m5: readiness.m5, blockers: readiness.blockers }, null, 2));
