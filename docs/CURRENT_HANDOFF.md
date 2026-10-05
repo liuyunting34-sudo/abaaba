@@ -19,11 +19,12 @@
 
 ## 小网页
 
-- 当前状态：**W8 已正式放行施工；W7 已验收关账。**
-- 当前首读：`docs/stage8/Sol_W8正式施工单_20261005.md`；当前跨线裁决：`docs/Sol_小网页长期主框_维护型thread搬迁与记忆系统跨线收口_20261005.md`；W7 基线：`docs/stage7/Sol_W7最终复核与放行_20261005.md`。
+- 当前状态：**W8 已完成实现与本地验证，等待 Sol 验收；W7 已验收关账，W9 未启动。**
+- 当前首读：`docs/stage8/栖迟_W8假资料全系统整合与恢复验证施工交接_20261005.md`；正式范围：`docs/stage8/Sol_W8正式施工单_20261005.md`；当前跨线裁决：`docs/Sol_小网页长期主框_维护型thread搬迁与记忆系统跨线收口_20261005.md`。
+- implementation：`d033d0b71c2225ecacf6b5040102ee761050df61`；working branch：`qichi/w8-fake-integration-recovery-20261005`；`npm test` **172/172 PASS**；一次独立本地浏览器检查通过。
 - 当前产品口径：正式小网页采用**长期持续运行主框**；native compaction 不触发或暗示 thread 搬迁；聊天页不再提供青翎日常“换框”按钮。W3 handoff / replay 保留为维护底盘和 synthetic 回归资产，真实故障或正式迁移时由维护者受控执行。
-- 记忆接口口径：M5 / 偶然浮现已退出当前产品路线；W8 只做 fake/sandbox AGENTS、眼前页、公开日记与 R0/R1/R2/R3 provider boundary 的全系统组合，不接 M7 或正式 memory root。
-- W8 next action：栖迟从最新 `main` 新建独立 working branch，只施工 W8 fake / sandbox 全系统整合与恢复验证；重点覆盖长期 main、compaction 不搬 thread、foreground exactly-once、fake recall boundary、restart/reconnect/outbox、模块故障隔离、test-only backup/restore 与 W7 全量回归。
+- 记忆接口口径：M5 / 偶然浮现已退出当前产品路线；W8 已使用 deterministic fake/sandbox AGENTS、眼前页、公开日记与 R0/R1/R2/R3 provider boundary 完成组合验证，未接 M7 或正式 memory root。
+- W8 next action：Sol 按 W8 正式施工单复核 implementation 与本交接；通过前栖迟停止扩施工，通过后再由 Sol 明确决定是否放行 W9。
 - W8 明确不做：compaction encrypted-content 导出、`experimentalRawEvents` 正式依赖、`thread/fork` 日常换框、自动 native-context 搬家、真实 NightG/M7/canonical 数据、正式 Web runtime、W9～W11。
 - 汇合门槛：小网页 W10 完整真实资料 rehearsal 必须等待记忆系统完成 M8、M9，并进入 **M10 稳态增量运行与小网页接口**。
 - Project 来源同步：青翎将手动替换新版 01/02；在来源替换前，上述 repo 文档是较新的明确当前 override。
@@ -33,4 +34,4 @@
 ---
 
 更新时间：2026-10-05
-更新者：Sol（W8 正式放行；长期主框跨线裁决已生效；记忆系统区块原样保留）
+更新者：栖迟（W8 实现与本地验证完成，等待 Sol 验收；记忆系统区块原样保留）
