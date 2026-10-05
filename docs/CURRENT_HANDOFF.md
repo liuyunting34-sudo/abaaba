@@ -163,8 +163,8 @@
 
 ---
 
-更新时间：2026-10-01
-更新者：Sol（Diary reviewer 正式升级为 GLM + Grok 独立双钥匙；DAILY 进入 semantic disagreement 待审）
+更新时间：2026-10-05
+更新者：Sol（W7 补齐 M7 / canonical 主框隔离与 W1～W6 承接基线）
 
 - Sol 已完成 final anomaly / backfill 最终验收并正式关账：`docs/memory/Sol_FINAL_ANOMALY最终验收与Backfill关账_M7预cutover放行_20261001.md`（worker `87aadcce6d4e2f2cece81245c2470ea0b1a55fcf`；main `76c18e21a7d52b53add1a48280cec0982aabab1e`）。0062→0063 corrected landing 接受：manual seam count = 10，既有 ordinary resolved seam count = 1，0063 无 manual seam final；九包 final、0040 labels、两条依赖、Chat 35 包 / 6720 条与 Codex 69 包 / 16717 条 preprocessing 水位全部 ACCEPTED / CLOSED。当前状态从 `M7_DATA_NOT_READY` 转为 **`M7_PRE_CUTOVER_READY / NOT STARTED`**：历史 backfill 已不再阻塞 M7，但正式启动前仍必须按现行来源从 verified high-water 同步最后 delta、构建 test store、确认 `canonical_head = extracted_head = processed_head = store_head`，冻结 `snapshot_cutoff / branch_point` 后才能启动 disposable M7 branch。
 - Sol 已修正 M7 readiness：`docs/memory/Sol_M7预cutover状态修正_公开日记真实数据仍需派生_20261001.md`（worker `7709239e55ae1bdd7dac3824ce4967b5add3a48c`；main `d261eb44c947b2e700fc151db1ec20b8e26a59a2`）。Archive backfill 仍 **ACCEPTED / CLOSED**，但当前没有真实公开日记全量 diary span / locator 已完成并验收的证据；根据来源阶段 4 / M7 准入规则，M7 仍需真实 Diary data prep。当前状态改为 **ARCHIVE_BACKFILL_CLOSED / DIARY_REAL_DATA_PREP_REQUIRED / M7_NOT_STARTED**。栖迟下一步先盘点 canonical diary source、篇数/日期/总字数、现有 M4 diary tooling 与真实 span/locator 状态，生成 repo-safe readiness report；正文不进公开仓库。
