@@ -18,6 +18,7 @@ class W8Remote {
   constructor() {
     this.threadId = "w8-long-running-main";
     this.threadStarts = 0;
+    this.threadResumes = 0;
     this.turns = [];
     this.injections = [];
   }
@@ -37,7 +38,10 @@ class W8Transport extends EventEmitter {
       this.remote.threadStarts += 1;
       return { thread: { id: this.remote.threadId } };
     }
-    if (method === "thread/resume") return { thread: { id: params.threadId } };
+    if (method === "thread/resume") {
+      this.remote.threadResumes += 1;
+      return { thread: { id: params.threadId } };
+    }
     if (method === "thread/read") return { thread: { id: params.threadId, turns: structuredClone(this.remote.turns) } };
     if (method === "thread/inject_items") {
       this.remote.injections.push({ threadId: params.threadId, items: structuredClone(params.items) });
@@ -249,6 +253,24 @@ test("W8 test-only snapshot restores one isolated fake runtime and rebuilds omit
     const restoredMemory = await new SandboxMemoryProvider(path.join(restored, "w7-sandbox", "memory-provider")).init();
     assert.equal(restoredMemory.foregroundIndex().current.content, "W8 合成眼前页");
     assert.equal((await new HandoffBoxStore(path.join(restored, "w7-sandbox", "handoff-box")).init()).list().length, 1);
+
+    const startsBeforeResume = remote.threadStarts;
+    const resumed = await makeChat(restored, remote);
+    assert.equal(resumed.chat.store.state.currentThreadId, remote.threadId);
+    assert.equal(resumed.chat.store.state.lines.main.currentThreadId, remote.threadId);
+    assert.equal(remote.threadResumes, 1, "restored ChatService resumes the original synthetic main");
+    assert.equal(remote.threadStarts, startsBeforeResume, "restore must not create a second main thread");
+    const continued = await resumed.chat.sendMessage({ text: "恢复后继续一轮", clientMessageId: "w8-restored-message" });
+    assert.equal(continued.threadId, remote.threadId);
+    resumed.transport.complete(continued.turnId);
+    await waitFor(() => resumed.chat.store.state.activeTurnId === null);
+    const restoredMessages = resumed.chat.store.events.filter((event) => event.type === "user.message");
+    assert.equal(restoredMessages.filter((event) => event.clientMessageId === "w8-backup-message").length, 1);
+    assert.equal(restoredMessages.filter((event) => event.clientMessageId === "w8-restored-message").length, 1);
+    assert.equal(restoredMessages.length, 2, "old canonical timeline stays singular while the new turn appends once");
+    assert.equal(remote.threadStarts, startsBeforeResume);
+    await resumed.chat.close();
+
     await assert.rejects(() => backupW8Runtime({
       isolationRoot: root,
       runtimeRoot: runtime,
