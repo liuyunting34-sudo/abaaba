@@ -19,17 +19,16 @@
 
 ## 小网页
 
-- 当前状态：**W8 主体实现与 Sol 首次复核指定的 restore-resume 窄补口均已完成，等待 Sol 二次复核；W9 未启动。**
-- 当前首读：`docs/stage8/栖迟_W8假资料全系统整合与恢复验证施工交接_20261005.md`；首次复核：`docs/stage8/Sol_W8首次复核_恢复启动证据补口_20261005.md`；正式范围：`docs/stage8/Sol_W8正式施工单_20261005.md`。
-- implementation：`d033d0b71c2225ecacf6b5040102ee761050df61`；首次交接：`f0f7c2c1b8ded3728808e5ef620b75c8e9974ea0`；Sol review：`15408d5946a5aa65d7028a6ab8b4334cdbfafb06`；restore-resume evidence：`dd0b69b767773904d1e89a2e1e276f2c3ed15a4e`；working branch：`qichi/w8-fake-integration-recovery-20261005`。
-- 已接受方向：长期 main、compaction 不搬 thread、日常 handoff UI 退役、fake R0/R1/R2/R3、M5 OFF、foreground pending recovery、W7 生活能力与权限隔离、test-only snapshot/restore 代码方向；小游戏仍只保留 synthetic sandbox 接口/回归资产，不固化正式游戏形态。
-- restore-resume 补口：restored runtime 已用同一 synthetic remote 真正初始化 `ChatService`、执行 `thread/resume` 原唯一 main，并继续完成一轮聊天；`thread/start` 未增加，旧、新 user.message 各一份，未发现生产 bug。补口后 W8 专项 **5/5 PASS**。
-- foreground 口径：正常路径和可机械确认 pending-recovery 保证单次注入；若崩溃发生在远端 inject 结果不确定窗口，当前实现以 `recovery_suppressed` fail closed、suppress replay，优先避免双注入，允许该次 recovery 缺席并留下诊断事件；不宣传为绝对 exactly-once，也不扩建 internal-only Codex 协议。
-- next action：Sol 二次复核 restore-resume evidence 与收紧后的交接表述；栖迟停止 W8 扩施工，等待复核结论。
-- 不需要因为本补口重跑人工浏览器检查，除非补丁实际修改 UI；不要开始 W9。
-- 真实 NightG/M7/canonical、production memory、正式游戏内容、W9～W11 继续锁定。
+- 当前状态：**W8 已由 Sol 二次复核通过并关账；W9 尚未放行代码施工。**
+- 当前首读：`docs/stage8/Sol_W8二次复核_最终验收与关账_20261005.md`；W8 施工交接：`docs/stage8/栖迟_W8假资料全系统整合与恢复验证施工交接_20261005.md`；首次复核：`docs/stage8/Sol_W8首次复核_恢复启动证据补口_20261005.md`。
+- accepted implementation：`d033d0b71c2225ecacf6b5040102ee761050df61`；restore-resume evidence：`dd0b69b767773904d1e89a2e1e276f2c3ed15a4e`；Sol final acceptance：`6eea4f4ffed27b844ba11e5fcd0dbca692e7850e`；working branch：`qichi/w8-fake-integration-recovery-20261005`。
+- 验收结论：长期 main、compaction 不搬 thread、日常 handoff UI 退役、fake R0/R1/R2/R3、foreground recovery、W7 life capabilities integration、restart/reconnect/outbox、模块故障隔离、test-only snapshot/restore 与 restore 后 ChatService resume + continue 均已接受。
+- foreground 已知边界：正常路径与可机械确认 pending-recovery 单次注入；远端 inject 结果不确定的极窄崩溃窗口以 `recovery_suppressed` fail closed、suppress replay，优先避免双注入，允许该次 recovery 缺席并留下诊断事件。
+- 游戏边界：当前 game house 只作为 synthetic sandbox 接口/回归资产；真实游戏内容与最终游戏内部 UI 未冻结，后续另行讨论，不阻塞小网页主工程。
+- next action：先由青翎 + Sol 基于 W8 真实页面做 W9 视觉定稿准备；栖迟停止小网页代码扩施工。视觉目标确认、Sol 明确发布 W9 实施输入前，不开始 W9。
+- 真实 NightG/M7/canonical、production memory、正式 heartbeat、真实游戏内容、W10/W11 继续锁定。
 
 ---
 
 更新时间：2026-10-05
-更新者：栖迟（W8 restore-resume 窄补口完成，等待 Sol 二次复核；W9 继续锁定；记忆系统区块原样保留）
+更新者：Sol（W8 二次复核通过并关账；W9 暂不进入代码施工；记忆系统区块原样保留）
