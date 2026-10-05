@@ -19,19 +19,17 @@
 
 ## 小网页
 
-- 当前状态：**W8 已完成实现与本地验证，等待 Sol 验收；W7 已验收关账，W9 未启动。**
-- 当前首读：`docs/stage8/栖迟_W8假资料全系统整合与恢复验证施工交接_20261005.md`；正式范围：`docs/stage8/Sol_W8正式施工单_20261005.md`；当前跨线裁决：`docs/Sol_小网页长期主框_维护型thread搬迁与记忆系统跨线收口_20261005.md`。
-- implementation：`d033d0b71c2225ecacf6b5040102ee761050df61`；working branch：`qichi/w8-fake-integration-recovery-20261005`；`npm test` **172/172 PASS**；一次独立本地浏览器检查通过。
-- 当前产品口径：正式小网页采用**长期持续运行主框**；native compaction 不触发或暗示 thread 搬迁；聊天页不再提供青翎日常“换框”按钮。W3 handoff / replay 保留为维护底盘和 synthetic 回归资产，真实故障或正式迁移时由维护者受控执行。
-- 记忆接口口径：M5 / 偶然浮现已退出当前产品路线；W8 已使用 deterministic fake/sandbox AGENTS、眼前页、公开日记与 R0/R1/R2/R3 provider boundary 完成组合验证，未接 M7 或正式 memory root。
-- W8 next action：Sol 按 W8 正式施工单复核 implementation 与本交接；通过前栖迟停止扩施工，通过后再由 Sol 明确决定是否放行 W9。
-- W8 明确不做：compaction encrypted-content 导出、`experimentalRawEvents` 正式依赖、`thread/fork` 日常换框、自动 native-context 搬家、真实 NightG/M7/canonical 数据、正式 Web runtime、W9～W11。
-- 汇合门槛：小网页 W10 完整真实资料 rehearsal 必须等待记忆系统完成 M8、M9，并进入 **M10 稳态增量运行与小网页接口**。
-- Project 来源同步：青翎将手动替换新版 01/02；在来源替换前，上述 repo 文档是较新的明确当前 override。
-- blocker / stop：当前无 W8 开工 blocker。若 W8 必须触碰 M7/current canonical NightG、真实 production memory root、internal-only Codex 接口或提前执行 W10/W11 才能继续，则 STOP 回仓库报告。
-- W9 尚未放行，栖迟完成 W8 交接后停止施工并等待 Sol 验收。
+- 当前状态：**W8 主体实现已完成；Sol 首次复核发现 1 个窄恢复证据缺口，W8 暂未最终关账；W9 未启动。**
+- 当前首读：`docs/stage8/Sol_W8首次复核_恢复启动证据补口_20261005.md`；栖迟交接：`docs/stage8/栖迟_W8假资料全系统整合与恢复验证施工交接_20261005.md`；正式范围：`docs/stage8/Sol_W8正式施工单_20261005.md`。
+- implementation：`d033d0b71c2225ecacf6b5040102ee761050df61`；首次交接：`f0f7c2c1b8ded3728808e5ef620b75c8e9974ea0`；Sol review：`15408d5946a5aa65d7028a6ab8b4334cdbfafb06`；working branch：`qichi/w8-fake-integration-recovery-20261005`。
+- 已接受方向：长期 main、compaction 不搬 thread、日常 handoff UI 退役、fake R0/R1/R2/R3、M5 OFF、foreground pending recovery、W7 生活能力与权限隔离、test-only snapshot/restore 代码方向；小游戏仍只保留 synthetic sandbox 接口/回归资产，不固化正式游戏形态。
+- 唯一 blocker：现有 restore 测试只证明静态状态可读，尚未证明 restored runtime 重新初始化 `ChatService` 后能 `thread/resume` 原唯一 main，并继续追加一轮聊天而不新建第二 thread / 重复旧 timeline。
+- foreground 口径：正常路径和可确认 pending-recovery 单次注入；若崩溃发生在远端 inject 结果不确定窗口，当前实现以 `recovery_suppressed` fail closed 避免双注入。该窗口不得宣传为绝对 exactly-once，也不因此扩建 internal-only Codex 协议。
+- next action：栖迟只补 restore→ChatService init/resume→继续一轮聊天的非模型证据；若暴露 bug，只修该恢复链；同步收紧交接表述并更新本区块，然后停止等待 Sol 二次复核。
+- 不需要因为本补口重跑人工浏览器检查，除非补丁实际修改 UI；不要开始 W9。
+- 真实 NightG/M7/canonical、production memory、正式游戏内容、W9～W11 继续锁定。
 
 ---
 
 更新时间：2026-10-05
-更新者：栖迟（W8 实现与本地验证完成，等待 Sol 验收；记忆系统区块原样保留）
+更新者：Sol（W8 首次复核仅留 restore-resume 窄补口；W9 继续锁定；记忆系统区块原样保留）
