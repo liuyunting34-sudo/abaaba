@@ -1,0 +1,69 @@
+{
+  "schema_version": "m7-live-context-replay-smoke-v1",
+  "date": "2026-10-05",
+  "contains_private_body": false,
+  "status": "PASS",
+  "decision": {
+    "authority": "qingling",
+    "old_runtime_developer_items_replayed": false,
+    "destination_runtime_developer_layer": "generated_by_destination_environment",
+    "allowed_replay_items": [
+      "native_compaction",
+      "user_message",
+      "assistant_message"
+    ]
+  },
+  "frozen_source": {
+    "thread_id": "019e58e5-58f1-7622-896c-8aebfa63f2d2",
+    "branch_point": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "branch_point_ordinal": 108272,
+    "compaction_ordinal": 106996,
+    "replacement_history_items": 536,
+    "inherited_user_messages": 534,
+    "inherited_user_only_turns": 531,
+    "post_compaction_complete_turns": 93,
+    "post_compaction_user_only_turns": 0,
+    "post_compaction_assistant_only_turns": 1
+  },
+  "replay_payload": {
+    "item_count": 736,
+    "compaction_items": 1,
+    "user_messages": 637,
+    "assistant_messages": 98,
+    "input_text_parts": 674,
+    "input_image_parts": 18,
+    "output_text_parts": 98,
+    "canonical_items_sha256": "3268200c20fd55ccec67f86e2d076955d274a114e86419821d8b94c242be194c",
+    "source_item_ids_sha256": "5bc5db9b4c3114ff6502fba6ca8751ab87005c807dacc86f6dab81fb7cfa6ce3"
+  },
+  "excluded_source_items": {
+    "replacement_history_developer_messages": 1,
+    "post_compaction_developer_messages": 18,
+    "post_compaction_reasoning_items": 88,
+    "post_compaction_custom_tool_calls": 22,
+    "post_compaction_custom_tool_outputs": 22
+  },
+  "destination_smoke": {
+    "new_thread_distinct_from_source": true,
+    "thread_id_sha256": "ee652a52d0ca52902855ce4af9d9588d4fe0800650e4c1abb0e932a0020c109a",
+    "project_root": "NightG-Continuity-A",
+    "cwd_exact": true,
+    "permission_profile": ":read-only",
+    "approval_policy": "never",
+    "thread_inject_items_accepted": true,
+    "model_turns_started": 0,
+    "archived_after_smoke": true
+  },
+  "readback_boundary": {
+    "thread_read_turn_count_before_first_turn": 0,
+    "interpretation": "thread/inject_items appends raw Responses items to model-visible history, but direct injected items are not materialized as ordinary thread turns before a new turn; no semantic probe was sent in this smoke"
+  },
+  "stage_boundaries": {
+    "formal_m7_thread_created": false,
+    "m7_started": false,
+    "m5_route": "RETIRED",
+    "m5_challenge_delivered": false,
+    "branch_point_changed": false,
+    "canonical_archive_written": false
+  }
+}
