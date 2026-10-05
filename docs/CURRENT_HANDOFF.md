@@ -19,16 +19,18 @@
 
 ## 小网页
 
-- 当前状态：**W8 已由 Sol 二次复核通过并关账；W9 尚未放行代码施工。**
-- 当前首读：`docs/stage8/Sol_W8二次复核_最终验收与关账_20261005.md`；W8 施工交接：`docs/stage8/栖迟_W8假资料全系统整合与恢复验证施工交接_20261005.md`；首次复核：`docs/stage8/Sol_W8首次复核_恢复启动证据补口_20261005.md`。
-- accepted implementation：`d033d0b71c2225ecacf6b5040102ee761050df61`；restore-resume evidence：`dd0b69b767773904d1e89a2e1e276f2c3ed15a4e`；Sol final acceptance：`6eea4f4ffed27b844ba11e5fcd0dbca692e7850e`；PR #9 已合入 `main`（merge commit `3a10aa4ae489a8c391a77a51984c465d2ad3ccb2`）。
-- 验收结论：长期 main、compaction 不搬 thread、日常 handoff UI 退役、fake R0/R1/R2/R3、foreground recovery、W7 life capabilities integration、restart/reconnect/outbox、模块故障隔离、test-only snapshot/restore 与 restore 后 ChatService resume + continue 均已接受。
-- foreground 已知边界：正常路径与可机械确认 pending-recovery 单次注入；远端 inject 结果不确定的极窄崩溃窗口以 `recovery_suppressed` fail closed、suppress replay，优先避免双注入，允许该次 recovery 缺席并留下诊断事件。
-- 游戏边界：当前 game house 只作为 synthetic sandbox 接口/回归资产；真实游戏内容与最终游戏内部 UI 未冻结，后续另行讨论，不阻塞小网页主工程。
-- next action：先由青翎 + Sol 基于 W8 真实页面做 W9 视觉定稿准备；栖迟停止小网页代码扩施工。视觉目标确认、Sol 明确发布 W9 实施输入前，不开始 W9。
-- 真实 NightG/M7/canonical、production memory、正式 heartbeat、真实游戏内容、W10/W11 继续锁定。
-
+- 当前状态：**W8 已关账；W9 深色视觉已由 Sol 正式放行施工。**
+- working branch：`qichi/w9-dark-visual-20261006`（从收到本施工单后的最新 `main` 创建）。
+- 当前首读：`docs/stage9/Sol_W9深色视觉正式施工单_20261006.md`；视觉讨论背景：`docs/stage9/Sol_W9视觉讨论工作笔记.md`（非执行文档，仅用于追溯讨论）。
+- 正式外部输入：青翎向栖迟提供 `W9_深色正式视觉交付包_v1.zip`。施工前必须读取包内两份规范；没有资产包时不得凭参考图重画。
+- 当前施工边界：只做 W9 深色正式视觉与前端体验收口；允许页面 DOM / 层级 / 导航与响应式调整，禁止重写 W1-W8 已验收后端语义。首页、聊天页、资料一级页及资料子页面统一壳属于当前范围；浅色正式视觉后置。
+- 关键视觉边界：正式 PNG 是视觉真源，不找“差不多”图标；首页主图为静态版本，不再做开门动画；聊天过程区只显示 Codex/app-server 已公开的可见过程事件，不生成摘要、不展示隐藏 reasoning；资料页继续支持新功能入口自然向下延伸，底部台阶属于真实内容末尾装饰。
+- 游戏边界：W9 只做游戏小屋入口壳 / 通用入口页；真实游戏内容与最终游戏内部 UI 未冻结，不阻塞本次施工。
+- next action：栖迟读取正式施工单并取得资产包后开始 W9；完成后写 `docs/stage9/栖迟_W9深色视觉施工交接_20261006.md`，更新本门牌到待青翎 + Sol 视觉验收。
+- blocker / stop：资产包缺失、必须改变 attachment / handoff-box / main / branch / memory 等已验收语义、需要重新决定未确认文案 / 产品行为、必须重画正式资产或浅色主题成为当前 blocker 时，暂停 affected scope 并写仓库。
+- W10/W11、真实 NightG/M7/canonical、production memory、正式 heartbeat、真实游戏内容继续锁定。
 ---
 
-更新时间：2026-10-05
+更新时间：2026-10-06
+更新者：Sol（正式放行 W9 深色视觉施工；记忆系统区块原样保留）
 更新者：Sol（W8 二次复核通过并关账；W9 暂不进入代码施工；记忆系统区块原样保留）
