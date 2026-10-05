@@ -1,0 +1,76 @@
+{
+  "schema_version": "m7-formal-start-evidence-v1",
+  "date": "2026-10-05",
+  "contains_private_body": false,
+  "status": "M7_STARTED_WAITING_FOR_FIRST_NATURAL_MESSAGE",
+  "frozen_identity": {
+    "run_id": "m7.run.4b5d1ce560bd0c46eb5c5566a2e96c0c",
+    "snapshot_id": "m7.snapshot.4364f5b153c2f58e76af78707ba56849",
+    "snapshot_cutoff": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "branch_point": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "branch_point_changed": false
+  },
+  "formal_thread": {
+    "created": true,
+    "title": "土匪熊低配运行-002",
+    "thread_id_sha256": "2eeda4e4f4f1b5c207e24883fa5d5318de2950089fc3f655b5195f0832bf3015",
+    "project": "NightG-Continuity-A",
+    "project_binding_exact": true,
+    "cwd_exact": true,
+    "permission_profile": ":read-only",
+    "approval_policy": "never",
+    "first_natural_message_sent": false,
+    "heartbeat_created": false
+  },
+  "startup_context": {
+    "item_count": 736,
+    "native_compaction_count": 1,
+    "user_message_count": 637,
+    "assistant_message_count": 98,
+    "payload_sha256": "3268200c20fd55ccec67f86e2d076955d274a114e86419821d8b94c242be194c",
+    "ordered_source_item_ids_sha256": "5bc5db9b4c3114ff6502fba6ca8751ab87005c807dacc86f6dab81fb7cfa6ce3",
+    "thread_inject_items_accepted": true,
+    "old_runtime_developer_items_replayed": false,
+    "destination_runtime_developer_layer": "generated_by_destination_environment",
+    "canonical_archive_written": false,
+    "m2_reprocessed": false
+  },
+  "control_checks": {
+    "owner_branch_point_frozen": true,
+    "owner_run_snapshot_branch_exact": true,
+    "payload_identities_exact": true,
+    "official_memory_read_off": true,
+    "official_memory_generation_off": true,
+    "canonical_v04_off": true,
+    "canonical_coreading_off": true,
+    "canonical_gemini_media_off": true,
+    "continuity_a_on": true,
+    "continuity_a_run_local": true,
+    "foreground_not_instantiated": true,
+    "m5_route": "RETIRED",
+    "m5_challenge_delivered": false,
+    "all_pass": true
+  },
+  "canonical_runtime": {
+    "heartbeat_resumed": true,
+    "heartbeat_status": "ACTIVE",
+    "heartbeat_target": "canonical_main_thread",
+    "branch_point_remains_frozen": true
+  },
+  "pre_start_empty_attempts": {
+    "count": 2,
+    "cause": "thread metadata update required a non-empty gitInfo patch",
+    "startup_context_injected": false,
+    "owner_state_changed": false,
+    "archived": true,
+    "final_fix": "project metadata update used gitInfo.branch=null for a non-Git project"
+  },
+  "boundaries": {
+    "formal_branch_thread_created": true,
+    "m7_started": true,
+    "foreground_instantiated": false,
+    "m5_challenge_delivered": false,
+    "m8_started": false,
+    "m9_started": false
+  }
+}
