@@ -1,0 +1,2 @@
+W7 synthetic handoff-box browser check.
+This file contains no real NightG data.

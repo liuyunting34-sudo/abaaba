@@ -7,6 +7,7 @@ const diaryContent = document.querySelector("#diary-content");
 const errorView = document.querySelector("#library-error");
 let visibleMonth = new Date();
 visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
+let activeGame = null;
 
 const savedTheme = localStorage.getItem("nightg:theme");
 document.body.dataset.theme = savedTheme ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
@@ -121,6 +122,93 @@ async function loadForeground() {
   await show();
 }
 
+function fileBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error);
+    reader.onload = () => resolve(String(reader.result).split(",", 2)[1]);
+    reader.readAsDataURL(file);
+  });
+}
+
+async function loadHandoffBox() {
+  const result = await apiJson("/api/w7/handoff-box");
+  const list = document.querySelector("#handoff-box-items");
+  list.replaceChildren(...result.items.map((entry) => {
+    const item = document.createElement("li");
+    item.textContent = `${entry.name} · ${entry.mimeType} · ${entry.size} B · ${entry.placedBy}`;
+    return item;
+  }));
+  if (!result.items.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "递物箱目前为空。";
+    list.append(empty);
+  }
+}
+
+async function uploadHandoffBox(file) {
+  await apiJson("/api/w7/handoff-box", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name: file.name, mimeType: file.type || "application/octet-stream", dataBase64: await fileBase64(file) }),
+  });
+  await loadHandoffBox();
+}
+
+function renderGame() {
+  document.querySelector("#game-state").textContent = activeGame ? JSON.stringify(activeGame, null, 2) : "尚未开始。";
+  document.querySelector("#game-save").disabled = !activeGame || activeGame.status !== "active";
+  document.querySelector("#game-end").disabled = !activeGame || activeGame.status !== "active";
+}
+
+async function loadGames() {
+  const result = await apiJson("/api/w7/games");
+  const module = result.modules[0];
+  document.querySelector("#game-module").textContent = module ? `${module.name} · ${module.id}` : "没有可用游戏模块。";
+  document.querySelector("#game-start").dataset.moduleId = module?.id ?? "";
+}
+
+async function startGame() {
+  const moduleId = document.querySelector("#game-start").dataset.moduleId;
+  if (!moduleId) throw new Error("没有可用游戏模块");
+  activeGame = await apiJson("/api/w7/games", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ moduleId }),
+  });
+  renderGame();
+}
+
+async function saveGame() {
+  activeGame = await apiJson(`/api/w7/games/${encodeURIComponent(activeGame.id)}/save`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ note: `合成步骤 ${activeGame.state.step + 1}` }),
+  });
+  renderGame();
+}
+
+async function endGame() {
+  activeGame = await apiJson(`/api/w7/games/${encodeURIComponent(activeGame.id)}/end`, { method: "POST" });
+  renderGame();
+}
+
+async function loadCapabilities() {
+  const result = await apiJson("/api/w7/capabilities");
+  const facts = [
+    `数据边界：${result.sandboxOnly ? "W7 sandbox only" : "异常"}`,
+    `记忆 provider：${result.memory.kind}`,
+    `heartbeat：${result.heartbeat.targetPolicy}`,
+    `多模态：${result.multimodal.active}（未联网）`,
+    `canonical NightG：${result.canonicalNightGConnected ? "已连接" : "未连接"}`,
+    `M7 runtime：${result.m7Connected ? "已连接" : "未连接"}`,
+  ];
+  document.querySelector("#capability-status").replaceChildren(...facts.map((fact) => {
+    const item = document.createElement("li");
+    item.textContent = fact;
+    return item;
+  }));
+  document.querySelector("#tool-registry").textContent = result.tools
+    .map((entry) => `${entry.name} · ${entry.category} · branch=${entry.branchAllowed}`)
+    .join("\n");
+}
+
 async function loadLedger(reconcile = false) {
   const result = await apiJson("/api/library/ledger" + (reconcile ? "/reconcile" : ""), reconcile ? { method: "POST" } : undefined);
   document.querySelector("#ledger-balance").textContent = `当前余额：${result.balance} ${result.currency}`;
@@ -154,7 +242,16 @@ document.querySelector("#library-theme").addEventListener("click", () => {
   localStorage.setItem("nightg:theme", next);
 });
 document.querySelector("#reconcile-ledger").addEventListener("click", () => run(() => loadLedger(true)));
+document.querySelector("#handoff-box-file").addEventListener("change", (event) => {
+  const file = event.target.files?.[0];
+  if (file) run(() => uploadHandoffBox(file));
+  event.target.value = "";
+});
+document.querySelector("#game-start").addEventListener("click", () => run(startGame));
+document.querySelector("#game-save").addEventListener("click", () => run(saveGame));
+document.querySelector("#game-end").addEventListener("click", () => run(endGame));
 
 await run(() => Promise.all([
   renderCalendar(), loadDocument("agents"), loadDocument("personality"), loadForeground(), loadLedger(),
+  loadHandoffBox(), loadGames(), loadCapabilities(),
 ]));

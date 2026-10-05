@@ -9,113 +9,9 @@ import {
   canonicalEvents,
   toInjectedHistory,
 } from "./history-builder.mjs";
+import { createDefaultToolRegistry } from "./default-tool-registry.mjs";
 
-const SYNTHETIC_TOOL = {
-  type: "function",
-  name: "stage2_fixed_marker",
-  description:
-    "Return a fixed Stage 2 marker. This synthetic tool has no file, network, or external side effects.",
-  inputSchema: { type: "object", properties: {}, additionalProperties: false },
-};
-const READ_LOCAL_ATTACHMENT_TOOL = {
-  type: "function",
-  name: "read_local_attachment",
-  description:
-    "Read a text-based local attachment by its stable attachment id. This tool is read-only and has no network or external side effects.",
-  inputSchema: {
-    type: "object",
-    properties: {
-      attachment_id: { type: "string" },
-      offset: { type: "integer", minimum: 0 },
-      max_chars: { type: "integer", minimum: 1, maximum: 40000 },
-    },
-    required: ["attachment_id"],
-    additionalProperties: false,
-  },
-};
-const LIST_PUBLIC_DIARY_DATES_TOOL = {
-  type: "function",
-  name: "list_public_diary_dates",
-  description:
-    "List dates that have a public diary in one YYYY-MM month. This read-only test-profile tool never exposes private diary content.",
-  inputSchema: {
-    type: "object",
-    properties: { month: { type: "string", pattern: "^\\d{4}-\\d{2}$" } },
-    required: ["month"],
-    additionalProperties: false,
-  },
-};
-const READ_PUBLIC_DIARY_TOOL = {
-  type: "function",
-  name: "read_public_diary",
-  description:
-    "Read one selected public diary from the isolated Stage 6 test profile. This tool cannot read private diary content.",
-  inputSchema: {
-    type: "object",
-    properties: { date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" } },
-    required: ["date"],
-    additionalProperties: false,
-  },
-};
-const SEARCH_LEGACY_HISTORY_TOOL = {
-  type: "function",
-  name: "search_legacy_visible_history",
-  description:
-    "Search the isolated old visible-conversation index and return a bounded candidate list. It is not part of the ordinary human browsing page.",
-  inputSchema: {
-    type: "object",
-    properties: {
-      query: { type: "string", minLength: 2 },
-      limit: { type: "integer", minimum: 1, maximum: 20 },
-    },
-    required: ["query"],
-    additionalProperties: false,
-  },
-};
-const READ_LEGACY_HISTORY_CHUNK_TOOL = {
-  type: "function",
-  name: "read_legacy_visible_history_chunk",
-  description:
-    "Expand one selected candidate from the isolated old visible-conversation index by its stable id.",
-  inputSchema: {
-    type: "object",
-    properties: { id: { type: "string", minLength: 1 } },
-    required: ["id"],
-    additionalProperties: false,
-  },
-};
-const SAVE_DAILY_WRITING_TOOL = {
-  type: "function",
-  name: "save_daily_writing",
-  description:
-    "Save an explicitly chosen public diary text, private text, and/or daily-period finish marker in the isolated Stage 6 fixture overlay. This never writes NightG's real records.",
-  inputSchema: {
-    type: "object",
-    properties: {
-      target_day: { type: "string", enum: ["today", "yesterday"] },
-      public_text: { type: "string", minLength: 1, maxLength: 40000 },
-      private_text: { type: "string", minLength: 1, maxLength: 40000 },
-      finish_daily_period: { type: "boolean" },
-      idempotency_key: { type: "string", minLength: 8, maxLength: 128 },
-    },
-    required: ["target_day", "finish_daily_period", "idempotency_key"],
-    additionalProperties: false,
-  },
-};
-const DYNAMIC_TOOLS = Object.freeze([
-  SYNTHETIC_TOOL,
-  READ_LOCAL_ATTACHMENT_TOOL,
-  LIST_PUBLIC_DIARY_DATES_TOOL,
-  READ_PUBLIC_DIARY_TOOL,
-  SEARCH_LEGACY_HISTORY_TOOL,
-  READ_LEGACY_HISTORY_CHUNK_TOOL,
-  SAVE_DAILY_WRITING_TOOL,
-]);
 const BRANCH_PERMISSION_PROFILE = ":read-only";
-const BRANCH_DYNAMIC_TOOL_ALLOWLIST = Object.freeze([
-  SYNTHETIC_TOOL.name,
-  READ_LOCAL_ATTACHMENT_TOOL.name,
-]);
 
 function replaySafeToolOutput(result) {
   return (result?.contentItems ?? [])
@@ -187,6 +83,8 @@ export class ChatService extends EventEmitter {
     store,
     attachmentStore,
     libraryStore = null,
+    memoryProvider = null,
+    toolRegistry = null,
     workspaceDir,
     model = "gpt-5.5",
     effort = "low",
@@ -197,6 +95,8 @@ export class ChatService extends EventEmitter {
     this.store = store;
     this.attachmentStore = attachmentStore;
     this.libraryStore = libraryStore;
+    this.memoryProvider = memoryProvider;
+    this.toolRegistry = toolRegistry ?? createDefaultToolRegistry({ attachmentStore, libraryStore, memoryProvider });
     this.workspaceDir = path.resolve(workspaceDir);
     this.model = model;
     this.effort = effort;
@@ -209,6 +109,7 @@ export class ChatService extends EventEmitter {
     this.sendChain = Promise.resolve();
     this.approvalChain = Promise.resolve();
     this.pendingTasks = new Set();
+    this.pendingPostCompactionHooks = new Map();
   }
 
   async init() {
@@ -309,12 +210,7 @@ export class ChatService extends EventEmitter {
   }
 
   #dynamicTools(line = this.#line()) {
-    const names = line?.kind === "branch"
-      ? new Set(BRANCH_DYNAMIC_TOOL_ALLOWLIST)
-      : this.libraryStore
-        ? new Set(DYNAMIC_TOOLS.map((tool) => tool.name))
-        : new Set([SYNTHETIC_TOOL.name, READ_LOCAL_ATTACHMENT_TOOL.name]);
-    return DYNAMIC_TOOLS.filter((tool) => names.has(tool.name));
+    return this.toolRegistry.definitions({ branch: line?.kind === "branch" });
   }
 
   #branchAttestation(result) {
@@ -334,8 +230,62 @@ export class ChatService extends EventEmitter {
       cwd: result?.cwd ?? null,
       sandbox,
       roots,
-      dynamicToolAllowlist: [...BRANCH_DYNAMIC_TOOL_ALLOWLIST],
+      dynamicToolAllowlist: this.toolRegistry.names({ branch: true }),
     };
+  }
+
+  async #injectForegroundHook({ reason, threadId, identity, line = this.#line() }) {
+    if (!this.memoryProvider || line?.kind === "branch") return { injected: false, reason: "provider-unavailable-or-branch" };
+    const decision = this.memoryProvider.hookPayload(reason);
+    if (!decision.inject) {
+      await this.#record({
+        id: `foreground-hook:${reason}:${identity}:empty`,
+        type: "foreground.hook.skipped",
+        threadId,
+        reason,
+        providerKind: decision.providerKind,
+        frontendOnly: true,
+      });
+      return { injected: false, reason: "empty-current" };
+    }
+    const label = reason === "new-thread" ? "new-thread startup" : "post-compaction recovery";
+    const text = [
+      `<nightg_foreground source="${decision.payload.source}" hook="${label}" revision="${decision.payload.revision}">`,
+      "这是 NightG 自写的当前眼前页，仅作为较早背景；当前对话中的新明确表达优先。",
+      decision.payload.content,
+      "</nightg_foreground>",
+    ].join("\n");
+    await this.transport.request("thread/inject_items", {
+      threadId,
+      items: [{ type: "message", role: "user", content: [{ type: "input_text", text }] }],
+    });
+    await this.#record({
+      id: `foreground-hook:${reason}:${identity}:${decision.payload.revision}`,
+      type: "foreground.hook.injected",
+      threadId,
+      reason,
+      source: decision.payload.source,
+      revision: decision.payload.revision,
+      historyIncluded: false,
+      providerKind: decision.providerKind,
+    });
+    return { injected: true, revision: decision.payload.revision };
+  }
+
+  async #schedulePostCompactionHook({ threadId, turnId, identity }) {
+    if (this.store.state.activeTurnId === turnId) {
+      this.pendingPostCompactionHooks.set(threadId, { threadId, turnId, identity });
+      await this.#record({
+        id: `foreground-hook:post-compaction:${identity}:pending`,
+        type: "foreground.hook.pending",
+        threadId,
+        turnId,
+        reason: "post-compaction",
+        frontendOnly: true,
+      });
+      return { injected: false, reason: "wait-for-turn-terminal" };
+    }
+    return this.#injectForegroundHook({ reason: "post-compaction", threadId, identity });
   }
 
   async #ensureThread() {
@@ -348,6 +298,12 @@ export class ChatService extends EventEmitter {
     });
     const threadId = threadIdOf(started);
     if (!threadId) throw new Error("thread/start returned no thread id");
+    try {
+      await this.#injectForegroundHook({ reason: "new-thread", threadId, identity: threadId });
+    } catch (error) {
+      await this.transport.request("thread/archive", { threadId }).catch(() => {});
+      throw error;
+    }
     await this.#updateLine(
       lineId,
       { currentThreadId: threadId, taskStartSequence: this.store.nextSequence },
@@ -361,6 +317,71 @@ export class ChatService extends EventEmitter {
     const operation = this.sendChain.then(() => this.#sendMessage(payload));
     this.sendChain = operation.catch(() => {});
     return operation;
+  }
+
+  toolStatus() {
+    return this.toolRegistry.status();
+  }
+
+  triggerHeartbeat(payload = {}) {
+    const operation = this.sendChain.then(() => this.#triggerHeartbeat(payload));
+    this.sendChain = operation.catch(() => {});
+    return operation;
+  }
+
+  async #triggerHeartbeat({ prompt, dueKey = randomUUID(), at = new Date().toISOString() } = {}) {
+    const currentLine = this.#line();
+    const mainLine = this.#line("main");
+    if (currentLine?.kind !== "main") return { triggered: false, reason: "current-line-is-not-main" };
+    if (!mainLine?.currentThreadId || this.store.state.currentThreadId !== mainLine.currentThreadId) {
+      return { triggered: false, reason: "no-current-main-thread" };
+    }
+    if (this.store.state.transition) return { triggered: false, reason: "transition-in-progress" };
+    if (this.store.state.activeTurnId) return { triggered: false, reason: "turn-active" };
+    const text = String(prompt ?? "").trim();
+    if (!text) throw new Error("heartbeat prompt is empty");
+    const threadId = mainLine.currentThreadId;
+    let started;
+    try {
+      started = await this.transport.request("turn/start", {
+        threadId,
+        clientUserMessageId: `heartbeat:${dueKey}`,
+        cwd: this.workspaceDir,
+        model: mainLine.model ?? this.model,
+        effort: mainLine.effort ?? this.effort,
+        approvalPolicy: "untrusted",
+        input: [{ type: "text", text: `<w7_sandbox_heartbeat>${text}</w7_sandbox_heartbeat>`, text_elements: [] }],
+      });
+    } catch (error) {
+      await this.#record({
+        id: `heartbeat:${dueKey}:failed`,
+        type: "heartbeat.failed",
+        threadId,
+        dueKey,
+        message: error.message,
+      });
+      throw error;
+    }
+    const turnId = turnIdOf(started);
+    if (!turnId) throw new Error("heartbeat turn/start returned no turn id");
+    await this.store.updateState({ activeTurnId: turnId, activeClientMessageId: null });
+    await this.#record({
+      id: `heartbeat:${dueKey}:triggered`,
+      type: "heartbeat.triggered",
+      threadId,
+      turnId,
+      dueKey,
+      triggeredAt: at,
+      targetLineId: "main",
+    });
+    await this.#record({
+      id: `turn:${turnId}:accepted`,
+      type: "turn.accepted",
+      threadId,
+      turnId,
+      heartbeat: true,
+    });
+    return { triggered: true, threadId, turnId, targetLineId: "main" };
   }
 
   async #sendMessage({ text = "", attachmentIds = [], clientMessageId = randomUUID() } = {}) {
@@ -603,6 +624,15 @@ export class ChatService extends EventEmitter {
     if (this.store.state.activeTurnId === turnId) {
       await this.store.updateState({ activeTurnId: null, activeClientMessageId: null });
     }
+    const pendingHook = this.pendingPostCompactionHooks.get(threadId);
+    if (pendingHook?.turnId === turnId) {
+      this.pendingPostCompactionHooks.delete(threadId);
+      await this.#injectForegroundHook({
+        reason: "post-compaction",
+        threadId,
+        identity: pendingHook.identity,
+      });
+    }
     await this.#record({
       id: `checkpoint:${threadId}:${turnId}`,
       type: "task.checkpoint",
@@ -636,7 +666,7 @@ export class ChatService extends EventEmitter {
         event.threadId === threadId &&
         event.turnId === turnId,
     );
-    if (duplicate) return duplicate;
+    if (duplicate) return false;
 
     const identity = itemId ?? turnId ?? digest({ threadId, protocolSource });
     const eventId = `compaction:${threadId}:${identity}:completed`;
@@ -650,7 +680,7 @@ export class ChatService extends EventEmitter {
       frontendOnly: true,
     });
 
-    return null;
+    return true;
   }
 
   async #handleNotification(message) {
@@ -688,23 +718,37 @@ export class ChatService extends EventEmitter {
           protocolSource: "contextCompaction item",
         });
       } else {
-        await this.#recordCompactionCompleted({
+        const recorded = await this.#recordCompactionCompleted({
           threadId,
           turnId,
           itemId: params.item.id ?? null,
           protocolSource: "contextCompaction item",
         });
+        if (recorded) {
+          await this.#schedulePostCompactionHook({
+            threadId,
+            turnId,
+            identity: params.item.id ?? turnId ?? digest(params),
+          });
+        }
       }
       return;
     }
 
     if (method === "thread/compacted") {
-      await this.#recordCompactionCompleted({
+      const recorded = await this.#recordCompactionCompleted({
         threadId,
         turnId,
         itemId: null,
         protocolSource: "legacy thread/compacted",
       });
+      if (recorded) {
+        await this.#schedulePostCompactionHook({
+          threadId,
+          turnId,
+          identity: turnId ?? digest(params),
+        });
+      }
       return;
     }
 
@@ -762,13 +806,14 @@ export class ChatService extends EventEmitter {
         callId,
         arguments: toolArguments ?? {},
       });
-      if (this.#line()?.kind === "branch" && !BRANCH_DYNAMIC_TOOL_ALLOWLIST.includes(tool)) {
+      const branch = this.#line()?.kind === "branch";
+      if (branch && this.toolRegistry.has(tool) && !this.toolRegistry.has(tool, { branch: true })) {
         const error = new Error(`tool is not available in a read-only test branch: ${tool}`);
         await this.#record({ id: `${eventId}:blocked`, type: "tool.failed", threadId, turnId, tool, message: error.message });
         response.reject(error);
         return;
       }
-      if (!this.#dynamicTools().some((entry) => entry.name === tool)) {
+      if (!this.toolRegistry.has(tool, { branch })) {
         const error = new Error(`dynamic tool is not registered: ${tool}`);
         await this.#record({ id: `${eventId}:failed`, type: "tool.failed", threadId, turnId, tool, message: error.message });
         response.reject(error);
@@ -776,43 +821,11 @@ export class ChatService extends EventEmitter {
       }
       let result;
       try {
-        if (tool === SYNTHETIC_TOOL.name) {
-          result = {
-            success: true,
-            contentItems: [{ type: "inputText", text: "STAGE2_DYNAMIC_TOOL_RESULT" }],
-          };
-        } else if (tool === READ_LOCAL_ATTACHMENT_TOOL.name) {
-          const args = parsedToolArguments(toolArguments);
-          const chunk = await this.attachmentStore.readTextChunk(args.attachment_id, {
-            offset: args.offset,
-            maxChars: args.max_chars,
-          });
-          result = {
-            success: true,
-            contentItems: [{ type: "inputText", text: JSON.stringify(chunk) }],
-          };
-        } else {
-          if (!this.libraryStore) throw new Error("Stage 6 test library is not configured");
-          const args = parsedToolArguments(toolArguments);
-          let value;
-          if (tool === LIST_PUBLIC_DIARY_DATES_TOOL.name) {
-            value = { month: args.month, dates: this.libraryStore.listPublicDiaryDates(args.month) };
-          } else if (tool === READ_PUBLIC_DIARY_TOOL.name) {
-            value = await this.libraryStore.readPublicDiary(args.date);
-            if (!value) throw new Error("public diary does not exist");
-          } else if (tool === SEARCH_LEGACY_HISTORY_TOOL.name) {
-            value = { query: args.query, candidates: this.libraryStore.searchLegacy(args.query, { limit: args.limit }) };
-          } else if (tool === READ_LEGACY_HISTORY_CHUNK_TOOL.name) {
-            value = this.libraryStore.readLegacyChunk(args.id);
-            if (!value) throw new Error("visible-history candidate does not exist");
-          } else if (tool === SAVE_DAILY_WRITING_TOOL.name) {
-            value = await this.libraryStore.saveDailyWriting(args);
-          }
-          result = {
-            success: true,
-            contentItems: [{ type: "inputText", text: JSON.stringify(value) }],
-          };
-        }
+        const value = await this.toolRegistry.execute(tool, parsedToolArguments(toolArguments), { branch, threadId, turnId });
+        result = {
+          success: true,
+          contentItems: [{ type: "inputText", text: typeof value === "string" ? value : JSON.stringify(value) }],
+        };
       } catch (error) {
         await this.#record({
           id: `${eventId}:failed`,
@@ -1023,6 +1036,17 @@ export class ChatService extends EventEmitter {
       if (line?.kind === "branch" && !this.#branchAttestation(started).verified) {
         await this.transport.request("thread/archive", { threadId: destinationThreadId }).catch(() => {});
         throw new Error("handoff branch did not attest the required read-only permission profile");
+      }
+      try {
+        await this.#injectForegroundHook({
+          reason: "new-thread",
+          threadId: destinationThreadId,
+          identity: destinationThreadId,
+          line,
+        });
+      } catch (error) {
+        await this.transport.request("thread/archive", { threadId: destinationThreadId }).catch(() => {});
+        throw error;
       }
       transition = { ...transition, phase: "destination_created", destinationThreadId };
       await this.store.updateState({ transition });

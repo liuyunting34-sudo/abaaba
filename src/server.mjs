@@ -8,6 +8,15 @@ import { ChatService } from "./chat-service.mjs";
 import { AccessControl, assertSafeBindHost, sameOrigin } from "./access-control.mjs";
 import { LibraryStore } from "./library-store.mjs";
 import { IncrementalBackupService } from "./incremental-backup.mjs";
+import {
+  DeterministicMultimodalProvider,
+  HandoffBoxStore,
+  SandboxMemoryProvider,
+  initW7SandboxRoot,
+} from "./w7-sandbox.mjs";
+import { HeartbeatBridge } from "./heartbeat-bridge.mjs";
+import { GameHouse } from "./game-house.mjs";
+import { createDefaultToolRegistry } from "./default-tool-registry.mjs";
 
 const sourceDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(sourceDir, "..");
@@ -45,34 +54,65 @@ export async function createApplication({
   customRuntimeDir = runtimeDir,
   customWorkspaceDir = workspaceDir,
   customLibraryDir = libraryDir,
+  customW7SandboxDir = process.env.NIGHTG_W7_SANDBOX_DIR,
   customBackupDir,
   customAccessToken = process.env.NIGHTG_ACCESS_TOKEN,
   secureCookie = process.env.NIGHTG_COOKIE_SECURE === "1",
   accessNow,
   transportFactory,
 } = {}) {
-  const store = await new TimelineStore(customRuntimeDir).init();
+  const resolvedRuntimeDir = path.resolve(customRuntimeDir);
+  const w7SandboxDir = await initW7SandboxRoot(
+    resolvedRuntimeDir,
+    customW7SandboxDir ?? path.join(resolvedRuntimeDir, "w7-sandbox"),
+  );
+  const store = await new TimelineStore(resolvedRuntimeDir).init();
   const accessControl = await AccessControl.create({
-    runtimeDir: customRuntimeDir,
+    runtimeDir: resolvedRuntimeDir,
     token: customAccessToken,
     secureCookie,
     now: accessNow,
   });
-  const attachmentStore = await new AttachmentStore(path.join(customRuntimeDir, "attachments")).init();
+  const attachmentStore = await new AttachmentStore(path.join(resolvedRuntimeDir, "attachments")).init();
   const libraryStore = await new LibraryStore(customLibraryDir, {
-    writeRootDir: path.join(customRuntimeDir, "stage6-library-overlay"),
+    writeRootDir: path.join(resolvedRuntimeDir, "stage6-library-overlay"),
   }).init();
+  const foregroundSeed = libraryStore.foregroundIndex();
+  const memoryProvider = await new SandboxMemoryProvider(path.join(w7SandboxDir, "memory-provider"), {
+    initialForeground: {
+      current: foregroundSeed.current,
+      history: foregroundSeed.history.map((entry) => libraryStore.foregroundVersion(entry.version)),
+    },
+  }).init();
+  const handoffBox = await new HandoffBoxStore(path.join(w7SandboxDir, "handoff-box")).init();
+  const multimodalProvider = new DeterministicMultimodalProvider({
+    configuredModel: process.env.NIGHTG_OPENROUTER_GEMINI_MODEL ?? null,
+  });
+  const gameHouse = await new GameHouse(path.join(w7SandboxDir, "game-house")).init();
+  const toolRegistry = createDefaultToolRegistry({
+    attachmentStore,
+    libraryStore,
+    handoffBox,
+    multimodalProvider,
+    memoryProvider,
+    gameHouse,
+  });
   const backupService = new IncrementalBackupService(
-    path.resolve(customBackupDir ?? path.join(customRuntimeDir, "backups")),
+    path.resolve(customBackupDir ?? path.join(resolvedRuntimeDir, "backups")),
   );
   const chat = await new ChatService({
     store,
     attachmentStore,
     libraryStore,
+    memoryProvider,
+    toolRegistry,
     workspaceDir: customWorkspaceDir,
     model: process.env.NIGHTG_MODEL ?? "gpt-5.5",
     effort: process.env.NIGHTG_EFFORT ?? "low",
     transportFactory,
+  }).init();
+  const heartbeatBridge = await new HeartbeatBridge(path.join(w7SandboxDir, "heartbeat"), {
+    trigger: (payload) => chat.triggerHeartbeat(payload),
   }).init();
   const streams = new Set();
   function writeTimeline(stream, event) {
@@ -159,6 +199,54 @@ export async function createApplication({
       if (request.method === "GET" && url.pathname === "/api/library/capabilities") {
         return sendJson(response, 200, libraryStore.capabilities());
       }
+      if (request.method === "GET" && url.pathname === "/api/w7/capabilities") {
+        return sendJson(response, 200, {
+          stage: "W7",
+          sandboxOnly: true,
+          mutableRoot: "runtime/w7-sandbox",
+          canonicalNightGConnected: false,
+          m7Connected: false,
+          tools: chat.toolStatus(),
+          memory: memoryProvider.status(),
+          multimodal: multimodalProvider.status(),
+          heartbeat: heartbeatBridge.status(),
+          gameHouse: gameHouse.status(),
+          handoffBox: { available: true, ordinaryAttachmentStore: false, automaticChatInjection: false },
+        });
+      }
+      if (request.method === "GET" && url.pathname === "/api/w7/handoff-box") {
+        return sendJson(response, 200, { items: handoffBox.list(), automaticChatInjection: false });
+      }
+      if (request.method === "POST" && url.pathname === "/api/w7/handoff-box") {
+        const body = await readJson(request);
+        const item = await handoffBox.put({
+          actor: "qingling",
+          name: body.name,
+          mimeType: body.mimeType,
+          dataBase64: body.dataBase64,
+        });
+        return sendJson(response, 201, item);
+      }
+      if (request.method === "GET" && url.pathname === "/api/w7/heartbeat") {
+        return sendJson(response, 200, heartbeatBridge.status());
+      }
+      if (request.method === "POST" && url.pathname === "/api/w7/heartbeat/trigger") {
+        return sendJson(response, 200, await heartbeatBridge.triggerDue({ force: true }));
+      }
+      if (request.method === "GET" && url.pathname === "/api/w7/games") {
+        return sendJson(response, 200, { modules: gameHouse.listModules() });
+      }
+      if (request.method === "POST" && url.pathname === "/api/w7/games") {
+        return sendJson(response, 201, await gameHouse.start((await readJson(request)).moduleId));
+      }
+      const gameSaveMatch = url.pathname.match(/^\/api\/w7\/games\/([^/]+)\/save$/);
+      if (request.method === "POST" && gameSaveMatch) {
+        return sendJson(response, 200, await gameHouse.save(decodeURIComponent(gameSaveMatch[1]), await readJson(request)));
+      }
+      const gameEndMatch = url.pathname.match(/^\/api\/w7\/games\/([^/]+)\/end$/);
+      if (request.method === "POST" && gameEndMatch) {
+        return sendJson(response, 200, await gameHouse.end(decodeURIComponent(gameEndMatch[1])));
+      }
       if (request.method === "GET" && url.pathname === "/api/library/diaries") {
         const month = url.searchParams.get("month") ?? "";
         return sendJson(response, 200, { month, dates: libraryStore.listPublicDiaryDates(month) });
@@ -193,11 +281,11 @@ export async function createApplication({
         return sendJson(response, 200, libraryStore.documentIndex(documentIndexMatch[1]));
       }
       if (request.method === "GET" && url.pathname === "/api/library/foreground") {
-        return sendJson(response, 200, libraryStore.foregroundIndex());
+        return sendJson(response, 200, memoryProvider.foregroundIndex());
       }
       const foregroundMatch = url.pathname.match(/^\/api\/library\/foreground\/([^/]+)$/);
       if (request.method === "GET" && foregroundMatch) {
-        const result = libraryStore.foregroundVersion(decodeURIComponent(foregroundMatch[1]));
+        const result = memoryProvider.foregroundVersion(decodeURIComponent(foregroundMatch[1]));
         return result
           ? sendJson(response, 200, result)
           : sendJson(response, 404, { error: "foreground version not found" });
@@ -324,6 +412,13 @@ export async function createApplication({
     chat,
     store,
     libraryStore,
+    memoryProvider,
+    handoffBox,
+    multimodalProvider,
+    heartbeatBridge,
+    gameHouse,
+    toolRegistry,
+    w7SandboxDir,
     backupService,
     accessControl,
     createAdditionalServer() {
@@ -358,7 +453,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       listener.once("error", reject);
       listener.listen(port, bindHost, () => {
         listener.off("error", reject);
-        process.stdout.write(`NightG Stage 6 prototype: http://${bindHost}:${port}\n`);
+        process.stdout.write(`NightG W7 sandbox prototype: http://${bindHost}:${port}\n`);
         resolve();
       });
     })));
