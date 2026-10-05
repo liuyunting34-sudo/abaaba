@@ -41,7 +41,7 @@ Read first:
 17. `docs/memory/Sol_M2最终关账与M3开工前锁定_20260926.md`（M2 最终关账；M3 仍锁定，等待 Sol 对照 Project 来源 02 审核施工范围）
 18. `docs/stage6/Sol_W6正式施工单_20260921.md`（W6 正式施工边界）
 19. `docs/stage6/Sol_W6最终复核与放行_20260921.md`（W6 已验收通过）
-20. `docs/stage7/Sol_W7正式施工单_20260921.md`（当前小网页施工任务）
+20. `docs/stage7/Sol_W7最终复核与放行_20261005.md`（W7 已验收通过；W8 尚未放行）
 
 Important:
 
@@ -64,7 +64,7 @@ Important:
 - M7-M9 redesign review is **closed** under `docs/memory/Sol_M7_M9重构最终收口_20260927.md`. The final repo-visible rules are split into the linked M7 isolation / natural-dialogue / audit-closeout / tool-boundary documents plus `docs/memory/M8_M9最终规则_20260927.md`. M6's prerequisite has since been cleared, but M7 remains **NOT RELEASED** until the current real-history preparation / cutover prerequisites are satisfied.
 - M6 is **accepted and closed** under `docs/memory/Sol_M6最终验收与关账_20260927.md`; PR #7 is merged into `main` at `f17003fb4e4889fa676d8ad9397738340601e83d`. Accepted evidence includes the M6 `22/22` suite, full repository `163/163`, the locked 猫又亭 ten-card human E2E plus controlled cleanup, Qichi's same-run local backend evidence check (`LOCAL_EVIDENCE_PASS`), and Grok's pre/post E2E independent reviews. M6 remains synthetic/isolated evidence: the human RP did not itself rerun M2, M5 incidental resurfacing, orphan `CLAIMED` recovery, a real NightG hidden-fallback scan, or process-kill restart recovery. M7's M6-specific prerequisite is cleared, but M7 is not automatically released.
 - The 2026-09-26 Chat-era source ingress acceptance remains historical evidence, but its old attachment / packaging input contract has been superseded before any real Chat package received model work. Current execution is `docs/memory/Sol_Chat重清洗_M2面板与持续增量入口正式施工单_20260927.md`: regenerate the four Chat JSONL + manifest under the new attachment-kind contract, update the M2 panel / packer to the current soft-target and manual-incremental rules, and prepare Codex stable incremental ingress. Do not process the old v1 Chat packages.
-- W7 is now released under `docs/stage7/Sol_W7正式施工单_20260921.md`: sandbox/fake life capabilities, tool surfaces, and memory-provider hooks only; W8 and all real NightG data/formal runtime gates remain locked until Sol accepts W7;
+- W7 is **accepted and closed** under `docs/stage7/Sol_W7最终复核与放行_20261005.md`; PR #8 merged the reviewed W7 implementation, Qichi handoff, Sol acceptance, and current handoff into `main`. Accepted scope remains sandbox/fake life capabilities, tool surfaces, memory-provider hooks and foreground sandbox wiring only. W8 is not yet released; all real NightG data/formal Web runtime gates remain locked;
 - M1 must not resume the old archive/backfill experiments as if they were current implementation progress;
 - real small-web migration rehearsal now happens only after functional integration and visual / experience polish;
 - memory M7 full-snapshot rehearsal, memory M8 current-canonical-NightG acceptance pilot, and small-web migration rehearsal are different tests with different data lifecycles.
