@@ -190,12 +190,19 @@ async function endGame() {
 }
 
 async function loadCapabilities() {
-  const result = await apiJson("/api/w7/capabilities");
+  const result = await apiJson("/api/w8/capabilities");
+  const moduleFact = (label, status, readyText) => status?.available === false
+    ? `${label}：不可用（${status.error ?? "unknown"}）`
+    : `${label}：${readyText(status)}`;
   const facts = [
-    `数据边界：${result.sandboxOnly ? "W7 sandbox only" : "异常"}`,
-    `记忆 provider：${result.memory.kind}`,
-    `heartbeat：${result.heartbeat.targetPolicy}`,
-    `多模态：${result.multimodal.active}（未联网）`,
+    `数据边界：${result.sandboxOnly ? "W8 sandbox only" : "异常"}`,
+    `长期主框：${result.compactionMovesThread === false ? "compaction 不搬 thread" : "异常"}`,
+    moduleFact("fake recall", result.recall, (status) => status.routes.join(" / ")),
+    moduleFact("记忆 provider", result.memory, (status) => status.kind),
+    moduleFact("heartbeat", result.heartbeat, (status) => status.targetPolicy),
+    moduleFact("多模态", result.multimodal, (status) => `${status.active}（未联网）`),
+    moduleFact("游戏", result.gameHouse, (status) => `${status.modules.length} 个 sandbox module`),
+    `递物箱：${result.handoffBox?.available ? "可用；不进入普通附件或聊天" : `不可用（${result.handoffBox?.error ?? "unknown"}）`}`,
     `canonical NightG：${result.canonicalNightGConnected ? "已连接" : "未连接"}`,
     `M7 runtime：${result.m7Connected ? "已连接" : "未连接"}`,
   ];

@@ -15,7 +15,6 @@ const file = document.querySelector("#file");
 const attachmentsView = document.querySelector("#attachments");
 const errorView = document.querySelector("#error");
 const linesView = document.querySelector("#lines");
-const handoff = document.querySelector("#handoff");
 const fork = document.querySelector("#fork");
 const archiveBranch = document.querySelector("#archive-branch");
 const loadOlder = document.querySelector("#load-older");
@@ -232,8 +231,6 @@ async function loadLines() {
   );
   const current = lines.find((line) => line.id === currentLineId);
   const sharedBusy = Boolean(sharedActiveTurnId || sharedTransition);
-  handoff.hidden = !current;
-  handoff.disabled = sharedBusy;
   send.disabled = sharedBusy;
   linesView.disabled = Boolean(sharedTransition);
   fork.disabled = sharedBusy;
@@ -345,26 +342,6 @@ linesView.addEventListener("change", async () => {
   } catch (error) {
     errorView.textContent = error.message;
     await loadLines();
-  }
-});
-
-handoff.addEventListener("click", async () => {
-  errorView.textContent = "";
-  handoff.disabled = true;
-  try {
-    const response = await apiFetch("/api/handoff", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ maxRounds: 20 }),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
-    await loadLines();
-    await loadSnapshot();
-  } catch (error) {
-    errorView.textContent = error.message;
-  } finally {
-    handoff.disabled = false;
   }
 });
 

@@ -135,6 +135,7 @@ export class ChatService extends EventEmitter {
     });
     this.transport.on("diagnostic", (diagnostic) => this.emit("diagnostic", diagnostic));
     await this.transport.start();
+    this.#restorePendingPostCompactionHooks();
 
     const threadId = this.store.state.currentThreadId;
     if (threadId) {
@@ -178,6 +179,7 @@ export class ChatService extends EventEmitter {
       }
     }
     if (this.store.state.transition) await this.#recoverTransition();
+    await this.#recoverReadyPostCompactionHooks();
     return this;
   }
 
@@ -236,6 +238,28 @@ export class ChatService extends EventEmitter {
 
   async #injectForegroundHook({ reason, threadId, identity, line = this.#line() }) {
     if (!this.memoryProvider || line?.kind === "branch") return { injected: false, reason: "provider-unavailable-or-branch" };
+    const settled = this.store.events.findLast((event) =>
+      event.reason === reason &&
+      event.identity === identity &&
+      new Set(["foreground.hook.injected", "foreground.hook.skipped", "foreground.hook.recovery_suppressed"]).has(event.type),
+    );
+    if (settled) return { injected: settled.type === "foreground.hook.injected", reason: "already-settled" };
+    const latestAttempt = this.store.events.findLast((event) =>
+      event.reason === reason && event.identity === identity &&
+      new Set(["foreground.hook.injecting", "foreground.hook.failed"]).has(event.type),
+    );
+    if (latestAttempt?.type === "foreground.hook.injecting") {
+      await this.#record({
+        id: `foreground-hook:${reason}:${identity}:recovery-suppressed`,
+        type: "foreground.hook.recovery_suppressed",
+        threadId,
+        reason,
+        identity,
+        message: "A pre-crash injection outcome was ambiguous; duplicate foreground injection was suppressed.",
+        frontendOnly: true,
+      });
+      return { injected: false, reason: "ambiguous-prior-injection-suppressed" };
+    }
     const decision = this.memoryProvider.hookPayload(reason);
     if (!decision.inject) {
       await this.#record({
@@ -243,6 +267,7 @@ export class ChatService extends EventEmitter {
         type: "foreground.hook.skipped",
         threadId,
         reason,
+        identity,
         providerKind: decision.providerKind,
         frontendOnly: true,
       });
@@ -255,15 +280,41 @@ export class ChatService extends EventEmitter {
       decision.payload.content,
       "</nightg_foreground>",
     ].join("\n");
-    await this.transport.request("thread/inject_items", {
+    const attempt = this.store.events.filter((event) =>
+      event.type === "foreground.hook.failed" && event.reason === reason && event.identity === identity,
+    ).length + 1;
+    await this.#record({
+      id: `foreground-hook:${reason}:${identity}:injecting:${attempt}`,
+      type: "foreground.hook.injecting",
       threadId,
-      items: [{ type: "message", role: "user", content: [{ type: "input_text", text }] }],
+      reason,
+      identity,
+      attempt,
+      frontendOnly: true,
     });
+    try {
+      await this.transport.request("thread/inject_items", {
+        threadId,
+        items: [{ type: "message", role: "user", content: [{ type: "input_text", text }] }],
+      });
+    } catch (error) {
+      await this.#record({
+        id: `foreground-hook:${reason}:${identity}:failed:${attempt}`,
+        type: "foreground.hook.failed",
+        threadId,
+        reason,
+        identity,
+        attempt,
+        message: error.message,
+      });
+      throw error;
+    }
     await this.#record({
       id: `foreground-hook:${reason}:${identity}:${decision.payload.revision}`,
       type: "foreground.hook.injected",
       threadId,
       reason,
+      identity,
       source: decision.payload.source,
       revision: decision.payload.revision,
       historyIncluded: false,
@@ -281,11 +332,40 @@ export class ChatService extends EventEmitter {
         threadId,
         turnId,
         reason: "post-compaction",
+        identity,
         frontendOnly: true,
       });
       return { injected: false, reason: "wait-for-turn-terminal" };
     }
     return this.#injectForegroundHook({ reason: "post-compaction", threadId, identity });
+  }
+
+  #restorePendingPostCompactionHooks() {
+    for (const event of this.store.events) {
+      if (event.type !== "foreground.hook.pending" || event.reason !== "post-compaction") continue;
+      const identity = event.identity ?? event.id.split(":").at(-2);
+      const settled = this.store.events.some((candidate) =>
+        candidate.reason === "post-compaction" && candidate.identity === identity &&
+        new Set(["foreground.hook.injected", "foreground.hook.skipped", "foreground.hook.recovery_suppressed"]).has(candidate.type),
+      );
+      if (!settled) this.pendingPostCompactionHooks.set(event.threadId, {
+        threadId: event.threadId,
+        turnId: event.turnId,
+        identity,
+      });
+    }
+  }
+
+  async #recoverReadyPostCompactionHooks() {
+    for (const [threadId, pending] of [...this.pendingPostCompactionHooks]) {
+      if (this.store.state.activeTurnId === pending.turnId) continue;
+      this.pendingPostCompactionHooks.delete(threadId);
+      await this.#injectForegroundHook({
+        reason: "post-compaction",
+        threadId,
+        identity: pending.identity,
+      });
+    }
   }
 
   async #ensureThread() {

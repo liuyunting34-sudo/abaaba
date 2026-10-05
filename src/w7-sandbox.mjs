@@ -302,4 +302,110 @@ export class SandboxMemoryProvider {
   }
 }
 
+const SYNTHETIC_RECALL_FIXTURE = Object.freeze({
+  navigation: [
+    { id: "r3_archive_window", label: "窗边的合成石子", sourceKind: "archive_locator", suggestedRoute: "R3" },
+    { id: "r2_diary_rain", label: "雨天的合成日记", sourceKind: "diary_locator", suggestedRoute: "R2" },
+  ],
+  diary: {
+    r2_diary_rain: {
+      title: "合成日记片段：雨声",
+      content: "这是 W8 fixture 中的公开日记片段，只用于验证 R2 provider boundary。",
+      sourceRange: "synthetic-diary:1-2",
+    },
+  },
+  archive: {
+    r3_archive_window: {
+      title: "合成 Archive 展开：窗边",
+      content: "这是 W8 fixture 中的 Archive 正文，只能经明确 R3 请求读取。",
+      sourceRange: "synthetic-archive:3-4",
+    },
+  },
+});
+
+function strictRecallResult(value, expectedRoute) {
+  if (!value || typeof value !== "object" || value.route !== expectedRoute) {
+    throw new Error("W8 sandbox recall provider returned a malformed response");
+  }
+  if (value.historical_read_only !== true || value.provenance?.provider !== "w8_synthetic_fixture") {
+    throw new Error("W8 sandbox recall provider omitted provenance or historical_read_only");
+  }
+  if (expectedRoute === "R1" && !Array.isArray(value.candidates)) {
+    throw new Error("W8 sandbox R1 response is malformed");
+  }
+  if (new Set(["R2", "R3"]).has(expectedRoute) && typeof value.content !== "string") {
+    throw new Error(`W8 sandbox ${expectedRoute} response is malformed`);
+  }
+  return structuredClone(value);
+}
+
+export class SandboxRecallProvider {
+  constructor({ mode = "available", responseFactory = null } = {}) {
+    this.mode = mode;
+    this.responseFactory = responseFactory;
+    this.calls = [];
+  }
+
+  async recall({ route, query = "", candidateId = null } = {}) {
+    if (!new Set(["R0", "R1", "R2", "R3"]).has(route)) {
+      throw new Error("W8 sandbox recall route must be R0, R1, R2, or R3");
+    }
+    if (this.mode === "unavailable") throw new Error("W8 sandbox recall provider is unavailable");
+    const request = { route, query: String(query), candidateId: candidateId === null ? null : String(candidateId) };
+    this.calls.push(structuredClone(request));
+    let result;
+    if (this.responseFactory) {
+      result = await this.responseFactory(structuredClone(request));
+    } else if (route === "R0") {
+      result = {
+        route,
+        status: "not_searched",
+        candidates: [],
+        provenance: { provider: "w8_synthetic_fixture", source: "none" },
+        historical_read_only: true,
+      };
+    } else if (route === "R1") {
+      result = {
+        route,
+        status: "candidates",
+        query: request.query,
+        candidates: SYNTHETIC_RECALL_FIXTURE.navigation.map((entry) => ({ ...entry })),
+        provenance: { provider: "w8_synthetic_fixture", source: "synthetic_locator" },
+        historical_read_only: true,
+      };
+    } else {
+      if (!request.candidateId) throw new Error(`W8 sandbox ${route} requires an explicit candidate id`);
+      const source = route === "R2" ? SYNTHETIC_RECALL_FIXTURE.diary : SYNTHETIC_RECALL_FIXTURE.archive;
+      const entry = source[request.candidateId];
+      if (!entry) throw new Error(`W8 sandbox ${route} candidate does not exist`);
+      result = {
+        route,
+        status: "expanded",
+        candidateId: request.candidateId,
+        ...entry,
+        provenance: {
+          provider: "w8_synthetic_fixture",
+          source: route === "R2" ? "synthetic_public_diary" : "synthetic_archive",
+          sourceRange: entry.sourceRange,
+        },
+        historical_read_only: true,
+      };
+    }
+    return strictRecallResult(result, route);
+  }
+
+  status() {
+    return {
+      kind: "w8_deterministic_recall_boundary",
+      available: this.mode !== "unavailable",
+      routes: ["R0", "R1", "R2", "R3"],
+      syntheticOnly: true,
+      explicitTriggerOnly: true,
+      automaticM5: false,
+      realNightGData: false,
+      m7Runtime: false,
+    };
+  }
+}
+
 export { assertChildPath };
