@@ -19,13 +19,13 @@
 
 ## 小网页
 
-- 当前状态：**W6 已验收；W7 已完成实现与本地验证，等待 Sol 验收。W8 未启动。**
-- 当前首读：`docs/stage7/栖迟_W7生活能力工具与记忆接口施工交接_20261005.md`；正式范围仍以 `docs/stage7/Sol_W7正式施工单_20260921.md` 为准。
-- implementation：`dae59931a145556c0868de8477dfe19fe1c77e1e`，分支 `qichi/w7-sandbox-capabilities-20261005`；`npm test` 为 `167/167`，一次本地浏览器检查通过。
-- 已实现：独立递物箱、deterministic fake multimodal、heartbeat bridge、synthetic 游戏小屋、统一 tool registry、sandbox memory provider、NightG-only foreground 写入、new-thread / post-compaction hook 与功能页状态入口。
-- 隔离结论：W7 只使用自己的 runtime sandbox；未读取或写入 M7 test store/runtime/branch、canonical NightG 主框或真实 NightG 资料，未切官方 Codex Memory，branch allowlist 未扩大。
-- next action：Sol 按 W7 正式施工单复核实现与交接；若通过再明确放行 W8。栖迟当前停止 W7 扩施工。
-- W8、正式 Web NightG runtime、真实 NightG 资料接入继续锁定。
+- 当前状态：**W7 已由 Sol 最终验收通过并关账；W8 尚未放行施工。**
+- 当前首读：`docs/stage7/Sol_W7最终复核与放行_20261005.md`；施工交接：`docs/stage7/栖迟_W7生活能力工具与记忆接口施工交接_20261005.md`；W7 原始范围：`docs/stage7/Sol_W7正式施工单_20260921.md`。
+- accepted implementation：`dae59931a145556c0868de8477dfe19fe1c77e1e`；栖迟交接：`157b1ffbcd7d27b05aeb3bb9c8fbf3b4c751ba6d`；Sol acceptance：`9e03b5276dad2f8495f42ff9d2d861874fa9b0c9`。
+- 验收结论：W7 sandbox / fake 递物箱、heartbeat bridge、synthetic 游戏小屋、tool registry、sandbox memory provider、NightG-only foreground 写入与 new-thread / post-compaction hook 已接受；`npm test 167/167` 与一次本地非模型浏览器检查证据接受。
+- 隔离继续成立：W7 不接当前 canonical NightG 主框，不读写 M7 disposable branch / test store / runtime，不接真实 NightG 资料，不切官方 Codex Memory，branch allowlist 未扩大。
+- next action：等待 Sol 对照 Project 来源另行发布 W8 正式施工单。W8 未发布前，栖迟停止小网页扩施工。
+- 正式 Web NightG runtime、真实资料接入、W9～W11 与 migration rehearsal 继续锁定。
 
 ---
 
