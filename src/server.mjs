@@ -12,6 +12,7 @@ import {
   DeterministicMultimodalProvider,
   HandoffBoxStore,
   SandboxMemoryProvider,
+  SandboxRecallProvider,
   initW7SandboxRoot,
 } from "./w7-sandbox.mjs";
 import { HeartbeatBridge } from "./heartbeat-bridge.mjs";
@@ -30,6 +31,14 @@ const host = process.env.HOST ?? "127.0.0.1";
 function sendJson(response, status, value) {
   response.writeHead(status, { "content-type": "application/json; charset=utf-8" });
   response.end(`${JSON.stringify(value)}\n`);
+}
+
+function capabilityStatus(provider) {
+  try {
+    return { available: true, ...provider.status() };
+  } catch (error) {
+    return { available: false, error: error.message };
+  }
 }
 
 async function readJson(request, limit = 30 * 1024 * 1024) {
@@ -55,6 +64,7 @@ export async function createApplication({
   customWorkspaceDir = workspaceDir,
   customLibraryDir = libraryDir,
   customW7SandboxDir = process.env.NIGHTG_W7_SANDBOX_DIR,
+  customRecallProvider = null,
   customBackupDir,
   customAccessToken = process.env.NIGHTG_ACCESS_TOKEN,
   secureCookie = process.env.NIGHTG_COOKIE_SECURE === "1",
@@ -84,6 +94,7 @@ export async function createApplication({
       history: foregroundSeed.history.map((entry) => libraryStore.foregroundVersion(entry.version)),
     },
   }).init();
+  const recallProvider = customRecallProvider ?? new SandboxRecallProvider();
   const handoffBox = await new HandoffBoxStore(path.join(w7SandboxDir, "handoff-box")).init();
   const multimodalProvider = new DeterministicMultimodalProvider({
     configuredModel: process.env.NIGHTG_OPENROUTER_GEMINI_MODEL ?? null,
@@ -95,6 +106,7 @@ export async function createApplication({
     handoffBox,
     multimodalProvider,
     memoryProvider,
+    recallProvider,
     gameHouse,
   });
   const backupService = new IncrementalBackupService(
@@ -199,19 +211,24 @@ export async function createApplication({
       if (request.method === "GET" && url.pathname === "/api/library/capabilities") {
         return sendJson(response, 200, libraryStore.capabilities());
       }
-      if (request.method === "GET" && url.pathname === "/api/w7/capabilities") {
+      if (request.method === "GET" && new Set(["/api/w7/capabilities", "/api/w8/capabilities"]).has(url.pathname)) {
         return sendJson(response, 200, {
-          stage: "W7",
+          stage: "W8",
+          integration: "long_running_single_main_sandbox",
           sandboxOnly: true,
           mutableRoot: "runtime/w7-sandbox",
           canonicalNightGConnected: false,
           m7Connected: false,
           tools: chat.toolStatus(),
-          memory: memoryProvider.status(),
-          multimodal: multimodalProvider.status(),
-          heartbeat: heartbeatBridge.status(),
-          gameHouse: gameHouse.status(),
+          memory: capabilityStatus(memoryProvider),
+          recall: capabilityStatus(recallProvider),
+          multimodal: capabilityStatus(multimodalProvider),
+          heartbeat: capabilityStatus(heartbeatBridge),
+          gameHouse: capabilityStatus(gameHouse),
           handoffBox: { available: true, ordinaryAttachmentStore: false, automaticChatInjection: false },
+          maintenanceHandoffUi: false,
+          compactionMovesThread: false,
+          m5Route: false,
         });
       }
       if (request.method === "GET" && url.pathname === "/api/w7/handoff-box") {
@@ -413,6 +430,7 @@ export async function createApplication({
     store,
     libraryStore,
     memoryProvider,
+    recallProvider,
     handoffBox,
     multimodalProvider,
     heartbeatBridge,
@@ -453,7 +471,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       listener.once("error", reject);
       listener.listen(port, bindHost, () => {
         listener.off("error", reject);
-        process.stdout.write(`NightG W7 sandbox prototype: http://${bindHost}:${port}\n`);
+        process.stdout.write(`NightG W8 sandbox prototype: http://${bindHost}:${port}\n`);
         resolve();
       });
     })));

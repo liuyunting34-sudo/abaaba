@@ -10,6 +10,7 @@ export function createDefaultToolRegistry({
   handoffBox = null,
   multimodalProvider = null,
   memoryProvider = null,
+  recallProvider = null,
   gameHouse = null,
 } = {}) {
   const registry = new ToolRegistry();
@@ -229,6 +230,32 @@ export function createDefaultToolRegistry({
       category: "w7_memory_provider",
       provider: "deterministic_sandbox",
       handler: (args) => memoryProvider.writeForeground({ actor: "nightg", content: args.content, inputMode: "authored_text" }),
+    });
+  }
+
+  if (recallProvider) {
+    registry.register({
+      definition: tool(
+        "recall_sandbox_memory",
+        "Explicitly exercise the W8 deterministic R0/R1/R2/R3 recall boundary. It never reads real NightG or M7 data.",
+        {
+          type: "object",
+          properties: {
+            route: { type: "string", enum: ["R0", "R1", "R2", "R3"] },
+            query: { type: "string", maxLength: 500 },
+            candidate_id: { type: "string", maxLength: 200 },
+          },
+          required: ["route"],
+          additionalProperties: false,
+        },
+      ),
+      category: "w8_memory_recall",
+      provider: "w8_synthetic_fixture",
+      handler: (args) => recallProvider.recall({
+        route: args.route,
+        query: args.query,
+        candidateId: args.candidate_id,
+      }),
     });
   }
 
