@@ -3,95 +3,38 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>NightG · 功能页</title>
+    <title>NightG · 资料</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body class="library-page">
+  <body class="library-page data-page">
+    <img class="page-edge data-edge data-edge-left" src="/assets/w9/data-edge-left.png" alt="" />
+    <img class="page-edge data-edge data-edge-right" src="/assets/w9/data-edge-right.png" alt="" />
     <main class="library-shell">
-      <header class="library-header">
-        <a class="home-link" href="/home.html" aria-label="返回首页">☾</a>
-        <div><p class="eyebrow">W8 · fake 全系统整合</p><h1>功能页</h1></div>
-        <a class="header-link" href="/">聊天</a>
-        <button id="library-theme" type="button">明暗</button>
+      <header class="site-header">
+        <a class="image-button nav-home" href="/home.html" aria-label="返回首页" title="返回首页"><img src="/assets/w9/nav-home-door.png" alt="" /></a>
+        <p class="quota" aria-label="使用额度"><span>5小时：—</span><i aria-hidden="true"></i><span>本周：—</span></p>
+        <button id="library-theme" class="image-button nav-theme" type="button" aria-label="切换明暗主题" title="切换明暗主题"><img src="/assets/w9/nav-theme-lamp.png" alt="" /></button>
       </header>
-
-      <section class="calendar-card" aria-labelledby="calendar-title">
-        <div class="calendar-heading">
-          <button id="previous-month" type="button" aria-label="上个月">‹</button>
-          <h2 id="calendar-title"></h2>
-          <button id="next-month" type="button" aria-label="下个月">›</button>
-        </div>
-        <div class="weekday-row" aria-hidden="true">
-          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
-        </div>
-        <div id="calendar" class="calendar-grid"></div>
-        <p class="calendar-legend"><span></span> 有公开日记；没有标记的日期不可打开。</p>
-      </section>
-
-      <section class="diary-card" aria-live="polite">
-        <h2 id="diary-title">选择一个有标记的日期</h2>
-        <article id="diary-content">这里仅显示公开日记，不提供新建、修改或删除入口。</article>
-      </section>
-
-      <section class="resource-grid" aria-label="本地资料">
-        <article class="resource-card">
-          <p class="eyebrow">只读 · 规则资料</p><h2>AGENTS</h2>
-          <p id="agents-meta"></p>
-          <select id="agents-version" aria-label="AGENTS 版本"></select>
-          <pre id="agents-content"></pre>
-          <pre id="agents-diff" class="diff-view"></pre>
-        </article>
-
-        <article class="resource-card">
-          <p class="eyebrow">只读 · 某一时间点的自述</p><h2>人格自述</h2>
-          <p id="personality-meta"></p>
-          <select id="personality-version" aria-label="人格自述版本"></select>
-          <pre id="personality-content"></pre>
-        </article>
-
-        <article class="resource-card">
-          <p class="eyebrow">NightG 自己维护 · 青翎只读</p><h2>眼前页</h2>
-          <p id="foreground-meta"></p>
-          <select id="foreground-version" aria-label="眼前页版本"></select>
-          <pre id="foreground-content"></pre>
-          <p class="muted">不是事实真源、权限依据、关系契约、人格模板或任务清单；W8 只在 new-thread 与 post-compaction recovery 从 sandbox provider 读取 current。</p>
-        </article>
-
-        <article class="resource-card">
-          <div class="resource-heading">
-            <div><p class="eyebrow">合成账本</p><h2>小账本</h2></div>
-            <button id="reconcile-ledger" type="button">重新对账</button>
+      <section class="calendar-shell" aria-labelledby="calendar-title">
+        <img class="calendar-frame-art" src="/assets/w9/data-calendar-frame.png" alt="" />
+        <div class="calendar-content">
+          <div class="calendar-heading">
+            <button id="previous-month" type="button" aria-label="上个月">‹</button>
+            <h1 id="calendar-title"></h1>
+            <button id="next-month" type="button" aria-label="下个月">›</button>
           </div>
-          <p id="ledger-balance"></p>
-          <ul id="ledger-transactions"></ul>
-          <p id="ledger-note" class="muted"></p>
-        </article>
-
-        <article class="resource-card">
-          <p class="eyebrow">独立入口 · 不进入普通附件</p><h2>递物箱</h2>
-          <label class="sandbox-file-button">放入合成文件<input id="handoff-box-file" type="file" /></label>
-          <ul id="handoff-box-items" class="sandbox-list"></ul>
-          <p class="muted">条目不会自动进入聊天，也没有定时递送。</p>
-        </article>
-
-        <article class="resource-card">
-          <p class="eyebrow">独立 sandbox 状态</p><h2>游戏小屋</h2>
-          <p id="game-module"></p>
-          <div class="sandbox-actions">
-            <button id="game-start" type="button">开始</button>
-            <button id="game-save" type="button" disabled>保存一步</button>
-            <button id="game-end" type="button" disabled>结束</button>
-          </div>
-          <pre id="game-state">尚未开始。</pre>
-        </article>
-
-        <article class="resource-card capability-card">
-          <p class="eyebrow">只读 · 当前 sandbox</p><h2>能力与 provider</h2>
-          <ul id="capability-status" class="sandbox-list"></ul>
-          <details><summary>已注册工具</summary><pre id="tool-registry"></pre></details>
-        </article>
+          <div class="weekday-row" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div id="calendar" class="calendar-grid"></div>
+        </div>
       </section>
-
+      <nav class="app-grid" aria-label="资料与功能">
+        <a class="app-entry" href="/library-detail.html?view=agents"><span class="app-tile"><img src="/assets/w9/data-agents.png" alt="" /></span><span>AGENTS</span></a>
+        <a class="app-entry" href="/library-detail.html?view=personality"><span class="app-tile"><img src="/assets/w9/data-personality.png" alt="" /></span><span>人格自述</span></a>
+        <a class="app-entry" href="/library-detail.html?view=foreground"><span class="app-tile"><img src="/assets/w9/data-foreground.png" alt="" /></span><span>眼前页</span></a>
+        <a class="app-entry" href="/library-detail.html?view=ledger"><span class="app-tile"><img src="/assets/w9/data-ledger.png" alt="" /></span><span>小账本</span></a>
+        <a class="app-entry" href="/library-detail.html?view=games"><span class="app-tile"><img src="/assets/w9/data-games.png" alt="" /></span><span>游戏小屋</span></a>
+      </nav>
+      <img class="data-bottom-art" src="/assets/w9/data-bottom-steps.png" alt="" />
       <p id="library-error" class="error" role="alert"></p>
     </main>
     <script type="module" src="/library.js"></script>

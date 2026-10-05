@@ -3,41 +3,50 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>NightG · W8 sandbox</title>
+    <title>NightG · 聊天</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body>
-    <main class="shell">
-      <header>
-        <div>
-          <p class="eyebrow">长期主框 sandbox · W8</p>
-          <h1>NightG Chat</h1>
-        </div>
-        <div class="stage-controls">
-          <a class="header-link" href="/home.html">首页</a>
-          <select id="lines" aria-label="当前线路"></select>
-          <button id="fork" type="button">模型测试分支</button>
-          <button id="archive-branch" type="button" hidden>归档分支</button>
-          <a class="header-link" href="/library.html">资料页</a>
-          <button id="theme" type="button">明暗</button>
-          <button id="logout" type="button">退出</button>
-          <span id="compaction-status" class="status" hidden>正在压缩…</span>
-          <span id="status" class="status">连接中</span>
-        </div>
+  <body class="chat-page">
+    <img class="page-edge chat-edge chat-edge-left" src="/assets/w9/chat-edge-left.png" alt="" />
+    <img class="page-edge chat-edge chat-edge-right" src="/assets/w9/chat-edge-right.png" alt="" />
+    <main class="shell chat-shell">
+      <header class="site-header">
+        <a class="image-button nav-home" href="/home.html" aria-label="返回首页" title="返回首页"><img src="/assets/w9/nav-home-door.png" alt="" /></a>
+        <p class="quota" aria-label="使用额度"><span>5小时：—</span><i aria-hidden="true"></i><span>本周：—</span></p>
+        <button id="theme" class="image-button nav-theme" type="button" aria-label="切换明暗主题" title="切换明暗主题"><img src="/assets/w9/nav-theme-lamp.png" alt="" /></button>
       </header>
-
+      <section class="line-bar" aria-label="聊天线路">
+        <button id="main-line" class="line-entry" type="button" aria-label="切换到主线" title="主线"><img src="/assets/w9/chat-line-main.png" alt="" /></button>
+        <div class="branch-entry-wrap">
+          <button id="branch-menu-toggle" class="line-entry" type="button" aria-label="查看测试分支" title="测试分支" aria-expanded="false"><img src="/assets/w9/chat-line-branch.png" alt="" /></button>
+          <div id="branch-menu" class="branch-menu" hidden>
+            <label for="lines">未归档线路</label>
+            <select id="lines" aria-label="当前线路"></select>
+            <div class="branch-actions">
+              <button id="fork" type="button">新建测试分支</button>
+              <button id="archive-branch" type="button" hidden>归档当前分支</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="runtime-statuses" aria-live="polite">
+        <span id="status" class="status" hidden></span>
+        <span id="compaction-status" class="status" hidden>正在压缩…</span>
+      </div>
       <button id="load-older" class="load-older" type="button" hidden>加载更早记录</button>
       <section id="timeline" class="timeline" aria-live="polite"></section>
-
       <section id="attachments" class="attachments" hidden></section>
-      <form id="composer" class="composer">
-        <label class="file-button" title="添加测试附件">
-          ＋
-          <input id="file" type="file" multiple />
-        </label>
-        <textarea id="message" rows="2" placeholder="输入一条测试消息……"></textarea>
-        <button id="send" type="submit">发送</button>
-      </form>
+      <div class="composer-wrap">
+        <div id="add-menu" class="add-menu" hidden>
+          <label>普通附件<input id="file" type="file" multiple /></label>
+          <label>递物箱<input id="handoff-file" type="file" /></label>
+        </div>
+        <form id="composer" class="composer">
+          <button id="add-menu-toggle" class="add-button" type="button" aria-label="添加附件或递物箱文件" aria-expanded="false">＋</button>
+          <textarea id="message" rows="2" placeholder="输入消息……"></textarea>
+          <button id="send" type="submit">发送</button>
+        </form>
+      </div>
       <p id="error" class="error" role="alert"></p>
     </main>
     <script type="module" src="/app.js"></script>

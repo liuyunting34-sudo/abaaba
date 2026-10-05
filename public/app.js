@@ -5,6 +5,8 @@ import {
   submissionFingerprint,
   submissionWasAccepted,
 } from "/outbox.js";
+import { buildTimelineBlocks, processEventText } from "/chat-view-model.mjs";
+import { bindThemeButton } from "/theme.js";
 
 const timeline = document.querySelector("#timeline");
 const status = document.querySelector("#status");
@@ -12,6 +14,7 @@ const composer = document.querySelector("#composer");
 const message = document.querySelector("#message");
 const send = document.querySelector("#send");
 const file = document.querySelector("#file");
+const handoffFile = document.querySelector("#handoff-file");
 const attachmentsView = document.querySelector("#attachments");
 const errorView = document.querySelector("#error");
 const linesView = document.querySelector("#lines");
@@ -20,7 +23,11 @@ const archiveBranch = document.querySelector("#archive-branch");
 const loadOlder = document.querySelector("#load-older");
 const compactionStatus = document.querySelector("#compaction-status");
 const themeButton = document.querySelector("#theme");
-const logoutButton = document.querySelector("#logout");
+const mainLineButton = document.querySelector("#main-line");
+const branchMenuToggle = document.querySelector("#branch-menu-toggle");
+const branchMenu = document.querySelector("#branch-menu");
+const addMenuToggle = document.querySelector("#add-menu-toggle");
+const addMenu = document.querySelector("#add-menu");
 
 let events = [];
 let attachmentIds = [];
@@ -111,21 +118,18 @@ function reconcilePendingSubmission() {
   return true;
 }
 
-const savedTheme = localStorage.getItem("nightg:theme");
-document.body.dataset.theme = savedTheme ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+bindThemeButton(themeButton);
 
-function escapeText(value) {
-  const node = document.createElement("span");
-  node.textContent = value ?? "";
-  return node.innerHTML;
+function formatTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? "" : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
 function render({ preserveScroll = false } = {}) {
   const previousHeight = timeline.scrollHeight;
   const previousTop = timeline.scrollTop;
   const wasNearBottom = previousHeight - previousTop - timeline.clientHeight < 80;
-  const parts = [];
-  const assistant = new Map();
   const resolvedApprovals = new Map(
     events
       .filter((event) => event.type === "approval.resolved" && event.approvalId)
@@ -134,40 +138,87 @@ function render({ preserveScroll = false } = {}) {
   const requestedApprovalIds = new Set(
     events.filter((event) => event.type === "approval.requested").map((event) => event.approvalId),
   );
-  for (const event of events) {
-    if (event.type === "user.message") {
-      const labels = (event.attachments ?? []).map((item) => `\n📎 ${item.name}`).join("");
-      parts.push(`<article class="bubble user">${escapeText(event.text + labels)}</article>`);
-    } else if (event.type === "assistant.delta") {
-      const key = event.itemId ?? event.turnId;
-      if (!assistant.has(key)) {
-        const holder = { kind: "assistant", text: "" };
-        assistant.set(key, holder);
-        parts.push(holder);
+  const nodes = buildTimelineBlocks(events).map((block) => {
+    if (block.kind === "user") {
+      const row = document.createElement("section");
+      row.className = "message-row user-message";
+      const meta = document.createElement("div");
+      meta.className = "message-meta";
+      meta.textContent = `青翎${formatTime(block.at) ? ` · ${formatTime(block.at)}` : ""}`;
+      const bubble = document.createElement("article");
+      bubble.className = "bubble user";
+      const body = document.createElement("div");
+      body.className = "message-text clamped";
+      body.textContent = block.text;
+      for (const attachment of block.attachments) {
+        const label = document.createElement("span");
+        label.className = "message-attachment";
+        label.textContent = `📎 ${attachment.name}`;
+        body.append(label);
       }
-      assistant.get(key).text += event.delta;
-    } else if (event.type === "tool.requested") {
-      parts.push(`<div class="event">工具调用：${escapeText(event.tool)} · 正在运行</div>`);
-    } else if (event.type === "tool.resolved") {
-      parts.push(`<div class="event">工具调用：${escapeText(event.tool)} · 已完成</div>`);
-    } else if (event.type === "approval.requested") {
-      const resolved = resolvedApprovals.get(event.approvalId);
-      parts.push(resolved
-        ? `<div class="event">审核已处理：${escapeText(resolved.decision)}</div>`
-        : `<div class="event" data-approval="${escapeText(event.approvalId)}">等待审核：${escapeText(event.command ?? event.method)}<div class="approval-actions"><button data-decision="accept">允许一次</button><button data-decision="decline">拒绝</button></div></div>`);
-    } else if (event.type === "approval.resolved") {
-      if (!requestedApprovalIds.has(event.approvalId)) parts.push(`<div class="event">审核已处理：${escapeText(event.decision)}</div>`);
-    } else if (event.type === "compaction.started") {
-      parts.push(`<div class="event">正在压缩…</div>`);
-    } else if (event.type === "compaction.completed") {
-      parts.push(`<div class="event">压缩已完成</div>`);
-    } else if (event.type === "error") {
-      parts.push(`<div class="event error">错误：${escapeText(event.message)}</div>`);
+      const toggle = document.createElement("button");
+      toggle.className = "message-toggle";
+      toggle.type = "button";
+      toggle.textContent = "展开";
+      toggle.hidden = true;
+      toggle.addEventListener("click", () => {
+        const collapsed = body.classList.toggle("clamped");
+        toggle.textContent = collapsed ? "展开" : "收起";
+      });
+      bubble.append(body, toggle);
+      row.append(meta, bubble);
+      requestAnimationFrame(() => { toggle.hidden = body.scrollHeight <= body.clientHeight + 1; });
+      return row;
     }
-  }
-  timeline.innerHTML = parts
-    .map((part) => (typeof part === "string" ? part : `<article class="bubble assistant">${escapeText(part.text)}</article>`))
-    .join("");
+
+    const row = document.createElement("section");
+    row.className = block.kind === "turn" ? "message-row assistant-turn" : "message-row standalone-process";
+    if (block.kind === "turn") {
+      const meta = document.createElement("div");
+      meta.className = "message-meta";
+      meta.textContent = `NightG${formatTime(block.at) ? ` · ${formatTime(block.at)}` : ""}`;
+      row.append(meta);
+    }
+    const visibleProcess = block.process.filter((event) => event.type !== "approval.resolved" || !requestedApprovalIds.has(event.approvalId));
+    if (visibleProcess.length) {
+      const details = document.createElement("details");
+      details.className = "process-card";
+      details.open = !block.completed;
+      const summary = document.createElement("summary");
+      summary.textContent = "过程";
+      const processBody = document.createElement("div");
+      processBody.className = "process-body";
+      for (const processEvent of visibleProcess) {
+        const item = document.createElement("div");
+        item.className = `event${processEvent.type === "error" || processEvent.type === "tool.failed" ? " error" : ""}`;
+        item.textContent = processEventText(processEvent, resolvedApprovals);
+        if (processEvent.type === "approval.requested" && !resolvedApprovals.has(processEvent.approvalId)) {
+          item.dataset.approval = processEvent.approvalId;
+          const actions = document.createElement("div");
+          actions.className = "approval-actions";
+          for (const [decision, label] of [["accept", "允许一次"], ["decline", "拒绝"]]) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.dataset.decision = decision;
+            button.textContent = label;
+            actions.append(button);
+          }
+          item.append(actions);
+        }
+        processBody.append(item);
+      }
+      details.append(summary, processBody);
+      row.append(details);
+    }
+    if (block.response) {
+      const reply = document.createElement("article");
+      reply.className = "bubble assistant";
+      reply.textContent = block.response;
+      row.append(reply);
+    }
+    return row;
+  });
+  timeline.replaceChildren(...nodes);
   timeline.scrollTop = preserveScroll
     ? timeline.scrollHeight - previousHeight + previousTop
     : wasNearBottom ? timeline.scrollHeight : previousTop;
@@ -238,6 +289,8 @@ async function loadLines() {
   fork.hidden = current?.kind !== "main";
   archiveBranch.hidden = current?.kind !== "branch";
   document.body.dataset.lineKind = current?.kind ?? "main";
+  mainLineButton.setAttribute("aria-current", current?.kind === "main" ? "true" : "false");
+  branchMenuToggle.setAttribute("aria-current", current?.kind === "branch" ? "true" : "false");
   return changed;
 }
 
@@ -259,8 +312,8 @@ function refreshSharedState({ forceSnapshot = false } = {}) {
 function connectEvents(after = lastCursor) {
   const source = new EventSource(`/api/events?after=${encodeURIComponent(after)}`);
   source.addEventListener("ready", () => {
-    status.textContent = "已连接";
-    status.classList.add("online");
+    status.textContent = "";
+    status.hidden = true;
     refreshSharedState();
   });
   source.addEventListener("timeline", (entry) => {
@@ -286,8 +339,8 @@ function connectEvents(after = lastCursor) {
     render();
   });
   source.onerror = () => {
-    status.textContent = "正在重连";
-    status.classList.remove("online");
+    status.textContent = "正在重连…";
+    status.hidden = false;
   };
 }
 
@@ -320,29 +373,70 @@ file.addEventListener("change", async () => {
     errorView.textContent = error.message;
   } finally {
     file.value = "";
+    addMenu.hidden = true;
+    addMenuToggle.setAttribute("aria-expanded", "false");
   }
 });
 
-linesView.addEventListener("change", async () => {
+handoffFile.addEventListener("change", async () => {
   errorView.textContent = "";
-  saveDeviceState();
+  const entry = handoffFile.files?.[0];
   try {
-    const response = await apiFetch(`/api/lines/${encodeURIComponent(linesView.value)}/switch`, {
+    if (!entry) return;
+    const response = await apiFetch("/api/w7/handoff-box", {
       method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: entry.name, mimeType: entry.type || "application/octet-stream", dataBase64: await fileAsBase64(entry) }),
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
-    currentLineId = result.id;
-    events = [];
-    nextBefore = null;
-    await loadLines();
-    await loadSnapshot();
-    restoreDeviceState();
-    reconcilePendingSubmission();
+    errorView.textContent = `${result.name} 已放入递物箱；不会作为聊天附件发送。`;
+  } catch (error) {
+    errorView.textContent = error.message;
+  } finally {
+    handoffFile.value = "";
+    addMenu.hidden = true;
+    addMenuToggle.setAttribute("aria-expanded", "false");
+  }
+});
+
+async function switchLine(lineId) {
+  errorView.textContent = "";
+  saveDeviceState();
+  const response = await apiFetch(`/api/lines/${encodeURIComponent(lineId)}/switch`, { method: "POST" });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  currentLineId = result.id;
+  events = [];
+  nextBefore = null;
+  await loadLines();
+  await loadSnapshot();
+  restoreDeviceState();
+  reconcilePendingSubmission();
+}
+
+linesView.addEventListener("change", async () => {
+  try {
+    await switchLine(linesView.value);
   } catch (error) {
     errorView.textContent = error.message;
     await loadLines();
   }
+});
+
+mainLineButton.addEventListener("click", async () => {
+  if (currentLineId === "main") return;
+  try { await switchLine("main"); } catch (error) { errorView.textContent = error.message; await loadLines(); }
+});
+
+branchMenuToggle.addEventListener("click", () => {
+  branchMenu.hidden = !branchMenu.hidden;
+  branchMenuToggle.setAttribute("aria-expanded", String(!branchMenu.hidden));
+});
+
+addMenuToggle.addEventListener("click", () => {
+  addMenu.hidden = !addMenu.hidden;
+  addMenuToggle.setAttribute("aria-expanded", String(!addMenu.hidden));
 });
 
 fork.addEventListener("click", async () => {
@@ -451,18 +545,6 @@ timeline.addEventListener("click", async (event) => {
 message.addEventListener("input", () => saveDeviceState());
 timeline.addEventListener("scroll", () => saveDeviceState(), { passive: true });
 window.addEventListener("pagehide", () => saveDeviceState());
-
-themeButton.addEventListener("click", () => {
-  const next = document.body.dataset.theme === "light" ? "dark" : "light";
-  document.body.dataset.theme = next;
-  localStorage.setItem("nightg:theme", next);
-});
-
-logoutButton.addEventListener("click", async () => {
-  saveDeviceState();
-  await apiFetch("/api/session", { method: "DELETE" });
-  location.replace("/login.html");
-});
 
 await loadLines();
 const initialSnapshot = await loadSnapshot();
