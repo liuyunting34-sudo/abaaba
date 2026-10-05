@@ -21,7 +21,7 @@
 
 - 当前状态：**W8 已由 Sol 二次复核通过并关账；W9 尚未放行代码施工。**
 - 当前首读：`docs/stage8/Sol_W8二次复核_最终验收与关账_20261005.md`；W8 施工交接：`docs/stage8/栖迟_W8假资料全系统整合与恢复验证施工交接_20261005.md`；首次复核：`docs/stage8/Sol_W8首次复核_恢复启动证据补口_20261005.md`。
-- accepted implementation：`d033d0b71c2225ecacf6b5040102ee761050df61`；restore-resume evidence：`dd0b69b767773904d1e89a2e1e276f2c3ed15a4e`；Sol final acceptance：`6eea4f4ffed27b844ba11e5fcd0dbca692e7850e`；working branch：`qichi/w8-fake-integration-recovery-20261005`。
+- accepted implementation：`d033d0b71c2225ecacf6b5040102ee761050df61`；restore-resume evidence：`dd0b69b767773904d1e89a2e1e276f2c3ed15a4e`；Sol final acceptance：`6eea4f4ffed27b844ba11e5fcd0dbca692e7850e`；PR #9 已合入 `main`（merge commit `3a10aa4ae489a8c391a77a51984c465d2ad3ccb2`）。
 - 验收结论：长期 main、compaction 不搬 thread、日常 handoff UI 退役、fake R0/R1/R2/R3、foreground recovery、W7 life capabilities integration、restart/reconnect/outbox、模块故障隔离、test-only snapshot/restore 与 restore 后 ChatService resume + continue 均已接受。
 - foreground 已知边界：正常路径与可机械确认 pending-recovery 单次注入；远端 inject 结果不确定的极窄崩溃窗口以 `recovery_suppressed` fail closed、suppress replay，优先避免双注入，允许该次 recovery 缺席并留下诊断事件。
 - 游戏边界：当前 game house 只作为 synthetic sandbox 接口/回归资产；真实游戏内容与最终游戏内部 UI 未冻结，后续另行讨论，不阻塞小网页主工程。
