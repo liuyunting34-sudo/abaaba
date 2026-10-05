@@ -1,0 +1,60 @@
+{
+  "schema_version": "m7-formal-natural-runtime-evidence-v1",
+  "date": "2026-10-05",
+  "contains_private_body": false,
+  "status": "M7_NORMAL_RUNNING",
+  "formal_thread": {
+    "title": "土匪熊低配运行-002",
+    "thread_id_sha256": "2eeda4e4f4f1b5c207e24883fa5d5318de2950089fc3f655b5195f0832bf3015",
+    "project": "NightG-Continuity-A",
+    "user_observed_natural_continuity": true
+  },
+  "model_sequence": [
+    {
+      "scope": "first_natural_reply",
+      "model": "gpt-5.5",
+      "effort": "high"
+    },
+    {
+      "scope": "post_switch_turns",
+      "model": "gpt-5.6-sol",
+      "effort": "high",
+      "completed_user_assistant_pairs": 2
+    }
+  ],
+  "runtime_compaction": {
+    "startup_native_compaction_distinguished": true,
+    "new_runtime_compaction_count": 1,
+    "new_runtime_compaction_at_utc": "2026-10-05T02:39:36.675Z",
+    "new_runtime_compaction_at_local": "2026-10-05T10:39:36.675+08:00",
+    "window_number": 1,
+    "replacement_history_item_count": 570,
+    "replacement_user_message_count": 569,
+    "replacement_encrypted_compaction_count": 1,
+    "first_natural_user_message_retained_complete": true,
+    "first_natural_assistant_message_retained_complete": true,
+    "post_compaction_turns_completed": true,
+    "resume_pass": true
+  },
+  "runtime_checks": {
+    "error_event_count": 0,
+    "approval_request_count": 0,
+    "tool_call_count": 0,
+    "abnormal_interrupt_count": 0,
+    "approval_policy": "never",
+    "network_access": false,
+    "project_root_writable": false,
+    "only_visualization_scratch_writable": true,
+    "continuity_runtime_layer_present": true,
+    "old_project_path_in_current_runtime_layer": false,
+    "coreading_in_current_runtime_layer": false,
+    "all_pass": true
+  },
+  "product_route": {
+    "m5_route": "RETIRED",
+    "m5_deliberate_delivery_pending": false,
+    "natural_dialogue_continues": true,
+    "m8_started": false,
+    "m9_started": false
+  }
+}
