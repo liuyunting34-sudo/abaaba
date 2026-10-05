@@ -10,7 +10,7 @@
     <main class="library-shell">
       <header class="library-header">
         <a class="home-link" href="/home.html" aria-label="返回首页">☾</a>
-        <div><p class="eyebrow">W6 · 合成资料</p><h1>功能页</h1></div>
+        <div><p class="eyebrow">W7 · sandbox 生活能力</p><h1>功能页</h1></div>
         <a class="header-link" href="/">聊天</a>
         <button id="library-theme" type="button">明暗</button>
       </header>
@@ -54,7 +54,7 @@
           <p id="foreground-meta"></p>
           <select id="foreground-version" aria-label="眼前页版本"></select>
           <pre id="foreground-content"></pre>
-          <p class="muted">不是事实真源、权限依据、关系契约、人格模板或任务清单；W6 不会把它注入聊天。</p>
+          <p class="muted">不是事实真源、权限依据、关系契约、人格模板或任务清单；W7 只在 new-thread 与 post-compaction recovery 从 sandbox provider 读取 current。</p>
         </article>
 
         <article class="resource-card">
@@ -65,6 +65,30 @@
           <p id="ledger-balance"></p>
           <ul id="ledger-transactions"></ul>
           <p id="ledger-note" class="muted"></p>
+        </article>
+
+        <article class="resource-card">
+          <p class="eyebrow">独立入口 · 不进入普通附件</p><h2>递物箱</h2>
+          <label class="sandbox-file-button">放入合成文件<input id="handoff-box-file" type="file" /></label>
+          <ul id="handoff-box-items" class="sandbox-list"></ul>
+          <p class="muted">条目不会自动进入聊天，也没有定时递送。</p>
+        </article>
+
+        <article class="resource-card">
+          <p class="eyebrow">独立 sandbox 状态</p><h2>游戏小屋</h2>
+          <p id="game-module"></p>
+          <div class="sandbox-actions">
+            <button id="game-start" type="button">开始</button>
+            <button id="game-save" type="button" disabled>保存一步</button>
+            <button id="game-end" type="button" disabled>结束</button>
+          </div>
+          <pre id="game-state">尚未开始。</pre>
+        </article>
+
+        <article class="resource-card capability-card">
+          <p class="eyebrow">只读 · 当前 sandbox</p><h2>能力与 provider</h2>
+          <ul id="capability-status" class="sandbox-list"></ul>
+          <details><summary>已注册工具</summary><pre id="tool-registry"></pre></details>
         </article>
       </section>
 

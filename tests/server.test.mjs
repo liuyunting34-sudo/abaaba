@@ -17,6 +17,7 @@ class FakeTransport extends EventEmitter {
   async start() { this.ready = true; }
   async request(method, params) {
     if (method === "thread/start") return { thread: { id: "thread-server" } };
+    if (method === "thread/inject_items") return {};
     if (method === "thread/resume") return { thread: { id: params.threadId } };
     if (method === "thread/read") return { thread: { id: params.threadId, turns: [] } };
     if (method === "turn/start") {

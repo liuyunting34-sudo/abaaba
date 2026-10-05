@@ -56,7 +56,9 @@ body[data-theme="light"] .home-link,
 body[data-theme="light"] #library-theme,
 body[data-theme="light"] #home-theme,
 body[data-theme="light"] .resource-card select,
-body[data-theme="light"] #reconcile-ledger { background: #fffaf2; color: #29251f; border-color: #d5cdc0; }
+body[data-theme="light"] #reconcile-ledger,
+body[data-theme="light"] .sandbox-actions button,
+body[data-theme="light"] .sandbox-file-button { background: #fffaf2; color: #29251f; border-color: #d5cdc0; }
 body[data-theme="light"][data-line-kind="branch"] { background: #edf1f5; }
 
 .library-page { min-height: 100vh; padding: 18px; }
@@ -90,6 +92,13 @@ body[data-theme="light"][data-line-kind="branch"] { background: #edf1f5; }
 .home-destination { display: grid; gap: 8px; color: inherit; text-decoration: none; min-height: 150px; align-content: center; }
 .home-destination strong { font-size: 22px; }
 .home-destination span { color: #93a0af; }
+.sandbox-file-button, .sandbox-actions button { display: inline-flex; border: 1px solid #3a4656; border-radius: 9px; background: #171e27; color: inherit; padding: 8px 10px; cursor: pointer; }
+.sandbox-file-button { position: relative; overflow: hidden; margin: 10px 0; }
+.sandbox-file-button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.sandbox-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.sandbox-list { padding-left: 20px; line-height: 1.65; color: #b7c1cd; }
+.capability-card { grid-column: 1 / -1; }
+.capability-card details summary { cursor: pointer; color: #b7c1cd; }
 
 .login-page { display: grid; place-items: center; padding: 20px; }
 .login-card { width: min(430px, 100%); padding: 28px; border: 1px solid #354150; border-radius: 18px; background: #171e27; }

@@ -330,7 +330,8 @@ test("authenticated W6 pages are read-only, omit archive UI, and keep backend ar
     const agents = await (await fetch(`${base}/api/library/documents/agents`, { headers: { cookie } })).json();
     assert.equal(agents.loadedVersion, null);
     const foreground = await (await fetch(`${base}/api/library/foreground`, { headers: { cookie } })).json();
-    assert.equal(foreground.injectionEnabled, false);
+    assert.equal(foreground.injectionEnabled, true);
+    assert.equal(foreground.sandboxOnly, true);
     const foregroundWrite = await fetch(`${base}/api/library/foreground`, {
       method: "POST", headers: { cookie, origin: base, "content-type": "application/json" }, body: "{}",
     });
