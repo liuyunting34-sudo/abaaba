@@ -48,9 +48,9 @@ button:disabled, textarea:disabled { opacity: 0.55; cursor: wait; }
 
 .image-button {
   display: inline-grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
+  width: 72px;
+  height: 72px;
+  flex: 0 0 72px;
   place-items: center;
   padding: 0;
   border: 0;
@@ -62,18 +62,18 @@ button:disabled, textarea:disabled { opacity: 0.55; cursor: wait; }
 .image-button:hover { opacity: 0.88; }
 .image-button:active { transform: scale(0.97); }
 .image-button img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
-.nav-home img { width: 40px; height: 40px; }
-.nav-theme img { width: 38px; height: 38px; }
+.nav-home img { width: 68px; height: 68px; }
+.nav-theme img { width: 64px; height: 64px; }
 .nav-back img { width: 30px; height: 30px; }
 
 .site-header {
   position: relative;
   z-index: var(--z-header);
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  grid-template-columns: 72px minmax(0, 1fr) 72px;
   align-items: center;
-  min-height: 72px;
-  padding: 14px var(--ng-page-gutter);
+  min-height: 96px;
+  padding: 12px var(--ng-page-gutter);
   border-bottom: 1px solid var(--ng-line);
 }
 .quota {
@@ -102,27 +102,27 @@ button:disabled, textarea:disabled { opacity: 0.55; cursor: wait; }
 }
 
 /* Home */
-.home-page { display: grid; min-height: 100dvh; background: var(--ng-bg); }
+.home-page { display: grid; min-height: 100dvh; background: #000; }
 .home-shell {
   position: relative;
   display: grid;
-  grid-template-rows: minmax(44px, 0.5fr) minmax(0, auto) minmax(96px, 0.55fr);
+  grid-template-rows: 92px minmax(0, 1fr) 154px;
   width: min(100%, 980px);
   min-height: 100dvh;
   margin: auto;
-  padding: clamp(18px, 4vh, 38px) var(--ng-page-gutter);
+  padding: 16px var(--ng-page-gutter) 28px;
 }
 .home-theme { position: absolute; z-index: var(--z-header); top: 18px; right: var(--ng-page-gutter); }
-.home-hero-wrap { display: grid; grid-row: 2; place-items: center; min-height: 0; }
-.home-hero { display: block; width: min(78vw, 720px); max-height: min(67dvh, 700px); object-fit: contain; }
-.home-entries { display: flex; grid-row: 3; align-items: end; justify-content: center; gap: clamp(72px, 18vw, 170px); padding: 18px 0 6px; }
-.home-entry { display: grid; width: 72px; height: 72px; place-items: center; transition: opacity 150ms ease, transform 100ms ease; }
+.home-hero-wrap { display: grid; grid-row: 2; place-items: start center; min-height: 0; padding-top: clamp(60px, 10vh, 160px); }
+.home-hero { display: block; width: min(84vw, 790px); max-height: min(72dvh, 820px); object-fit: contain; }
+.home-entries { display: flex; grid-row: 3; align-items: center; justify-content: center; gap: clamp(116px, 22vw, 220px); padding: 8px 0 0; }
+.home-entry { display: grid; width: 108px; height: 108px; place-items: center; transition: opacity 150ms ease, transform 100ms ease; }
 .home-entry:hover { opacity: 0.88; transform: translateY(-1px); }
 .home-entry:active { transform: scale(0.97); }
-.home-entry img { display: block; width: 68px; height: 68px; object-fit: contain; }
+.home-entry img { display: block; width: 104px; height: 104px; object-fit: contain; }
 
 /* Chat */
-.chat-edge { width: clamp(110px, 15vw, 190px); }
+.chat-edge { width: clamp(190px, 24vw, 320px); }
 .chat-edge-left { left: 0; object-position: left center; }
 .chat-edge-right { right: 0; object-position: right center; }
 .shell {
@@ -142,7 +142,7 @@ button:disabled, textarea:disabled { opacity: 0.55; cursor: wait; }
   position: relative;
   z-index: var(--z-header);
   display: flex;
-  min-height: 58px;
+  min-height: 88px;
   align-items: center;
   justify-content: space-between;
   padding: 4px var(--ng-page-gutter);
@@ -150,8 +150,8 @@ button:disabled, textarea:disabled { opacity: 0.55; cursor: wait; }
 .line-entry {
   position: relative;
   display: grid;
-  width: 52px;
-  height: 52px;
+  width: 80px;
+  height: 80px;
   place-items: center;
   padding: 3px;
   border: 0;
@@ -159,7 +159,7 @@ button:disabled, textarea:disabled { opacity: 0.55; cursor: wait; }
   opacity: 0.55;
   cursor: pointer;
 }
-.line-entry img { display: block; width: 46px; height: 46px; object-fit: contain; }
+.line-entry img { display: block; width: 74px; height: 74px; object-fit: contain; }
 .line-entry[aria-current="true"] { opacity: 1; }
 .line-entry[aria-current="true"]::after { position: absolute; right: 9px; bottom: 1px; left: 9px; height: 2px; background: var(--ng-gold); content: ""; }
 .branch-entry-wrap { position: relative; }
@@ -284,12 +284,12 @@ button:disabled, textarea:disabled { opacity: 0.55; cursor: wait; }
 .library-page { min-height: 100dvh; padding: 0 var(--ng-page-gutter) 28px; }
 .library-shell { position: relative; z-index: var(--z-content); display: grid; width: min(var(--ng-content-max), 100%); gap: 28px; margin: auto; }
 .library-shell > .site-header { margin: 0 calc(-1 * var(--ng-page-gutter)); }
-.data-edge { width: clamp(100px, 14vw, 180px); }
+.data-edge { width: clamp(190px, 24vw, 320px); }
 .data-edge-left { left: 0; object-position: left center; }
 .data-edge-right { right: 0; object-position: right center; }
 .calendar-shell { position: relative; width: min(760px, 100%); min-height: 530px; margin: 10px auto 0; }
 .calendar-frame-art { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; }
-.calendar-content { position: relative; z-index: 1; padding: 92px 104px 78px; }
+.calendar-content { position: relative; z-index: 1; padding: 68px 104px 78px; }
 .calendar-heading { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 14px; }
 .calendar-heading h1 { margin: 0; font-size: 22px; text-align: center; }
 .calendar-heading button { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ng-text-primary); font-size: 28px; cursor: pointer; }
@@ -351,26 +351,28 @@ body[data-theme="light"] .composer textarea, body[data-theme="light"] .branch-me
 body[data-theme="light"] .process-body { background: #57524c; }
 
 @media (max-width: 600px) {
-  .site-header { min-height: 60px; padding-top: 8px; padding-bottom: 8px; }
-  .nav-home img { width: 34px; height: 34px; }
-  .nav-theme img { width: 33px; height: 33px; }
+  .image-button { width: 56px; height: 56px; flex-basis: 56px; }
+  .site-header { grid-template-columns: 56px minmax(0, 1fr) 56px; min-height: 74px; padding-top: 8px; padding-bottom: 8px; }
+  .nav-home img { width: 52px; height: 52px; }
+  .nav-theme img { width: 50px; height: 50px; }
   .quota { gap: 6px; font-size: 13px; }
-  .home-shell { grid-template-rows: minmax(54px, 0.4fr) minmax(0, auto) minmax(92px, 0.5fr); }
-  .home-hero { width: min(88vw, 720px); max-height: 64dvh; }
-  .home-entries { gap: clamp(62px, 22vw, 100px); }
-  .home-entry, .home-entry img { width: 60px; height: 60px; }
-  .chat-edge { width: 64px; opacity: 0.8; }
-  .line-bar { min-height: 52px; padding-top: 0; padding-bottom: 0; }
-  .line-entry, .line-entry img { width: 48px; height: 48px; }
+  .home-shell { grid-template-rows: 72px minmax(0, 1fr) 112px; padding-top: 10px; padding-bottom: 18px; }
+  .home-hero-wrap { padding-top: clamp(36px, 7vh, 64px); }
+  .home-hero { width: min(91vw, 720px); max-height: 68dvh; }
+  .home-entries { gap: clamp(74px, 24vw, 112px); }
+  .home-entry, .home-entry img { width: 78px; height: 78px; }
+  .chat-edge { width: 94px; opacity: 0.9; }
+  .line-bar { min-height: 66px; padding-top: 0; padding-bottom: 0; }
+  .line-entry, .line-entry img { width: 60px; height: 60px; }
   .timeline { gap: 20px; padding-top: 18px; }
   .bubble, .process-card { max-width: 91%; }
   .bubble.user { padding: 16px 27px 20px 22px; }
   .process-card summary { min-height: 50px; padding: 0 58px; }
   .composer { grid-template-columns: 44px minmax(0, 1fr) 54px; gap: 7px; }
   #send { padding-inline: 9px; }
-  .data-edge { width: 66px; opacity: 0.8; }
+  .data-edge { width: 94px; opacity: 0.9; }
   .calendar-shell { min-height: 440px; }
-  .calendar-content { padding: 67px 45px 57px; }
+  .calendar-content { padding: 51px 45px 57px; }
   .calendar-heading h1 { font-size: 18px; }
   .weekday-row, .calendar-grid { gap: 3px; }
   .weekday-row { margin-top: 14px; }
