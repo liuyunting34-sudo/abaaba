@@ -19,17 +19,17 @@
 
 ## 小网页
 
-- 当前状态：**W8 主体实现已完成；Sol 首次复核发现 1 个窄恢复证据缺口，W8 暂未最终关账；W9 未启动。**
-- 当前首读：`docs/stage8/Sol_W8首次复核_恢复启动证据补口_20261005.md`；栖迟交接：`docs/stage8/栖迟_W8假资料全系统整合与恢复验证施工交接_20261005.md`；正式范围：`docs/stage8/Sol_W8正式施工单_20261005.md`。
-- implementation：`d033d0b71c2225ecacf6b5040102ee761050df61`；首次交接：`f0f7c2c1b8ded3728808e5ef620b75c8e9974ea0`；Sol review：`15408d5946a5aa65d7028a6ab8b4334cdbfafb06`；working branch：`qichi/w8-fake-integration-recovery-20261005`。
+- 当前状态：**W8 主体实现与 Sol 首次复核指定的 restore-resume 窄补口均已完成，等待 Sol 二次复核；W9 未启动。**
+- 当前首读：`docs/stage8/栖迟_W8假资料全系统整合与恢复验证施工交接_20261005.md`；首次复核：`docs/stage8/Sol_W8首次复核_恢复启动证据补口_20261005.md`；正式范围：`docs/stage8/Sol_W8正式施工单_20261005.md`。
+- implementation：`d033d0b71c2225ecacf6b5040102ee761050df61`；首次交接：`f0f7c2c1b8ded3728808e5ef620b75c8e9974ea0`；Sol review：`15408d5946a5aa65d7028a6ab8b4334cdbfafb06`；restore-resume evidence：`dd0b69b767773904d1e89a2e1e276f2c3ed15a4e`；working branch：`qichi/w8-fake-integration-recovery-20261005`。
 - 已接受方向：长期 main、compaction 不搬 thread、日常 handoff UI 退役、fake R0/R1/R2/R3、M5 OFF、foreground pending recovery、W7 生活能力与权限隔离、test-only snapshot/restore 代码方向；小游戏仍只保留 synthetic sandbox 接口/回归资产，不固化正式游戏形态。
-- 唯一 blocker：现有 restore 测试只证明静态状态可读，尚未证明 restored runtime 重新初始化 `ChatService` 后能 `thread/resume` 原唯一 main，并继续追加一轮聊天而不新建第二 thread / 重复旧 timeline。
-- foreground 口径：正常路径和可确认 pending-recovery 单次注入；若崩溃发生在远端 inject 结果不确定窗口，当前实现以 `recovery_suppressed` fail closed 避免双注入。该窗口不得宣传为绝对 exactly-once，也不因此扩建 internal-only Codex 协议。
-- next action：栖迟只补 restore→ChatService init/resume→继续一轮聊天的非模型证据；若暴露 bug，只修该恢复链；同步收紧交接表述并更新本区块，然后停止等待 Sol 二次复核。
+- restore-resume 补口：restored runtime 已用同一 synthetic remote 真正初始化 `ChatService`、执行 `thread/resume` 原唯一 main，并继续完成一轮聊天；`thread/start` 未增加，旧、新 user.message 各一份，未发现生产 bug。补口后 W8 专项 **5/5 PASS**。
+- foreground 口径：正常路径和可机械确认 pending-recovery 保证单次注入；若崩溃发生在远端 inject 结果不确定窗口，当前实现以 `recovery_suppressed` fail closed、suppress replay，优先避免双注入，允许该次 recovery 缺席并留下诊断事件；不宣传为绝对 exactly-once，也不扩建 internal-only Codex 协议。
+- next action：Sol 二次复核 restore-resume evidence 与收紧后的交接表述；栖迟停止 W8 扩施工，等待复核结论。
 - 不需要因为本补口重跑人工浏览器检查，除非补丁实际修改 UI；不要开始 W9。
 - 真实 NightG/M7/canonical、production memory、正式游戏内容、W9～W11 继续锁定。
 
 ---
 
 更新时间：2026-10-05
-更新者：Sol（W8 首次复核仅留 restore-resume 窄补口；W9 继续锁定；记忆系统区块原样保留）
+更新者：栖迟（W8 restore-resume 窄补口完成，等待 Sol 二次复核；W9 继续锁定；记忆系统区块原样保留）
