@@ -1,0 +1,71 @@
+{
+  "schema_version": "full-stack-m7-readiness-evidence-v1",
+  "evidence_scope": "HISTORICAL_SYNTHETIC_INTERNAL_COMPOSITION_ONLY",
+  "actual_app_server_verified": false,
+  "current_runtime_evidence": "docs/full-stack-m7/full_stack_M7_runtime_repair_evidence_20261006.json",
+  "status": "PASS",
+  "run_id": "m7.readiness.d8673973e4e95bca2d32e793",
+  "run_revision": 1,
+  "epoch": 1,
+  "manifest_hash": "24b8697a420618cdd8c7e8d3d7698394bb4a9170e9d3d05cd7e43c5d0706d579",
+  "startup_attestation": {
+    "status": "PASS",
+    "failures": [],
+    "model": "gpt-5.6-sol",
+    "effort": "medium",
+    "provider": "codex-app-server-local",
+    "official_memory_read": false,
+    "official_memory_generation": false,
+    "canonical_fallback": 0,
+    "canonical_write_back": 0,
+    "web_provider": "web.provider.readiness.v1",
+    "memory_provider": "memory.provider.readiness.v1",
+    "tool_count": 9
+  },
+  "context_snapshot": {
+    "snapshot_id": "context.synthetic.ab364ecae298176438b0",
+    "source_thread_id_hash": "4943b24b4b47da83a7f434feb6c152f167de28842267c1caadb7018bf9318936",
+    "ordered_item_ids_hash": "35e0fd27da055a7d044271a3fb687164d82c3bfd4ad045002db315c7980cbbdd",
+    "payload_hash": "2e87912d7031c76577e5217f5c0dd3ca1fec518df6a45986761fcdde6f8b77cd",
+    "item_count": 3,
+    "native_compaction_count": 1,
+    "body_included": false,
+    "native_structure_preserved": true,
+    "fixed_n_replay": false
+  },
+  "checks": {
+    "startup": "PASS",
+    "provider_tool_routing": "PASS",
+    "ordinary_attachment": "PASS",
+    "dropbox_separation": "PASS",
+    "web_profile_start": "PASS",
+    "send_stream": "PASS",
+    "current_context_bootstrap": "PASS",
+    "native_compaction": "PASS",
+    "restart_reconnect": "PASS",
+    "shared_audit_correlation": "PASS",
+    "startup_failure_rollback": "PASS",
+    "missing_dependency_fail_closed": "PASS",
+    "teardown": "PASS"
+  },
+  "tests": {
+    "missing_dependency_narrow": "1/1 PASS",
+    "readiness_narrow": "8/8 PASS",
+    "affected_web_memory": "35/35 PASS",
+    "full_non_model": "185/185 PASS",
+    "prior_suites_rerun_for_this_addendum": false
+  },
+  "web_profile": {
+    "profile_kind": "full_stack_m7_readiness",
+    "sandbox_provider_used": false
+  },
+  "audit_event_count": 21,
+  "audit_integrity_hash": "994c2961179edcc994f97d359a766d421d5b6fba3ec266882ae229bd2b70e384",
+  "startup_failure_rollback_receipt_hash": "092e7a42acea2af5aa7aad4df033463b3594af4b9f11644d69cbe0373678d9f1",
+  "teardown_receipt_hash": "feff312870c4c580166117c232761d83cc6133043ec32916147b30b97c880380",
+  "contains_private_body": false,
+  "observations": [
+    "M7-LIVE-RECALL-001 natural post-restart confirmation remains unobserved and non-blocking"
+  ],
+  "recommendation": "READINESS_PASS_STOP_FOR_FORMAL_RELEASE"
+}

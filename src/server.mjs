@@ -18,6 +18,7 @@ import {
 import { HeartbeatBridge } from "./heartbeat-bridge.mjs";
 import { GameHouse } from "./game-house.mjs";
 import { createDefaultToolRegistry } from "./default-tool-registry.mjs";
+import { FullStackReadinessTransport } from "./full-stack-m7/runtime-attestation.mjs";
 
 const sourceDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(sourceDir, "..");
@@ -73,9 +74,12 @@ export async function createApplication({
   secureCookie = process.env.NIGHTG_COOKIE_SECURE === "1",
   accessNow,
   transportFactory,
+  fullStackComposition = null,
 } = {}) {
-  const resolvedRuntimeDir = path.resolve(customRuntimeDir);
-  const w7SandboxDir = await initW7SandboxRoot(
+  const resolvedRuntimeDir = path.resolve(fullStackComposition?.profile?.roots?.runtime ?? customRuntimeDir);
+  const resolvedWorkspaceDir = path.resolve(fullStackComposition?.profile?.roots?.workspace ?? customWorkspaceDir);
+  const resolvedLibraryDir = path.resolve(fullStackComposition?.profile?.roots?.library ?? customLibraryDir);
+  const w7SandboxDir = fullStackComposition ? null : await initW7SandboxRoot(
     resolvedRuntimeDir,
     customW7SandboxDir ?? path.join(resolvedRuntimeDir, "w7-sandbox"),
   );
@@ -86,24 +90,24 @@ export async function createApplication({
     secureCookie,
     now: accessNow,
   });
-  const attachmentStore = await new AttachmentStore(path.join(resolvedRuntimeDir, "attachments")).init();
-  const libraryStore = await new LibraryStore(customLibraryDir, {
+  const attachmentStore = fullStackComposition?.attachments ?? await new AttachmentStore(path.join(resolvedRuntimeDir, "attachments")).init();
+  const libraryStore = await new LibraryStore(resolvedLibraryDir, {
     writeRootDir: path.join(resolvedRuntimeDir, "stage6-library-overlay"),
   }).init();
   const foregroundSeed = libraryStore.foregroundIndex();
-  const memoryProvider = await new SandboxMemoryProvider(path.join(w7SandboxDir, "memory-provider"), {
+  const memoryProvider = fullStackComposition?.memory ?? await new SandboxMemoryProvider(path.join(w7SandboxDir, "memory-provider"), {
     initialForeground: {
       current: foregroundSeed.current,
       history: foregroundSeed.history.map((entry) => libraryStore.foregroundVersion(entry.version)),
     },
   }).init();
-  const recallProvider = customRecallProvider ?? new SandboxRecallProvider();
-  const handoffBox = await new HandoffBoxStore(path.join(w7SandboxDir, "handoff-box")).init();
-  const multimodalProvider = new DeterministicMultimodalProvider({
+  const recallProvider = fullStackComposition?.memory ?? customRecallProvider ?? new SandboxRecallProvider();
+  const handoffBox = fullStackComposition?.dropbox ?? await new HandoffBoxStore(path.join(w7SandboxDir, "handoff-box")).init();
+  const multimodalProvider = fullStackComposition ? null : new DeterministicMultimodalProvider({
     configuredModel: process.env.NIGHTG_OPENROUTER_GEMINI_MODEL ?? null,
   });
-  const gameHouse = await new GameHouse(path.join(w7SandboxDir, "game-house")).init();
-  const toolRegistry = createDefaultToolRegistry({
+  const gameHouse = fullStackComposition ? null : await new GameHouse(path.join(w7SandboxDir, "game-house")).init();
+  const toolRegistry = fullStackComposition?.registry ?? createDefaultToolRegistry({
     attachmentStore,
     libraryStore,
     handoffBox,
@@ -113,7 +117,7 @@ export async function createApplication({
     gameHouse,
   });
   const backupService = new IncrementalBackupService(
-    path.resolve(customBackupDir ?? path.join(resolvedRuntimeDir, "backups")),
+    path.resolve(fullStackComposition?.profile?.roots?.backups ?? customBackupDir ?? path.join(resolvedRuntimeDir, "backups")),
   );
   const chat = await new ChatService({
     store,
@@ -121,12 +125,16 @@ export async function createApplication({
     libraryStore,
     memoryProvider,
     toolRegistry,
-    workspaceDir: customWorkspaceDir,
-    model: process.env.NIGHTG_MODEL ?? "gpt-5.5",
-    effort: process.env.NIGHTG_EFFORT ?? "low",
-    transportFactory,
+    workspaceDir: resolvedWorkspaceDir,
+    model: fullStackComposition?.profile?.model?.name ?? process.env.NIGHTG_MODEL ?? "gpt-5.5",
+    effort: fullStackComposition?.profile?.model?.effort ?? process.env.NIGHTG_EFFORT ?? "low",
+    transportFactory: transportFactory ?? (fullStackComposition ? () => new FullStackReadinessTransport({ composition: fullStackComposition }) : undefined),
+    readinessProfile: fullStackComposition?.profile ?? null,
+    startupContext: fullStackComposition?.contextItems
+      ? { items: fullStackComposition.contextItems, descriptor: fullStackComposition.profile.context_snapshot }
+      : null,
   }).init();
-  const heartbeatBridge = await new HeartbeatBridge(path.join(w7SandboxDir, "heartbeat"), {
+  const heartbeatBridge = fullStackComposition ? null : await new HeartbeatBridge(path.join(w7SandboxDir, "heartbeat"), {
     trigger: (payload) => chat.triggerHeartbeat(payload),
   }).init();
   const streams = new Set();
@@ -248,24 +256,24 @@ export async function createApplication({
         return sendJson(response, 201, item);
       }
       if (request.method === "GET" && url.pathname === "/api/w7/heartbeat") {
-        return sendJson(response, 200, heartbeatBridge.status());
+        return heartbeatBridge ? sendJson(response, 200, heartbeatBridge.status()) : sendJson(response, 404, { error: "heartbeat adapter is not configured" });
       }
       if (request.method === "POST" && url.pathname === "/api/w7/heartbeat/trigger") {
-        return sendJson(response, 200, await heartbeatBridge.triggerDue({ force: true }));
+        return heartbeatBridge ? sendJson(response, 200, await heartbeatBridge.triggerDue({ force: true })) : sendJson(response, 404, { error: "heartbeat adapter is not configured" });
       }
       if (request.method === "GET" && url.pathname === "/api/w7/games") {
-        return sendJson(response, 200, { modules: gameHouse.listModules() });
+        return gameHouse ? sendJson(response, 200, { modules: gameHouse.listModules() }) : sendJson(response, 404, { error: "game adapter is not configured" });
       }
       if (request.method === "POST" && url.pathname === "/api/w7/games") {
-        return sendJson(response, 201, await gameHouse.start((await readJson(request)).moduleId));
+        return gameHouse ? sendJson(response, 201, await gameHouse.start((await readJson(request)).moduleId)) : sendJson(response, 404, { error: "game adapter is not configured" });
       }
       const gameSaveMatch = url.pathname.match(/^\/api\/w7\/games\/([^/]+)\/save$/);
       if (request.method === "POST" && gameSaveMatch) {
-        return sendJson(response, 200, await gameHouse.save(decodeURIComponent(gameSaveMatch[1]), await readJson(request)));
+        return gameHouse ? sendJson(response, 200, await gameHouse.save(decodeURIComponent(gameSaveMatch[1]), await readJson(request))) : sendJson(response, 404, { error: "game adapter is not configured" });
       }
       const gameEndMatch = url.pathname.match(/^\/api\/w7\/games\/([^/]+)\/end$/);
       if (request.method === "POST" && gameEndMatch) {
-        return sendJson(response, 200, await gameHouse.end(decodeURIComponent(gameEndMatch[1])));
+        return gameHouse ? sendJson(response, 200, await gameHouse.end(decodeURIComponent(gameEndMatch[1]))) : sendJson(response, 404, { error: "game adapter is not configured" });
       }
       if (request.method === "GET" && url.pathname === "/api/library/diaries") {
         const month = url.searchParams.get("month") ?? "";

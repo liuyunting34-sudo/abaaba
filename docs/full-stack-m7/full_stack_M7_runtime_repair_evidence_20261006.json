@@ -1,0 +1,189 @@
+{
+  "schema_version": "full-stack-m7-real-runtime-smoke-v1",
+  "status": "PASS",
+  "start": {
+    "status": "PASS",
+    "initialize": "PASS",
+    "thread_start": "PASS",
+    "context_bootstrap": "PASS",
+    "stream_terminal": "PASS",
+    "backend_pid": 30384,
+    "app_server_pid": 20532,
+    "runtime_attestation": {
+      "schema_version": "full-stack-m7-runtime-attestation-v1",
+      "status": "PASS",
+      "runtime_verified": true,
+      "run": {
+        "run_id": "m7.readiness.b03f489b0803c899cff026bb",
+        "snapshot_id": "m7.snapshot.synthetic.2fcda73ebde8ae7cbd74",
+        "cutoff": "synthetic.cutoff.abc688feb39b1bdc",
+        "branch_point": "synthetic.branch.a8224fa81a451592",
+        "run_revision": 1,
+        "epoch": 1
+      },
+      "transport_identity": "codex-app-server-stdio",
+      "model": "gpt-5.6-sol",
+      "effort": "medium",
+      "model_provider": "openai",
+      "thread_model_provider": "openai",
+      "cwd": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\workspace",
+      "workspace_roots": [
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\runtime",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\workspace",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\memory-store",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\library",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\attachments",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\dropbox",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\cache",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\logs",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\backups",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\local-session"
+      ],
+      "approval_policy": "never",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writableRoots": [
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\runtime",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\memory-store",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\library",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\attachments",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\dropbox",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\cache",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\logs",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\backups",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\local-session"
+        ],
+        "networkAccess": false,
+        "excludeTmpdirEnvVar": false,
+        "excludeSlashTmp": false
+      },
+      "thread_id_hash": "69dc7e2b51ae40da8bae51537d3dd0ce0fc7713c6aa8ab2b120e2e9c30a959d3",
+      "official_memory_read": false,
+      "official_memory_generation": false,
+      "effective_config": {
+        "model": "gpt-5.6-sol",
+        "effort": "medium",
+        "model_provider": "openai",
+        "official_memory_read": false,
+        "official_memory_generation": false,
+        "source": "app-server config/read",
+        "facts_hash": "808e038e76a8a15242d141bd6edc50ff699964407e4207a85e4f09f43355ec09"
+      },
+      "canonical_fallback": 0,
+      "canonical_write_back": 0,
+      "contains_private_body": false
+    },
+    "contains_private_body": false
+  },
+  "reopen": {
+    "status": "PASS",
+    "process_reopen": "PASS",
+    "thread_resume": "PASS",
+    "browser_reconnect_surface": "PASS",
+    "audit_dedupe_after_reopen": "PASS",
+    "run_local_adapters_restored": "PASS",
+    "backend_pid": 30412,
+    "app_server_pid": 18732,
+    "runtime_attestation": {
+      "schema_version": "full-stack-m7-runtime-attestation-v1",
+      "status": "PASS",
+      "runtime_verified": true,
+      "run": {
+        "run_id": "m7.readiness.b03f489b0803c899cff026bb",
+        "snapshot_id": "m7.snapshot.synthetic.2fcda73ebde8ae7cbd74",
+        "cutoff": "synthetic.cutoff.abc688feb39b1bdc",
+        "branch_point": "synthetic.branch.a8224fa81a451592",
+        "run_revision": 1,
+        "epoch": 1
+      },
+      "transport_identity": "codex-app-server-stdio",
+      "model": "gpt-5.6-sol",
+      "effort": "medium",
+      "model_provider": "openai",
+      "thread_model_provider": "openai",
+      "cwd": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\workspace",
+      "workspace_roots": [
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\runtime",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\workspace",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\memory-store",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\library",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\attachments",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\dropbox",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\cache",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\logs",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\backups",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\local-session"
+      ],
+      "approval_policy": "never",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writableRoots": [
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\runtime",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\memory-store",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\library",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\attachments",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\dropbox",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\cache",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\logs",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\backups",
+          "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-real-smoke\\body-free-i6foC3\\run\\local-session"
+        ],
+        "networkAccess": false,
+        "excludeTmpdirEnvVar": false,
+        "excludeSlashTmp": false
+      },
+      "thread_id_hash": "69dc7e2b51ae40da8bae51537d3dd0ce0fc7713c6aa8ab2b120e2e9c30a959d3",
+      "official_memory_read": false,
+      "official_memory_generation": false,
+      "effective_config": {
+        "model": "gpt-5.6-sol",
+        "effort": "medium",
+        "model_provider": "openai",
+        "official_memory_read": false,
+        "official_memory_generation": false,
+        "source": "app-server config/read",
+        "facts_hash": "808e038e76a8a15242d141bd6edc50ff699964407e4207a85e4f09f43355ec09"
+      },
+      "canonical_fallback": 0,
+      "canonical_write_back": 0,
+      "contains_private_body": false
+    },
+    "teardown": "PASS",
+    "teardown_receipt_hash": "a25928ecf85b930f7895dd45ad8f8b32cfdc23ae8b69e5d81b0cc1cc41d8aaec",
+    "contains_private_body": false
+  },
+  "contains_private_body": false,
+  "prior_full_non_model_suite_rerun": false,
+  "recommendation": "STOP_FOR_SOL_FORMAL_REVIEW",
+  "local_evidence_file": "runtime/full-stack-m7-real-smoke/body-free-i6foC3/runtime-smoke-evidence.json",
+  "local_evidence_sha256": "3e5f8b3d949d5dfa6a889301f130e76471036faee52267c8ab4b61efdfdf3aa4",
+  "cli_version": "codex-cli 0.160.0",
+  "tests": {
+    "readiness_runtime_and_missing_dependency": "10/10 PASS",
+    "direct_transport_reliability": "9/9 PASS",
+    "combined_narrow": "19/19 PASS",
+    "full_non_model_baseline": "185/185 PASS (prior evidence, not rerun)"
+  },
+  "attempt_history": [
+    {
+      "phase": "pre-turn startup",
+      "result": "STOP (writableRoots comparison)",
+      "model_turns": 0,
+      "rollback": "PASS",
+      "receipt_hash": "2c65664d91b59790ebd921be1e382fae73116ca1222c37036a29e5c380698383"
+    },
+    {
+      "phase": "pre-turn diagnostic startup",
+      "result": "STOP (captured implicit cwd semantics)",
+      "model_turns": 0,
+      "rollback": "PASS",
+      "receipt_hash": "6124b033b0aade5cf33aa245701aba554d440dfdde07e64b6ee3c992cf9bc393"
+    },
+    {
+      "phase": "successful smoke",
+      "result": "PASS",
+      "model_turns": 1,
+      "reopen_additional_model_turns": 0
+    }
+  ]
+}

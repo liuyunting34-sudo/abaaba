@@ -178,7 +178,7 @@ export class LibraryStore {
 
   async #loadManifest() {
     const manifest = await readJson(path.join(this.rootDir, "manifest.json"), "W6 fixture manifest");
-    if (manifest.version !== 1 || manifest.profileKind !== "stage6_fixture" || !manifest.paths) {
+    if (manifest.version !== 1 || !new Set(["stage6_fixture", "full_stack_m7_readiness"]).has(manifest.profileKind) || !manifest.paths) {
       throw new Error("W6 fixture manifest has an unsupported shape");
     }
     const resolved = {};
