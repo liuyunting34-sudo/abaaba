@@ -19,16 +19,17 @@
 
 ## 小网页
 
-- 当前状态：**W9 深色正式视觉子阶段已通过青翎电脑 / 手机真实设备验收与 Sol 二次窄复核；公开过程事件漏显已修复。当前进入 merge hygiene，W9 整阶段仍未关账。**
+- 当前状态：**W9 深色正式视觉子阶段已通过青翎电脑 / 手机真实设备验收与 Sol 二次窄复核；公开过程事件漏显已修复。青翎已取消正式浅色视觉要求。当前进入 merge hygiene，W9 整阶段仍未关账。**
 - working branch：`qichi/w9-dark-visual-20261006`；当前已复核 branch tip：`49fb369134215738d4cca77218a1a6b868c1880e`。
 - 关键实现：视觉 implementation `2719d0b`；首轮视觉校准 `52c7d66`；真实设备最终校准 / WebP 加载优化 `49215fe`；公开过程事件补口 `4931628`。
-- 当前首读：`docs/stage9/Sol_W9公开过程事件补口二次复核_深色子阶段验收_20261006.md`；首次复核：`docs/stage9/Sol_W9深色视觉首次复核_公开过程事件补口_20261006.md`；施工交接：`docs/stage9/栖迟_W9深色视觉施工交接_20261006.md`。
+- 当前首读：`docs/stage9/Sol_W9浅色正式视觉取消裁决_20261006.md`；深色验收：`docs/stage9/Sol_W9公开过程事件补口二次复核_深色子阶段验收_20261006.md`；首次复核：`docs/stage9/Sol_W9深色视觉首次复核_公开过程事件补口_20261006.md`。
 - 已验收：当前深色视觉不再返工；首页、聊天页、资料一级页、资料子页面及手机 / 桌面响应式无当前视觉 blocker；公开 process item 不再因 `commandExecution / fileChange` 二元白名单漏显，且不展示隐藏 reasoning；相关串行非模型测试 `8/8 PASS`，此前全量基线 `175/175 PASS`。
+- 当前正式视觉规则：**不再制作正式浅色版**。现行深色视觉是当前唯一正式视觉；不得对深色资产做 invert / hue-rotate / 简单提亮后称为浅色版。当前 theme toggle 的最终去留尚未由本裁决自动决定，不得由施工者自行删除或扩建。
 - merge hygiene：当前 W9 branch 与 main 已分叉；branch 的 `CURRENT_HANDOFF.md` 记忆系统区块已经落后。合并时必须保留 **main 当前 M7 narrow finding**，不得让 branch 旧门牌把记忆系统状态回退为旧的 `M7_NORMAL_RUNNING`。
 - next action：栖迟 / 合并者把 W9 branch 与最新 main 对齐并创建 / 更新 PR；只做冲突收口，不再追加视觉优化。合并后由 Sol 在 main 更新小网页最终门牌。
 - 已知非 blocker：5 小时 / 周额度真实值仍无冻结公开接口，继续显示 `—`；资料历史单页下拉与小账本未单列说明块按青翎真实体验不返工。
-- W9 overall 仍未关账：正式浅色视觉、附件缩略图 / 查看体验、输入框 / 键盘最终体验、真实额度及接近正式 runtime 后的剩余体验项仍待后续收口。W10/W11、真实 NightG/M7/canonical、production memory、正式 heartbeat、真实游戏内容继续锁定。
+- W9 overall 仍未关账：正式浅色视觉已从剩余范围删除；附件缩略图 / 查看体验、输入框 / 键盘最终体验、真实额度及接近正式 runtime 后的剩余体验项仍待后续收口。W10/W11、真实 NightG/M7/canonical、production memory、正式 heartbeat、真实游戏内容继续锁定。
 ---
 
 更新时间：2026-10-06
-更新者：Sol（W9 深色子阶段二次复核通过，进入 merge hygiene；记忆系统区块原样保留）
+更新者：Sol（青翎取消 W9 正式浅色视觉；深色子阶段状态不变；记忆系统区块原样保留）
