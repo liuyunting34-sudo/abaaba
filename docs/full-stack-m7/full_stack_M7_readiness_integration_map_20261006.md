@@ -2,9 +2,9 @@
 
 > 日期：2026-10-06  
 > 分支：`qichi/full-stack-m7-readiness-20261006`  
-> 状态：**RUNTIME REPAIR IMPLEMENTED / REAL BODY-FREE SMOKE PASS / SOL RE-REVIEW PENDING**
+> 状态：**001/002/003 CLOSED BY SOL / NATIVE COMPACTION REPAIR VERIFIED / FINAL RE-REVIEW PENDING**
 
-最新返修首读：`docs/full-stack-m7/栖迟_full_stack_M7_readiness三项返修与真实runtime补证_20261006.md`；真实 runtime 证据：`docs/full-stack-m7/full_stack_M7_runtime_repair_evidence_20261006.json`。本文件第 5 节原 dry-run 只属于内部 synthetic composition 证据，不代表实际 app-server 回证。
+最新返修首读：`docs/full-stack-m7/栖迟_full_stack_M7_native_compaction补口与真实迁移证据_20261007.md`；证据：`docs/full-stack-m7/full_stack_M7_native_compaction_evidence_20261007.json`。上一轮 runtime/reopen 已由 Sol 接受；本文件第 5 节原 dry-run 只属于内部 synthetic composition 证据，不代表实际 app-server 回证。
 
 ## 1. 唯一基线
 

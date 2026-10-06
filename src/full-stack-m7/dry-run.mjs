@@ -140,7 +140,7 @@ export async function runBodyFreeReadinessDryRun({ allowedRoot, seed = "full-sta
       await waitFor(() => app.store.state.activeTurnId === null);
       if (!app.store.events.some((event) => event.type === "assistant.delta") || !app.store.events.some((event) => event.type === "compaction.completed")) throw new Error("stream or compaction event was not persisted");
       const bootstrap = app.store.events.find((event) => event.type === "context.bootstrap.injected");
-      const contextInjection = firstTransport.injected.find((entry) => entry.items.some((item) => new Set(["compaction", "contextCompaction"]).has(item.type)));
+      const contextInjection = firstTransport.injected.find((entry) => entry.items.some((item) => new Set(["compaction", "context_compaction"]).has(item.type)));
       if (!bootstrap || !contextInjection || bootstrap.fixedNReplay !== false || bootstrap.bodyRecorded !== false) throw new Error("current context snapshot was not injected with native compaction preserved");
       return { stream: true, compaction: true, context_bootstrap: true };
     });

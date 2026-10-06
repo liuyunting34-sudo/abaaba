@@ -63,7 +63,7 @@ export async function createReadinessComposition({
 }) {
   const validatedProfile = validateReadinessProfile(profile);
   if (!Array.isArray(contextItems)) throw new Error("readiness context items must be an array");
-  if (contextItems.length !== validatedProfile.context_snapshot.item_count || sha256(contextItems) !== validatedProfile.context_snapshot.payload_hash || sha256(contextItems.map((item) => item.id)) !== validatedProfile.context_snapshot.ordered_item_ids_hash) {
+  if (contextItems.length !== validatedProfile.context_snapshot.item_count || sha256(contextItems) !== validatedProfile.context_snapshot.payload_hash || sha256(contextItems.map((item) => item.id ?? null)) !== validatedProfile.context_snapshot.ordered_item_ids_hash) {
     throw new Error("readiness context items do not match the manifest descriptor");
   }
   const missingProviders = [
