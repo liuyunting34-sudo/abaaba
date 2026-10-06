@@ -90,6 +90,7 @@ export class ChatService extends EventEmitter {
     effort = "low",
     transportFactory,
     faultInjector = null,
+    startupContext = null,
   } = {}) {
     super();
     this.store = store;
@@ -102,6 +103,7 @@ export class ChatService extends EventEmitter {
     this.effort = effort;
     this.transportFactory = transportFactory ?? ((options) => new AppServerTransport(options));
     this.faultInjector = faultInjector;
+    this.startupContext = startupContext ? structuredClone(startupContext) : null;
     this.transport = null;
     this.pendingApprovals = new Map();
     this.deltaOrdinals = new Map();
@@ -379,6 +381,25 @@ export class ChatService extends EventEmitter {
     const threadId = threadIdOf(started);
     if (!threadId) throw new Error("thread/start returned no thread id");
     try {
+      if (this.startupContext?.items?.length) {
+        await this.transport.request("thread/inject_items", {
+          threadId,
+          items: structuredClone(this.startupContext.items),
+        });
+        await this.#record({
+          id: `context-bootstrap:${threadId}:${this.startupContext.descriptor.snapshot_id}`,
+          type: "context.bootstrap.injected",
+          threadId,
+          snapshotId: this.startupContext.descriptor.snapshot_id,
+          itemCount: this.startupContext.descriptor.item_count,
+          nativeCompactionCount: this.startupContext.descriptor.native_compaction_count,
+          orderedItemIdsHash: this.startupContext.descriptor.ordered_item_ids_hash,
+          payloadHash: this.startupContext.descriptor.payload_hash,
+          fixedNReplay: false,
+          bodyRecorded: false,
+          frontendOnly: true,
+        });
+      }
       await this.#injectForegroundHook({ reason: "new-thread", threadId, identity: threadId });
     } catch (error) {
       await this.transport.request("thread/archive", { threadId }).catch(() => {});
@@ -901,7 +922,12 @@ export class ChatService extends EventEmitter {
       }
       let result;
       try {
-        const value = await this.toolRegistry.execute(tool, parsedToolArguments(toolArguments), { branch, threadId, turnId });
+        const value = await this.toolRegistry.execute(tool, parsedToolArguments(toolArguments), {
+          branch,
+          threadId,
+          turnId,
+          correlationId: callId,
+        });
         result = {
           success: true,
           contentItems: [{ type: "inputText", text: typeof value === "string" ? value : JSON.stringify(value) }],

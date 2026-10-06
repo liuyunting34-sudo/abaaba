@@ -8,6 +8,8 @@
     "start:tailscale": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-tailscale.ps1",
     "test": "node --test tests/*.test.mjs",
     "test:memory-m6": "node --test tests/memory-m6.test.mjs",
+    "test:full-stack-m7-readiness": "node --test tests/memory-m7-live-recall.test.mjs tests/full-stack-m7-readiness.test.mjs",
+    "readiness:full-stack-m7": "node scripts/run-full-stack-m7-readiness.mjs",
     "start:memory-m6-rp": "node scripts/start-memory-m6-rp.mjs",
     "test:smoke": "node tests/stage2-smoke.mjs",
     "test:attachment-smoke": "node tests/stage2-attachment-smoke.mjs",
