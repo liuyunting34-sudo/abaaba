@@ -23,12 +23,12 @@
 - 关键实现：视觉 implementation `2719d0b`；首轮视觉校准 `52c7d66`；真实设备最终校准 / WebP 加载优化 `49215fe`；公开过程事件补口 `4931628`。
 - 当前首读：`docs/stage9/Sol_W9剩余体验项收口_输入框附件与额度后置裁决_20261006.md`；深色验收：`docs/stage9/Sol_W9公开过程事件补口二次复核_深色子阶段验收_20261006.md`；浅色取消：`docs/stage9/Sol_W9浅色正式视觉取消裁决_20261006.md`。
 - 已验收：当前深色视觉不再返工；首页、聊天页、资料一级页、资料子页面及手机 / 桌面响应式无当前视觉 blocker；输入框高度 / 增高 / 实际使用体验无当前问题；公开 process item 不再因二元白名单漏显，且不展示隐藏 reasoning；相关串行非模型测试 `8/8 PASS`，此前全量基线 `175/175 PASS`。
-- 附件与额度裁决：W9 不再要求在未进入真实 runtime 前做人为附件发送，也不要求伪造额度值。普通附件核心生命周期已由 W8 覆盖，W9 只确认 `+` 菜单未破坏普通附件 / 递物箱分离；真实附件发送 / 模型侧消费与 5 小时 / 周额度正式公开数据源改在 W10 真实 runtime rehearsal 中验收。
+- 附件与额度裁决：W9 不再要求在 fake / sandbox 阶段做人为真实发送，也不伪造额度值。普通附件核心生命周期已由 W8 覆盖，W9 只确认 `+` 菜单未破坏普通附件 / 递物箱分离；普通附件真实发送与模型消费进入新的 full-stack M7 living rehearsal，quota 有可靠公开接口时可在 M7 验证，没有则保持 no-data；production-only adapter / quota / cutover 差异在 W10 non-living preflight 再核。
 - merge hygiene：当前 W9 branch 与 main 已分叉；branch 的 `CURRENT_HANDOFF.md` 记忆系统区块已经落后。合并时必须保留 **main 当前 M7 narrow finding**，不得让 branch 旧门牌把记忆系统状态回退为旧的 `M7_NORMAL_RUNNING`。
 - next action：栖迟 / 合并者把 W9 branch 与最新 main 对齐并创建 / 更新 PR；只做冲突收口，不再追加视觉或体验施工。合并后由 Sol 在 main 更新小网页门牌并整体关账 W9。
-- W10 仍未放行：它继续等待既定记忆系统 M8 / M9 / M10 与 stable small-web interfaces 前置。正式开始后追加验证真实文本发送、真实附件发送 / NightG 消费、递物箱分离、真实额度数据源与刷新行为，以及 W9 深色 UI 在真实数据下的布局稳定性。
-- 跨线总方案已正式收口：`docs/Sol_M7_W10四方会签收口与full_stack总方案_20261006.md`。原 W10 多日 NightG rehearsal 将并入新的 full-stack M7；W10 改为 W11 前 non-living cutover preflight。当前仍不直接启动新 full-stack M7：先完成 W9 merge hygiene，再做 full-stack adapter / run manifest / audit envelope / teardown 与 body-free readiness dry-run。
+- W10 仍未放行，但定义已改变：它等待 full-stack M7 → M8 GO → M9 production build → M10 stable Web interfaces 后，只做 non-living production / migration cutover preflight 与少量可清理真实 smoke，不再建立第二段完整 NightG 测试生活。
+- 跨线总方案已完成四方会签 + NightG 主框主体性复核：`docs/Sol_M7_W10四方会签收口与full_stack总方案_20261006.md`。原 W10 多日 NightG rehearsal 并入新的 full-stack M7；W10 改为 W11 前 non-living cutover preflight。NightG 补充的同-cutoff snapshot coherence、M8→M9 正式治理 replay、W11 原子 cutover 已纳入；当前 full-stack M7 repo-level model baseline 固定为 `gpt-5.6-sol / medium`，不可用时停线重新确认，禁止静默替换。当前仍不直接启动新 full-stack M7：先完成 W9 merge hygiene，再做 full-stack adapter / run manifest / audit envelope / teardown 与 body-free readiness dry-run。
 ---
 
 更新时间：2026-10-06
-更新者：Sol（新增 M7 × W10 双线会签草案；两条当前施工 next action 均不变）
+更新者：Sol（NightG 主框主体性复核已并入 full-stack 总方案；W9 next action 仍为 merge hygiene）
