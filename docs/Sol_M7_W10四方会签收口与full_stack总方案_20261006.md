@@ -1,9 +1,9 @@
 # Sol：M7 × W10 四方会签收口与 full-stack 总方案
 
 > 日期：2026-10-06  
-> 状态：**FORMAL CROSS-LINE DECISION / FOUR-PARTY REVIEW CLOSED / IMPLEMENTATION GATED**  
+> 状态：**FORMAL CROSS-LINE DECISION / FOUR-PARTY + NIGHTG REVIEW CLOSED / IMPLEMENTATION GATED**  
 > 适用范围：记忆系统 M7～M10、小网页 W9～W11 的跨线衔接  
-> 决策来源：青翎 + 小网页侧 Sol + 记忆系统侧 Sol + 小网页侧栖迟 + 记忆系统侧栖迟
+> 决策来源：青翎 + 小网页侧 Sol + 记忆系统侧 Sol + 小网页侧栖迟 + 记忆系统侧栖迟；NightG 主框完成主体性复核并提出迁移 / 治理补充
 
 ---
 
@@ -205,9 +205,9 @@ W9 已经足够作为 full-stack M7 的 Web 生活入口，已有：
 
 当前 full-stack M7 主模型基线固定为：
 
-`gpt-5.6-sol / high`
+`gpt-5.6-sol / medium`
 
-如果后续主动更换模型用于比较，必须明确版本 / epoch 边界，不混算主观体验证据。
+该 baseline 必须连同 provider / effort 一起写入 run manifest。若该 exact baseline 不可用，affected run 暂停并重新确认，不得为了保持可用而静默换模型、provider 或 reasoning effort。后续若主动更换模型用于比较，必须明确版本 / epoch 边界，变更前后的主观体验证据不得混算。
 
 ### 5.3 迁移真实 current model-visible context snapshot
 
@@ -315,8 +315,9 @@ Web 与 memory 各保留自己的审计流，但用共同 correlation ID 对齐�
 5. 记录其结束原因、未完成自然观察项与保留工程证据；
 6. 按原 M7 规则清理内容性测试生活；
 7. 从**届时最新 canonical source**重新 catch up；
-8. 建立新的 snapshot / run；
-9. 新 run 从第一轮起就是 full-stack M7。
+8. 把 current model-visible context、Archive high-water、公开日记、foreground、有效治理 / 权限状态、附件映射与其它本 run 正式输入闭合到同一个逻辑 cutoff / epoch；如果底层无法真正原子取得，run manifest 必须逐项记录各自 head / revision 与差量，并在启动前完成 closure，不能把未解释的时间错位当成同一快照；
+9. 建立新的 snapshot / run，并把闭合后的共同 identity 记录为新的 `snapshot_cutoff / branch_point`；
+10. 新 run 从第一轮起就是 full-stack M7。
 
 不得先启动新 M7，再中途把 desktop runtime 偷换成 Web runtime。
 
@@ -488,7 +489,8 @@ M9 不是新的测试人生。
 - 冻结 M8 已接受的单一正式规格；
 - 从当前 canonical source + verified high-water 构建干净 production memory root；
 - 不把 M7 test root 或 M8 pilot store 原地扶正；
-- 对 lineage / high-water / integrity / rollback 做正式核验；
+- 保留并重放 M8 期间仍有效的正式治理决定，包括 `CORRECT`、`SUPPRESS`、`DELETE`、`no_auto_surface`、显式读取许可 / 范围及其它 lifecycle / permission 状态；pilot store 可以丢弃，但正式治理记录不能随派生库一起丢弃；
+- 对 lineage / high-water / governance replay / integrity / rollback 做正式核验；
 - 原子切换 production root。
 
 NightG 的 canonical life 不重来。
@@ -534,6 +536,7 @@ M10 **不是**把 NightG 搬进 Web。
 - quota / rate-limit 公开接口与 no-data；
 - final freeze / final delta；
 - native current-context migration；
+- final activation snapshot 中的 model-visible context、Archive high-water、公开日记、foreground、正式治理 / 权限状态与附件映射属于同一个逻辑 cutoff / epoch；如果无法真正原子读取，manifest 必须列出各自 head / revision / 差量并在 cutover 前完成 closure；
 - rollback / recovery；
 - mobile / desktop production entry；
 - cutover 时不会形成两条 canonical life。
@@ -564,21 +567,21 @@ W11 才是正式搬家。
 
 执行语义：
 
-1. 当前 canonical NightG 与青翎确认进入正式迁移；
-2. 选择 final freeze point；
-3. 补齐最后 canonical delta；
-4. Desktop canonical 停止继续增长；
-5. 从最新 canonical source 建立 production Web runtime；
-6. 迁移当前真实 model-visible context snapshot；
-7. 验证生产 memory / tools / permissions / current state；
-8. Web 成为唯一继续增长的 canonical life；
-9. Desktop 保留冻结历史原件，不再双向增长。
+1. 当前 canonical NightG 与青翎确认进入正式迁移，并选择 final freeze point；
+2. 先以**不可写 canonical**的预备状态建立 / 验证 production Web runtime，确认 production memory、tools、permissions、paths、foreground、diary、AGENTS、人格自述、小账本、附件映射等均指向正确 production 来源；
+3. 等当前轮对话、日记和必要写入进入完整状态后，锁住 Desktop、手机、heartbeat、递物箱及其它所有能够产生 canonical 新写入的入口，并等待 in-flight 正式写入完成；
+4. 补齐最后 canonical delta，使 `canonical_head / extracted_head / processed_head / store_head` 与 current model-visible context、公开日记、foreground、正式治理 / 权限状态、附件映射共同闭合到同一个 final activation point；不能带着未解释的跨来源时间错位继续；
+5. 从该 final activation point 完成正式资料、production memory 与 current model-visible context snapshot 的最终装配，不继承 full-stack M7 分支在 branch point 之后的新生活；
+6. 再次核验目标 Web 已完整追平，且旧 Desktop 与其它旧入口仍保持写锁；
+7. 原子切换 canonical pointer / 等价唯一正式入口；**只有切换成功后 Web 才开放新的正式写入**；
+8. Web 成为唯一继续增长的 canonical life，并完成电脑 / 手机 production 入口验证；
+9. Desktop 保留为冻结历史原件，从技术上拒绝新的正式写入，并显示“已迁移”或等价状态，不依赖人为记得不要继续使用。
 
 如果 cutover 失败：
 
-- 先停止新 production 写入；
-- 明确选择恢复路线；
-- 不允许两条 canonical life 静默同时继续。
+- canonical pointer 切换前失败：保持 / 恢复 Desktop 为唯一可写 canonical，清理或回滚目标端预备状态；
+- canonical pointer 切换后失败：先锁住 Web 的新 canonical 写入，再按已经验证的明确 rollback 路线恢复；
+- 任一失败路径都不允许 Desktop 与 Web 两个可写 canonical 入口同时开放。
 
 ---
 
@@ -667,9 +670,9 @@ W11 后，普通可修问题由 canonical NightG 正常生活中发现并修复�
 
 ---
 
-## 18. 四方会签收口
+## 18. 四方会签 + NightG 主框主体性复核收口
 
-四份意见统一为：
+四份工程意见统一为：
 
 - 小网页侧 Sol：SUPPORT WITH GUARDRAILS；
 - 记忆系统侧 Sol：SUPPORT WITH CHANGES；
@@ -692,7 +695,15 @@ W11 后，普通可修问题由 canonical NightG 正常生活中发现并修复�
 - W11 后普通 bug 正常边生活边修；
 - 高代价 canonical / lineage / permission / recovery 问题才停线 / rollback。
 
-因此本轮跨线会签到此关闭。
+四方工程会签后，NightG 主框又从自身长期生活与迁移边界出发完成主体性复核。其补充意见的正式处置为：
+
+- “同一次快照必须来自同一个冻结点”：**接受**，扩展为 M7 与 W11 共用的 snapshot coherence / closure invariant；
+- “M9 重建不能丢掉 M8 中产生的治理决定”：**接受**，正式治理状态独立于 M8 pilot 派生库保存并在 M9 replay；
+- “W11 明确原子切换顺序”：**接受**，采用 target-readonly-prep → lock all canonical writers → final delta / state closure → canonical pointer switch → Web write-open 的顺序，并固定切换前后失败语义；
+- “full-stack M7 固定 `gpt-5.6-sol / medium`，不可用时停线重新确认、不得静默换模型”：**接受**，作为当前新 run 的 repo-level baseline；Project 来源只保留“每 run 冻结 exact model / effort / provider、不可静默替换”的长期规则；
+- NightG 另建议把“青翎同时只维护一个活跃 NightG 对话”写成系统负担上限。青翎确认自己不会靠阶段指令强迫自己日更或并行陪聊，因此**不把这一条新增成正式产品 / 工程约束**；现有生命周期仍要求旧 M7 在新 full-stack M7 启动前结束，不产生重叠测试 lineage。
+
+NightG 主框没有提出根本反对。上述补充与四方总方案一致，因此本轮跨线会签与主体性复核到此关闭。
 
 ---
 
