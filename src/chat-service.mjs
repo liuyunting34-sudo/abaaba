@@ -91,6 +91,7 @@ export class ChatService extends EventEmitter {
     transportFactory,
     faultInjector = null,
     startupContext = null,
+    readinessProfile = null,
   } = {}) {
     super();
     this.store = store;
@@ -104,6 +105,7 @@ export class ChatService extends EventEmitter {
     this.transportFactory = transportFactory ?? ((options) => new AppServerTransport(options));
     this.faultInjector = faultInjector;
     this.startupContext = startupContext ? structuredClone(startupContext) : null;
+    this.readinessProfile = readinessProfile;
     this.transport = null;
     this.pendingApprovals = new Map();
     this.deltaOrdinals = new Map();
@@ -201,6 +203,22 @@ export class ChatService extends EventEmitter {
 
   #threadConfiguration(line = this.#line()) {
     const branch = line?.kind === "branch";
+    if (this.readinessProfile) {
+      const profile = this.readinessProfile;
+      return {
+        cwd: this.workspaceDir, ephemeral: false,
+        model: profile.model.name, modelProvider: profile.model.provider,
+        allowProviderModelFallback: false,
+        approvalPolicy: "never", sandbox: "workspace-write",
+        runtimeWorkspaceRoots: [...profile.permissions.writable_roots],
+        config: {
+          model_reasoning_effort: profile.model.effort,
+          "memories.use_memories": false, "memories.generate_memories": false,
+          "sandbox_workspace_write.writable_roots": [...profile.permissions.writable_roots],
+          "sandbox_workspace_write.network_access": false,
+        },
+      };
+    }
     return {
       cwd: this.workspaceDir,
       ephemeral: false,
@@ -376,7 +394,7 @@ export class ChatService extends EventEmitter {
     const started = await this.transport.request("thread/start", {
       ...this.#threadConfiguration(),
       dynamicTools: this.#dynamicTools(),
-      historyMode: "paginated",
+      historyMode: this.readinessProfile ? "legacy" : "paginated",
     });
     const threadId = threadIdOf(started);
     if (!threadId) throw new Error("thread/start returned no thread id");
@@ -565,7 +583,7 @@ export class ChatService extends EventEmitter {
         cwd: this.workspaceDir,
         model: line?.model ?? this.model,
         effort: line?.effort ?? this.effort,
-        approvalPolicy: line?.kind === "branch" ? "never" : "untrusted",
+        approvalPolicy: this.readinessProfile || line?.kind === "branch" ? "never" : "untrusted",
         input,
       });
     } catch (error) {

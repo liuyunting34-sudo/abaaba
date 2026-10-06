@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
 import { ToolRegistry } from "../tool-registry.mjs";
 
 const tool = (name, description, inputSchema) => ({ type: "function", name, description, inputSchema });
@@ -104,7 +105,17 @@ export function createFullStackToolRegistry({ attachmentStore, dropboxStore, mem
 }
 
 export class BodyFreeForegroundProvider {
-  constructor({ now = () => new Date() } = {}) { this.now = now; this.current = null; this.history = []; }
+  constructor({ now = () => new Date(), stateFile = null } = {}) { this.now = now; this.stateFile = stateFile; this.current = null; this.history = []; }
+  async init() {
+    if (!this.stateFile) return this;
+    const saved = JSON.parse(await readFile(this.stateFile, "utf8").catch((error) => error.code === "ENOENT" ? "null" : Promise.reject(error)));
+    if (saved) {
+      if (saved.test_only !== true || !Array.isArray(saved.history) || [saved.current, ...saved.history].filter(Boolean).some((entry) => typeof entry.content !== "string")) throw new Error("invalid body-free foreground state");
+      this.current = saved.current;
+      this.history = saved.history;
+    }
+    return this;
+  }
   foregroundIndex() { return { providerKind: "full_stack_m7_body_free", current: this.current ? clone(this.current) : null, history: this.history.map(({ content: _content, ...entry }) => clone(entry)), softLimit: 800, injectionEnabled: true, testOnly: true }; }
   foregroundVersion(version) { const found = [this.current, ...this.history].find((entry) => entry?.version === version); return found ? clone(found) : null; }
   async writeForeground({ actor, content, inputMode }) {
@@ -112,6 +123,7 @@ export class BodyFreeForegroundProvider {
     if (this.current) this.history.push(this.current);
     const body = content.trim();
     this.current = body ? { version: `fg.synthetic.${createHash("sha256").update(body).digest("hex").slice(0, 12)}`, updatedAt: this.now().toISOString(), source: "NightG 自写的当前眼前页", visibility: "public", content: body } : null;
+    if (this.stateFile) await writeFile(this.stateFile, `${JSON.stringify({ test_only: true, current: this.current, history: this.history })}\n`, "utf8");
     return { current: this.current ? clone(this.current) : null, warning: body.length > 800 ? "眼前页超过约 800 个汉字的软上限；系统未裁剪。" : null };
   }
   hookPayload(reason) {

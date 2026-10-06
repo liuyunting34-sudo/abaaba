@@ -52,7 +52,8 @@ export function validateReadinessProfile(input) {
   if (model.name !== FULL_STACK_M7_BASELINE.model || model.effort !== FULL_STACK_M7_BASELINE.effort) {
     fail("full-stack M7 model baseline cannot be substituted");
   }
-  id(model.provider, "model.provider");
+  if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/u.test(text(model.provider, "model.provider"))) fail("model.provider is invalid");
+  if (profile.runtime?.transport !== "codex-app-server-stdio") fail("runtime transport identity is required separately from model provider");
 
   const ownerRoot = path.resolve(text(profile.owner_root, "owner_root"));
   const roots = object(profile.roots, "roots");
@@ -115,7 +116,7 @@ export function validateReadinessProfile(input) {
   });
 }
 
-export function createBodyFreeReadinessProfile({ ownerRoot, provider = "codex-app-server-local", seed = randomUUID(), contextSnapshot = null }) {
+export function createBodyFreeReadinessProfile({ ownerRoot, provider = "openai", seed = randomUUID(), contextSnapshot = null }) {
   const root = path.resolve(ownerRoot);
   const runId = `m7.readiness.${sha256(seed).slice(0, 24)}`;
   const snapshotId = `m7.snapshot.synthetic.${sha256(`${seed}:snapshot`).slice(0, 20)}`;
@@ -140,6 +141,7 @@ export function createBodyFreeReadinessProfile({ ownerRoot, provider = "codex-ap
       epoch: 1,
     },
     model: { name: FULL_STACK_M7_BASELINE.model, effort: FULL_STACK_M7_BASELINE.effort, provider },
+    runtime: { transport: "codex-app-server-stdio" },
     providers: { web: "web.provider.readiness.v1", memory: "memory.provider.readiness.v1" },
     roots,
     permissions: {
@@ -173,6 +175,7 @@ export function buildRunManifest(profileInput) {
     contains_private_body: false,
     run: profile.run,
     model: profile.model,
+    runtime: profile.runtime,
     providers: profile.providers,
     roots: profile.roots,
     permissions: profile.permissions,

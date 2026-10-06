@@ -33,6 +33,14 @@ export class FullStackAuditLog {
 
   async init() {
     await mkdir(path.dirname(this.file), { recursive: true });
+    for (const entry of await this.entries()) {
+      const { integrity, ...envelope } = entry;
+      validateAuditEnvelope(envelope);
+      if (integrity !== sha256(envelope) || envelope.run_id !== this.run.run_id || envelope.run_revision !== this.run.run_revision || envelope.epoch !== this.run.epoch || envelope.thread_id_hash !== this.threadIdHash) {
+        throw new Error("readiness audit identity or integrity mismatch");
+      }
+      this.seenCoverage.add(required(envelope.coverage_key, "coverage_key"));
+    }
     return this;
   }
 

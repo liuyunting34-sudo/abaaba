@@ -18,6 +18,7 @@ import {
 import { HeartbeatBridge } from "./heartbeat-bridge.mjs";
 import { GameHouse } from "./game-house.mjs";
 import { createDefaultToolRegistry } from "./default-tool-registry.mjs";
+import { FullStackReadinessTransport } from "./full-stack-m7/runtime-attestation.mjs";
 
 const sourceDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(sourceDir, "..");
@@ -127,7 +128,8 @@ export async function createApplication({
     workspaceDir: resolvedWorkspaceDir,
     model: fullStackComposition?.profile?.model?.name ?? process.env.NIGHTG_MODEL ?? "gpt-5.5",
     effort: fullStackComposition?.profile?.model?.effort ?? process.env.NIGHTG_EFFORT ?? "low",
-    transportFactory,
+    transportFactory: transportFactory ?? (fullStackComposition ? () => new FullStackReadinessTransport({ composition: fullStackComposition }) : undefined),
+    readinessProfile: fullStackComposition?.profile ?? null,
     startupContext: fullStackComposition?.contextItems
       ? { items: fullStackComposition.contextItems, descriptor: fullStackComposition.profile.context_snapshot }
       : null,

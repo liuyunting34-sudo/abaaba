@@ -1,5 +1,5 @@
 import path from "node:path";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { AttachmentStore } from "../attachment-store.mjs";
 import { HandoffBoxStore } from "../w7-sandbox.mjs";
 import { FullStackAuditLog } from "./audit.mjs";
@@ -10,8 +10,8 @@ import {
   FullStackMemoryProviderAdapter,
   createFullStackToolRegistry,
 } from "./provider-adapters.mjs";
-import { attestReadinessBundle, initializeReadinessBundle } from "./lifecycle.mjs";
-import { sha256, validateReadinessProfile } from "./contracts.mjs";
+import { attestReadinessBundle, initializeReadinessBundle, reopenReadinessBundle } from "./lifecycle.mjs";
+import { buildRunManifest, sha256, validateReadinessProfile } from "./contracts.mjs";
 
 class WebProviderIdentity {
   constructor(identity) { this.identity = identity; }
@@ -59,6 +59,7 @@ export async function createReadinessComposition({
   diaryProvider = null,
   foregroundProvider = null,
   allowBodyFreeSyntheticProviders = false,
+  reopen = false,
 }) {
   const validatedProfile = validateReadinessProfile(profile);
   if (!Array.isArray(contextItems)) throw new Error("readiness context items must be an array");
@@ -73,8 +74,17 @@ export async function createReadinessComposition({
   if (missingProviders.length > 0 && allowBodyFreeSyntheticProviders !== true) {
     throw new Error(`full-stack readiness provider dependency is missing: ${missingProviders.join(", ")}`);
   }
-  const initialized = await initializeReadinessBundle(validatedProfile);
-  await initializeBodyFreeLibrary(initialized.profile.roots.library);
+  const initialized = reopen
+    ? await reopenReadinessBundle({ ownerRoot: validatedProfile.owner_root, expectedRun: validatedProfile.run })
+    : await initializeReadinessBundle(validatedProfile);
+  if (initialized.manifest.manifest_hash !== buildRunManifest(validatedProfile).manifest_hash) throw new Error("readiness reopen profile mismatch");
+  if (!reopen) {
+    await initializeBodyFreeLibrary(initialized.profile.roots.library);
+    await writeJson(path.join(initialized.profile.roots.memory_store, "composition-state.json"), {
+      test_only: true, synthetic_providers: allowBodyFreeSyntheticProviders === true,
+      context_items: contextItems,
+    });
+  }
   const audit = await new FullStackAuditLog({
     file: path.join(initialized.profile.roots.logs, "integration-audit.jsonl"),
     run: initialized.profile.run,
@@ -84,7 +94,7 @@ export async function createReadinessComposition({
   const dropbox = await new HandoffBoxStore(initialized.profile.roots.dropbox).init();
   const memory = new FullStackMemoryProviderAdapter({
     identity: initialized.profile.providers.memory,
-    foreground: foregroundProvider ?? new BodyFreeForegroundProvider(),
+    foreground: foregroundProvider ?? await new BodyFreeForegroundProvider({ stateFile: path.join(initialized.profile.roots.memory_store, "foreground.json") }).init(),
     archive: archiveProvider ?? new BodyFreeArchiveProvider(),
     diary: diaryProvider ?? new BodyFreeDiaryProvider(),
   });
@@ -107,4 +117,14 @@ export async function createReadinessComposition({
   });
   if (attestation.status !== "PASS") throw new Error(`readiness startup attestation failed: ${attestation.failures.join(", ")}`);
   return { ...initialized, contextItems: structuredClone(contextItems), audit, attachments, dropbox, memory, web, registry, attestation };
+}
+
+export async function reopenReadinessComposition({ ownerRoot, expectedRun = null, archiveProvider = null, diaryProvider = null, foregroundProvider = null }) {
+  const { profile } = await reopenReadinessBundle({ ownerRoot, expectedRun });
+  const saved = JSON.parse(await readFile(path.join(profile.roots.memory_store, "composition-state.json"), "utf8"));
+  if (saved.test_only !== true || typeof saved.synthetic_providers !== "boolean") throw new Error("readiness composition state is invalid");
+  return createReadinessComposition({
+    profile, contextItems: saved.context_items, archiveProvider, diaryProvider, foregroundProvider,
+    allowBodyFreeSyntheticProviders: saved.synthetic_providers, reopen: true,
+  });
 }

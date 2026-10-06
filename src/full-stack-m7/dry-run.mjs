@@ -201,6 +201,8 @@ export async function runBodyFreeReadinessDryRun({ allowedRoot, seed = "full-sta
     const status = checks.every((entry) => entry.status === "PASS") && teardown.status === "PASS" ? "PASS" : "STOP";
     const evidence = {
       schema_version: "full-stack-m7-readiness-evidence-v1",
+      evidence_scope: "SYNTHETIC_INTERNAL_COMPOSITION_ONLY",
+      actual_app_server_verified: false,
       status,
       run_id: profile.run.run_id,
       run_revision: profile.run.run_revision,

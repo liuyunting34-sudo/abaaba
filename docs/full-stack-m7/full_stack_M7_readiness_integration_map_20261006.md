@@ -2,7 +2,9 @@
 
 > 日期：2026-10-06  
 > 分支：`qichi/full-stack-m7-readiness-20261006`  
-> 状态：**IMPLEMENTED / BODY-FREE DRY-RUN PASS / STOP FOR FORMAL RELEASE**
+> 状态：**RUNTIME REPAIR IMPLEMENTED / REAL BODY-FREE SMOKE PASS / SOL RE-REVIEW PENDING**
+
+最新返修首读：`docs/full-stack-m7/栖迟_full_stack_M7_readiness三项返修与真实runtime补证_20261006.md`；真实 runtime 证据：`docs/full-stack-m7/full_stack_M7_runtime_repair_evidence_20261006.json`。本文件第 5 节原 dry-run 只属于内部 synthetic composition 证据，不代表实际 app-server 回证。
 
 ## 1. 唯一基线
 
@@ -43,6 +45,8 @@ W9 继续以 `main` 中 PR #10 merge commit `3d1674bcae6c2f40fd5aea88caaf5b28d13
 | Web → memory adapters | `src/full-stack-m7/provider-adapters.mjs`；Archive 使用正式工具名，Diary 使用 `view_daily_context_ranges` / `read_daily_context_ranges`，foreground 只收 NightG 已写文本 |
 | shared run manifest | `buildRunManifest` 固定 run/snapshot/cutoff/branch point/revision/epoch、roots、context descriptor、model/provider、permissions 与 teardown inventory |
 | startup attestation | `attestReadinessBundle` 核对 owner、manifest、roots、providers、tools、official Memory OFF、fallback/write-back=0 |
+| actual runtime attestation | `runtime-attestation.mjs`；真实 `config/read` 回读 model/effort/provider/Memory OFF，thread/start/resume 回证 exact baseline、cwd、workspace roots 与 permission；transport identity 与 model provider 分开 |
+| process reopen | `reopenReadinessBundle` / `reopenReadinessComposition`；读取 owner/manifest 与 adapter 状态，audit init 从持久日志恢复 coverage 去重；独立 backend + app-server process 实际 resume |
 | missing dependency fail-closed | `createReadinessComposition` 默认要求 Archive、Diary、foreground provider 全部显式提供；任一缺失时在初始化 owned root 前拒绝。只有 body-free dry-run 显式声明 `allowBodyFreeSyntheticProviders: true` 才可使用 synthetic providers |
 |共同 audit envelope | `src/full-stack-m7/audit.mjs`；共同 correlation ID，同一 coverage key 只计一次 |
 | current model-visible context adapter | `src/full-stack-m7/context-snapshot.mjs`；保留全部 eligible user/assistant/native compaction 结构，排除旧 developer/reasoning/tool runtime items，不做 fixed-N replay |
@@ -51,7 +55,7 @@ W9 继续以 `main` 中 PR #10 merge commit `3d1674bcae6c2f40fd5aea88caaf5b28d13
 
 ## 5. dry-run 覆盖
 
-本次 body-free run 覆盖：
+原 synthetic body-free run 覆盖（同进程 application recreation 不等同于 backend process restart）：
 
 - startup 与 attestation；
 - Archive / Diary / foreground tool routing；

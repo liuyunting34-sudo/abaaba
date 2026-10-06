@@ -1,5 +1,8 @@
 {
   "schema_version": "full-stack-m7-readiness-evidence-v1",
+  "evidence_scope": "HISTORICAL_SYNTHETIC_INTERNAL_COMPOSITION_ONLY",
+  "actual_app_server_verified": false,
+  "current_runtime_evidence": "docs/full-stack-m7/full_stack_M7_runtime_repair_evidence_20261006.json",
   "status": "PASS",
   "run_id": "m7.readiness.d8673973e4e95bca2d32e793",
   "run_revision": 1,
