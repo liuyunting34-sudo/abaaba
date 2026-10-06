@@ -6,13 +6,13 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-- 当前状态：**NATIVE COMPACTION REPAIR VERIFIED / SOL FINAL RE-REVIEW PENDING**。Sol 已关闭 FS-M7-READINESS-001/002/003。本轮仅补 FS-M7-READINESS-004：raw/UI compaction 混型已修正，真实 native checkpoint 已迁入 fresh destination thread 并完成极小 synthetic turn 与 teardown；这是栖迟的实现与本机验证结果，尚不等于 Sol 最终放行。
+- 当前状态：**FULL-STACK M7 READINESS ACCEPTED / RELEASED**。Sol 已完成最终复核，FS-M7-READINESS-001/002/003/004 全部 CLOSED。真实 app-server、runtime attestation、独立进程 reopen、audit 去重、teardown、native compaction raw checkpoint 跨 thread bootstrap 均已通过。readiness 阶段结束，不再追加新的 readiness 验证项。
 - working branch：`qichi/full-stack-m7-readiness-20261006`。
 - 当前实现提交：`bd953e253a8ab6a0c0acd80037ec3d9e6788f4fa`（004 补口；上一轮实现 `27918e78c23ba381742fb9d7fd02b30822eceeea`）。
-- 当前首读：`docs/full-stack-m7/栖迟_full_stack_M7_native_compaction补口与真实迁移证据_20261007.md`；证据：`docs/full-stack-m7/full_stack_M7_native_compaction_evidence_20261007.json`。施工依据与待复核 finding：`docs/full-stack-m7/Sol_full_stack_M7_readiness二次复核_native_compaction补口_20261006.md`。
+- 当前首读：`docs/full-stack-m7/Sol_full_stack_M7_readiness最终验收与新M7启动放行_20261007.md`。004 实现记录：`docs/full-stack-m7/栖迟_full_stack_M7_native_compaction补口与真实迁移证据_20261007.md`；证据：`docs/full-stack-m7/full_stack_M7_native_compaction_evidence_20261007.json`。
 - 已验证：本轮定向测试 `3/3 PASS`；真实 body-free native-compaction smoke `PASS`，exact `gpt-5.6-sol / medium / openai`、Memory OFF。一次真实 compaction 取得 raw `compaction` checkpoint，迁入 fresh destination 后一个极小 synthetic turn 通过；source/destination teardown 最终均 PASS。destination 初次 workspace EBUSY 的 partial receipt 保留，局部清理重试通过，未增加模型调用。raw `context_compaction` 兼容由窄测试证明。此前 `19/19`、`185/185` 和 001/002/003 smoke 均未重跑。
-- next action：栖迟已停止施工；Sol 正式复核 FS-M7-READINESS-004 的代码、定向测试与真实 checkpoint 迁移证据，并决定 readiness 最终 ACCEPTED/RELEASE。详细实现与证据留在 working branch，固定入口同步 main。
-- blocker / stop：无已知本轮实现 blocker；**Sol 最终复核与 readiness 放行尚未完成**，不得把本机 PASS 写成 004 CLOSED 或最终 RELEASE。不得销毁旧 M7、移动旧 branch point、导入或读取 NightG 完整私人正文、建立真实 full-stack NightG thread、创建真实新 snapshot/run、启动新测试生活，或进入 M8 / M9 / M10 / W10 / W11；不得为 `M7-LIVE-RECALL-001` 制造私人历史 probe；不得重跑已达到停止条件的 `185/185` 全量非模型测试；不得重开已关闭的 001/002/003。
+- next action：按最终放行文档顺序执行：①先将已验收 readiness 实现干净合入 `main`；②给旧 first-live M7 做 body-free closeout；③teardown 旧 M7 内容性运行状态；④旧 teardown PASS 后，使用旧 M7 的 2026-10-04 冻结资料基线创建全新的 full-stack M7 run/snapshot/thread/runtime；⑤创建完成后 STOP，等待青翎自己发送第一条自然消息。
+- blocker / stop：readiness 无剩余 blocker。执行阶段仍必须串行：**已验收代码未并入 main 前不得 teardown 旧 M7；旧 M7 teardown 未 PASS 前不得创建新 run。** 新 M7 禁止导入 2026-10-04 冻结点后的主框新增对话，禁止复用旧 M7 测试生活，禁止由栖迟代发第一条自然消息；仍不得进入 M8 / M9 / M10 / W10 / W11。
 - 放行后的资料来源：按青翎裁决 `docs/full-stack-m7/Sol_full_stack_M7资料基线冻结裁决_20261007.md`，复用旧 first-live M7 的 2026-10-04 冻结资料基线，不导入当前主框冻结点后的新增对话、不做最后 catch-up。新 full-stack M7 将发行全新 run/snapshot/thread/runtime identity，但 source cutoff / logical branch point 故意锚定旧冻结基线；只复用来源资料，不复用旧运行状态。此裁决已保留，本轮未执行真实创建。
 - 当前旧 M7：保持原样，未 teardown、未移动 branch point、未原地接 Web。`M7-LIVE-RECALL-001` 为 `ENGINEERING FIX ACCEPTED / DESKTOP RESTART OCCURRED / NATURAL CONFIRMATION NOT OBSERVED`，不阻塞 readiness，也不制造私人历史 probe。
 
@@ -21,8 +21,8 @@
 - 当前状态：**FIRST-LIVE M7 PARKED / RESTART COMPLETED / NATURAL CONFIRMATION UNOBSERVED**。`M7-LIVE-RECALL-001` 的 run-local Archive R1/R3、来源路由、只读 approval metadata 与 R1 全局 `0–3 + deterministic pagination` 已完成并由 Sol 最终验收；synthetic regression `19/19 PASS`。桌面已重启并加载修复版本，但重启后尚未自然发生新的 Archive 调用；不制造私人历史 probe。M8 / M9 未启动。
 - working branch：`qichi/archive-ingress-v2-20260927`。
 - 当前首读：`docs/memory/Sol_M7_live_recall_R1分页最终验收与激活放行_20261006.md`（acceptance commit `4c8afdd65c8f5e91a11b388b143a99fd39d599d6`）。栖迟返修交接：`docs/memory/栖迟_M7_live_recall_R1全局分页返修完成_20261006.md`；证据：`docs/memory/M7_live_recall_narrow_fix_evidence_20261006.json`。
-- next action：当前 first-live M7 保持 parked，不再承担 shared runtime 施工；若未来自然发生 Archive 使用则顺便观察 no-approval，未发生则不制造 probe。等待 full-stack M7 native-compaction finding 最终复核并由 Sol 正式放行后，再按后续授权执行 current M7 closeout / teardown 与新 snapshot/run 创建。
-- blocker / stop：当前 first-live M7 自身无新增工程返修 blocker；`M7-LIVE-RECALL-001` 的最终 CLOSED 仍等待未来自然 Archive 使用确认，但不阻塞 readiness。正式 thread 保持 `approval=never`，canonical fallback=0；在 full-stack readiness 正式放行前不得重开 snapshot、移动 branch point 或销毁 first-live M7 thread。
+- next action：full-stack M7 readiness 已正式放行。先完成 readiness branch → main 的干净合并；之后按最终放行文档对 first-live M7 做 body-free closeout 与 teardown。`M7-LIVE-RECALL-001` 若此前仍未自然确认，就以 NATURAL CONFIRMATION UNOBSERVED 关入旧 M7 closeout，不制造 probe。
+- blocker / stop：旧 first-live M7 自身无新增工程返修 blocker。它现在进入受控 closeout；在 readiness 实现合入 main 前不要 teardown。teardown 后不得把旧测试生活内容迁入新 M7，只保留 body-free 工程证据与 receipt。
 - 当前有效覆盖：M5 / 偶然浮现已 **RETIRED**；`LIVE_CONTEXT_VISIBLE` 只属于 control/audit provenance，不进入 NightG 可见上下文。详见 `docs/memory/Sol_M7启动现场复刻与M5产品路线退役裁决_20261005.md`。
 - frozen identity / 启动证据入口：`docs/memory/M7_branch_freeze_manifest_20261004.json`、`docs/memory/栖迟_M7正式框创建与自然对话启动交接_20261005.md`、`docs/memory/M7_formal_start_evidence_20261005.json`。
 - M7 长期规则入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md` 及其四份 M7 最终规则；与后续 M5 退役裁决冲突之处以后者为准。
@@ -40,4 +40,4 @@
 ---
 
 更新时间：2026-10-07
-更新者：栖迟（FS-M7-READINESS-004 native compaction 补口与本机验证完成；停止施工，交 Sol 最终复核）
+更新者：Sol（full-stack M7 readiness 最终 ACCEPTED / RELEASED；下一步为 merge hygiene → 旧 M7 closeout/teardown → 新 full-stack M7 创建后停等青翎）
