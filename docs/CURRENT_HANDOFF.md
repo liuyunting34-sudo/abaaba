@@ -6,13 +6,13 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-- 当前状态：**READINESS CODE REVIEW CHANGES REQUIRED / STOP**。Sol 已完成正式代码复核：现有 body-free dry-run 仍使用自定义 `ReadinessTransport`，未实际经过 `AppServerTransport -> codex app-server --stdio`；startup attestation 仍以 profile / hardcoded 状态代替真实 runtime 回证；restart/reconnect 复用了同一内存 composition，尚未证明 backend process restart 后可从 owner/manifest 安全 reopen。当前 readiness 不放行。
+- 当前状态：**RUNTIME REPAIR IMPLEMENTED / REAL BODY-FREE SMOKE PASS / SOL RE-REVIEW PENDING**。Sol 正式代码复核提出的三个 readiness finding 已由栖迟完成最小返修与本机验证：真实 app-server smoke、runtime/effective-config attestation、独立 backend process reopen 与持久 audit 去重均为 PASS；Sol 尚未复核本次返修，当前 readiness 仍未正式放行。
 - working branch：`qichi/full-stack-m7-readiness-20261006`。
-- 当前实现提交：`eda488d58523e37b406bbdc6cab53f000a367ca6`。
-- 当前首读：`docs/full-stack-m7/Sol_full_stack_M7_readiness正式代码复核_20261006.md`。原 integration map：`docs/full-stack-m7/full_stack_M7_readiness_integration_map_20261006.md`；原证据：`docs/full-stack-m7/full_stack_M7_readiness_evidence_20261006.json`。
-- 已验证：新增 missing-dependency fail-closed 定向测试 `1/1 PASS`，且在创建 owned root 前拒绝；此前 full-stack readiness 窄测试 `8/8 PASS`、受影响 Web / memory 非模型回归 `35/35 PASS`、全量非模型测试 `185/185 PASS` 本次未重跑；正式 dry-run `PASS`，current-context bootstrap、startup failure rollback 与最终 teardown receipt 均为 `PASS`。
-- next action：栖迟只按 Sol 正式复核文档处理三个 readiness finding：①增加实际 `AppServerTransport` 的 body-free app-server smoke；②从真实 runtime/effective config 回证 exact model / effort / actual model provider / official Memory OFF，并把 transport identity 与 model provider 分开；③增加已有 run 的 reopen/restart 路径，验证进程级 restart 后 owner/manifest/audit/teardown 可恢复且 coverage 不重复计算。完成后停止并交 Sol 复核。
-- blocker / stop：当前 blocker 为 **真实 app-server readiness 尚未被证明**。修复范围严格按 `Sol_full_stack_M7_readiness正式代码复核_20261006.md`；不得销毁旧 M7、移动旧 branch point、导入或读取 NightG 完整私人正文、建立真实 full-stack NightG thread、创建新 snapshot/run、启动新测试生活，或进入 M8 / M9 / M10 / W10 / W11；不得为 `M7-LIVE-RECALL-001` 制造私人历史 probe；不得重跑已达到停止条件的 `185/185` 全量非模型测试。
+- 当前实现提交：`27918e78c23ba381742fb9d7fd02b30822eceeea`。
+- 当前首读：`docs/full-stack-m7/栖迟_full_stack_M7_readiness三项返修与真实runtime补证_20261006.md`；真实证据：`docs/full-stack-m7/full_stack_M7_runtime_repair_evidence_20261006.json`。复核依据：`docs/full-stack-m7/Sol_full_stack_M7_readiness正式代码复核_20261006.md`。原 integration map 保留且指向新记录；原 dry-run 证据明确标注为内部 synthetic composition。
+- 已验证：本轮相关窄测试 `19/19 PASS`；真实 body-free app-server smoke `PASS`，exact `gpt-5.6-sol / medium / openai`、Memory read/generation OFF、context injection、stream/terminal、独立进程 reopen/resume、audit 去重、teardown 均通过。两次 pre-turn 失败已 rollback PASS；成功 smoke 只发一个 synthetic model turn。原全量 `185/185` 基线未重跑。
+- next action：Sol 直接读取 GitHub 工作分支、返修详细记录与真实 runtime evidence，复核 FS-M7-READINESS-001/002/003；栖迟已停止施工，等待 Sol 是否正式放行 current M7 closeout 与真实新 snapshot/run 创建。
+- blocker / stop：当前无已知本轮实现 blocker；**正式返修复核与放行仍未完成**。不得销毁旧 M7、移动旧 branch point、导入或读取 NightG 完整私人正文、建立真实 full-stack NightG thread、创建真实新 snapshot/run、启动新测试生活，或进入 M8 / M9 / M10 / W10 / W11；不得为 `M7-LIVE-RECALL-001` 制造私人历史 probe；不得重跑已达到停止条件的 `185/185` 全量非模型测试。
 - 当前旧 M7：保持原样，未 teardown、未移动 branch point、未原地接 Web。`M7-LIVE-RECALL-001` 为 `ENGINEERING FIX ACCEPTED / DESKTOP RESTART OCCURRED / NATURAL CONFIRMATION NOT OBSERVED`，不阻塞 readiness，也不制造私人历史 probe。
 
 ## 记忆系统
@@ -39,4 +39,4 @@
 ---
 
 更新时间：2026-10-06
-更新者：Sol（full-stack M7 readiness 正式代码复核完成；要求真实 app-server body-free smoke、runtime attestation 与 reopen/restart 最小返修）
+更新者：栖迟（full-stack M7 readiness 三项返修与真实 runtime 补证完成，交回 Sol 再复核；固定入口同步 main）
