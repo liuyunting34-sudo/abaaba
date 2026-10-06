@@ -10,10 +10,30 @@ const PROCESS_TYPES = new Set([
   "notice",
 ]);
 
+const NON_PROCESS_ITEM_TYPES = new Set([
+  "agentMessage",
+  "contextCompaction",
+  "userMessage",
+]);
+
+const ITEM_LABELS = new Map([
+  ["commandExecution", "命令执行"],
+  ["fileChange", "文件修改"],
+  ["webSearch", "网页搜索"],
+  ["dynamicToolCall", "工具调用"],
+]);
+
 function isVisibleProcess(event) {
   if (PROCESS_TYPES.has(event.type)) return true;
   if (!new Set(["item.started", "item.completed"]).has(event.type)) return false;
-  return new Set(["commandExecution", "fileChange"]).has(event.item?.type);
+  const itemType = event.item?.type;
+  return typeof itemType === "string" && !NON_PROCESS_ITEM_TYPES.has(itemType);
+}
+
+function publicItemText(event) {
+  const itemType = event.item?.type ?? "unknown";
+  const label = ITEM_LABELS.get(itemType) ?? `公开过程（${itemType}）`;
+  return `${label} · ${event.type === "item.started" ? "正在进行" : "已完成"}`;
 }
 
 function turnBucket(map, event) {
@@ -75,7 +95,6 @@ export function processEventText(event, resolvedApprovals = new Map()) {
   if (event.type === "compaction.completed") return "压缩已完成";
   if (event.type === "error") return `错误：${event.message}`;
   if (event.type === "notice") return event.message ?? "运行提示";
-  if (event.type === "item.started") return event.item?.type === "fileChange" ? "文件修改 · 正在进行" : "命令执行 · 正在进行";
-  if (event.type === "item.completed") return event.item?.type === "fileChange" ? "文件修改 · 已完成" : "命令执行 · 已完成";
+  if (event.type === "item.started" || event.type === "item.completed") return publicItemText(event);
   return "过程事件";
 }

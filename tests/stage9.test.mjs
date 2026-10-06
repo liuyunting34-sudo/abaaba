@@ -80,3 +80,45 @@ test("W9 timeline separates public process events from the full NightG response"
     "工具调用：read_local_attachment · 已完成",
   ]);
 });
+
+test("W9 process blocks keep public app-server items without duplicating messages or compaction", () => {
+  const events = [
+    { id: "u1", type: "user.message", text: "帮我查一下", attachments: [], at: "2026-10-06T01:00:00Z" },
+    { id: "search-start", type: "item.started", turnId: "t1", item: { id: "s1", type: "webSearch" } },
+    { id: "search-done", type: "item.completed", turnId: "t1", item: { id: "s1", type: "webSearch" } },
+    { id: "other-start", type: "item.started", turnId: "t1", item: { id: "m1", type: "mcpToolCall" } },
+    { id: "agent", type: "item.completed", turnId: "t1", item: { id: "a1", type: "agentMessage" } },
+    { id: "compact-item", type: "item.completed", turnId: "t1", item: { id: "c1", type: "contextCompaction" } },
+    { id: "compact", type: "compaction.completed", turnId: "t1" },
+    { id: "delta", type: "assistant.delta", turnId: "t1", itemId: "a1", delta: "查到了" },
+    { id: "done", type: "turn.completed", turnId: "t1" },
+  ];
+
+  const blocks = buildTimelineBlocks(events);
+  assert.equal(blocks.length, 2);
+  assert.equal(blocks[1].response, "查到了");
+  assert.deepEqual(blocks[1].process.map((event) => processEventText(event)), [
+    "网页搜索 · 正在进行",
+    "网页搜索 · 已完成",
+    "公开过程（mcpToolCall） · 正在进行",
+    "压缩已完成",
+  ]);
+});
+
+test("W9 existing tool approval error and notice process text remains stable", () => {
+  const approval = new Map([["approval-1", { decision: "accept" }]]);
+  const events = [
+    { type: "tool.requested", tool: "read_local_attachment" },
+    { type: "tool.resolved", tool: "read_local_attachment" },
+    { type: "approval.requested", approvalId: "approval-1", command: "git status" },
+    { type: "error", message: "连接中断" },
+    { type: "notice", message: "正在重试" },
+  ];
+  assert.deepEqual(events.map((event) => processEventText(event, approval)), [
+    "工具调用：read_local_attachment · 正在运行",
+    "工具调用：read_local_attachment · 已完成",
+    "审核已处理：accept",
+    "错误：连接中断",
+    "正在重试",
+  ]);
+});
