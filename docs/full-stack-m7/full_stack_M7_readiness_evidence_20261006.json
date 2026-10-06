@@ -42,12 +42,15 @@
     "restart_reconnect": "PASS",
     "shared_audit_correlation": "PASS",
     "startup_failure_rollback": "PASS",
+    "missing_dependency_fail_closed": "PASS",
     "teardown": "PASS"
   },
   "tests": {
+    "missing_dependency_narrow": "1/1 PASS",
     "readiness_narrow": "8/8 PASS",
     "affected_web_memory": "35/35 PASS",
-    "full_non_model": "185/185 PASS"
+    "full_non_model": "185/185 PASS",
+    "prior_suites_rerun_for_this_addendum": false
   },
   "web_profile": {
     "profile_kind": "full_stack_m7_readiness",

@@ -74,7 +74,11 @@ export async function runBodyFreeReadinessDryRun({ allowedRoot, seed = "full-sta
     ],
   });
   const profile = createBodyFreeReadinessProfile({ ownerRoot: path.join(root, "run"), seed, contextSnapshot: context.descriptor });
-  const composition = await createReadinessComposition({ profile, contextItems: context.items });
+  const composition = await createReadinessComposition({
+    profile,
+    contextItems: context.items,
+    allowBodyFreeSyntheticProviders: true,
+  });
   const checks = [];
   const check = async (name, action) => {
     try {

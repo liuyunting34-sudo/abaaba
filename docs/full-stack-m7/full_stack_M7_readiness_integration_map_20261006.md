@@ -43,6 +43,7 @@ W9 继续以 `main` 中 PR #10 merge commit `3d1674bcae6c2f40fd5aea88caaf5b28d13
 | Web → memory adapters | `src/full-stack-m7/provider-adapters.mjs`；Archive 使用正式工具名，Diary 使用 `view_daily_context_ranges` / `read_daily_context_ranges`，foreground 只收 NightG 已写文本 |
 | shared run manifest | `buildRunManifest` 固定 run/snapshot/cutoff/branch point/revision/epoch、roots、context descriptor、model/provider、permissions 与 teardown inventory |
 | startup attestation | `attestReadinessBundle` 核对 owner、manifest、roots、providers、tools、official Memory OFF、fallback/write-back=0 |
+| missing dependency fail-closed | `createReadinessComposition` 默认要求 Archive、Diary、foreground provider 全部显式提供；任一缺失时在初始化 owned root 前拒绝。只有 body-free dry-run 显式声明 `allowBodyFreeSyntheticProviders: true` 才可使用 synthetic providers |
 |共同 audit envelope | `src/full-stack-m7/audit.mjs`；共同 correlation ID，同一 coverage key 只计一次 |
 | current model-visible context adapter | `src/full-stack-m7/context-snapshot.mjs`；保留全部 eligible user/assistant/native compaction 结构，排除旧 developer/reasoning/tool runtime items，不做 fixed-N replay |
 | teardown / rollback | `src/full-stack-m7/lifecycle.mjs`；启动前同时声明本地根和 app-server thread/session 外部副作用，先核对 owner/run/revision/epoch，先执行外部 cleanup，再清理 owned roots，并在 owned root 外留 body-free receipt |
@@ -62,11 +63,12 @@ W9 继续以 `main` 中 PR #10 merge commit `3d1674bcae6c2f40fd5aea88caaf5b28d13
 - dropbox 独立生命周期；
 - Web / memory correlation 与 coverage 去重；
 - startup failure rollback；
+- missing provider dependency 在创建 owned root 前 fail closed（定向测试 `1/1 PASS`）；
 - ownership-checked teardown 与 receipt。
 
 正式证据：`docs/full-stack-m7/full_stack_M7_readiness_evidence_20261006.json`。
 
-测试结果：full-stack readiness 窄测试 `8/8 PASS`；受影响 Web / memory 回归 `35/35 PASS`；全量非模型测试 `185/185 PASS`。
+测试结果：本次新增 missing-dependency 定向测试 `1/1 PASS`；此前 full-stack readiness 窄测试 `8/8 PASS`、受影响 Web / memory 回归 `35/35 PASS`、全量非模型测试 `185/185 PASS` 均未重跑。
 
 ## 6. 当前停点
 

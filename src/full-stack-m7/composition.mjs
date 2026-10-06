@@ -52,11 +52,26 @@ async function initializeBodyFreeLibrary(root) {
   await writeJson(path.join(root, "ledger", "ledger.json"), { currency: "synthetic", openingBalance: 0, transactions: [], incomeRules: [] });
 }
 
-export async function createReadinessComposition({ profile, contextItems = [], archiveProvider = null, diaryProvider = null, foregroundProvider = null }) {
+export async function createReadinessComposition({
+  profile,
+  contextItems = [],
+  archiveProvider = null,
+  diaryProvider = null,
+  foregroundProvider = null,
+  allowBodyFreeSyntheticProviders = false,
+}) {
   const validatedProfile = validateReadinessProfile(profile);
   if (!Array.isArray(contextItems)) throw new Error("readiness context items must be an array");
   if (contextItems.length !== validatedProfile.context_snapshot.item_count || sha256(contextItems) !== validatedProfile.context_snapshot.payload_hash || sha256(contextItems.map((item) => item.id)) !== validatedProfile.context_snapshot.ordered_item_ids_hash) {
     throw new Error("readiness context items do not match the manifest descriptor");
+  }
+  const missingProviders = [
+    ["archive", archiveProvider],
+    ["diary", diaryProvider],
+    ["foreground", foregroundProvider],
+  ].filter(([, provider]) => provider === null || provider === undefined).map(([name]) => name);
+  if (missingProviders.length > 0 && allowBodyFreeSyntheticProviders !== true) {
+    throw new Error(`full-stack readiness provider dependency is missing: ${missingProviders.join(", ")}`);
   }
   const initialized = await initializeReadinessBundle(validatedProfile);
   await initializeBodyFreeLibrary(initialized.profile.roots.library);
