@@ -11,19 +11,19 @@
 - 当前实现提交：`bd953e253a8ab6a0c0acd80037ec3d9e6788f4fa`（004 补口；上一轮实现 `27918e78c23ba381742fb9d7fd02b30822eceeea`）。
 - 当前首读：`docs/full-stack-m7/栖迟_full_stack_M7主线合并与真实启动接线差异_20261007.md`。main merge commit：`084c31134d732f3d32ef81da9f88feeaeb50d79d`，已推送。执行依据仍为 `docs/full-stack-m7/Sol_full_stack_M7_readiness最终验收与新M7启动放行_20261007.md`；readiness 四个 finding 全部 CLOSED，不重开。
 - 已验证：本轮定向测试 `3/3 PASS`；真实 body-free native-compaction smoke `PASS`，exact `gpt-5.6-sol / medium / openai`、Memory OFF。一次真实 compaction 取得 raw `compaction` checkpoint，迁入 fresh destination 后一个极小 synthetic turn 通过；source/destination teardown 最终均 PASS。destination 初次 workspace EBUSY 的 partial receipt 保留，局部清理重试通过，未增加模型调用。raw `context_compaction` 兼容由窄测试证明。此前 `19/19`、`185/185` 和 001/002/003 smoke 均未重跑。
-- next action：①main merge 已完成；②旧 first-live M7 的 body-free closeout 已记录，teardown 未执行；③先与青翎确认最小真实 disposable M7 接线方式：保留 readiness body-free guard，另设 living 启动入口、真实冻结资料 library/provider 及如实的 phase/attestation；④接线后继续旧 teardown → PASS → 新 run 创建 → STOP，等青翎第一条自然消息。不要用 synthetic library 或虚假的 body-free 标记启动真实 M7。
-- blocker / stop：readiness 无剩余 blocker。执行阶段仍必须串行：**已验收代码未并入 main 前不得 teardown 旧 M7；旧 M7 teardown 未 PASS 前不得创建新 run。** 新 M7 禁止导入 2026-10-04 冻结点后的主框新增对话，禁止复用旧 M7 测试生活，禁止由栖迟代发第一条自然消息；仍不得进入 M8 / M9 / M10 / W10 / W11。**风险边界新增裁决：只要 canonical / NightG 本体资料与正式运行状态不受影响，测试副本内部的错乱、失败、报废、重建都属于允许的正常踩坑，不再为保护 disposable 测试框本身增加额外多轮保护性测试。** 详见 `docs/full-stack-m7/Sol_full_stack_M7测试副本风险边界裁决_20261007.md`。
-- 当前执行差异：真实启动接线尚未实现；现 validator 限 body-free readiness、composition 生成 synthetic library、provider attestation 固定无真实资料。涉及 phase/profile 与权限证据的含义，按 AGENTS 规则先确认再改；仅暂停受影响的旧 teardown / 新创建，不推翻 readiness，也不新增重复 smoke 门禁。
+- next action：按 `docs/full-stack-m7/Sol_full_stack_M7真实启动最小复用施工单_20261007.md` 执行。旧 M7 不删除，改为 parked historical reference；新 M7 直接复用旧 M7 出生前的 2026-10-04 pre-freeze package、已验证的 736-item startup context 与旧 M7 隔离/召回代码，只补桌面端 → Web/CLI 的实际接线差异。做一次 path/tool binding scan，确认 canonical refs=0、old-M7 refs=0 后创建新 thread、注入 context，然后 STOP 等青翎第一条自然消息。
+- blocker / stop：readiness 无剩余 blocker。**此前“旧 M7 teardown 后才能新建”的破坏性要求已被青翎最新裁决覆盖：旧 M7 保留，不删；通过停止写入/不再 active 来避免双 lineage。** 新 M7 禁止导入 2026-10-04 冻结点后的主框新增对话，禁止从 old M7 测试生活取新内容，禁止由栖迟代发第一条自然消息。不要新增 body-free smoke、全量 regression、第三方审核门或测试副本保护层；仍不得进入 M8 / M9 / M10 / W10 / W11。
+- 当前执行差异：真实启动接线尚未实现，但已确认不是从零设计。main 的 `src/memory/m7-live-recall.mjs` 与旧 M7 已验收版本完全一致；旧 memory branch 还保留 `m7-runtime-bundle.mjs`、path-map/static scan、MCP 只读工具包装及旧隔离修复记录。栖迟必须 reuse-first，只增加 living profile/composition、薄 provider adapter 与 Web library projection，不新建第二套记忆系统。
 - 放行后的资料来源：按青翎裁决 `docs/full-stack-m7/Sol_full_stack_M7资料基线冻结裁决_20261007.md`，复用旧 first-live M7 的 2026-10-04 冻结资料基线，不导入当前主框冻结点后的新增对话、不做最后 catch-up。新 full-stack M7 将发行全新 run/snapshot/thread/runtime identity，但 source cutoff / logical branch point 故意锚定旧冻结基线；只复用来源资料，不复用旧运行状态。此裁决已保留，本轮未执行真实创建。
-- 当前旧 M7：body-free closeout 已记录，内容现场仍 parked、content_retained=true；未 teardown、未 archive、未移动 branch point、未原地接 Web。`M7-LIVE-RECALL-001` 以 `ENGINEERING FIX ACCEPTED / DESKTOP RESTART OCCURRED / NATURAL CONFIRMATION UNOBSERVED` 关入旧 closeout，不制造私人历史 probe。
+- 当前旧 M7：**PARKED HISTORICAL REFERENCE / DO NOT DELETE**。body-free closeout 已记录，content_retained=true；不再继续自然测试生活、不新增 heartbeat/自动写入，但保留 thread、run-local runtime/control roots、tool state、日志与修复现场供新 M7 排错参考。`M7-LIVE-RECALL-001` 以 `ENGINEERING FIX ACCEPTED / DESKTOP RESTART OCCURRED / NATURAL CONFIRMATION UNOBSERVED` 保留，不制造私人历史 probe。
 
 ## 记忆系统
 
 - 当前状态：**FIRST-LIVE M7 PARKED / RESTART COMPLETED / NATURAL CONFIRMATION UNOBSERVED**。`M7-LIVE-RECALL-001` 的 run-local Archive R1/R3、来源路由、只读 approval metadata 与 R1 全局 `0–3 + deterministic pagination` 已完成并由 Sol 最终验收；synthetic regression `19/19 PASS`。桌面已重启并加载修复版本，但重启后尚未自然发生新的 Archive 调用；不制造私人历史 probe。M8 / M9 未启动。
 - working branch：`qichi/archive-ingress-v2-20260927`。
 - 当前首读：`docs/memory/Sol_M7_live_recall_R1分页最终验收与激活放行_20261006.md`（acceptance commit `4c8afdd65c8f5e91a11b388b143a99fd39d599d6`）。栖迟返修交接：`docs/memory/栖迟_M7_live_recall_R1全局分页返修完成_20261006.md`；证据：`docs/memory/M7_live_recall_narrow_fix_evidence_20261006.json`。
-- next action：readiness 已放行且合入 main，旧 M7 body-free closeout 已记录。真实启动接线区别待青翎确认，旧内容现场暂保留；之后继续原串行 teardown / 新创建顺序，不制造 probe。
-- blocker / stop：旧 first-live M7 自身无新增工程返修 blocker。它现在进入受控 closeout；在 readiness 实现合入 main 前不要 teardown。teardown 后不得把旧测试生活内容迁入新 M7，只保留 body-free 工程证据与 receipt。
+- next action：旧 M7 改为永久 parked historical reference，不做破坏性 teardown。新 full-stack M7 直接复用旧 pre-freeze package 与已验证 memory/runtime 代码，只做 Web/CLI 薄接线；路径绑定检查通过后即可创建新 thread，停止在青翎第一条自然消息前。
+- blocker / stop：旧 first-live M7 不再要求 teardown 删除。它必须停止作为 active test life，但保留历史现场；新 M7 只能取其 **pre-freeze source package / 已验收代码与修复结论**，不得把 old M7 启动后的测试生活内容迁入新 run。
 - 当前有效覆盖：M5 / 偶然浮现已 **RETIRED**；`LIVE_CONTEXT_VISIBLE` 只属于 control/audit provenance，不进入 NightG 可见上下文。详见 `docs/memory/Sol_M7启动现场复刻与M5产品路线退役裁决_20261005.md`。
 - frozen identity / 启动证据入口：`docs/memory/M7_branch_freeze_manifest_20261004.json`、`docs/memory/栖迟_M7正式框创建与自然对话启动交接_20261005.md`、`docs/memory/M7_formal_start_evidence_20261005.json`。
 - M7 长期规则入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md` 及其四份 M7 最终规则；与后续 M5 退役裁决冲突之处以后者为准。
@@ -41,4 +41,4 @@
 ---
 
 更新时间：2026-10-07
-更新者：栖迟（readiness 已合入 main；旧 body-free closeout 已记录；真实启动 phase/library/provider 接线区别待确认，旧 teardown 与新创建暂未执行）
+更新者：Sol（恢复来源03的 reuse-first / scope-control 规则；旧 M7 保留为历史参考，不删除；新 M7 只做旧桌面 M7 → Web/CLI 的最小差异接线）
