@@ -4,6 +4,17 @@
 >
 > 收到青翎“去仓库看看”后，先读仓库根 README，再读本文件。
 
+## full-stack M7（当前唯一跨线施工入口）
+
+- 当前状态：**READINESS IMPLEMENTED / DOCUMENTARY REVIEW LOOKS GOOD / FORMAL CODE REVIEW PENDING**。Web profile、provider adapters、shared manifest、startup attestation、共同 audit envelope、context snapshot adapter、teardown/rollback 与 body-free synthetic dry-run 已完成；Sol 的文档复核未发现方向错误或越阶段施工。
+- working branch：`qichi/full-stack-m7-readiness-20261006`。
+- 当前实现提交：`eda488d58523e37b406bbdc6cab53f000a367ca6`。
+- 当前首读：`docs/full-stack-m7/full_stack_M7_readiness_integration_map_20261006.md`；证据：`docs/full-stack-m7/full_stack_M7_readiness_evidence_20261006.json`。
+- 已验证：新增 missing-dependency fail-closed 定向测试 `1/1 PASS`，且在创建 owned root 前拒绝；此前 full-stack readiness 窄测试 `8/8 PASS`、受影响 Web / memory 非模型回归 `35/35 PASS`、全量非模型测试 `185/185 PASS` 本次未重跑；正式 dry-run `PASS`，current-context bootstrap、startup failure rollback 与最终 teardown receipt 均为 `PASS`。
+- next action：由 Sol 直接读取 GitHub 工作分支代码与测试并进行正式 code review；栖迟停止扩大施工，等待 Sol 的复核结论和后续明确放行。
+- blocker / stop：当前无已知实现 blocker；正式 code review 尚未完成，因此仍停在正式放行门前。不得销毁旧 M7、移动旧 branch point、导入或读取 NightG 完整私人正文、建立真实 full-stack NightG thread、创建新 snapshot/run、启动新测试生活，或进入 M8 / M9 / M10 / W10 / W11；不得为 `M7-LIVE-RECALL-001` 制造私人历史 probe。
+- 当前旧 M7：保持原样，未 teardown、未移动 branch point、未原地接 Web。`M7-LIVE-RECALL-001` 为 `ENGINEERING FIX ACCEPTED / DESKTOP RESTART OCCURRED / NATURAL CONFIRMATION NOT OBSERVED`，不阻塞 readiness，也不制造私人历史 probe。
+
 ## 记忆系统
 
 - 当前状态：**M7_LIVE_RECALL_FIX_ACCEPTED_ACTIVATION_PENDING**。`M7-LIVE-RECALL-001` 的 run-local Archive R1/R3、来源路由、只读 approval metadata 与 R1 全局 `0–3 + deterministic pagination` 已完成并由 Sol 最终验收；synthetic regression `19/19 PASS`。当前仅待青翎重启桌面激活 `run_revision=2 / tool_epoch=2`，之后在未来一次自然 Archive 使用中确认不再被 interactive approval 阻塞即可正式关闭 finding。M7 正常自然对话可继续；M8 / M9 未启动。
@@ -28,4 +39,4 @@
 ---
 
 更新时间：2026-10-06
-更新者：Sol（W9 已最终关账；小网页独立施工线结束，后续进入 full-stack M7 单一跨线基线）
+更新者：栖迟（full-stack M7 readiness 已完成补证并交回 Sol 正式代码复核；固定交接入口同步到 main）
