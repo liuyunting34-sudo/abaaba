@@ -9,7 +9,7 @@
 - 当前状态：**M7_LIVE_RECALL_FIX_ACCEPTED_ACTIVATION_PENDING**。`M7-LIVE-RECALL-001` 的 run-local Archive R1/R3、来源路由、只读 approval metadata 与 R1 全局 `0–3 + deterministic pagination` 已完成并由 Sol 最终验收；synthetic regression `19/19 PASS`。当前仅待青翎重启桌面激活 `run_revision=2 / tool_epoch=2`，之后在未来一次自然 Archive 使用中确认不再被 interactive approval 阻塞即可正式关闭 finding。M7 正常自然对话可继续；M8 / M9 未启动。
 - working branch：`qichi/archive-ingress-v2-20260927`。
 - 当前首读：`docs/memory/Sol_M7_live_recall_R1分页最终验收与激活放行_20261006.md`（acceptance commit `4c8afdd65c8f5e91a11b388b143a99fd39d599d6`）。栖迟返修交接：`docs/memory/栖迟_M7_live_recall_R1全局分页返修完成_20261006.md`；证据：`docs/memory/M7_live_recall_narrow_fix_evidence_20261006.json`。
-- next action：青翎可以重启 Codex，使 Continuity A 加载 `run_revision=2 / tool_epoch=2`；之后继续原 M7 框自然使用，不制造私人历史 probe。记忆系统侧栖迟已无当前返修项，可转去 main 阅读 `docs/Sol_M7_W10合并建议_双线会签草案_20261006.md` 并提交会签意见。
+- next action：青翎可以重启 Codex，使 Continuity A 加载 `run_revision=2 / tool_epoch=2`；之后继续原 M7 框自然使用，不制造私人历史 probe。跨线四方会签已收口；后续 full-stack M7 / W10 / W11 衔接以 `docs/Sol_M7_W10四方会签收口与full_stack总方案_20261006.md` 为准。当前 first live M7 继续正常自然使用，不因总方案立即销毁；先等待 W9 merge hygiene 与 full-stack readiness gate 准备。
 - blocker / stop：当前无工程返修 blocker。重启前只是不把新 Archive recall 写成“已实际激活”；finding 的最终 CLOSED 等未来自然 Archive 使用确认。正式 thread 保持 `approval=never`，canonical fallback=0；不得重开 snapshot、移动 branch point或销毁正式 M7 thread。
 - 当前有效覆盖：M5 / 偶然浮现已 **RETIRED**；`LIVE_CONTEXT_VISIBLE` 只属于 control/audit provenance，不进入 NightG 可见上下文。详见 `docs/memory/Sol_M7启动现场复刻与M5产品路线退役裁决_20261005.md`。
 - frozen identity / 启动证据入口：`docs/memory/M7_branch_freeze_manifest_20261004.json`、`docs/memory/栖迟_M7正式框创建与自然对话启动交接_20261005.md`、`docs/memory/M7_formal_start_evidence_20261005.json`。
