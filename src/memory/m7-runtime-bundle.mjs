@@ -132,7 +132,10 @@ export function validateM7ProjectPluginIsolation({ configText, marketplace, plug
   const names = ["formal-records", "inner-reading", "ordinary-navigation"];
   if (Object.keys(servers).sort().join("|") !== names.sort().join("|")) fail("M7 V0.4 MCP groups are incomplete");
   for (const name of names) if (servers[name]?.env?.V04_PROFILE_DIR !== profile) fail(`M7 V0.4 MCP group does not bind the run-local profile: ${name}`);
-  return { gemini_media_enabled: false, canonical_v04_enabled: false, canonical_coreading_enabled: false, continuity_a_enabled: true, mcp_group_count: names.length, run_local_profile_bound: true, model_visible_identity_neutral: true };
+  const navigation = servers["ordinary-navigation"], memoryRoot = path.resolve(text(navigation?.env?.M7_MEMORY_ROOT, "M7 Archive memory root")), adapterModule = path.resolve(text(navigation?.env?.M7_ARCHIVE_ADAPTER_MODULE, "M7 Archive adapter module"));
+  if (!inside(runtime, memoryRoot) || memoryRoot === runtime) fail("M7 Archive recall must bind the run-local memory root");
+  if (!inside(runtime, adapterModule)) fail("M7 Archive recall adapter must stay inside the runtime root");
+  return { gemini_media_enabled: false, canonical_v04_enabled: false, canonical_coreading_enabled: false, continuity_a_enabled: true, mcp_group_count: names.length, run_local_profile_bound: true, run_local_archive_bound: true, canonical_fallback_count: 0, model_visible_identity_neutral: true };
 }
 
 export async function createM7RuntimeBundleSkeleton({ allowedRoot, bundleRoot, bundleId, pathMap, resourceInventory }) {

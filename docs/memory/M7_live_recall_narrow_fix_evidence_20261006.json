@@ -1,0 +1,168 @@
+{
+  "schema_version": "m7-live-recall-narrow-fix-evidence-v1",
+  "finding_id": "M7-LIVE-RECALL-001",
+  "status": "SYNTHETIC_PASS_RUNTIME_DEPLOYED_RESTART_REQUIRED",
+  "frozen_identity": {
+    "run_id": "m7.run.4b5d1ce560bd0c46eb5c5566a2e96c0c",
+    "snapshot_id": "m7.snapshot.4364f5b153c2f58e76af78707ba56849",
+    "branch_point_changed": false
+  },
+  "revision": {
+    "run_revision": 2,
+    "tool_epoch": 2,
+    "reason": "add run-local Archive R1/R3 and correct read-only metadata"
+  },
+  "pre_fix_inventory": {
+    "tool_count": 18,
+    "groups": {
+      "formal-records": [
+        "save_daily_writing",
+        "view_daily_context_ranges",
+        "read_daily_context_ranges",
+        "read_handoff_section",
+        "update_handoff_section",
+        "read_migration_calibration",
+        "update_migration_calibration",
+        "read_current_persona_statement",
+        "save_persona_statement_version"
+      ],
+      "inner-reading": [
+        "list_hidden_candidates",
+        "read_hidden_segment",
+        "append_hidden_reread_note",
+        "set_hidden_reread_state"
+      ],
+      "ordinary-navigation": [
+        "view_available_entries",
+        "search_public_records",
+        "read_public_record",
+        "search_visible_history",
+        "read_visible_history_range"
+      ]
+    },
+    "archive_r1_r3_bound": false,
+    "search_visible_history_scope": "same_codex_task_only",
+    "history_readonly_annotations_present": false
+  },
+  "post_fix_inventory": {
+    "tool_count": 20,
+    "new_tools": [
+      "search_archive_history",
+      "read_archive_history_segment"
+    ],
+    "readonly_annotations": {
+      "search_visible_history": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "read_visible_history_range": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "search_archive_history": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "read_archive_history_segment": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  },
+  "live_binding_check": {
+    "source_eras": [
+      "chat",
+      "codex"
+    ],
+    "locator_count": 1146,
+    "run_local_profile": true,
+    "run_local_store": true,
+    "canonical_fallback_count": 0,
+    "write_tool_count": 0,
+    "private_history_query_performed": false
+  },
+  "synthetic_regression": {
+    "command": "node --test tests/memory-m3.test.mjs tests/memory-m7-live-recall.test.mjs tests/memory-m7-runtime-bundle.test.mjs",
+    "tests": 18,
+    "passed": 18,
+    "failed": 0,
+    "checks": [
+      "Chat source filter returns a synthetic Chat candidate",
+      "R1 candidates contain no body text",
+      "initial R3 reads one bounded segment",
+      "R3 expands one adjacent step per explicit call",
+      "visible-history IDs cannot be read as Archive locators",
+      "missing profile/store fails closed",
+      "run-local binding is required",
+      "canonical fallback is zero",
+      "no write tool is exposed"
+    ]
+  },
+  "mcp_surface_check": {
+    "initialize": "PASS",
+    "tools_list": "PASS",
+    "server_version": "0.2.0",
+    "ordinary_navigation_tool_count": 7,
+    "archive_tools_present": true,
+    "four_history_tools_have_readonly_annotations": true
+  },
+  "installed_file_identities": [
+    {
+      "logical_name": "shared/navigation_tools.mjs",
+      "bytes": 9913,
+      "sha256": "86b9472a5e49f4da39399bbb6ed1b29c68f9ffb9671624c0c7ff27bf79b24e3d"
+    },
+    {
+      "logical_name": "shared/archive_recall_tools.mjs",
+      "bytes": 2954,
+      "sha256": "4c7146bdc9b10315833271604bba7b204c53359d996aa612fdcb1e9bb3708cca"
+    },
+    {
+      "logical_name": "shared/m7-ordinary-navigation.mjs",
+      "bytes": 876,
+      "sha256": "6ab9b4f7b5566cf391856eb20f6c98f608e197dbe139f4a4bd0b9cb4e467f2c7"
+    },
+    {
+      "logical_name": "run-local/m7-live-recall.mjs",
+      "bytes": 6628,
+      "sha256": "e68f7b2a318faec5f440435785deabe55e73a86557946402bdfe3816699a2a68"
+    },
+    {
+      "logical_name": "run-local/plugin-mcp.json",
+      "bytes": 1121,
+      "sha256": "9afed8bf6610cc135f9ce866896ad951b9c0a2b42e0f20dd468be6ec3b4a531b"
+    },
+    {
+      "logical_name": "run-local/model-visible-skill.md",
+      "bytes": 8119,
+      "sha256": "76a6f3d5fd75e0be7a6dece4ef006c48eb21321a2af31a72e76d7c988b149a76"
+    },
+    {
+      "logical_name": "run-local/capabilities.json",
+      "bytes": 1033,
+      "sha256": "dc65f4cdced3c755d71f5ed7589b0e54a303f8919d22f7624c94964a63f4f8b9"
+    }
+  ],
+  "unchanged": {
+    "thread_approval_policy": "never",
+    "snapshot_restarted": false,
+    "branch_point_moved": false,
+    "formal_thread_destroyed": false,
+    "canonical_source_modified": false,
+    "m5_reenabled": false,
+    "web_workstream_touched": false
+  },
+  "activation": {
+    "desktop_restart_required": true,
+    "natural_private_history_probe_required": false,
+    "finding_close_condition": "Continuity A reloads tool epoch 2; later natural Archive use is no longer blocked by interactive approval"
+  }
+}
