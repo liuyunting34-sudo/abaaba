@@ -49,7 +49,8 @@ Read first:
 25. `docs/stage9/Sol_W9公开过程事件补口二次复核_深色子阶段验收_20261006.md`（公开过程补口通过；W9 深色子阶段进入 merge hygiene）
 26. `docs/stage9/Sol_W9浅色正式视觉取消裁决_20261006.md`（青翎确认不再制作正式浅色视觉；深色版为当前唯一正式视觉）
 27. `docs/stage9/Sol_W9剩余体验项收口_输入框附件与额度后置裁决_20261006.md`（输入框真实设备通过；附件真实发送与额度真实值后置到 W10 runtime rehearsal；W9 只剩 merge hygiene）
-28. `docs/Sol_M7_W10合并建议_双线会签草案_20261006.md`（跨线审议草案：评估把原 W10 多日生活 rehearsal 并入新一轮 M7 全栈 disposable run；正式会签前不改变现行阶段规则）
+28. `docs/Sol_M7_W10合并建议_双线会签草案_20261006.md`（四方原始会签记录；已由正式总方案接管）
+29. `docs/Sol_M7_W10四方会签收口与full_stack总方案_20261006.md`（当前 M7×W10 跨线正式总方案：一次 full-stack M7、M8 canonical GO、M9 production build、M10 steady-state、W10 non-living cutover preflight、W11 canonical migration）
 
 Important:
 
