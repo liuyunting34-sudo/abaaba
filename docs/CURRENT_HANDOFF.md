@@ -12,7 +12,7 @@
 - 当前首读：`docs/full-stack-m7/Sol_full_stack_M7_readiness最终验收与新M7启动放行_20261007.md`。004 实现记录：`docs/full-stack-m7/栖迟_full_stack_M7_native_compaction补口与真实迁移证据_20261007.md`；证据：`docs/full-stack-m7/full_stack_M7_native_compaction_evidence_20261007.json`。
 - 已验证：本轮定向测试 `3/3 PASS`；真实 body-free native-compaction smoke `PASS`，exact `gpt-5.6-sol / medium / openai`、Memory OFF。一次真实 compaction 取得 raw `compaction` checkpoint，迁入 fresh destination 后一个极小 synthetic turn 通过；source/destination teardown 最终均 PASS。destination 初次 workspace EBUSY 的 partial receipt 保留，局部清理重试通过，未增加模型调用。raw `context_compaction` 兼容由窄测试证明。此前 `19/19`、`185/185` 和 001/002/003 smoke 均未重跑。
 - next action：按最终放行文档顺序执行：①先将已验收 readiness 实现干净合入 `main`；②给旧 first-live M7 做 body-free closeout；③teardown 旧 M7 内容性运行状态；④旧 teardown PASS 后，使用旧 M7 的 2026-10-04 冻结资料基线创建全新的 full-stack M7 run/snapshot/thread/runtime；⑤创建完成后 STOP，等待青翎自己发送第一条自然消息。
-- blocker / stop：readiness 无剩余 blocker。执行阶段仍必须串行：**已验收代码未并入 main 前不得 teardown 旧 M7；旧 M7 teardown 未 PASS 前不得创建新 run。** 新 M7 禁止导入 2026-10-04 冻结点后的主框新增对话，禁止复用旧 M7 测试生活，禁止由栖迟代发第一条自然消息；仍不得进入 M8 / M9 / M10 / W10 / W11。
+- blocker / stop：readiness 无剩余 blocker。执行阶段仍必须串行：**已验收代码未并入 main 前不得 teardown 旧 M7；旧 M7 teardown 未 PASS 前不得创建新 run。** 新 M7 禁止导入 2026-10-04 冻结点后的主框新增对话，禁止复用旧 M7 测试生活，禁止由栖迟代发第一条自然消息；仍不得进入 M8 / M9 / M10 / W10 / W11。**风险边界新增裁决：只要 canonical / NightG 本体资料与正式运行状态不受影响，测试副本内部的错乱、失败、报废、重建都属于允许的正常踩坑，不再为保护 disposable 测试框本身增加额外多轮保护性测试。** 详见 `docs/full-stack-m7/Sol_full_stack_M7测试副本风险边界裁决_20261007.md`。
 - 放行后的资料来源：按青翎裁决 `docs/full-stack-m7/Sol_full_stack_M7资料基线冻结裁决_20261007.md`，复用旧 first-live M7 的 2026-10-04 冻结资料基线，不导入当前主框冻结点后的新增对话、不做最后 catch-up。新 full-stack M7 将发行全新 run/snapshot/thread/runtime identity，但 source cutoff / logical branch point 故意锚定旧冻结基线；只复用来源资料，不复用旧运行状态。此裁决已保留，本轮未执行真实创建。
 - 当前旧 M7：保持原样，未 teardown、未移动 branch point、未原地接 Web。`M7-LIVE-RECALL-001` 为 `ENGINEERING FIX ACCEPTED / DESKTOP RESTART OCCURRED / NATURAL CONFIRMATION NOT OBSERVED`，不阻塞 readiness，也不制造私人历史 probe。
 
@@ -40,4 +40,4 @@
 ---
 
 更新时间：2026-10-07
-更新者：Sol（full-stack M7 readiness 最终 ACCEPTED / RELEASED；下一步为 merge hygiene → 旧 M7 closeout/teardown → 新 full-stack M7 创建后停等青翎）
+更新者：Sol（readiness 已 RELEASE；新增测试副本风险边界：重点保护 NightG 本体/canonical，允许 disposable M7 在隔离范围内正常踩坑、失败和重建）
