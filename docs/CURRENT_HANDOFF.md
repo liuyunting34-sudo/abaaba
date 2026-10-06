@@ -19,16 +19,16 @@
 
 ## 小网页
 
-- 当前状态：**W9 深色视觉已完成施工并通过青翎电脑 / 手机真实设备主观验收；Sol 首次复核发现 1 个公开过程事件漏显 blocker，W9 尚未关账。**
-- working branch：`qichi/w9-dark-visual-20261006`；当前 branch tip：`bb86f4604a70b43da2fee9b5a2cdf1c4e3d7fd98`。
-- implementation：`2719d0b3820f3c40c4ad4d1adc3d718f65226d9a`；青翎首轮视觉校准：`52c7d663c19a814fc6a230cadfcac6227a23822c`。
-- 当前首读：`docs/stage9/Sol_W9深色视觉首次复核_公开过程事件补口_20261006.md`；施工交接：`docs/stage9/栖迟_W9深色视觉施工交接_20261006.md`；正式施工边界：`docs/stage9/Sol_W9深色视觉正式施工单_20261006.md`。
-- 已确认通过：深色视觉本身不再返工；正式 22 个运行 PNG 已按视觉真源落库；首页、聊天页、资料一级页、资料子页面、电脑 / 手机响应式与青翎主观体验无当前视觉 blocker；`src/` 后端未因视觉重写。
-- 当前 blocker：`public/chat-view-model.mjs` 对 `item.started / item.completed` 只放行 `commandExecution / fileChange`，会静默漏掉 `webSearch` 及其它 app-server 已公开的用户可见过程 item，未满足“Codex / app-server 公开什么，过程区就显示什么”的诊断目标。不得因此读取隐藏 reasoning。
-- next action：栖迟只做公开过程事件的窄补口与 W9 定向非模型测试；不再调深色视觉，不顺手做浅色、额度、资料层级、ledger 或 W10。补口后交 Sol 窄复核。
-- 非 blocker / 已知项：资料历史当前用单页下拉而非多级历史页，本轮按青翎真实设备体验不返工；小账本未单列“简介 / 规则”说明块，本轮不返工；5 小时 / 周额度仍因缺少真实接口显示 `—`，必须在 W9 完整关账 / W10 前另行明确公开数据来源与刷新合同。
-- W9 整阶段仍未关账：正式浅色视觉、附件缩略图 / 查看体验、输入框 / 键盘细节、真实额度等现行 W9 蓝图剩余项仍需后续收口。W10/W11、真实 NightG/M7/canonical、production memory、正式 heartbeat、真实游戏内容继续锁定。
+- 当前状态：**W9 深色正式视觉子阶段已通过青翎电脑 / 手机真实设备验收与 Sol 二次窄复核；公开过程事件漏显已修复。当前进入 merge hygiene，W9 整阶段仍未关账。**
+- working branch：`qichi/w9-dark-visual-20261006`；当前已复核 branch tip：`49fb369134215738d4cca77218a1a6b868c1880e`。
+- 关键实现：视觉 implementation `2719d0b`；首轮视觉校准 `52c7d66`；真实设备最终校准 / WebP 加载优化 `49215fe`；公开过程事件补口 `4931628`。
+- 当前首读：`docs/stage9/Sol_W9公开过程事件补口二次复核_深色子阶段验收_20261006.md`；首次复核：`docs/stage9/Sol_W9深色视觉首次复核_公开过程事件补口_20261006.md`；施工交接：`docs/stage9/栖迟_W9深色视觉施工交接_20261006.md`。
+- 已验收：当前深色视觉不再返工；首页、聊天页、资料一级页、资料子页面及手机 / 桌面响应式无当前视觉 blocker；公开 process item 不再因 `commandExecution / fileChange` 二元白名单漏显，且不展示隐藏 reasoning；相关串行非模型测试 `8/8 PASS`，此前全量基线 `175/175 PASS`。
+- merge hygiene：当前 W9 branch 与 main 已分叉；branch 的 `CURRENT_HANDOFF.md` 记忆系统区块已经落后。合并时必须保留 **main 当前 M7 narrow finding**，不得让 branch 旧门牌把记忆系统状态回退为旧的 `M7_NORMAL_RUNNING`。
+- next action：栖迟 / 合并者把 W9 branch 与最新 main 对齐并创建 / 更新 PR；只做冲突收口，不再追加视觉优化。合并后由 Sol 在 main 更新小网页最终门牌。
+- 已知非 blocker：5 小时 / 周额度真实值仍无冻结公开接口，继续显示 `—`；资料历史单页下拉与小账本未单列说明块按青翎真实体验不返工。
+- W9 overall 仍未关账：正式浅色视觉、附件缩略图 / 查看体验、输入框 / 键盘最终体验、真实额度及接近正式 runtime 后的剩余体验项仍待后续收口。W10/W11、真实 NightG/M7/canonical、production memory、正式 heartbeat、真实游戏内容继续锁定。
 ---
 
 更新时间：2026-10-06
-更新者：Sol（W9 深色视觉主观验收通过；公开过程事件补口待栖迟；记忆系统区块原样保留）
+更新者：Sol（W9 深色子阶段二次复核通过，进入 merge hygiene；记忆系统区块原样保留）
