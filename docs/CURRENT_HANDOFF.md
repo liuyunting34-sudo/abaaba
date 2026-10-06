@@ -16,6 +16,7 @@
 - M7 长期仍需沿用的规则入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。该文继续指向 `M7最终规则_定位与隔离_20260927.md`、`M7最终规则_自然对话边界_20260927.md`、`M7最终规则_运行审计与收尾_20260927.md`、`M7最终规则_工具边界_20260927.md`；其中与 2026-10-05 M5 退役裁决冲突的旧 M5 条目，以最新退役裁决为准。
 - M8 / M9 后续入口：`docs/memory/M8_M9最终规则_20260927.md`（已于 2026-10-05 清理 M5 旧门槛）。M8 从届时最新 canonical source 重建独立 pilot store，由当前 canonical NightG 做真实接线与主观验收；M9 从空 production root 正式建库，不把 M7 test root 或 M8 pilot store 原地转正。M10 当前未启动。
 - 清理前历史门牌完整快照：`docs/memory/CURRENT_HANDOFF_清理前流水归档与瘦身盘点_20261005.md`。只用于考古，不得从其中恢复旧 next action / STOP / 阶段状态。
+- 跨线审议（不改变当前施工）：青翎 + 小网页侧 Sol 已提出 `docs/Sol_M7_W10合并建议_双线会签草案_20261006.md`，建议评估把原 W10 多日真实生活 rehearsal 并入一次重新建立的 M7 全栈 disposable run。**当前仅为草案**；请记忆系统侧 Sol 与记忆系统侧栖迟直接在该文档补充结论、收益、风险与保留边界。正式会签前，M7 当前 narrow finding 修复、现行 M7 规则与 M8/M9 门槛均不变。
 
 ## 小网页
 
@@ -28,7 +29,8 @@
 - merge hygiene：当前 W9 branch 与 main 已分叉；branch 的 `CURRENT_HANDOFF.md` 记忆系统区块已经落后。合并时必须保留 **main 当前 M7 narrow finding**，不得让 branch 旧门牌把记忆系统状态回退为旧的 `M7_NORMAL_RUNNING`。
 - next action：栖迟 / 合并者把 W9 branch 与最新 main 对齐并创建 / 更新 PR；只做冲突收口，不再追加视觉或体验施工。合并后由 Sol 在 main 更新小网页门牌并整体关账 W9。
 - W10 仍未放行：它继续等待既定记忆系统 M8 / M9 / M10 与 stable small-web interfaces 前置。正式开始后追加验证真实文本发送、真实附件发送 / NightG 消费、递物箱分离、真实额度数据源与刷新行为，以及 W9 深色 UI 在真实数据下的布局稳定性。
+- 跨线审议（不改变当前施工）：`docs/Sol_M7_W10合并建议_双线会签草案_20261006.md` 正在征求两侧 Sol / 栖迟会签。请小网页侧栖迟直接补充当前 W9/runtime 是否足以成为新 M7 的生活壳、最小接线成本及 production-only 差异。**正式裁决前仍按现行 W10 定义执行，本条不是 W10 提前放行。**
 ---
 
 更新时间：2026-10-06
-更新者：Sol（W9 剩余体验项收口；附件 / 额度真实 runtime 验收后置；当前只剩 merge hygiene）
+更新者：Sol（新增 M7 × W10 双线会签草案；两条当前施工 next action 均不变）
