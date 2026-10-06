@@ -11,8 +11,8 @@
 - 当前实现提交：`27918e78c23ba381742fb9d7fd02b30822eceeea`。
 - 当前首读：`docs/full-stack-m7/Sol_full_stack_M7_readiness二次复核_native_compaction补口_20261006.md`。上一轮返修：`docs/full-stack-m7/栖迟_full_stack_M7_readiness三项返修与真实runtime补证_20261006.md`；真实 runtime 证据：`docs/full-stack-m7/full_stack_M7_runtime_repair_evidence_20261006.json`。
 - 已验证：本轮相关窄测试 `19/19 PASS`；真实 body-free app-server smoke `PASS`，exact `gpt-5.6-sol / medium / openai`、Memory read/generation OFF、context injection、stream/terminal、独立进程 reopen/resume、audit 去重、teardown 均通过。两次 pre-turn 失败已 rollback PASS；成功 smoke 只发一个 synthetic model turn。原全量 `185/185` 基线未重跑。
-- next action：栖迟只处理 FS-M7-READINESS-004：让 CurrentContextSnapshotAdapter 接受 raw `compaction` / `context_compaction`、拒绝或显式转换 UI `contextCompaction` marker，并用真实 app-server 的 body-free synthetic source thread 产生一个真实 native compaction checkpoint，迁入 fresh destination thread 后完成极小 turn + teardown。只跑直接相关窄测试，完成后停止交 Sol 复核。
-- blocker / stop：当前唯一 readiness blocker 为 **native compaction raw checkpoint 真路径未闭合**。不得销毁旧 M7、移动旧 branch point、导入或读取 NightG 完整私人正文、建立真实 full-stack NightG thread、创建真实新 snapshot/run、启动新测试生活，或进入 M8 / M9 / M10 / W10 / W11；不得为 `M7-LIVE-RECALL-001` 制造私人历史 probe；不得重跑已达到停止条件的 `185/185` 全量非模型测试；不得重开已关闭的 001/002/003。
+- next action：栖迟只处理 FS-M7-READINESS-004：让 CurrentContextSnapshotAdapter 接受 raw `compaction` / `context_compaction`、拒绝或显式转换 UI `contextCompaction` marker，并用真实 app-server 的 body-free synthetic source thread 产生一个真实 native compaction checkpoint，迁入 fresh destination thread 后完成极小 turn + teardown。只跑直接相关窄测试，完成后停止交 Sol 复核。**放行后的真实新 full-stack M7 不再 catch up 当前主框新增内容，资料来源按 `docs/full-stack-m7/Sol_full_stack_M7资料基线冻结裁决_20261007.md` 复用旧 first-live M7 的 2026-10-04 冻结资料基线。**
+- blocker / stop：当前唯一 readiness blocker 为 **native compaction raw checkpoint 真路径未闭合**。不得销毁旧 M7、导入当前主框冻结点后的新增对话、建立真实 full-stack NightG thread、创建真实新 snapshot/run、启动新测试生活，或进入 M8 / M9 / M10 / W10 / W11；不得为 `M7-LIVE-RECALL-001` 制造私人历史 probe；不得重跑已达到停止条件的 `185/185` 全量非模型测试；不得重开已关闭的 001/002/003。新 full-stack M7 将发行全新 run/snapshot/thread/runtime identity，但 source cutoff / logical branch point 故意锚定旧 M7 的 2026-10-04 冻结资料基线，不做最后 catch-up。
 - 当前旧 M7：保持原样，未 teardown、未移动 branch point、未原地接 Web。`M7-LIVE-RECALL-001` 为 `ENGINEERING FIX ACCEPTED / DESKTOP RESTART OCCURRED / NATURAL CONFIRMATION NOT OBSERVED`，不阻塞 readiness，也不制造私人历史 probe。
 
 ## 记忆系统
@@ -38,5 +38,5 @@
 
 ---
 
-更新时间：2026-10-06
-更新者：Sol（full-stack M7 readiness 二次复核：001/002/003 CLOSED；只剩 FS-M7-READINESS-004 native compaction 真路径补口）
+更新时间：2026-10-07
+更新者：Sol（记录青翎资料基线裁决：新 full-stack M7 使用旧 M7 的 2026-10-04 冻结资料，不同步最近主框测试讨论；readiness 仍只剩 FS-M7-READINESS-004）
