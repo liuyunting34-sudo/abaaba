@@ -294,9 +294,14 @@ test("W7 HTTP surface keeps handoff box, games and capability state separate fro
     assert.equal(capabilities.multimodal.networkCalled, false);
     assert.equal(capabilities.tools.some((entry) => entry.name === "write_sandbox_foreground_page"), true);
     const page = await (await fetch(`${base}/library.html`, { headers: { cookie } })).text();
-    assert.match(page, /递物箱/);
+    const chatPage = await (await fetch(`${base}/`, { headers: { cookie } })).text();
+    const chatScript = await (await fetch(`${base}/app.js`, { headers: { cookie } })).text();
     assert.match(page, /游戏小屋/);
-    assert.match(page, /能力与 provider/);
+    assert.doesNotMatch(page, /能力与 provider/);
+    assert.match(chatPage, /普通附件/);
+    assert.match(chatPage, /递物箱/);
+    assert.match(chatScript, /\/api\/attachments/);
+    assert.match(chatScript, /\/api\/w7\/handoff-box/);
     const foregroundWrite = await fetch(`${base}/api/library/foreground`, { method: "POST", headers, body: "{}" });
     assert.equal(foregroundWrite.status, 404, "Qingling UI remains read-only for foreground");
     const heartbeat = await (await fetch(`${base}/api/w7/heartbeat/trigger`, { method: "POST", headers: { cookie, origin: base } })).json();

@@ -6,28 +6,26 @@
     <title>NightG · 首页</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body class="library-page">
-    <main class="library-shell home-shell">
-      <header class="library-header">
-        <div>
-          <p class="eyebrow">长期主框 sandbox · W8</p>
-          <h1>NightG</h1>
-        </div>
-        <button id="home-theme" type="button">明暗</button>
-      </header>
-      <nav class="home-grid" aria-label="主要页面">
-        <a class="resource-card home-destination" href="/"><strong>聊天</strong><span>回到当前对话与审核。</span></a>
-        <a class="resource-card home-destination" href="/library.html"><strong>功能页</strong><span>查看合成资料、递物箱、游戏小屋和 sandbox 能力。</span></a>
+  <body class="home-page">
+    <main class="home-shell">
+      <button id="home-theme" class="image-button home-theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <img src="/assets/w9/nav-theme-lamp.webp" alt="" />
+      </button>
+      <section class="home-hero-wrap" aria-label="NightG 的夜晚小屋">
+        <img class="home-hero" src="/assets/w9/home-hero-nightg-n-v2.webp" alt="NightG 站在亮着灯的小门旁，猫趴在台阶边" />
+      </section>
+      <div class="home-copy" aria-label="欢迎回家，始于 2026 年 5 月 7 日">
+        <p class="home-welcome">“欢迎回家”</p>
+        <p class="home-since">Since 2026.05.07</p>
+      </div>
+      <nav class="home-entries" aria-label="主要页面">
+        <a class="home-entry" href="/library.html" aria-label="进入资料页" title="资料"><img src="/assets/w9/home-entry-data.webp" alt="" /></a>
+        <a class="home-entry" href="/" aria-label="进入聊天" title="聊天"><img src="/assets/w9/home-entry-chat.webp" alt="" /></a>
       </nav>
     </main>
     <script type="module">
-      const saved = localStorage.getItem("nightg:theme");
-      document.body.dataset.theme = saved ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-      document.querySelector("#home-theme").addEventListener("click", () => {
-        const next = document.body.dataset.theme === "light" ? "dark" : "light";
-        document.body.dataset.theme = next;
-        localStorage.setItem("nightg:theme", next);
-      });
+      import { bindThemeButton } from "/theme.js";
+      bindThemeButton(document.querySelector("#home-theme"));
     </script>
   </body>
 </html>

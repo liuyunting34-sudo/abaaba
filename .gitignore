@@ -1,3 +1,6 @@
 runtime/
 .local/
 *.log
+
+# Local-only licensed font used for Qingling's personal preview; do not redistribute.
+public/assets/w9/shibayi-handwriting-ui.woff2
