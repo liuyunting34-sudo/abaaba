@@ -57,6 +57,9 @@ const contentTypes = {
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
+  ".webp": "image/webp",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
 };
 
 export async function createApplication({
@@ -409,7 +412,13 @@ export async function createApplication({
         if (!filePath.startsWith(publicDir + path.sep)) return sendJson(response, 403, { error: "forbidden" });
         try {
           const body = await readFile(filePath);
-          response.writeHead(200, { "content-type": contentTypes[path.extname(filePath)] ?? "application/octet-stream" });
+          const headers = {
+            "content-type": contentTypes[path.extname(filePath)] ?? "application/octet-stream",
+            "cache-control": url.pathname.startsWith("/assets/w9/")
+              ? "public, max-age=31536000, immutable"
+              : "no-cache",
+          };
+          response.writeHead(200, headers);
           return response.end(body);
         } catch (error) {
           if (error.code !== "ENOENT") throw error;

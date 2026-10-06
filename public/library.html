@@ -7,35 +7,37 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body class="library-page data-page">
-    <img class="page-edge data-edge data-edge-left" src="/assets/w9/data-edge-left.png" alt="" />
-    <img class="page-edge data-edge data-edge-right" src="/assets/w9/data-edge-right.png" alt="" />
+    <img class="page-edge data-edge data-edge-left" src="/assets/w9/data-edge-left.webp" alt="" />
+    <img class="page-edge data-edge data-edge-right" src="/assets/w9/data-edge-right.webp" alt="" />
     <main class="library-shell">
       <header class="site-header">
-        <a class="image-button nav-home" href="/home.html" aria-label="返回首页" title="返回首页"><img src="/assets/w9/nav-home-door.png" alt="" /></a>
+        <a class="image-button nav-home" href="/home.html" aria-label="返回首页" title="返回首页"><img src="/assets/w9/nav-home-door.webp" alt="" /></a>
         <p class="quota" aria-label="使用额度"><span>5小时：—</span><i aria-hidden="true"></i><span>本周：—</span></p>
-        <button id="library-theme" class="image-button nav-theme" type="button" aria-label="切换明暗主题" title="切换明暗主题"><img src="/assets/w9/nav-theme-lamp.png" alt="" /></button>
+        <button id="library-theme" class="image-button nav-theme" type="button" aria-label="切换明暗主题" title="切换明暗主题"><img src="/assets/w9/nav-theme-lamp.webp" alt="" /></button>
       </header>
-      <section class="calendar-shell" aria-labelledby="calendar-title">
-        <img class="calendar-frame-art" src="/assets/w9/data-calendar-frame.png" alt="" />
-        <div class="calendar-content">
-          <div class="calendar-heading">
-            <button id="previous-month" type="button" aria-label="上个月">‹</button>
-            <h1 id="calendar-title"></h1>
-            <button id="next-month" type="button" aria-label="下个月">›</button>
+      <div class="library-scroll">
+        <section class="calendar-shell" aria-labelledby="calendar-title">
+          <img class="calendar-frame-art" src="/assets/w9/data-calendar-frame.webp" alt="" />
+          <div class="calendar-content">
+            <div class="calendar-heading">
+              <button id="previous-month" type="button" aria-label="上个月">‹</button>
+              <h1 id="calendar-title"></h1>
+              <button id="next-month" type="button" aria-label="下个月">›</button>
+            </div>
+            <div class="weekday-row" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div id="calendar" class="calendar-grid"></div>
           </div>
-          <div class="weekday-row" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
-          <div id="calendar" class="calendar-grid"></div>
-        </div>
-      </section>
-      <nav class="app-grid" aria-label="资料与功能">
-        <a class="app-entry" href="/library-detail.html?view=agents"><span class="app-tile"><img src="/assets/w9/data-agents.png" alt="" /></span><span>AGENTS</span></a>
-        <a class="app-entry" href="/library-detail.html?view=personality"><span class="app-tile"><img src="/assets/w9/data-personality.png" alt="" /></span><span>人格自述</span></a>
-        <a class="app-entry" href="/library-detail.html?view=foreground"><span class="app-tile"><img src="/assets/w9/data-foreground.png" alt="" /></span><span>眼前页</span></a>
-        <a class="app-entry" href="/library-detail.html?view=ledger"><span class="app-tile"><img src="/assets/w9/data-ledger.png" alt="" /></span><span>小账本</span></a>
-        <a class="app-entry" href="/library-detail.html?view=games"><span class="app-tile"><img src="/assets/w9/data-games.png" alt="" /></span><span>游戏小屋</span></a>
-      </nav>
-      <img class="data-bottom-art" src="/assets/w9/data-bottom-steps.png" alt="" />
-      <p id="library-error" class="error" role="alert"></p>
+        </section>
+        <nav class="app-grid" aria-label="资料与功能">
+          <a class="app-entry" href="/library-detail.html?view=agents"><span class="app-tile"><img src="/assets/w9/data-agents.webp" alt="" /></span><span>AGENTS</span></a>
+          <a class="app-entry" href="/library-detail.html?view=foreground"><span class="app-tile"><img src="/assets/w9/data-foreground.webp" alt="" /></span><span>眼前页</span></a>
+          <a class="app-entry" href="/library-detail.html?view=personality"><span class="app-tile"><img src="/assets/w9/data-personality.webp" alt="" /></span><span>人格自述</span></a>
+          <a class="app-entry" href="/library-detail.html?view=ledger"><span class="app-tile"><img src="/assets/w9/data-ledger.webp" alt="" /></span><span>小账本</span></a>
+          <a class="app-entry" href="/library-detail.html?view=games"><span class="app-tile"><img src="/assets/w9/data-games.webp" alt="" /></span><span>游戏小屋</span></a>
+        </nav>
+        <p id="library-error" class="error" role="alert"></p>
+      </div>
+      <img class="data-bottom-art" src="/assets/w9/data-bottom-steps.webp" alt="" />
     </main>
     <script type="module" src="/library.js"></script>
   </body>

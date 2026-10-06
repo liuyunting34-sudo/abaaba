@@ -9,14 +9,17 @@ const root = path.resolve(import.meta.dirname, "..");
 test("W9 ships only the formal runtime asset set", async () => {
   const assetDir = path.join(root, "public", "assets", "w9");
   const files = (await readdir(assetDir)).sort();
-  assert.deepEqual(files, [
+  const pngFiles = files.filter((file) => file.endsWith(".png"));
+  const webpFiles = files.filter((file) => file.endsWith(".webp"));
+  assert.deepEqual(pngFiles, [
     "chat-edge-left.png", "chat-edge-right.png", "chat-line-branch.png", "chat-line-main.png",
     "chat-process-bar.png", "chat-user-bubble-frame.png", "data-agents.png", "data-app-tile.png",
     "data-bottom-steps.png", "data-calendar-frame.png", "data-edge-left.png", "data-edge-right.png",
     "data-foreground.png", "data-games.png", "data-ledger.png", "data-personality.png",
-    "home-entry-chat.png", "home-entry-data.png", "home-hero-nightg-n.png", "nav-back.png",
+    "home-entry-chat.png", "home-entry-data.png", "home-hero-nightg-n-v2.png", "home-hero-nightg-n.png", "nav-back.png",
     "nav-home-door.png", "nav-theme-lamp.png",
   ]);
+  assert.deepEqual(webpFiles, pngFiles.map((file) => file.replace(/\.png$/, ".webp")));
   await Promise.all(files.map((file) => access(path.join(assetDir, file))));
 });
 
@@ -30,29 +33,29 @@ test("W9 pages expose the frozen dark-layout hierarchy without dashboard control
     readFile(path.join(root, "public", "styles.css"), "utf8"),
     readFile(path.join(root, "public", "theme.js"), "utf8"),
   ]);
-  assert.match(home, /home-hero-nightg-n\.png/);
-  assert.match(home, /home-entry-chat\.png/);
-  assert.match(home, /home-entry-data\.png/);
+  assert.match(home, /home-hero-nightg-n-v2\.webp/);
+  assert.match(home, /home-entry-chat\.webp/);
+  assert.match(home, /home-entry-data\.webp/);
   assert.doesNotMatch(home, /长期主框 sandbox|<h1>NightG<\/h1>|logout/);
 
-  assert.match(chat, /nav-home-door\.png/);
-  assert.match(chat, /chat-line-main\.png/);
+  assert.match(chat, /nav-home-door\.webp/);
+  assert.match(chat, /chat-line-main\.webp/);
   assert.match(chat, /普通附件/);
   assert.match(chat, /递物箱/);
   assert.doesNotMatch(chat, /id="logout"|>资料页<|已连接/);
   assert.match(script, /\/api\/attachments/);
   assert.match(script, /\/api\/w7\/handoff-box/);
 
-  assert.match(library, /data-calendar-frame\.png/);
-  assert.match(library, /data-bottom-steps\.png/);
+  assert.match(library, /data-calendar-frame\.webp/);
+  assert.match(library, /data-bottom-steps\.webp/);
   assert.match(library, /view=agents/);
   assert.match(library, /view=games/);
   assert.doesNotMatch(library, /能力与 provider|递物箱|虚线/);
   assert.ok(library.indexOf('class="app-grid"') < library.indexOf('class="data-bottom-art"'));
-  assert.match(detail, /nav-back\.png/);
+  assert.match(detail, /nav-back\.webp/);
   assert.match(styles, /pointer-events:\s*none/);
   assert.match(styles, /--ng-bg:\s*#0f171f/i);
-  assert.match(styles, /repeat\(auto-fit,\s*minmax\(140px,\s*1fr\)\)/);
+  assert.match(styles, /grid-template-columns:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(theme, /saved \?\? "dark"/);
 });
 

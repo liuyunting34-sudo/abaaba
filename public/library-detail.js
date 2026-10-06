@@ -151,7 +151,7 @@ function gamesPage() {
   pageHeading("游戏小屋", "通用入口");
   const body = element("section", "reading-block game-entry-page");
   const icon = element("img", "game-entry-icon");
-  icon.src = "/assets/w9/data-games.png";
+  icon.src = "/assets/w9/data-games.webp";
   icon.alt = "";
   body.append(icon);
   content.append(body);

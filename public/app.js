@@ -42,6 +42,14 @@ let sharedRefresh = Promise.resolve();
 let sharedActiveTurnId = null;
 let sharedTransition = null;
 
+function resizeMessageInput() {
+  message.style.height = "auto";
+  const maxHeight = Number.parseFloat(getComputedStyle(message).maxHeight);
+  const nextHeight = Number.isFinite(maxHeight) ? Math.min(message.scrollHeight, maxHeight) : message.scrollHeight;
+  message.style.height = `${nextHeight}px`;
+  message.style.overflowY = Number.isFinite(maxHeight) && message.scrollHeight > maxHeight ? "auto" : "hidden";
+}
+
 async function apiFetch(input, init) {
   const response = await window.fetch(input, init);
   if (response.status === 401) {
@@ -95,6 +103,7 @@ function restoreDeviceState(lineId = currentLineId) {
     errorView.textContent = "上一条消息是否送达尚未确认；恢复连接后会自动核对，也可以保持原文重试。";
   }
   requestAnimationFrame(() => {
+    resizeMessageInput();
     timeline.scrollTop = Number.isFinite(state.scrollTop) ? state.scrollTop : timeline.scrollHeight;
   });
 }
@@ -109,6 +118,7 @@ function reconcilePendingSubmission() {
   pendingSubmission = null;
   if (clearVisibleDraft) {
     message.value = "";
+    resizeMessageInput();
     attachmentIds = [];
     attachmentDrafts = [];
     renderAttachmentDrafts();
@@ -123,7 +133,9 @@ bindThemeButton(themeButton);
 function formatTime(value) {
   if (!value) return "";
   const date = new Date(value);
-  return Number.isNaN(date.valueOf()) ? "" : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (Number.isNaN(date.valueOf())) return "";
+  const pad = (part) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}年${pad(date.getMonth() + 1)}月${pad(date.getDate())}日 ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function render({ preserveScroll = false } = {}) {
@@ -144,18 +156,21 @@ function render({ preserveScroll = false } = {}) {
       row.className = "message-row user-message";
       const meta = document.createElement("div");
       meta.className = "message-meta";
-      meta.textContent = `青翎${formatTime(block.at) ? ` · ${formatTime(block.at)}` : ""}`;
+      meta.textContent = `QL${formatTime(block.at) ? ` · ${formatTime(block.at)}` : ""}`;
       const bubble = document.createElement("article");
       bubble.className = "bubble user";
       const body = document.createElement("div");
       body.className = "message-text clamped";
-      body.textContent = block.text;
       for (const attachment of block.attachments) {
         const label = document.createElement("span");
         label.className = "message-attachment";
         label.textContent = `📎 ${attachment.name}`;
         body.append(label);
       }
+      const copy = document.createElement("span");
+      copy.className = "message-copy";
+      copy.textContent = block.text;
+      body.append(copy);
       const toggle = document.createElement("button");
       toggle.className = "message-toggle";
       toggle.type = "button";
@@ -167,7 +182,7 @@ function render({ preserveScroll = false } = {}) {
       });
       bubble.append(body, toggle);
       row.append(meta, bubble);
-      requestAnimationFrame(() => { toggle.hidden = body.scrollHeight <= body.clientHeight + 1; });
+      requestAnimationFrame(() => { toggle.hidden = copy.scrollHeight <= copy.clientHeight + 1; });
       return row;
     }
 
@@ -213,7 +228,12 @@ function render({ preserveScroll = false } = {}) {
     if (block.response) {
       const reply = document.createElement("article");
       reply.className = "bubble assistant";
-      reply.textContent = block.response;
+      for (const paragraph of block.response.split(/\n{2,}/)) {
+        const content = document.createElement("span");
+        content.className = "response-paragraph";
+        content.textContent = paragraph;
+        reply.append(content);
+      }
       row.append(reply);
     }
     return row;
@@ -511,6 +531,7 @@ composer.addEventListener("submit", async (event) => {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
     message.value = "";
+    resizeMessageInput();
     attachmentIds = [];
     attachmentDrafts = [];
     pendingSubmission = null;
@@ -542,7 +563,11 @@ timeline.addEventListener("click", async (event) => {
   }
 });
 
-message.addEventListener("input", () => saveDeviceState());
+message.addEventListener("input", () => {
+  resizeMessageInput();
+  saveDeviceState();
+});
+window.addEventListener("resize", resizeMessageInput);
 timeline.addEventListener("scroll", () => saveDeviceState(), { passive: true });
 window.addEventListener("pagehide", () => saveDeviceState());
 
