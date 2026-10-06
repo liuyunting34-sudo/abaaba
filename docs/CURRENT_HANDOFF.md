@@ -13,6 +13,7 @@
 - 已验证：本轮定向测试 `3/3 PASS`；真实 body-free native-compaction smoke `PASS`，exact `gpt-5.6-sol / medium / openai`、Memory OFF。一次真实 compaction 取得 raw `compaction` checkpoint，迁入 fresh destination 后一个极小 synthetic turn 通过；source/destination teardown 最终均 PASS。destination 初次 workspace EBUSY 的 partial receipt 保留，局部清理重试通过，未增加模型调用。raw `context_compaction` 兼容由窄测试证明。此前 `19/19`、`185/185` 和 001/002/003 smoke 均未重跑。
 - next action：栖迟已停止施工；Sol 正式复核 FS-M7-READINESS-004 的代码、定向测试与真实 checkpoint 迁移证据，并决定 readiness 最终 ACCEPTED/RELEASE。详细实现与证据留在 working branch，固定入口同步 main。
 - blocker / stop：无已知本轮实现 blocker；**Sol 最终复核与 readiness 放行尚未完成**，不得把本机 PASS 写成 004 CLOSED 或最终 RELEASE。不得销毁旧 M7、移动旧 branch point、导入或读取 NightG 完整私人正文、建立真实 full-stack NightG thread、创建真实新 snapshot/run、启动新测试生活，或进入 M8 / M9 / M10 / W10 / W11；不得为 `M7-LIVE-RECALL-001` 制造私人历史 probe；不得重跑已达到停止条件的 `185/185` 全量非模型测试；不得重开已关闭的 001/002/003。
+- 放行后的资料来源：按青翎裁决 `docs/full-stack-m7/Sol_full_stack_M7资料基线冻结裁决_20261007.md`，复用旧 first-live M7 的 2026-10-04 冻结资料基线，不导入当前主框冻结点后的新增对话、不做最后 catch-up。新 full-stack M7 将发行全新 run/snapshot/thread/runtime identity，但 source cutoff / logical branch point 故意锚定旧冻结基线；只复用来源资料，不复用旧运行状态。此裁决已保留，本轮未执行真实创建。
 - 当前旧 M7：保持原样，未 teardown、未移动 branch point、未原地接 Web。`M7-LIVE-RECALL-001` 为 `ENGINEERING FIX ACCEPTED / DESKTOP RESTART OCCURRED / NATURAL CONFIRMATION NOT OBSERVED`，不阻塞 readiness，也不制造私人历史 probe。
 
 ## 记忆系统
