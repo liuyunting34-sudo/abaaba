@@ -1,7 +1,7 @@
 {
   "schema_version": "m7-live-recall-narrow-fix-evidence-v1",
   "finding_id": "M7-LIVE-RECALL-001",
-  "status": "SYNTHETIC_PASS_RUNTIME_DEPLOYED_RESTART_REQUIRED",
+  "status": "SYNTHETIC_PASS_R1_PAGINATION_FIXED_RUNTIME_DEPLOYED_RESTART_REQUIRED",
   "frozen_identity": {
     "run_id": "m7.run.4b5d1ce560bd0c46eb5c5566a2e96c0c",
     "snapshot_id": "m7.snapshot.4364f5b153c2f58e76af78707ba56849",
@@ -89,14 +89,34 @@
     "write_tool_count": 0,
     "private_history_query_performed": false
   },
+  "r1_global_pagination": {
+    "page_size_max": 3,
+    "source_order": "source-era-asc_then_m3-order",
+    "cross_source_simple_concatenation": false,
+    "model_visible_cursor": true,
+    "cursor_binds": [
+      "query",
+      "source_era",
+      "date",
+      "locator artifact id",
+      "locator index fingerprint",
+      "alias version and integrity",
+      "sealed handoff id",
+      "canonical dependency"
+    ],
+    "old_cursor_fails_after_query_filter_source_or_locator_identity_change": true
+  },
   "synthetic_regression": {
     "command": "node --test tests/memory-m3.test.mjs tests/memory-m7-live-recall.test.mjs tests/memory-m7-runtime-bundle.test.mjs",
-    "tests": 18,
-    "passed": 18,
+    "tests": 19,
+    "passed": 19,
     "failed": 0,
     "checks": [
       "Chat source filter returns a synthetic Chat candidate",
       "R1 candidates contain no body text",
+      "Chat and Codex simultaneous matches return at most three candidates per global page",
+      "global next cursor returns a non-overlapping next page",
+      "query/date/source-era/locator identity changes reject the old cursor",
       "initial R3 reads one bounded segment",
       "R3 expands one adjacent step per explicit call",
       "visible-history IDs cannot be read as Archive locators",
@@ -112,6 +132,7 @@
     "server_version": "0.2.0",
     "ordinary_navigation_tool_count": 7,
     "archive_tools_present": true,
+    "archive_search_cursor_present": true,
     "four_history_tools_have_readonly_annotations": true
   },
   "installed_file_identities": [
@@ -122,8 +143,8 @@
     },
     {
       "logical_name": "shared/archive_recall_tools.mjs",
-      "bytes": 2954,
-      "sha256": "4c7146bdc9b10315833271604bba7b204c53359d996aa612fdcb1e9bb3708cca"
+      "bytes": 3132,
+      "sha256": "0cdf07ab26fbb4c250462c97493350f0843cfb3faad140c942bd66f43a1b5a5d"
     },
     {
       "logical_name": "shared/m7-ordinary-navigation.mjs",
@@ -132,8 +153,8 @@
     },
     {
       "logical_name": "run-local/m7-live-recall.mjs",
-      "bytes": 6628,
-      "sha256": "e68f7b2a318faec5f440435785deabe55e73a86557946402bdfe3816699a2a68"
+      "bytes": 9491,
+      "sha256": "5538f8d50ced0471c078e33282610a7e8b59b809c93066d31ed1178fd4bb7630"
     },
     {
       "logical_name": "run-local/plugin-mcp.json",

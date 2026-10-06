@@ -61,6 +61,26 @@ test("M7 live Archive R1 filters Chat candidates and R3 stays bounded with one-s
   });
 });
 
+test("M7 live Archive R1 globally pages Chat and Codex with a bound deterministic cursor", async () => {
+  await fixture(async ({ profile }) => {
+    const recall = await openM7ArchiveLiveRecall({ profileDir: profile });
+    const first = await recall.search({ request_ref: "synthetic-global-page-1", query: "纸花" });
+    assert.equal(first.status, "candidates");
+    assert(first.candidates.length <= 3);
+    assert.equal(first.has_more, true);
+    assert(first.next_cursor);
+    const second = await recall.search({ request_ref: "synthetic-global-page-2", query: "纸花", cursor: first.next_cursor });
+    assert.equal(second.status, "candidates");
+    assert(second.candidates.length <= 3);
+    assert.equal(new Set([...first.candidates, ...second.candidates].map((candidate) => candidate.locator_id)).size, first.candidates.length + second.candidates.length);
+    await assert.rejects(() => recall.search({ request_ref: "changed-query", query: "回答", cursor: first.next_cursor }), /does not match/);
+    await assert.rejects(() => recall.search({ request_ref: "changed-date", query: "纸花", date: "2026-10-01", cursor: first.next_cursor }), /does not match/);
+    await assert.rejects(() => recall.search({ request_ref: "changed-source", query: "纸花", source_era: "chat", cursor: first.next_cursor }), /does not match/);
+    recall.identityByEra.set("chat", { ...recall.identityByEra.get("chat"), index_fingerprint: "changed-synthetic-index" });
+    await assert.rejects(() => recall.search({ request_ref: "changed-locator", query: "纸花", cursor: first.next_cursor }), /does not match/);
+  });
+});
+
 test("M7 live Archive routing cannot masquerade as visible-history and fails closed without profile/store", async () => {
   await fixture(async ({ temporary, profile, memory }) => {
     const recall = await openM7ArchiveLiveRecall({ profileDir: profile });

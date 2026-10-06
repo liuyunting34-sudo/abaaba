@@ -33,12 +33,14 @@ export function registerArchiveRecallTools(server) {
     {
       description:
         "当需要核对 Chat 时期、其它 Codex 对话框或已进入长期档案的历史时，按短线索和可选来源/日期查找少量候选。" +
-        "只返回路标，不返回正文；空结果不表示事情从未发生。",
+        "每页最多三条，只返回路标，不返回正文；如明确选择换一组，保持查询条件不变并把上次 next_cursor 作为 cursor。" +
+        "空结果不表示事情从未发生。",
       inputSchema: {
         request_ref: z.string().trim().min(1).max(120),
         query: z.string().trim().max(120).optional(),
         source_era: z.enum(["chat", "codex", "web"]).optional(),
         date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        cursor: z.string().trim().min(1).optional(),
       },
       annotations: READ_ONLY,
     },
@@ -74,4 +76,3 @@ export function registerArchiveRecallTools(server) {
     },
   );
 }
-
