@@ -658,15 +658,19 @@ W11 后，普通可修问题由 canonical NightG 正常生活中发现并修复�
 - Project `01_小网页_现行方案.md`：
   - W10 从完整真实资料多日 rehearsal 改为 non-living production / migration cutover preflight；
   - 原 W10 的 full-stack 生活测试职责前移到新的 full-stack M7；
-  - W11 增加 canonical migration + live stabilization / ordinary-bug maintenance 语义。
+  - 清理 W9 已验收 UI 的旧结构回潮：正式视觉仅深色，聊天顶部采用正式两层壳，递物箱回到 composer `+` 菜单，正式聊天视觉不使用头像；
+  - W10 / W11 增加同一 logical cutoff / epoch 的 snapshot coherence；
+  - W11 固定 target read-only prepare → lock all canonical writers → final delta / state closure → canonical pointer switch → Web write-open 的原子切换语义与切换前后失败路线。
 
 - Project `02_记忆系统_现行方案.md`：
   - M7 明确扩展为 full-stack Web + memory rehearsal；
-  - M8 明确为 canonical NightG 本人正式验收 / GO；
-  - M9 强调 production release build；
-  - M10 强调 steady-state + stable Web interfaces，不承担正式搬家。
+  - 每个 M7 run 冻结 exact model / effort / provider，不可用时停线重新确认，不得静默替换；
+  - M7 snapshot 同时闭合 current model-visible context、Archive high-water、公开日记、foreground、有效治理 / 权限状态与附件映射；
+  - M8 正式治理决定独立于 pilot 派生库保存；
+  - M9 production rebuild 必须 replay 当前有效治理状态；
+  - M10 强调 steady-state + stable Web interfaces，不承担正式搬家，并与 W11 使用同一原子 cutover 语义。
 
-在 Project 来源正式替换前，本文件是仓库内新的明确跨线裁决；施工者必须从仓库获得完整规则，不得猜测 Project 来源尚未同步的内容。
+NightG 主框主体性复核后的 Project 来源需要再次同步。**在本轮修订版 Project 来源替换前**，本文件是仓库内新的明确跨线裁决；施工者必须从仓库获得完整规则，不得猜测 Project 来源尚未同步的内容。
 
 ---
 
