@@ -6,11 +6,11 @@
 
 ## 记忆系统
 
-- 当前状态：**M7_LIVE_RECALL_PATCH_ONE_NARROW_FIX_PENDING**。`M7-LIVE-RECALL-001` 主体修复已接受：run-local Archive R1/R3、只读 annotations、来源路由、canonical fallback=0 均正确；但 live adapter 在跨 `source_era` 搜索时尚缺 R1 全局 `0–3` 候选上限与确定性分页，因此 desktop restart 暂缓。M7 正常自然对话可继续；M8 / M9 未启动。
+- 当前状态：**M7_LIVE_RECALL_FIX_ACCEPTED_ACTIVATION_PENDING**。`M7-LIVE-RECALL-001` 的 run-local Archive R1/R3、来源路由、只读 approval metadata 与 R1 全局 `0–3 + deterministic pagination` 已完成并由 Sol 最终验收；synthetic regression `19/19 PASS`。当前仅待青翎重启桌面激活 `run_revision=2 / tool_epoch=2`，之后在未来一次自然 Archive 使用中确认不再被 interactive approval 阻塞即可正式关闭 finding。M7 正常自然对话可继续；M8 / M9 未启动。
 - working branch：`qichi/archive-ingress-v2-20260927`。
-- 当前首读：`docs/memory/Sol_M7_live_recall窄修复核与R1分页最后返修_20261006.md`（review commit `569a543c61646f7dabfc42b9b8b739adfe4ab822`）。栖迟主体修复交接：`docs/memory/栖迟_M7_live_recall窄修施工与待激活交接_20261006.md`；证据：`docs/memory/M7_live_recall_narrow_fix_evidence_20261006.json`。
-- next action：栖迟只补 `search_archive_history` adapter-level 全局 page<=3 与 deterministic cursor；覆盖 Chat+Codex 同时命中、下一页不重复、旧 cursor 在 query/filter/source-era/locator identity 变化后 fail closed。不要重构 M3，不读取真实私人历史。返修通过后沿用 `run_revision=2 / tool_epoch=2`，再由青翎重启桌面激活。
-- blocker / stop：当前只阻塞 live recall tool epoch 的正式激活，不阻塞普通自然对话。暂不要为了激活新工具重启 Codex；不得放宽 thread `approval=never`、不得接 canonical fallback、不得重开 snapshot、移动 branch point或销毁正式 M7 thread。
+- 当前首读：`docs/memory/Sol_M7_live_recall_R1分页最终验收与激活放行_20261006.md`（acceptance commit `4c8afdd65c8f5e91a11b388b143a99fd39d599d6`）。栖迟返修交接：`docs/memory/栖迟_M7_live_recall_R1全局分页返修完成_20261006.md`；证据：`docs/memory/M7_live_recall_narrow_fix_evidence_20261006.json`。
+- next action：青翎可以重启 Codex，使 Continuity A 加载 `run_revision=2 / tool_epoch=2`；之后继续原 M7 框自然使用，不制造私人历史 probe。记忆系统侧栖迟已无当前返修项，可转去 main 阅读 `docs/Sol_M7_W10合并建议_双线会签草案_20261006.md` 并提交会签意见。
+- blocker / stop：当前无工程返修 blocker。重启前只是不把新 Archive recall 写成“已实际激活”；finding 的最终 CLOSED 等未来自然 Archive 使用确认。正式 thread 保持 `approval=never`，canonical fallback=0；不得重开 snapshot、移动 branch point或销毁正式 M7 thread。
 - 当前有效覆盖：M5 / 偶然浮现已 **RETIRED**；`LIVE_CONTEXT_VISIBLE` 只属于 control/audit provenance，不进入 NightG 可见上下文。详见 `docs/memory/Sol_M7启动现场复刻与M5产品路线退役裁决_20261005.md`。
 - frozen identity / 启动证据入口：`docs/memory/M7_branch_freeze_manifest_20261004.json`、`docs/memory/栖迟_M7正式框创建与自然对话启动交接_20261005.md`、`docs/memory/M7_formal_start_evidence_20261005.json`。
 - M7 长期规则入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md` 及其四份 M7 最终规则；与后续 M5 退役裁决冲突之处以后者为准。
