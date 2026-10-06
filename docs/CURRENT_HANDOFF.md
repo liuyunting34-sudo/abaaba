@@ -8,7 +8,7 @@
 
 - 当前状态：**M7_LIVE_RECALL_PATCH_PREPARED_RESTART_PENDING**。M7 formal start、startup-context natural consumption 与首次 runtime compaction 仍 PASS；`M7-LIVE-RECALL-001` 已完成窄修与 synthetic regression，run-local Archive R1/R3、只读 annotations 和来源路由均已落盘。普通自然对话可继续；桌面重启后 `run_revision=2 / tool_epoch=2` 生效。M7 尚未收尾，M8 / M9 未启动。
 - working branch：`qichi/archive-ingress-v2-20260927`。
-- 当前首读：`docs/memory/Sol_M7正式启动自然接续与首次压缩恢复最终验收_20261005.md`。运行现场详细记录：`docs/memory/栖迟_M7正式框自然接续与首次压缩恢复确认_20261005.md`；repo-safe 机械证据：`docs/memory/M7_formal_natural_runtime_evidence_20261005.json`。
+- 当前首读：`docs/memory/栖迟_M7_live_recall窄修施工与待激活交接_20261006.md`；repo-safe 机械证据：`docs/memory/M7_live_recall_narrow_fix_evidence_20261006.json`。此前 formal start 与首次压缩恢复验收继续有效，入口为 `docs/memory/Sol_M7正式启动自然接续与首次压缩恢复最终验收_20261005.md`。
 - next action：先读 `docs/memory/栖迟_M7_live_recall窄修施工与待激活交接_20261006.md` 与 `docs/memory/M7_live_recall_narrow_fix_evidence_20261006.json`。青翎重启 Codex，使 Continuity A 重载 `run_revision=2 / tool_epoch=2`；之后继续原 M7 框自然使用，不制造私人历史 probe。修复前 Archive 检索失败不计入召回体验结论。
 - blocker / stop：`M7-LIVE-RECALL-001` 只剩 runtime reload；在重启前不把 Archive 召回写成已激活。正式 thread 保持 `approval=never`，canonical fallback=0；不得重开 snapshot、移动 branch point、销毁正式 M7 thread或拿真实私人历史做人为 probe。
 - 当前有效覆盖：M5 / 偶然浮现已 **RETIRED**，automatic M5 保持 OFF，controlled challenge 不再投递，也不属于 M7 / M8 / M9 的通过条件；`LIVE_CONTEXT_VISIBLE` 仅为 control/audit 来源标签，不进入 NightG 可见上下文。详见 `docs/memory/Sol_M7启动现场复刻与M5产品路线退役裁决_20261005.md`。
@@ -28,5 +28,5 @@
 
 ---
 
-更新时间：2026-10-05
-更新者：Sol（CURRENT_HANDOFF 瘦身；记忆系统历史流水移入归档，小网页现行区块原样保留）
+更新时间：2026-10-06
+更新者：栖迟（仅更新记忆系统 M7 live recall 窄修入口；小网页现行区块原样保留）
