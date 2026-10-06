@@ -6,18 +6,16 @@
 
 ## 记忆系统
 
-- 当前状态：**M7_NORMAL_RUNNING_WITH_NARROW_FINDING**。M7 formal start、startup-context natural consumption 与首次 runtime compaction 仍 PASS；现有唯一 active finding 为 `M7-LIVE-RECALL-001`：第一次自然历史核验暴露 live recall 接线/只读 approval 缺口。普通自然对话可继续，Archive 召回路径待窄修；M7 尚未收尾，M8 / M9 未启动。
+- 当前状态：**M7_LIVE_RECALL_PATCH_ONE_NARROW_FIX_PENDING**。`M7-LIVE-RECALL-001` 主体修复已接受：run-local Archive R1/R3、只读 annotations、来源路由、canonical fallback=0 均正确；但 live adapter 在跨 `source_era` 搜索时尚缺 R1 全局 `0–3` 候选上限与确定性分页，因此 desktop restart 暂缓。M7 正常自然对话可继续；M8 / M9 未启动。
 - working branch：`qichi/archive-ingress-v2-20260927`。
-- 当前首读：`docs/memory/Sol_M7正式启动自然接续与首次压缩恢复最终验收_20261005.md`。运行现场详细记录：`docs/memory/栖迟_M7正式框自然接续与首次压缩恢复确认_20261005.md`；repo-safe 机械证据：`docs/memory/M7_formal_natural_runtime_evidence_20261005.json`。
-- next action：栖迟按 `docs/memory/Sol_M7首次自然召回失败与live_recall窄修裁决_20261006.md` 只修 live recall 接线：保持 thread `approval=never`，确认/补齐绑定 M7 run-local store 的 Archive R1/R3 只读公共入口，修正只读 approval 分类，并在 model-visible Skill 中区分 current Codex visible history 与长期 Archive；只做 synthetic live regression。普通自然对话可继续，修复前 Archive 检索失败不计入召回体验结论。
-- blocker / stop：`M7-LIVE-RECALL-001` 只阻塞“把 Archive 召回当成已可用能力”的判断，不阻塞普通自然对话。不得放宽整个 thread approval、不得接 canonical fallback、不得拿真实私人历史做人为 probe。修复落地后开启新的 M7 `run_revision` / tool epoch；frozen `run_id / snapshot_id / branch_point` 不变。
-- 当前有效覆盖：M5 / 偶然浮现已 **RETIRED**，automatic M5 保持 OFF，controlled challenge 不再投递，也不属于 M7 / M8 / M9 的通过条件；`LIVE_CONTEXT_VISIBLE` 仅为 control/audit 来源标签，不进入 NightG 可见上下文。详见 `docs/memory/Sol_M7启动现场复刻与M5产品路线退役裁决_20261005.md`。
-- frozen identity / 启动证据入口：`docs/memory/M7_branch_freeze_manifest_20261004.json`、`docs/memory/栖迟_M7正式框创建与自然对话启动交接_20261005.md`、`docs/memory/M7_formal_start_evidence_20261005.json`。历史 startup smoke / pre-freeze / store / Diary / Archive 施工流水不再放在总门牌；需要时沿这些详细记录回查。
-- M7 长期仍需沿用的规则入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md`。该文继续指向 `M7最终规则_定位与隔离_20260927.md`、`M7最终规则_自然对话边界_20260927.md`、`M7最终规则_运行审计与收尾_20260927.md`、`M7最终规则_工具边界_20260927.md`；其中与 2026-10-05 M5 退役裁决冲突的旧 M5 条目，以最新退役裁决为准。
-- M8 / M9 后续入口：`docs/memory/M8_M9最终规则_20260927.md`（已于 2026-10-05 清理 M5 旧门槛）。M8 从届时最新 canonical source 重建独立 pilot store，由当前 canonical NightG 做真实接线与主观验收；M9 从空 production root 正式建库，不把 M7 test root 或 M8 pilot store 原地转正。M10 当前未启动。
-- 清理前历史门牌完整快照：`docs/memory/CURRENT_HANDOFF_清理前流水归档与瘦身盘点_20261005.md`。只用于考古，不得从其中恢复旧 next action / STOP / 阶段状态。
-- 跨线审议（不改变当前施工）：青翎 + 小网页侧 Sol 已提出 `docs/Sol_M7_W10合并建议_双线会签草案_20261006.md`，建议评估把原 W10 多日真实生活 rehearsal 并入一次重新建立的 M7 全栈 disposable run。**当前仅为草案**；请记忆系统侧 Sol 与记忆系统侧栖迟直接在该文档补充结论、收益、风险与保留边界。正式会签前，M7 当前 narrow finding 修复、现行 M7 规则与 M8/M9 门槛均不变。
-
+- 当前首读：`docs/memory/Sol_M7_live_recall窄修复核与R1分页最后返修_20261006.md`（review commit `569a543c61646f7dabfc42b9b8b739adfe4ab822`）。栖迟主体修复交接：`docs/memory/栖迟_M7_live_recall窄修施工与待激活交接_20261006.md`；证据：`docs/memory/M7_live_recall_narrow_fix_evidence_20261006.json`。
+- next action：栖迟只补 `search_archive_history` adapter-level 全局 page<=3 与 deterministic cursor；覆盖 Chat+Codex 同时命中、下一页不重复、旧 cursor 在 query/filter/source-era/locator identity 变化后 fail closed。不要重构 M3，不读取真实私人历史。返修通过后沿用 `run_revision=2 / tool_epoch=2`，再由青翎重启桌面激活。
+- blocker / stop：当前只阻塞 live recall tool epoch 的正式激活，不阻塞普通自然对话。暂不要为了激活新工具重启 Codex；不得放宽 thread `approval=never`、不得接 canonical fallback、不得重开 snapshot、移动 branch point或销毁正式 M7 thread。
+- 当前有效覆盖：M5 / 偶然浮现已 **RETIRED**；`LIVE_CONTEXT_VISIBLE` 只属于 control/audit provenance，不进入 NightG 可见上下文。详见 `docs/memory/Sol_M7启动现场复刻与M5产品路线退役裁决_20261005.md`。
+- frozen identity / 启动证据入口：`docs/memory/M7_branch_freeze_manifest_20261004.json`、`docs/memory/栖迟_M7正式框创建与自然对话启动交接_20261005.md`、`docs/memory/M7_formal_start_evidence_20261005.json`。
+- M7 长期规则入口：`docs/memory/Sol_M7_M9重构最终收口_20260927.md` 及其四份 M7 最终规则；与后续 M5 退役裁决冲突之处以后者为准。
+- M8 / M9 后续入口：`docs/memory/M8_M9最终规则_20260927.md`。M8 从最新 canonical source 重建独立 pilot store，由当前 canonical NightG 做真实接线与主观验收；M9 从空 production root 正式建库。M10 未启动。
+- 清理前历史门牌完整快照：`docs/memory/CURRENT_HANDOFF_清理前流水归档与瘦身盘点_20261005.md`，只用于考古。
 ## 小网页
 
 - 当前状态：**W9 已无产品 / 体验 blocker；深色正式视觉、电脑 / 手机布局、输入框体验均已通过青翎真实设备确认，公开过程事件漏显已修复并通过 Sol 二次复核，正式浅色视觉已取消。当前只剩 merge hygiene，完成后可整体关账。**
