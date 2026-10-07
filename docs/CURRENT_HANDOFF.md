@@ -13,8 +13,8 @@
 - 证据：三个合成账本测试、一个直接受影响的 W6 adapter 测试、一个首页页面/资源测试均已通过；相关样式定向检查通过。青翎的使用反馈、栖迟的技术证据与 Sol 待进行的正式复核分别记录。没有为本次推送重跑全量、模型 smoke 或旧准备检查。
 - 既有新框准备依据：`docs/full-stack-m7/栖迟_full_stack_M7最小复用接线与新框准备完成_20261007.md` 与 `docs/full-stack-m7/full_stack_M7_living_startup_evidence_20261007.json`；执行依据 `docs/full-stack-m7/Sol_full_stack_M7真实启动最小复用施工单_20261007.md`。这是启动时证据，本批不重新判断自然对话或记忆验收进展。
 - 既有接线：同一 root=`runtime/full-stack-m7-living/20261007-03`；未来重开使用 `node scripts/start-full-stack-m7-living.mjs --root=runtime/full-stack-m7-living/20261007-03 --tailscale`，不要带 `--create`。访问码仅在该 root 的 `runtime/access-token.txt`，不上传。本批未新建 run/snapshot/thread，也未因推送重启后端。
-- next action：青翎尚未发送第一条自然消息。先执行 `docs/full-stack-m7/Sol_full_stack_M7首句前相对路径闭包窄查_20261007.md` 的唯一一次只读检查：只补现有 absolute-path scan 未机械覆盖的 relative-path escape；PASS 后立即停止，青翎再开始自然对话。后续只按真实使用中出现的具体问题做普通维护。
-- blocker / stop：第一条自然消息前仅剩一个窄查点：实际 AGENTS/README/config/profile/manifests 中的相对路径解析是否可能逃出 new run。已有 canonical/old-M7 absolute refs=0、writable roots new-run-only、fallback/write-back=0 结论不重做。该窄查不调用模型、不跑 smoke/regression。另有非阻塞停车场：月收入若未来锚定每月 29/30/31 日，现 `setUTCMonth` 推进在短月份可能 rollover；当前无失败证据，不要求现在修。旧 M7 为 **PARKED HISTORICAL REFERENCE / DO NOT DELETE**。
+- next action：青翎尚未发送第一条自然消息。此前“相对路径窄查”已被 `docs/full-stack-m7/Sol_full_stack_M7首句前盲测身份泄露闭包施工单_20261007.md` 接管。先处理 model-facing cwd/AGENTS 路径中的 `full-stack-m7-living` 暴露，并对自动上下文、736-item startup context、Archive/Diary、model-readable workspace、tool 文案/错误做一次**无模型调用的身份泄露闭包**；同时完成 relative-path escape 检查。PASS 后 fresh thread 停在首句前，青翎再开始自然对话。
+- blocker / stop：**第一条自然消息暂缓。** 已确认当前 prepared thread 的 model-facing cwd 名称含 `full-stack-m7-living`，而 Codex AGENTS 自动注入会携带来源目录信息，存在直接盲测身份泄露风险；workspace 内另有 `testOnly/sourceBaseline/composition-state` 等工程 metadata，历史 Archive/Diary/startup context 也需只查 direct identity leak。当前 prepared thread 无自然 turn、栖迟模型 turn=0，不抢救，修完后在中性 model-facing cwd 建 fresh thread。该闭包禁止模型 smoke、全量 regression、重新预处理或修改 canonical。旧 M7 仍为 **PARKED HISTORICAL REFERENCE / DO NOT DELETE**。
 - 准备与基线：原已验证 frozen context、pre-freeze 资料身份、provider 接线与修复结论继续复用；不因换框或本批交接再做环境盘点、重新审核或已结束的验证。旧 `M7-LIVE-RECALL-001` 结论保持历史现场记录，不补私人 probe。
 - 真实额度与手机接线的既有记录：`docs/full-stack-m7/栖迟_full_stack_M7真实额度显示补修_20261007.md`、`docs/full-stack-m7/栖迟_full_stack_M7手机Tailscale接线补修_20261007.md`；不作为本批新增施工重做。
 
@@ -42,4 +42,4 @@
 ---
 
 更新时间：2026-10-07
-更新者：Sol（首日交付已 ACCEPTED；因青翎尚未发首句，补一个且仅一个 relative-path escape 只读窄查，PASS 后直接开始自然使用）
+更新者：Sol（首日交付仍 ACCEPTED；首句前发现 model-facing 工程命名/元数据可能泄露测试身份，改为一次 identity-blindness + relative-path 闭包，禁止扩大测试）
