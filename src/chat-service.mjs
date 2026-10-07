@@ -92,6 +92,7 @@ export class ChatService extends EventEmitter {
     faultInjector = null,
     startupContext = null,
     readinessProfile = null,
+    continuity = null,
   } = {}) {
     super();
     this.store = store;
@@ -106,6 +107,7 @@ export class ChatService extends EventEmitter {
     this.faultInjector = faultInjector;
     this.startupContext = startupContext ? structuredClone(startupContext) : null;
     this.readinessProfile = readinessProfile;
+    this.continuity = continuity;
     this.transport = null;
     this.pendingApprovals = new Map();
     this.deltaOrdinals = new Map();
@@ -153,6 +155,7 @@ export class ChatService extends EventEmitter {
           throw new Error("resumed branch did not attest the required read-only permission profile");
         }
         const read = await this.transport.request("thread/read", { threadId, includeTurns: true });
+        await this.continuity?.bind(threadId);
         const turns = read?.thread?.turns ?? [];
         await this.#reconcileDeliveries(threadId, turns);
         const activeTurnId = this.store.state.activeTurnId;
@@ -207,6 +210,7 @@ export class ChatService extends EventEmitter {
       const profile = this.readinessProfile;
       return {
         cwd: this.workspaceDir, ephemeral: false,
+        ...(profile.model_environment ? { developerInstructions: `当前工作区：${this.workspaceDir}。当前文件操作以此目录为准，并在命令参数中明确设置 workdir。历史原话里的环境目录只描述当时所在的位置，不改变当前工作区。资料和工具使用当前工作区自己的绑定。` } : {}),
         model: profile.model.name, modelProvider: profile.model.provider,
         allowProviderModelFallback: false,
         approvalPolicy: "never", sandbox: "workspace-write",
@@ -421,6 +425,7 @@ export class ChatService extends EventEmitter {
         });
       }
       await this.#injectForegroundHook({ reason: "new-thread", threadId, identity: threadId });
+      await this.continuity?.bind(threadId);
     } catch (error) {
       await this.transport.request("thread/archive", { threadId }).catch(() => {});
       throw error;

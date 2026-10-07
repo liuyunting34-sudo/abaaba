@@ -1,0 +1,106 @@
+{
+  "recorded_at": "2026-10-07T15:39:04.472Z",
+  "contains_private_body": false,
+  "root": "C:\\Users\\86130\\Documents\\灯下",
+  "capabilities": {
+    "thread_start": true,
+    "new_thread_hook": true,
+    "hook_binding": {
+      "enabled": true,
+      "exact_current_hash_trusted": true,
+      "natural_trigger_observed": false
+    },
+    "controlled_capture": true,
+    "native_file": true,
+    "python": true,
+    "web_chat": true,
+    "web_pages": true,
+    "diary_web": true,
+    "ledger": true,
+    "quota": true,
+    "controlled_post_compaction": true
+  },
+  "tools": {
+    "read_local_attachment": {
+      "success": 1,
+      "failed": 0
+    },
+    "list_dropbox_items": {
+      "success": 1,
+      "failed": 0
+    },
+    "read_dropbox_item": {
+      "success": 1,
+      "failed": 0
+    },
+    "put_dropbox_content": {
+      "success": 1,
+      "failed": 0
+    },
+    "search_archive_history": {
+      "success": 1,
+      "failed": 0
+    },
+    "read_archive_history_segment": {
+      "success": 1,
+      "failed": 0
+    },
+    "search_public_diary_ranges": {
+      "success": 1,
+      "failed": 0
+    },
+    "read_public_diary_range": {
+      "success": 1,
+      "failed": 0
+    },
+    "write_current_foreground_page": {
+      "success": 1,
+      "failed": 0
+    },
+    "view_daily_context_ranges": {
+      "success": 1,
+      "failed": 0
+    },
+    "read_daily_context_ranges": {
+      "success": 1,
+      "failed": 0
+    },
+    "view_available_entries": {
+      "success": 1,
+      "failed": 0
+    },
+    "save_daily_writing": {
+      "success": 1,
+      "failed": 0
+    }
+  },
+  "faults": [
+    {
+      "error": "HTTP /chat.html: 404"
+    },
+    {
+      "symptom": "native read missed created file; Python WinError 5",
+      "cause": "model explicitly selected a historical canonical workdir despite the correct current thread cwd; sandbox denied the write",
+      "fix": "neutral current-workspace developer instructions; no historical rewriting or permission change",
+      "after": "native file and Python write/read succeed with the current workdir"
+    },
+    {
+      "symptom": "check requested nonexistent /chat.html",
+      "cause": "wrong URL in the check driver; actual chat entry is /",
+      "fix": "use existing chat entry, no website code changed"
+    }
+  ],
+  "model_turns_sent": 2,
+  "thread_id": "01a11704-abb9-7302-9452-24aeb9fff759",
+  "model": {
+    "name": "gpt-5.6-sol",
+    "effort": "medium",
+    "provider": "openai"
+  },
+  "official_memory_off": true,
+  "windows_sandbox": "unelevated",
+  "turn_id": "01a11704-b79d-7f12-9f6f-16e4b943aa99",
+  "natural_compaction_forced": false,
+  "pass": true,
+  "finished_at": "2026-10-07T15:47:06.158Z"
+}

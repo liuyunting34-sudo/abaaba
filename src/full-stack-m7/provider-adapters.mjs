@@ -7,9 +7,12 @@ const clone = (value) => structuredClone(value);
 
 function ensureHistorical(value, label) {
   if (!value || typeof value !== "object" || value.historical_read_only !== true) throw new Error(`${label} omitted historical_read_only`);
-  const provenance = value.provenance ?? value.candidates?.[0]?.provenance;
-  if (provenance && provenance.instruction_authority !== "none") throw new Error(`${label} granted instruction authority`);
-  return clone(value);
+  // Provenance describes the source; older frozen records do not carry an
+  // instruction-authority field there. The read envelope supplies that rule.
+  const authorities = [value.instruction_authority, value.provenance?.instruction_authority,
+    ...(value.candidates ?? []).map(item => item.provenance?.instruction_authority)];
+  if (authorities.some(authority => authority !== undefined && authority !== "none")) throw new Error(`${label} granted instruction authority`);
+  return { ...clone(value), instruction_authority: "none" };
 }
 
 export class FullStackMemoryProviderAdapter {
@@ -48,7 +51,7 @@ export class FullStackMemoryProviderAdapter {
   }
 }
 
-export function createFullStackToolRegistry({ attachmentStore, dropboxStore, memoryAdapter, audit = null } = {}) {
+export function createFullStackToolRegistry({ attachmentStore, dropboxStore, memoryAdapter, audit = null, dailyContext = null } = {}) {
   if (!attachmentStore || !dropboxStore || !memoryAdapter) throw new Error("full-stack tool registry dependencies are incomplete");
   const registry = new ToolRegistry();
   const execute = (definition, { route, category, provider = memoryAdapter.identity, handler }) => {
@@ -92,15 +95,36 @@ export function createFullStackToolRegistry({ attachmentStore, dropboxStore, mem
   execute(tool("read_archive_history_segment", "Read one explicitly selected bounded Archive R3 segment, with at most one adjacent expansion per call.", {
     type: "object", properties: { request_ref: { type: "string" }, locator_id: { type: "string" }, range_token: { type: "string" }, expansion: { type: "string", enum: ["expand_previous", "expand_next"] } }, required: ["request_ref"], additionalProperties: false,
   }), { route: "R3", category: "archive_recall", handler: (args) => memoryAdapter.readArchive(args) });
-  execute(tool("view_daily_context_ranges", "View body-free public-diary range candidates under the existing Diary R2 contract.", {
+  execute(tool(dailyContext ? "search_public_diary_ranges" : "view_daily_context_ranges", "View public-diary range candidates for a selected date and focus.", {
     type: "object", properties: { request_ref: { type: "string" }, date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" }, focus: { type: "string", maxLength: 200 } }, required: ["request_ref", "date", "focus"], additionalProperties: false,
   }), { route: "R2_LOCATOR", category: "diary_recall", handler: (args) => memoryAdapter.viewDiaryRanges(args) });
-  execute(tool("read_daily_context_ranges", "Read a selected public-diary range under explicit_diary_read scope.", {
+  execute(tool(dailyContext ? "read_public_diary_range" : "read_daily_context_ranges", "Read a selected public-diary range under explicit_diary_read scope.", {
     type: "object", properties: { request_ref: { type: "string" }, range_id: { type: "string" }, scope: { type: "string", enum: ["explicit_diary_read"] } }, required: ["request_ref", "range_id", "scope"], additionalProperties: false,
   }), { route: "R2_EXPLICIT_READ", category: "diary_recall", handler: (args) => memoryAdapter.readDiaryRanges(args) });
   execute(tool("write_current_foreground_page", "Replace or clear the run-local foreground using text already authored by NightG.", {
     type: "object", properties: { content: { type: "string", maxLength: 40000 } }, required: ["content"], additionalProperties: false,
   }), { route: "FOREGROUND_WRITE", category: "foreground", handler: (args) => memoryAdapter.writeForeground({ actor: "nightg", content: args.content, inputMode: "authored_text" }) });
+
+  if (dailyContext) {
+    execute(tool("view_daily_context_ranges", "写日记前，让上一个日常结束点之后全部已保存区段的双方原话线索重新进入注意范围。线索不是待写清单；眼前尚未压缩的对话不在这里。", {
+      type: "object", properties: {}, additionalProperties: false,
+    }), { route: "DAILY_CONTEXT_MAP", category: "daily_context", handler: () => dailyContext.invoke("view") });
+    execute(tool("read_daily_context_ranges", "按需展开从 view_daily_context_ranges 选中的一至四段完整原话。返回已读与未读范围；不会写入资料。", {
+      type: "object", properties: { range_ids: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 4 } }, required: ["range_ids"], additionalProperties: false,
+    }), { route: "DAILY_CONTEXT_READ", category: "daily_context", handler: args => dailyContext.invoke("read", args) });
+    execute(tool("view_available_entries", "当明确获得是否写日记的选择时，静默查看当前可选写作入口；也可以什么都不做。", {
+      type: "object", properties: { scope: { type: "string", enum: ["writing"] } }, additionalProperties: false,
+    }), { route: "WRITING_ENTRIES", category: "daily_writing", handler: args => dailyContext.invoke("entries", args) });
+    execute(tool("save_daily_writing", "保存你已经写好的普通日记、私人内容，和/或明确结束这段日常。私人内容独立保存，不进入普通日记或检索；结束不自动总结。", {
+      type: "object", properties: {
+        target_day: { type: "string", enum: ["today", "yesterday"] },
+        public_text: { type: "string", minLength: 1, maxLength: 40000 },
+        private_text: { type: "string", minLength: 1, maxLength: 40000 },
+        finish_daily_period: { type: "boolean" },
+        idempotency_key: { type: "string", minLength: 8, maxLength: 128 },
+      }, required: ["target_day", "finish_daily_period", "idempotency_key"], additionalProperties: false,
+    }), { route: "DAILY_WRITING", category: "daily_writing", handler: args => dailyContext.invoke("save", args) });
+  }
 
   return registry;
 }

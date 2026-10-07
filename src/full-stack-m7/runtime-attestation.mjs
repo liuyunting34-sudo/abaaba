@@ -11,6 +11,7 @@ export function attestEffectiveReadinessConfig({ profile, response }) {
     model_provider: config?.model_provider ?? null,
     official_memory_read: config?.memories?.use_memories ?? null,
     official_memory_generation: config?.memories?.generate_memories ?? null,
+    windows_sandbox: config?.windows?.sandbox ?? null,
   };
   if (facts.model !== profile.model.name || facts.effort !== profile.model.effort || facts.model_provider !== profile.model.provider || facts.official_memory_read !== false || facts.official_memory_generation !== false) {
     throw new Error("readiness effective runtime config mismatch or unavailable");
@@ -56,7 +57,7 @@ export function attestReadinessThread({ profile, response, effectiveConfig }) {
 export class FullStackReadinessTransport extends AppServerTransport {
   constructor({ composition, ...options }) {
     const { profile } = composition;
-    super({ ...options, cwd: profile.roots.workspace, configOverrides: {
+    super({ ...options, cwd: profile.roots.workspace, disableHooks: !profile.model_environment, configOverrides: {
       model: profile.model.name,
       model_provider: profile.model.provider,
       model_reasoning_effort: profile.model.effort,
@@ -65,6 +66,7 @@ export class FullStackReadinessTransport extends AppServerTransport {
       // The smoke requires no external tools or private continuity servers.
       mcp_servers: {},
       "features.apps": false,
+      ...(profile.model_environment ? { "features.hooks": true } : {}),
     } });
     this.composition = composition;
     this.effectiveConfig = null;

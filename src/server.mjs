@@ -131,6 +131,7 @@ export async function createApplication({
     effort: fullStackComposition?.profile?.model?.effort ?? process.env.NIGHTG_EFFORT ?? "low",
     transportFactory: transportFactory ?? (fullStackComposition ? () => new FullStackReadinessTransport({ composition: fullStackComposition }) : undefined),
     readinessProfile: fullStackComposition?.profile ?? null,
+    continuity: fullStackComposition?.continuity ?? null,
     startupContext: fullStackComposition?.contextItems
       ? { items: fullStackComposition.contextItems, descriptor: fullStackComposition.profile.context_snapshot }
       : null,

@@ -1,0 +1,23 @@
+{
+  "status": "WAITING_FOR_FIRST_NATURAL_MESSAGE",
+  "contains_private_body": false,
+  "frozen_package": "m7.bundle.20261004.pre-freeze.001",
+  "frozen_store": "m7.build.20261004.final.001",
+  "frozen_source_payload_sha256": "3268200c20fd55ccec67f86e2d076955d274a114e86419821d8b94c242be194c",
+  "frozen_source_ordered_ids_sha256": "5bc5db9b4c3114ff6502fba6ca8751ab87005c807dacc86f6dab81fb7cfa6ce3",
+  "model_turns_sent_by_qichi": 0,
+  "first_natural_message_sent": false,
+  "thread_id": "01a11712-1f71-7b11-a649-75e83577252a",
+  "thread_created": true,
+  "model": {
+    "name": "gpt-5.6-sol",
+    "effort": "medium",
+    "provider": "openai"
+  },
+  "official_memory_off": true,
+  "canonical_writeback": 0,
+  "old_m7_writeback": 0,
+  "web_url": "http://127.0.0.1:4318",
+  "tailscale_web_url": "http://100.88.210.85:4318",
+  "backend_pid": 15408
+}

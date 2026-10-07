@@ -155,6 +155,7 @@ export class LibraryStore {
     }
     this.diaryDates = [...new Set([
       ...baseDiaryDates,
+      ...(this.manifest.profileKind === "nightg_workspace" ? (await textFiles(path.join(this.rootDir, "01_日记"))).filter(file => /^\d{4}-\d{2}-\d{2}_日记\.md$/u.test(path.basename(file))).map(file => path.basename(file).slice(0, 10)) : []),
       ...this.writingOperations.filter((entry) => entry.publicText).map((entry) => entry.targetDate),
     ])].sort();
 
@@ -180,7 +181,7 @@ export class LibraryStore {
 
   async #loadManifest() {
     const manifest = await readJson(path.join(this.rootDir, "manifest.json"), "W6 fixture manifest");
-    if (manifest.version !== 1 || !new Set(["stage6_fixture", "full_stack_m7_readiness", "full_stack_m7_living"]).has(manifest.profileKind) || !manifest.paths) {
+    if (manifest.version !== 1 || !new Set(["stage6_fixture", "full_stack_m7_readiness", "full_stack_m7_living", "nightg_workspace"]).has(manifest.profileKind) || !manifest.paths) {
       throw new Error("W6 fixture manifest has an unsupported shape");
     }
     const resolved = {};
@@ -388,7 +389,7 @@ export class LibraryStore {
       for (const dueDate of incomeDueDates(rule, today)) {
         const id = `income:${rule.id}:${dueDate}`;
         if (!existing.has(id)) {
-          added.push({ id, type: "income", amount: Number(rule.amount), at: `${dueDate}T00:00:00.000Z`, label: rule.label, note: "一键补账：到期固定收入", fixtureOnly: this.manifest.profileKind !== "full_stack_m7_living" });
+          added.push({ id, type: "income", amount: Number(rule.amount), at: `${dueDate}T00:00:00.000Z`, label: rule.label, note: "一键补账：到期固定收入", fixtureOnly: !new Set(["full_stack_m7_living", "nightg_workspace"]).has(this.manifest.profileKind) });
           existing.add(id);
         }
       }
@@ -436,6 +437,11 @@ export class LibraryStore {
     const additions = this.writingOperations
       .filter((entry) => entry.targetDate === normalizedDate && entry.publicText)
       .map((entry) => entry.publicText);
+    if (this.manifest.profileKind === "nightg_workspace") {
+      const local = await readFile(path.join(this.rootDir, "01_日记", normalizedDate.slice(0, 4), `${normalizedDate}_日记.md`), "utf8")
+        .catch(error => error.code === "ENOENT" ? "" : Promise.reject(error));
+      if (local) additions.push(local);
+    }
     return {
       date: normalizedDate,
       source: "public_diary",

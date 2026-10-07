@@ -73,6 +73,7 @@ export function validateReadinessProfile(input) {
   if (!Array.isArray(permissions.writable_roots) || !permissions.writable_roots.length) fail("writable roots are required");
   const writableRoots = permissions.writable_roots.map((value) => path.resolve(text(value, "writable root")));
   for (const root of writableRoots) if (!inside(ownerRoot, root)) fail("writable root escapes owner_root");
+  if (profile.model_environment && (!living || profile.model_environment.context_state_relative !== "cache/context-state.json")) fail("invalid local context state location");
 
   const providers = object(profile.providers, "providers");
   id(providers.web, "providers.web");
@@ -178,6 +179,7 @@ export function buildRunManifest(profileInput) {
     run: profile.run,
     model: profile.model,
     runtime: profile.runtime,
+    ...(profile.model_environment ? { model_environment: profile.model_environment } : {}),
     providers: profile.providers,
     roots: profile.roots,
     permissions: profile.permissions,
