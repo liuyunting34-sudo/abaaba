@@ -19,6 +19,7 @@ import { HeartbeatBridge } from "./heartbeat-bridge.mjs";
 import { GameHouse } from "./game-house.mjs";
 import { createDefaultToolRegistry } from "./default-tool-registry.mjs";
 import { FullStackReadinessTransport } from "./full-stack-m7/runtime-attestation.mjs";
+import { normalizeAccountQuota } from "./account-quota.mjs";
 
 const sourceDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(sourceDir, "..");
@@ -186,6 +187,14 @@ export async function createApplication({
         return sendJson(response, 403, { error: "origin is not allowed" });
       }
 
+      if (request.method === "GET" && url.pathname === "/api/quota") {
+        response.setHeader("cache-control", "no-store");
+        try {
+          return sendJson(response, 200, normalizeAccountQuota(await chat.transport.request("account/rateLimits/read")));
+        } catch {
+          return sendJson(response, 200, normalizeAccountQuota(null));
+        }
+      }
       if (request.method === "GET" && url.pathname === "/api/health") {
         return sendJson(response, 200, {
           ok: true,
