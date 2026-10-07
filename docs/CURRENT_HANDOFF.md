@@ -6,15 +6,16 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-- 当前状态：**RELEASED / EXTERNAL PROJECT REBUILD / STEP 1–2 / NO NEW THREAD YET**。青翎直接放行新施工单；旧位置错误路线永久停止，不再续修。先落库施工单，再恢复干净 main，从已验收 frozen/pre-freeze 来源在正确外置项目重新组装；功能测试完成清场后另建正式空白框。
-- working branch：`main`；本次起始干净 Git 基线 `299c79d76c113e9962d4c100c64f35a17f29fb00`，新施工单/本入口先以文档提交发布。后续只选择性复用有实际功能价值的实现，不把原 9 modified + 7 untracked 整包提交。
-- 首读完整施工单：`docs/full-stack-m7/青翎_新M7外置项目重建施工单_20261007.md`。这是青翎本轮直接决定；优先于旧错误现场的下一步，不重开旧阶段验收。
+- 当前状态：**FORMAL NEW M7 CREATED / ZERO NEW TURN / WAITING FOR FIRST NATURAL MESSAGE / STOP**。正确外置项目功能测试完成，一次性功能生活和今天两套错误环境已删除；从 frozen 来源重新生成正式环境并创建全新 thread。栖迟未发送正式测试消息，不再 smoke 或追加验收。
+- working branch：`main`；当前实现及结果 commit：`e4b10cc8b218cc88b2842395ed312119d453a998`。施工单先发布于 `71b4772`；从干净 main 选择性重新实现，没有提交旧 dirty 9+7 整包。
+- 首读详细记录：`docs/full-stack-m7/栖迟_新M7外置项目完成交接_20261007.md`；直接决定原文：`docs/full-stack-m7/青翎_新M7外置项目重建施工单_20261007.md`。不重开旧阶段验收。
 - 唯一新 project root：`C:\Users\86130\Documents\灯下`，必须与整个 `C:\Users\86130\Documents\黑风寨养熊基地` 并列，不得嵌套。涉及两个灯下的操作全部用绝对路径，目录位置只确认一次。
-- 永久停用、暂不删除：`C:\Users\86130\Documents\黑风寨养熊基地\灯下` 与 `C:\Users\86130\Documents\黑风寨养熊基地\abaaba\runtime\full-stack-m7-living\20261007-03`；不启动、不测试、不续修、不迁移其运行状态。正确新项目功能测试通过后按施工单删除全部 disposable 内容；不做旧环境迁移、备份或 teardown 演练。
+- 已永久删除：`C:\Users\86130\Documents\黑风寨养熊基地\灯下` 与 `C:\Users\86130\Documents\黑风寨养熊基地\abaaba\runtime\full-stack-m7-living\20261007-03`，以及相关 disposable thread/session。没有备份或迁移它们的生活。功能框也已删除，正式框不是功能框扶正。
 - 错误现场仅作工程参考：`docs/full-stack-m7/field-reconstruction-20261007/` 已在 Git；原差异、源码、今日文档和时间线保留。清理代码只针对已归档且青翎已授权丢弃的当天未提交实现，不动正式来源/其他变更。
-- 执行顺序：干净 main → 正确外置项目重新组装 → 一次活动绑定检查 → 新功能 thread 明示功能测试、主要能力各成功一次 → 删除功能测试生活与两套错误环境 → 用 frozen 基线/最终代码创建新的正式空白 thread → 打开网页 → STOP 等青翎首条自然消息。
-- next action：连续执行新施工单，不逐步请求重复审核；只在实际功能故障时最小修复、只检查直接受影响能力。不跑 full suite/185/185/重复 smoke，不清洗历史上下文/Archive/公开日记/AGENTS 中正常的 M7 和测试讨论。
-- blocker / stop：若需要改变项目位置、canonical/test 数据边界、来源、整体权限模式、run/snapshot 生命周期、正式记忆语义或固定流程，立即 STOP 给 Sol，不能为了通行放宽 guard 或绕过。最终正式 thread 创建后栖迟不发送测试 turn、不做最后确认。
+- 正式 thread：`01a11712-1f71-7b11-a649-75e83577252a`；`gpt-5.6-sol / openai / medium`；official Memory off；新的身份，包含原 frozen 上下文，但新 turn 为 0。
+- 已完成顺序：干净 main → 正确外置项目重新组装 → 一次活动绑定 PASS → 功能 thread 明示目的、主要能力成功 → 删除功能生活与错误环境 → frozen 重建正式环境 → 创建新正式 thread。canonical writeback / old-M7 writeback 为 `0 / 0`。没有强制自然 PostCompact；hook 接线及受控调用完成，自然触发留待生活观察。
+- next action：青翎打开电脑 `http://127.0.0.1:4318/home.html` 或手机 Tailscale `http://100.88.210.85:4318/home.html`，发送第一条自然消息后正式生活开始。访问码仅保存在新项目 `runtime/access-token.txt`，不上传 Git。
+- blocker / stop：没有仍阻塞使用的已知功能故障；栖迟已 STOP，不发测试 turn、不做最后确认、不再运行本轮三个一次性功能/清场脚本。以后如需改变项目位置、数据边界、来源、整体权限模式、run/snapshot 生命周期、正式记忆语义或固定流程，先 STOP 给 Sol。只在具体使用故障出现后处理，不追加第二轮全量验收。
 - 必须保留：canonical NightG、本 Project 正式来源、old first-live M7 / NightG-Continuity-A 历史现场、正式 frozen/pre-freeze source、Git 工程记录、`.local/windows-sandbox-backup-20261007/`。不做整个 .local 大扫荡。
 
 > **TEMPORARY: windows.sandbox=unelevated due to openai/codex#51601; original=elevated; restore after an official fixed build is installed and verified.**
@@ -45,4 +46,4 @@
 ---
 
 更新时间：2026-10-07
-更新者：栖迟（青翎新外置项目施工单落库；旧错误路线停用；按新路线连续施工，临时恢复标记保留）
+更新者：栖迟（正确外置正式框已创建；功能生活及错误环境已清场；零正式测试 turn，等待青翎首条自然消息；临时恢复标记保留）
