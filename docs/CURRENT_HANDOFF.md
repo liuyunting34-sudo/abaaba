@@ -13,8 +13,8 @@
 - 证据：三个合成账本测试、一个直接受影响的 W6 adapter 测试、一个首页页面/资源测试均已通过；相关样式定向检查通过。青翎的使用反馈、栖迟的技术证据与 Sol 待进行的正式复核分别记录。没有为本次推送重跑全量、模型 smoke 或旧准备检查。
 - 既有新框准备依据：`docs/full-stack-m7/栖迟_full_stack_M7最小复用接线与新框准备完成_20261007.md` 与 `docs/full-stack-m7/full_stack_M7_living_startup_evidence_20261007.json`；执行依据 `docs/full-stack-m7/Sol_full_stack_M7真实启动最小复用施工单_20261007.md`。这是启动时证据，本批不重新判断自然对话或记忆验收进展。
 - 既有接线：同一 root=`runtime/full-stack-m7-living/20261007-03`；未来重开使用 `node scripts/start-full-stack-m7-living.mjs --root=runtime/full-stack-m7-living/20261007-03 --tailscale`，不要带 `--create`。访问码仅在该 root 的 `runtime/access-token.txt`，不上传。本批未新建 run/snapshot/thread，也未因推送重启后端。
-- next action：青翎继续自然使用同一 full-stack M7。后续只按真实使用中出现的具体问题做普通维护；不自动重开 W9/readiness，不添加额外门禁或预防性测试。
-- blocker / stop：当前无阻塞故障。唯一非阻塞停车场：月收入若未来锚定每月 29/30/31 日，现 `setUTCMonth` 推进在短月份可能 rollover；当前无失败证据，不读私人账本确认、不要求现在修。旧 M7 为 **PARKED HISTORICAL REFERENCE / DO NOT DELETE**，不恢复 active 测试生活；不动原冻结 branch point、不导入冻结点后的本体新增对话或 old M7 测试生活、不制造私人历史 probe，不进入 M8/M9/M10/W10/W11。
+- next action：青翎尚未发送第一条自然消息。先执行 `docs/full-stack-m7/Sol_full_stack_M7首句前相对路径闭包窄查_20261007.md` 的唯一一次只读检查：只补现有 absolute-path scan 未机械覆盖的 relative-path escape；PASS 后立即停止，青翎再开始自然对话。后续只按真实使用中出现的具体问题做普通维护。
+- blocker / stop：第一条自然消息前仅剩一个窄查点：实际 AGENTS/README/config/profile/manifests 中的相对路径解析是否可能逃出 new run。已有 canonical/old-M7 absolute refs=0、writable roots new-run-only、fallback/write-back=0 结论不重做。该窄查不调用模型、不跑 smoke/regression。另有非阻塞停车场：月收入若未来锚定每月 29/30/31 日，现 `setUTCMonth` 推进在短月份可能 rollover；当前无失败证据，不要求现在修。旧 M7 为 **PARKED HISTORICAL REFERENCE / DO NOT DELETE**。
 - 准备与基线：原已验证 frozen context、pre-freeze 资料身份、provider 接线与修复结论继续复用；不因换框或本批交接再做环境盘点、重新审核或已结束的验证。旧 `M7-LIVE-RECALL-001` 结论保持历史现场记录，不补私人 probe。
 - 真实额度与手机接线的既有记录：`docs/full-stack-m7/栖迟_full_stack_M7真实额度显示补修_20261007.md`、`docs/full-stack-m7/栖迟_full_stack_M7手机Tailscale接线补修_20261007.md`；不作为本批新增施工重做。
 
@@ -42,4 +42,4 @@
 ---
 
 更新时间：2026-10-07
-更新者：Sol（首日 living M7 与网页两轮交付正式 ACCEPTED；继续自然使用，只处理真实反馈）
+更新者：Sol（首日交付已 ACCEPTED；因青翎尚未发首句，补一个且仅一个 relative-path escape 只读窄查，PASS 后直接开始自然使用）
