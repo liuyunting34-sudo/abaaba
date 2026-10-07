@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { importMarkdownLedger, incomeDueDates } from "./ledger-markdown.mjs";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_PATTERN = /^\d{4}-\d{2}$/;
@@ -117,6 +118,7 @@ export class LibraryStore {
     this.documents = new Map();
     this.foreground = { current: null, history: [] };
     this.ledger = null;
+    this.ledgerReconcileChain = Promise.resolve();
   }
 
   async init() {
@@ -334,7 +336,11 @@ export class LibraryStore {
   }
 
   async #loadLedger() {
-    const base = await readJson(path.join(this.paths.ledger, "ledger.json"), "ledger fixture");
+    let base = await readJson(path.join(this.paths.ledger, "ledger.json"), "ledger fixture");
+    if (base.projectionOnly && typeof base.sourceText === "string") {
+      try { base = importMarkdownLedger(base.sourceText); }
+      catch (error) { base = { ...base, parseError: error.message }; }
+    }
     if (!Array.isArray(base.transactions) || !Array.isArray(base.incomeRules)) throw new Error("ledger fixture has an unsupported shape");
     const generated = [];
     if (this.writeRootDir) {
@@ -346,37 +352,51 @@ export class LibraryStore {
   }
 
   #ledgerView() {
-    if (this.ledger.projectionOnly) return { currency: null, balance: null, transactions: [], source: "frozen_markdown", content: this.ledger.sourceText, parsed: false };
+    if (this.ledger.projectionOnly) return { currency: null, balance: null, transactions: [], source: "frozen_markdown", content: this.ledger.sourceText, parsed: false, parseError: this.ledger.parseError, added: [] };
     const transactions = structuredClone(this.ledger.transactions);
     return {
       currency: this.ledger.currency,
       balance: Number(this.ledger.openingBalance) + transactions.reduce((sum, entry) => sum + (entry.type === "expense" ? -1 : 1) * Number(entry.amount), 0),
       transactions,
+      added: [],
+      parsed: true,
+      source: this.ledger.source ?? "fixture",
+      description: this.ledger.description ?? "",
+      rulesText: this.ledger.rulesText ?? "",
     };
   }
 
-  async reconcileLedger() {
+  async ledgerView() {
+    await this.#loadLedger();
+    return this.#ledgerView();
+  }
+
+  reconcileLedger() {
+    const operation = this.ledgerReconcileChain.then(() => this.#reconcileLedger());
+    this.ledgerReconcileChain = operation.catch(() => {});
+    return operation;
+  }
+
+  async #reconcileLedger() {
+    await this.#loadLedger();
     if (this.ledger.projectionOnly) return { ...this.#ledgerView(), added: [] };
     if (!this.writeRootDir) return { ...this.#ledgerView(), added: [] };
-    const today = this.now().toISOString().slice(0, 10);
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(this.now());
     const existing = new Set(this.ledger.transactions.map((entry) => entry.id));
     const added = [];
     for (const rule of this.ledger.incomeRules) {
-      let due = new Date(`${rule.anchorDate}T00:00:00.000Z`);
-      for (let guard = 0; guard < 1000 && due.toISOString().slice(0, 10) <= today; guard += 1) {
-        const dueDate = due.toISOString().slice(0, 10);
+      for (const dueDate of incomeDueDates(rule, today)) {
         const id = `income:${rule.id}:${dueDate}`;
         if (!existing.has(id)) {
-          added.push({ id, type: "income", amount: Number(rule.amount), at: `${dueDate}T00:00:00.000Z`, label: rule.label, fixtureOnly: true });
+          added.push({ id, type: "income", amount: Number(rule.amount), at: `${dueDate}T00:00:00.000Z`, label: rule.label, note: "一键补账：到期固定收入", fixtureOnly: this.manifest.profileKind !== "full_stack_m7_living" });
           existing.add(id);
         }
-        due = new Date(due.valueOf() + Number(rule.intervalDays) * 86400000);
       }
     }
     const target = path.join(this.writeRootDir, "ledger");
     await mkdir(target, { recursive: true });
     for (const entry of added) {
-      await writeFile(path.join(target, `${createHash("sha256").update(entry.id).digest("hex")}.json`), `${JSON.stringify(entry, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
+      await writeFile(path.join(target, `${createHash("sha256").update(entry.id).digest("hex")}.json`), `${JSON.stringify(entry, null, 2)}\n`, { encoding: "utf8", flag: "wx" }).catch(error => { if (error.code !== "EEXIST") throw error; });
     }
     if (added.length) await this.refresh();
     return { ...this.#ledgerView(), added: added.map((entry) => entry.id) };

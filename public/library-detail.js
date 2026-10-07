@@ -99,13 +99,20 @@ async function foregroundPage() {
 }
 
 async function ledgerPage() {
-  pageHeading("小账本", "合成账本");
+  pageHeading("小账本", "余额与流水 · 点击补账才记入固定收入");
   const body = element("section", "reading-block ledger-block");
+  const purpose = element("p", "ledger-purpose");
+  const rules = element("section", "ledger-rules");
+  const rulesText = element("pre", "document-content");
+  rules.append(element("h2", "history-title", "原账本规则"), rulesText,
+    element("p", "muted", "当前网页补账方式：打开只查看；点击“一键补账”才记入已到期的固定收入，不重复入账。原文关于当场手工记账的说明保留作历史记录。"));
   const summary = element("div", "ledger-summary");
   const balance = element("strong", "ledger-balance");
   const reconcile = element("button", "warm-button", "一键补账");
   summary.append(balance, reconcile);
   const note = element("p", "muted");
+  const original = element("pre", "document-content");
+  original.hidden = true;
   const tableWrap = element("div", "ledger-table-wrap");
   const table = element("table", "ledger-table");
   const head = element("thead");
@@ -113,27 +120,46 @@ async function ledgerPage() {
   for (const label of ["日期", "收入", "支出", "事由", "备注"]) headRow.append(element("th", "", label));
   head.append(headRow);
   const rows = element("tbody");
+  let canReconcile = true;
   table.append(head, rows);
   tableWrap.append(table);
-  body.append(summary, note, tableWrap);
+  body.append(purpose, summary, note, rules, tableWrap, original);
   content.append(body);
   const load = async (doReconcile = false) => {
     const result = await apiJson(`/api/library/ledger${doReconcile ? "/reconcile" : ""}`, doReconcile ? { method: "POST" } : undefined);
-    balance.textContent = `当前余额：${result.balance} ${result.currency}`;
+    const readable = result.balance !== null && result.balance !== undefined;
+    canReconcile = readable;
+    balance.textContent = readable ? `当前余额：${result.balance} ${result.currency}` : "余额暂未识别";
+    reconcile.disabled = !readable;
+    tableWrap.hidden = !readable;
+    original.hidden = readable;
+    original.textContent = readable ? "" : result.content ?? "";
+    purpose.textContent = result.description ?? "";
+    purpose.hidden = !purpose.textContent;
+    rulesText.textContent = result.rulesText ?? "";
+    rules.hidden = !rulesText.textContent;
     rows.replaceChildren(...result.transactions.map((entry) => {
       const row = element("tr");
-      row.append(
-        element("td", "", entry.at.slice(0, 10)),
-        element("td", "amount income", entry.type === "income" ? String(entry.amount) : "—"),
-        element("td", "amount expense", entry.type === "expense" ? String(entry.amount) : "—"),
-        element("td", "", entry.label),
-        element("td", "muted", entry.fixtureOnly ? "sandbox" : "—"),
-      );
+      for (const [className, value] of [
+        ["", entry.at.slice(0, 10)],
+        ["amount income", entry.type === "income" ? String(entry.amount) : "—"],
+        ["amount expense", entry.type === "expense" ? String(entry.amount) : "—"],
+        ["", entry.label],
+        ["muted", entry.note || (entry.fixtureOnly ? "sandbox" : "—")],
+      ]) {
+        const cell = element("td", className);
+        cell.append(element("span", "ledger-value", value));
+        row.append(cell);
+      }
       return row;
     }));
-    note.textContent = result.added.length ? `这次补入 ${result.added.length} 期已到期收入。` : "没有漏记的到期收入。";
+    note.hidden = readable;
+    note.textContent = readable ? "" : `保留账本原文；${result.parseError || "尚未接入流水"}`;
   };
-  reconcile.addEventListener("click", () => run(() => load(true)));
+  reconcile.addEventListener("click", () => run(async () => {
+    reconcile.disabled = true;
+    try { await load(true); } finally { reconcile.disabled = !canReconcile; }
+  }));
   await load();
 }
 

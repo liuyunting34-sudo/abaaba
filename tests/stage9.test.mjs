@@ -34,6 +34,11 @@ test("W9 pages expose the frozen dark-layout hierarchy without dashboard control
     readFile(path.join(root, "public", "theme.js"), "utf8"),
   ]);
   assert.match(home, /home-hero-nightg-n-v2\.webp/);
+  assert.match(home, /home-lettering-20261007\.webp/);
+  await access(path.join(root, "public/assets/home/home-lettering-20261007.webp"));
+  assert.match(home, /欢迎回家.*Since 2026\.05\.07/);
+  assert.doesNotMatch(home, /class="home-copy"|class="home-welcome"|class="home-since"/);
+  assert.doesNotMatch(styles, /@font-face|Shibayi Handwriting|shibayi-handwriting-ui/);
   assert.match(home, /home-entry-chat\.webp/);
   assert.match(home, /home-entry-data\.webp/);
   assert.doesNotMatch(home, /长期主框 sandbox|<h1>NightG<\/h1>|logout/);

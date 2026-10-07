@@ -328,7 +328,7 @@ export async function createApplication({
           : sendJson(response, 404, { error: "foreground version not found" });
       }
       if (request.method === "GET" && url.pathname === "/api/library/ledger") {
-        return sendJson(response, 200, await libraryStore.reconcileLedger());
+        return sendJson(response, 200, await libraryStore.ledgerView());
       }
       if (request.method === "POST" && url.pathname === "/api/library/ledger/reconcile") {
         return sendJson(response, 200, await libraryStore.reconcileLedger());
