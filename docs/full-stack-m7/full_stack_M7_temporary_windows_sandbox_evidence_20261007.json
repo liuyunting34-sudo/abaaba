@@ -1,0 +1,46 @@
+{
+  "recorded_date": "2026-10-07",
+  "status": "UNELEVATED_NARROW_CHECK_PASS_SOL_REVIEW_PENDING",
+  "contains_private_body": false,
+  "temporary_marker": "TEMPORARY: windows.sandbox=unelevated due to openai/codex#51601; original=elevated; restore after an official fixed build is installed and verified.",
+  "config": { "original": "elevated", "current": "unelevated", "backup_preserved": true, "full_restart_verified": true, "effective_cli_config_verified": true, "app_automatically_refreshed_preview_pipe_address": true },
+  "blank_check": {
+    "ephemeral": true, "model_turns": 1, "model": "gpt-5.6-sol", "effort": "medium",
+    "sandbox": "workspaceWrite", "network_access": false, "approval_policy": "never",
+    "ordinary_command_exit": 0, "native_file_create": "PASS", "native_readback_exit": 0,
+    "actual_native_results_observed": true, "result_collection_corrected_without_repeating_model_turn": true,
+    "local_evidence": ".local/windows-unelevated-blank-evidence-20261007.json"
+  },
+  "existing_m7_check": {
+    "model_turns_added": 0, "startup_attestation": "PASS", "registered_tools": 13,
+    "previous_thirteen_actual_model_call_results_reused": true,
+    "run_snapshot_branchpoint_unchanged": true,
+    "native_write_and_readback_roots": ["workspace", "runtime", "memory_store", "library", "attachments", "dropbox"],
+    "original_documents_overwritten": false, "canonical_fallback": 0, "canonical_write_back": 0,
+    "native_python_dependency_and_local_tool": "PASS",
+    "hook_trusted_enabled_definition_and_binding_unchanged": true,
+    "synthetic_hook_capture_and_dynamic_readback": "PASS", "synthetic_messages": 2,
+    "natural_postcompact_observed": false,
+    "browser_pages_opened": ["chat", "home", "library"], "dialogue_sent": false,
+    "health_http": 200, "quota_http": 200, "quota_visibly_loaded": true,
+    "native_readback_after_browser_open": "PASS", "normal_shutdown_exit": 0,
+    "local_evidence": ".local/windows-unelevated-integration-evidence-20261007.json"
+  },
+  "diagnostic_notes": {
+    "wrong_ephemeral_history_interface_and_nonexistent_chat_html_corrected_in_check_driver_only": true,
+    "node_uv_handle_closing_assertion_seen_on_earlier_error_shutdown": true,
+    "assertion_repeated_on_successful_normal_shutdown": false,
+    "assertion_root_cause_and_relation_to_mode_change": "UNCONFIRMED"
+  },
+  "scope": {
+    "project_implementation_changed": false, "manual_acl_changed": false, "binaries_replaced": false,
+    "existing_helpers_manually_stopped": false, "new_m7_run_or_snapshot_created": false,
+    "final_clean_m7_frame_created": false, "nightg_private_full_body_read": false, "full_suite_repeated": false
+  },
+  "restore": {
+    "issue_closed_alone_sufficient": false,
+    "required_order": ["official fixed build actually installed", "separate narrow elevated startup command file and relevant-tool checks pass", "change only global sandbox back to elevated", "full restart", "narrow revalidation pass", "remove temporary marker and record version/results"],
+    "do_not_overwrite_later_config_changes_with_entire_old_backup": true
+  },
+  "sol_review": { "scope": "temporary switch impact, isolation differences, restoration plan only; no full M7 re-review", "result": "PENDING" }
+}
