@@ -13,12 +13,13 @@ function ensureHistorical(value, label) {
 }
 
 export class FullStackMemoryProviderAdapter {
-  constructor({ identity, foreground, archive, diary }) {
+  constructor({ identity, foreground, archive, diary, living = false }) {
     if (!identity || !foreground || !archive || !diary) throw new Error("full-stack memory adapter dependencies are incomplete");
     this.identity = String(identity);
     this.foreground = foreground;
     this.archive = archive;
     this.diary = diary;
+    this.living = living;
   }
 
   foregroundIndex() { return this.foreground.foregroundIndex(); }
@@ -37,7 +38,7 @@ export class FullStackMemoryProviderAdapter {
       identity: this.identity,
       rehearsal: true,
       testOnly: true,
-      realNightGData: false,
+      realNightGData: this.living,
       routes: ["R0", "R1", "R2", "R3"],
       automaticM5: false,
       canonicalFallbackCount: 0,

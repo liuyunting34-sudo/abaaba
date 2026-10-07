@@ -178,7 +178,7 @@ export class LibraryStore {
 
   async #loadManifest() {
     const manifest = await readJson(path.join(this.rootDir, "manifest.json"), "W6 fixture manifest");
-    if (manifest.version !== 1 || !new Set(["stage6_fixture", "full_stack_m7_readiness"]).has(manifest.profileKind) || !manifest.paths) {
+    if (manifest.version !== 1 || !new Set(["stage6_fixture", "full_stack_m7_readiness", "full_stack_m7_living"]).has(manifest.profileKind) || !manifest.paths) {
       throw new Error("W6 fixture manifest has an unsupported shape");
     }
     const resolved = {};
@@ -346,6 +346,7 @@ export class LibraryStore {
   }
 
   #ledgerView() {
+    if (this.ledger.projectionOnly) return { currency: null, balance: null, transactions: [], source: "frozen_markdown", content: this.ledger.sourceText, parsed: false };
     const transactions = structuredClone(this.ledger.transactions);
     return {
       currency: this.ledger.currency,
@@ -355,6 +356,7 @@ export class LibraryStore {
   }
 
   async reconcileLedger() {
+    if (this.ledger.projectionOnly) return { ...this.#ledgerView(), added: [] };
     if (!this.writeRootDir) return { ...this.#ledgerView(), added: [] };
     const today = this.now().toISOString().slice(0, 10);
     const existing = new Set(this.ledger.transactions.map((entry) => entry.id));

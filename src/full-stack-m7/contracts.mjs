@@ -38,8 +38,9 @@ function inside(parent, child) {
 
 export function validateReadinessProfile(input) {
   const profile = structuredClone(object(input, "full-stack profile"));
-  if (profile.schema_version !== "full-stack-m7-readiness-profile-v1") fail("full-stack profile schema is invalid");
-  if (profile.phase !== "FULL_STACK_M7_READINESS" || profile.test_only !== true || profile.contains_private_body !== false) {
+  const living = profile.phase === "FULL_STACK_M7_LIVING" && profile.schema_version === "full-stack-m7-living-profile-v1";
+  if (!living && profile.schema_version !== "full-stack-m7-readiness-profile-v1") fail("full-stack profile schema is invalid");
+  if (profile.test_only !== true || (living ? profile.contains_private_body !== true || profile.source_baseline !== "reused-old-M7-frozen-20261004" : profile.phase !== "FULL_STACK_M7_READINESS" || profile.contains_private_body !== false)) {
     fail("full-stack profile must be body-free readiness only");
   }
 
@@ -171,6 +172,7 @@ export function buildRunManifest(profileInput) {
   const manifest = {
     schema_version: "full-stack-m7-run-manifest-v1",
     phase: profile.phase,
+    ...(profile.source_baseline ? { source_baseline: profile.source_baseline } : {}),
     test_only: true,
     contains_private_body: false,
     run: profile.run,

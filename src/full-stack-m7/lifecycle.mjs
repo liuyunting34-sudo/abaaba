@@ -28,7 +28,7 @@ export async function initializeReadinessBundle(profileInput) {
       run_revision: profile.run.run_revision,
       epoch: profile.run.epoch,
       test_only: true,
-      contains_private_body: false,
+      contains_private_body: profile.contains_private_body,
       owner_root_hash: sha256(profile.owner_root),
     };
     const manifest = buildRunManifest(profile);
@@ -45,8 +45,9 @@ export async function reopenReadinessBundle({ ownerRoot, expectedRun = null }) {
   const root = path.resolve(ownerRoot);
   const owner = JSON.parse(await readFile(path.join(root, "owner.json"), "utf8"));
   const manifest = JSON.parse(await readFile(path.join(root, "run-manifest.json"), "utf8"));
-  const profile = validateReadinessProfile({ ...manifest, schema_version: "full-stack-m7-readiness-profile-v1", owner_root: root });
-  if (owner.schema_version !== "full-stack-m7-owner-v1" || owner.test_only !== true || owner.contains_private_body !== false || owner.owner_root_hash !== sha256(root) ||
+  const living = manifest.phase === "FULL_STACK_M7_LIVING";
+  const profile = validateReadinessProfile({ ...manifest, schema_version: living ? "full-stack-m7-living-profile-v1" : "full-stack-m7-readiness-profile-v1", contains_private_body: living, owner_root: root });
+  if (owner.schema_version !== "full-stack-m7-owner-v1" || owner.test_only !== true || owner.contains_private_body !== profile.contains_private_body || owner.owner_root_hash !== sha256(root) ||
       ["run_id", "run_revision", "epoch"].some((key) => owner[key] !== profile.run[key]) ||
       (expectedRun && sha256(expectedRun) !== sha256(profile.run)) ||
       manifest.manifest_hash !== buildRunManifest(profile).manifest_hash) {
@@ -81,7 +82,7 @@ export async function attestReadinessBundle({ profile: profileInput, manifest, p
   if (manifest?.manifest_hash !== buildRunManifest(profile).manifest_hash) failures.push("manifest_integrity");
   for (const [name, root] of Object.entries(profile.roots)) if (!(await exists(root))) failures.push(`missing_root:${name}`);
   const providerStatus = providers.map((provider) => provider.status());
-  if (providerStatus.some((status) => status.realNightGData !== false || status.canonicalFallbackCount !== 0 || status.canonicalWriteBackCount !== 0)) failures.push("provider_isolation");
+  if (providerStatus.some((status) => status.realNightGData !== (profile.phase === "FULL_STACK_M7_LIVING") || status.canonicalFallbackCount !== 0 || status.canonicalWriteBackCount !== 0)) failures.push("provider_isolation");
   const tools = toolRegistry.status();
   const names = new Set(tools.map((item) => item.name));
   for (const required of ["search_archive_history", "read_archive_history_segment", "view_daily_context_ranges", "read_daily_context_ranges", "write_current_foreground_page", "read_local_attachment", "list_dropbox_items"]) if (!names.has(required)) failures.push(`missing_tool:${required}`);

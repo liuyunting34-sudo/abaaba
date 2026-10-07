@@ -91,7 +91,7 @@ export async function createApplication({
     now: accessNow,
   });
   const attachmentStore = fullStackComposition?.attachments ?? await new AttachmentStore(path.join(resolvedRuntimeDir, "attachments")).init();
-  const libraryStore = await new LibraryStore(resolvedLibraryDir, {
+  const libraryStore = fullStackComposition?.libraryStore ?? await new LibraryStore(resolvedLibraryDir, {
     writeRootDir: path.join(resolvedRuntimeDir, "stage6-library-overlay"),
   }).init();
   const foregroundSeed = libraryStore.foregroundIndex();

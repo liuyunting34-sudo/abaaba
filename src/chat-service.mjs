@@ -388,6 +388,8 @@ export class ChatService extends EventEmitter {
     }
   }
 
+  async prepareThread() { return this.#ensureThread(); }
+
   async #ensureThread() {
     if (this.store.state.currentThreadId) return this.store.state.currentThreadId;
     const lineId = this.store.state.currentLineId ?? "main";
