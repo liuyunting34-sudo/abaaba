@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, readFile, writeFile, rm, stat } from "node:fs/promises";
+import path from "node:path";
+import test from "node:test";
+import { appServerArgs } from "../src/app-server-transport.mjs";
+import { livingProfile } from "../src/full-stack-m7/living.mjs";
+import { initializeReadinessBundle, reopenReadinessBundle } from "../src/full-stack-m7/lifecycle.mjs";
+import { neutralLivingProfile, neutralRuntimeConfig, neutralThreadConfiguration, relocatePreparedLivingEnvironment } from "../src/full-stack-m7/neutral-environment.mjs";
+
+const json = (file, value) => writeFile(file, JSON.stringify(value), "utf8");
+
+test("neutral naming preserves run/context identities and the original native permission mode", () => {
+  const source=livingProfile({ownerRoot:path.resolve("runtime/neutral-source"),seed:"neutral",cutoff:"cutoff.synthetic.neutral"});
+  const profile=neutralLivingProfile(source,path.resolve("runtime/neutral-target"));
+  assert.deepEqual(profile.run,source.run);
+  assert.deepEqual(profile.context_snapshot,source.context_snapshot);
+  assert.deepEqual(profile.permissions.writable_roots,Object.values(profile.roots));
+  assert.equal(neutralThreadConfiguration(profile),null);
+  assert.equal(neutralThreadConfiguration(source),null);
+  const config=neutralRuntimeConfig(profile);
+  assert.deepEqual(config,{project_root_markers:[".nightg-root"]});
+  assert.equal("sandbox_mode" in config,false);
+});
+
+test("app-server encodes nested permission overrides as TOML rather than a JSON string", () => {
+  const args=appServerArgs({configOverrides:{"permissions.nightg":{filesystem:{":root":"deny",":workspace_roots":{".":"write"}},network:{enabled:false}},"memories.use_memories":false}});
+  assert.ok(args.includes('permissions.nightg={"filesystem"={":root"="deny",":workspace_roots"={"."="write"}},"network"={"enabled"=false}}'));
+  assert.ok(args.includes("memories.use_memories=false"));
+});
+
+test("prepared relocation keeps source/ledger/context bytes and replaces only current environment metadata and task binding", async () => {
+  const parent=path.resolve("runtime/test-tmp");await mkdir(parent,{recursive:true});
+  const temporary=await mkdtemp(path.join(parent,"neutral-environment-"));
+  assert.ok(temporary.startsWith(`${parent}${path.sep}`));
+  try {
+    const profile=livingProfile({ownerRoot:path.join(temporary,"source"),seed:"synthetic-neutral-copy",cutoff:"cutoff.synthetic.neutral"});
+    await initializeReadinessBundle(profile);
+    await mkdir(path.join(profile.roots.workspace,"state/profile"),{recursive:true});
+    await writeFile(path.join(profile.roots.workspace,"AGENTS.md"),"frozen synthetic guidance\n");
+    await json(path.join(profile.roots.workspace,"state/profile/profile.json"),{project_dir:profile.roots.workspace,library_dir:profile.roots.library,profile_id:"full-stack-living"});
+    await json(path.join(profile.roots.library,"manifest.json"),{version:1,profileKind:"full_stack_m7_living",testOnly:true,sourceBaseline:profile.source_baseline,paths:{agents:"agents"}});
+    const contextText='{"test_only":true,"context_items":[]}';
+    await writeFile(path.join(profile.roots.memory_store,"composition-state.json"),contextText);
+    await mkdir(path.join(profile.roots.runtime,"stage6-library-overlay/ledger"),{recursive:true});
+    await writeFile(path.join(profile.roots.runtime,"stage6-library-overlay/ledger/synthetic.json"),'{"id":"preserved"}');
+    await json(path.join(profile.roots.runtime,"state.json"),{currentThreadId:"thread.synthetic.prepared",activeTurnId:null,transition:null,logicalConversationId:"conversation.synthetic.preserved",lines:{main:{currentThreadId:"thread.synthetic.prepared"}}});
+    await writeFile(path.join(profile.roots.runtime,"timeline.jsonl"),'');
+    await json(path.join(profile.owner_root,"startup-evidence.json"),{contains_private_body:false});
+    const result=await relocatePreparedLivingEnvironment({sourceRoot:profile.owner_root,targetRoot:path.join(temporary,"target")});
+    assert.equal(result.run_identity_preserved,true);assert.equal(result.context_identity_preserved,true);
+    const relocated=result.profile;
+    assert.equal(await readFile(path.join(relocated.owner_root,"cache/context-state.json"),"utf8"),contextText);
+    assert.equal(await readFile(path.join(relocated.roots.workspace,"AGENTS.md"),"utf8"),"frozen synthetic guidance\n");
+    assert.equal(await readFile(path.join(relocated.roots.runtime,"stage6-library-overlay/ledger/synthetic.json"),"utf8"),'{"id":"preserved"}');
+    assert.equal((JSON.parse(await readFile(path.join(profile.roots.runtime,"state.json"),"utf8"))).currentThreadId,"thread.synthetic.prepared");
+    const state=JSON.parse(await readFile(path.join(relocated.roots.runtime,"state.json"),"utf8"));
+    assert.equal(state.currentThreadId,null);assert.equal(state.logicalConversationId,"conversation.synthetic.preserved");
+    assert.equal(await stat(path.join(relocated.roots.memory_store,"composition-state.json")).then(()=>true,e=>e.code==="ENOENT"?false:Promise.reject(e)),false);
+    const manifest=JSON.parse(await readFile(path.join(relocated.roots.library,"manifest.json"),"utf8"));
+    assert.equal(manifest.profileKind,"nightg_workspace");assert.equal("testOnly" in manifest,false);assert.equal("sourceBaseline" in manifest,false);
+    assert.deepEqual((await reopenReadinessBundle({ownerRoot:relocated.owner_root})).profile.model_environment,relocated.model_environment);
+    await assert.rejects(relocatePreparedLivingEnvironment({sourceRoot:profile.owner_root,targetRoot:relocated.owner_root}),/already exists/);
+    await writeFile(path.join(profile.roots.runtime,"timeline.jsonl"),'{"id":"turn.synthetic","type":"user.message"}\n');
+    await assert.rejects(relocatePreparedLivingEnvironment({sourceRoot:profile.owner_root,targetRoot:path.join(temporary,"other")}),/already begun conversation/);
+  } finally { await rm(temporary,{recursive:true,force:true}); }
+});

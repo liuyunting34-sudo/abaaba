@@ -1,0 +1,2 @@
+# Preserve copied forensic files without Git newline conversion.
+* -text

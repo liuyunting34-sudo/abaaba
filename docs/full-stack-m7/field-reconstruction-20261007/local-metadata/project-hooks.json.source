@@ -1,0 +1,19 @@
+{
+  "description": "Save closed visible conversation intervals.",
+  "hooks": {
+    "PostCompact": [
+      {
+        "matcher": "auto",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Users/86130/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe\" \"C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\.codex\\continuity\\local-continuity.py\" capture --settings \"C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\state\\profile\\continuity.json\"",
+            "commandWindows": "\"C:/Users/86130/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe\" \"C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\.codex\\continuity\\local-continuity.py\" capture --settings \"C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\state\\profile\\continuity.json\"",
+            "timeout": 60,
+            "statusMessage": "Saving the closed visible conversation interval"
+          }
+        ]
+      }
+    ]
+  }
+}

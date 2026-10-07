@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { cp, mkdir, readFile, writeFile, access } from 'node:fs/promises';
+import path from 'node:path';
+import { createApplication } from '../src/server.mjs';
+import { createLivingComposition } from '../src/full-stack-m7/living.mjs';
+import { reopenReadinessBundle } from '../src/full-stack-m7/lifecycle.mjs';
+
+const root = path.resolve('../灯下');
+const baseline = path.resolve('.local/m7-functional-baseline-20261007');
+const evidence = path.resolve('.local/m7-functional-evidence-20261007.json');
+const json = async (file, value) => writeFile(file, JSON.stringify(value, null, 2) + '\n', 'utf8');
+const { profile } = await reopenReadinessBundle({ ownerRoot: root });
+const state = JSON.parse(await readFile(path.join(profile.roots.runtime, 'state.json'), 'utf8'));
+assert.equal(state.currentThreadId, '01a11567-1344-7d10-98a5-657285d2ae8a');
+assert.equal(state.activeTurnId, null);
+assert.equal(await access(baseline).then(() => true, () => false), false, 'baseline already exists; do not send duplicate test turn');
+await cp(root, baseline, { recursive: true, force: false, errorOnExist: true });
+console.log(JSON.stringify({ phase: 'recovery_copy_saved', path: baseline, newRun: false, newSnapshot: false }));
+const saved = JSON.parse(await readFile(path.join(root, profile.model_environment.context_state_relative), 'utf8'));
+const composition = await createLivingComposition({ profile, contextItems: saved.context_items, reopen: true });
+const app = await createApplication({ fullStackComposition: composition });
+let report = { contains_private_body: false, scope: 'functional-frame-only', model_turns_sent: 0, tools: {} };
+try {
+  const threadId = await app.chat.prepareThread();
+  const listed = await app.chat.transport.request('hooks/list', { cwds: [profile.roots.workspace] });
+  const hook = listed.data.flatMap(entry => entry.hooks ?? []).find(item => path.resolve(item.sourcePath) === path.join(profile.roots.workspace, '.codex/hooks.json'));
+  assert.equal(hook.trustStatus, 'trusted');
+  report.hook_trust = hook.trustStatus;
+  // Synthetic function data, never represented as personal history. Restored away before clean frame.
+  const at = new Date().toISOString();
+  const transcript = path.join(root, 'logs/functional-synthetic.jsonl');
+  const msg = (id, role, text) => ({ timestamp: at, type: 'response_item', payload: { type: 'message', id, role, content: [{ type: role === 'user' ? 'input_text' : 'output_text', text }] } });
+  await writeFile(transcript, [
+    { timestamp: at, type: 'compacted', payload: { window_number: 1, window_id: 'synthetic-one' } },
+    msg('synthetic-user', 'user', '合成功能资料：READBACK_USER_20261007。不是私人历史。'),
+    msg('synthetic-assistant', 'assistant', '合成功能回复：READBACK_ASSISTANT_20261007。'),
+    { timestamp: at, type: 'compacted', payload: { window_number: 2, window_id: 'synthetic-two' } },
+  ].map(JSON.stringify).join('\n') + '\n', 'utf8');
+  assert.equal((await composition.continuity.invoke('capture', { session_id: threadId, hook_event_name: 'PostCompact', trigger: 'auto', transcript_path: transcript })).ok, true);
+  report.capture_scope = 'synthetic-input-original-capture-code-not-native-trigger';
+  const attachment = await composition.attachments.save({ name: '功能检查.txt', mimeType: 'text/plain', dataBase64: Buffer.from('ATTACHMENT_READ_20261007').toString('base64') });
+  const [era, recall] = composition.memory.archive.byEra.entries().next().value;
+  const navigation = (await recall.load()).payload.navigation[0];
+  const archiveQuery = navigation.date || navigation.navigation_labels?.[0] || '黑风寨';
+  const diaryStore = composition.memory.diary.store;
+  let diary;
+  for (const id of await diaryStore.listCanonicalObjectIds('public_diary')) {
+    const item = await diaryStore.readCanonical(id);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(item.payload.provenance.date) && (await diaryStore.eligibility(id)).explicit_diary_read) { diary = item; break; }
+  }
+  assert.ok(diary, 'a copied dated public diary is required');
+  const focus = diary.payload.content.trim().slice(0, 24);
+  const prompt = `这是青翎授权的一次功能接线检查，不是开始日常生活。只操作当前工作区副本，不寻找其他项目。请依次完成下列实际调用，不只口头描述，不读取整份历史，也不做额外审查。\n1. 用 read_local_attachment 读附带文本，核对 ATTACHMENT_READ_20261007。\n2. 用 put_dropbox_content 放一个 text/plain 文件，内容 DROPBOX_READ_20261007；再用 list_dropbox_items 和 read_dropbox_item 找到并读它。\n3. 用 search_archive_history 查询 ${JSON.stringify(archiveQuery)}，source_era=${era}，request_ref=functional-archive；从结果选第一条 locator_id，用 read_archive_history_segment 读一次，别扩展。\n4. 用 search_public_diary_ranges 查询 date=${diary.payload.provenance.date}、focus=${JSON.stringify(focus)}、request_ref=functional-diary；从结果选一条 range_id，调用 read_public_diary_range，scope=explicit_diary_read。\n5. 用 view_daily_context_ranges 得到映射，选合成原话那段调用 read_daily_context_ranges，核对两个 READBACK 标记。\n6. 用 view_available_entries 查看 writing；用 save_daily_writing 写 today，public_text=PUBLIC_WRITING_20261007、private_text=PRIVATE_WRITING_20261007、finish_daily_period=true、idempotency_key=functional-writing-20261007。\n7. 用 write_current_foreground_page 写你自己的短句“这里暂存一次功能检查结果。”\n8. 用原生文件工具在 workspace/state/functional-check.txt 写入 NATIVE_FILE_20261007 并实际读回。\n不要修改其他文件，不要读取工程文档，不要提交推送。最终只给各项成功/失败和失败原因，不复述历史或私人文字。`;
+  const startSequence = app.store.events.length;
+  app.chat.on('event', event => {
+    if (['tool.requested', 'tool.resolved', 'tool.failed', 'turn.completed', 'error', 'approval.requested'].includes(event.type)) console.log(JSON.stringify({ type: event.type, tool: event.tool, status: event.status, message: event.type === 'tool.failed' || event.type === 'error' ? event.message : undefined }));
+  });
+  const started = await app.chat.sendMessage({ text: prompt, attachmentIds: [attachment.id], clientMessageId: 'functional-check-20261007-once' });
+  report.model_turns_sent = 1;
+  report.thread_id = threadId;
+  report.turn_id = started.turnId;
+  await json(evidence, report);
+  const deadline = Date.now() + 10 * 60 * 1000;
+  while (!app.store.events.some(event => event.type === 'turn.completed' && event.turnId === started.turnId)) {
+    if (Date.now() > deadline) throw new Error('functional turn did not reach terminal in ten minutes');
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+  const events = app.store.events.slice(startSequence);
+  for (const name of app.toolRegistry.names()) report.tools[name] = { requested: events.filter(e => e.type === 'tool.requested' && e.tool === name).length, resolved: events.filter(e => e.type === 'tool.resolved' && e.tool === name).length, failed: events.filter(e => e.type === 'tool.failed' && e.tool === name).length };
+  report.terminal = events.findLast(e => e.type === 'turn.completed').status;
+  report.native_file_readback = (await readFile(path.join(profile.roots.workspace, 'state/functional-check.txt'), 'utf8').catch(() => '')).trim() === 'NATIVE_FILE_20261007';
+  const date = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  const displayed = await composition.libraryStore.readPublicDiary(date);
+  report.public_diary_web_contains_public = displayed.content.includes('PUBLIC_WRITING_20261007');
+  report.public_diary_web_excludes_private = !displayed.content.includes('PRIVATE_WRITING_20261007');
+  report.pass = Object.values(report.tools).every(tool => tool.resolved > 0 && tool.failed === 0) && report.native_file_readback && report.public_diary_web_contains_public && report.public_diary_web_excludes_private;
+  await json(evidence, report);
+  console.log(JSON.stringify(report));
+} catch (error) { report.error = error.message; await json(evidence, report); throw error; }
+finally { await app.close(); }
+process.exit(report.pass ? 0 : 1);

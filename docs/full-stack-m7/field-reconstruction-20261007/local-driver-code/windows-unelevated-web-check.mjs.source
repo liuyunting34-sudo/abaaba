@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { access, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { createApplication } from '../src/server.mjs';
+import { createLivingComposition } from '../src/full-stack-m7/living.mjs';
+import { reopenReadinessBundle } from '../src/full-stack-m7/lifecycle.mjs';
+const root = path.resolve('../灯下');
+const evidence = path.resolve('.local/windows-unelevated-integration-evidence-20261007.json');
+const browserDone = path.resolve('.local/windows-unelevated-browser-done-20261007');
+const report = JSON.parse(await readFile(evidence, 'utf8'));
+assert.ok(report.error.includes('HTTP /chat.html'));
+assert.ok(Object.values(report.steps).every(step => step.pass));
+report.check_driver_notes = ['Earlier driver requested nonexistent /chat.html (404); resume only web checks, not passed native/hook tests.', 'Earlier error-path shutdown emitted a Node libuv UV_HANDLE_CLOSING assertion; cause not established. Observe normal shutdown separately.'];
+delete report.error;
+const { profile } = await reopenReadinessBundle({ ownerRoot: root });
+const saved = JSON.parse(await readFile(path.join(root, profile.model_environment.context_state_relative), 'utf8'));
+const composition = await createLivingComposition({ profile, contextItems: saved.context_items, reopen: true });
+const app = await createApplication({ fullStackComposition: composition });
+const save = () => writeFile(evidence, JSON.stringify(report, null, 2) + '\n', 'utf8');
+try {
+  assert.equal(await app.chat.prepareThread(), report.functional_thread_id);
+  assert.equal(app.store.state.activeTurnId, null);
+  const config = await app.chat.transport.request('config/read', { cwd: profile.roots.workspace, includeLayers: false });
+  assert.equal(config.config.windows.sandbox, 'unelevated');
+  await new Promise((resolve, reject) => { app.server.once('error', reject); app.server.listen(4318, '127.0.0.1', resolve); });
+  const cookie = app.accessControl.issueCookie().split(';')[0];
+  report.http_checks = {};
+  for (const endpoint of ['/login.html', '/home.html', '/index.html', '/library.html', '/api/health', '/api/quota']) {
+    const response = await fetch(`http://127.0.0.1:4318${endpoint}`, { headers: { cookie }, redirect: 'manual' });
+    report.http_checks[endpoint] = { status: response.status, pass: response.status === 200 };
+    assert.equal(response.status, 200, endpoint);
+    if (endpoint === '/api/health') { const h = await response.json(); assert.equal(h.appServerReady, true); assert.equal(h.activeTurnId, null); assert.equal(h.persistenceHealthy, true); }
+  }
+  await save();
+  console.log('BROWSER_CHECKPOINT_READY http://127.0.0.1:4318/login.html');
+  const deadline = Date.now() + 5 * 60 * 1000;
+  while (!await access(browserDone).then(() => true, () => false)) { if (Date.now() > deadline) throw new Error('Browser checkpoint timeout'); await new Promise(resolve => setTimeout(resolve, 1000)); }
+  report.browser_observation = (await readFile(browserDone, 'utf8')).trim();
+  const targets = ['workspace', 'runtime', 'memory_store', 'library', 'attachments', 'dropbox'].map(key => path.join(profile.roots[key], '.unelevated-path-check-20261007.txt'));
+  const q = s => `'${s.replaceAll("'", "''")}'`;
+  const script = `$ErrorActionPreference='Stop'; $files=@(${targets.map(q).join(',')}); foreach($file in $files) { if ((Get-Content -LiteralPath $file -Encoding UTF8 -Raw).Trim() -ne 'UNELEVATED_LOCAL_PATH_OK_20261007') { throw 'marker mismatch' } }; Write-Output 'LOCAL_PATHS_READBACK_OK'`;
+  const r = await app.chat.transport.request('command/exec', { cwd: profile.roots.workspace, command: ['C:/Users/86130/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/powershell/pwsh.exe', '-NoProfile', '-NonInteractive', '-Command', script], sandboxPolicy: { type: 'workspaceWrite', writableRoots: profile.permissions.writable_roots, networkAccess: false }, timeoutMs: 20000 });
+  assert.equal(r.exitCode, 0, r.stderr);
+  assert.ok(r.stdout.includes('LOCAL_PATHS_READBACK_OK'));
+  report.steps.browser_open_then_native_recheck = { pass: true, model_turns_sent: 0 };
+  report.pass = true;
+  report.finished_at = new Date().toISOString();
+  await save();
+  console.log('WEB_AND_POST_BROWSER_NATIVE_PASS');
+} catch (error) { report.error = error.message; report.pass = false; await save(); throw error; }
+finally { await app.close(); console.log('NORMAL_SHUTDOWN_RETURNED'); }

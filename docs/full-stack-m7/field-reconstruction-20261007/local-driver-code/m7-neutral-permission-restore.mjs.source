@@ -1,0 +1,10 @@
+import path from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { AppServerTransport } from '../src/app-server-transport.mjs';
+const t=new AppServerTransport({cwd:path.resolve('.'),requestTimeoutMs:20000,configOverrides:{mcp_servers:{},'features.apps':false}});
+try {
+  await t.start();
+  await t.request('command/exec',{command:['powershell.exe','-NoProfile','-NonInteractive','-Command','exit 0'],cwd:path.resolve('.'),permissionProfile:':workspace',timeoutMs:10000}).catch(e=>console.log(JSON.stringify({restore_command_error:e.message})));
+  const state=JSON.parse(await readFile(path.resolve(process.env.USERPROFILE,'.codex/.sandbox/deny_read_acl_state.json'),'utf8'));
+  console.log(JSON.stringify({managed_deny_read_state:state}));
+}finally{t.close()}

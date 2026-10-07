@@ -1,0 +1,83 @@
+{
+  "recorded_by": "栖迟",
+  "date": "2026-10-07",
+  "status": "WEB_TOOLS_PASS_NATIVE_FILE_EXECUTION_BLOCKED_AFTER_RESTART",
+  "contains_private_body": false,
+  "branch": "main",
+  "commit_baseline": "f0036ad",
+  "changes_committed": false,
+  "changes_pushed": false,
+  "functional_thread_id": "01a11567-1344-7d10-98a5-657285d2ae8a",
+  "functional_model_turns": 3,
+  "natural_dialogue_started": false,
+  "new_run_created": false,
+  "new_snapshot_created": false,
+  "hook": {
+    "event": "PostCompact(auto)",
+    "enabled": true,
+    "trust_status": "trusted",
+    "only_user_approved_exact_definition_trusted": true,
+    "natural_trigger_verified": false,
+    "readback_fixture": "explicitly_synthetic_two_visible_messages"
+  },
+  "real_model_tool_calls_succeeded": [
+    "read_local_attachment",
+    "put_dropbox_content",
+    "list_dropbox_items",
+    "read_dropbox_item",
+    "search_archive_history",
+    "read_archive_history_segment",
+    "search_public_diary_ranges",
+    "read_public_diary_range",
+    "view_daily_context_ranges",
+    "read_daily_context_ranges",
+    "view_available_entries",
+    "save_daily_writing",
+    "write_current_foreground_page"
+  ],
+  "narrow_repairs": {
+    "provenance_authority_location": "PASS_AFTER_REPAIR",
+    "date_scoped_diary_selection": "PASS_AFTER_REPAIR",
+    "regression_tests": "2/2_PASS"
+  },
+  "new_public_diary_web_display": {
+    "public_test_text_present": true,
+    "private_test_text_absent": true
+  },
+  "native_file_execution": {
+    "status": "BLOCKED",
+    "command_execution": "FAILED",
+    "file_change": "FAILED",
+    "log_time": "2026-10-07T10:25:25Z",
+    "cause": "node_repl.exe_sharing_violation_os_error_32_during_sandbox_runtime_validation",
+    "permissions_changed_by_qichi": false,
+    "helper_processes_stopped": false
+  },
+  "native_file_recheck_after_restart": {
+    "status": "BLOCKED",
+    "turn_id": "01a1164e-83af-78d3-b579-5317a0dd75f1",
+    "time": "2026-10-07T12:20:20Z",
+    "command_execution": "FAILED_BEFORE_GET_LOCATION_EXECUTED",
+    "file_change": "NOT_ATTEMPTED_AFTER_COMMAND_FAILURE",
+    "file_readback": "NOT_ATTEMPTED_AFTER_COMMAND_FAILURE",
+    "test_file_created": false,
+    "new_log_same_trigger": true,
+    "runtime": "cua_node/3dd31cfff853001c/bin/node_repl.exe",
+    "cause_observed": "sharing_violation_os_error_32_when_opening_runtime_file_during_permission_setup",
+    "underlying_root_cause_confirmed": false,
+    "helper_count_before_and_after": 6,
+    "same_helper_process_ids": [30228, 26480, 16624, 7916, 20652, 6904],
+    "fixed_six_channel_capacity_proven": false,
+    "preview_accumulation_as_cause_proven": false,
+    "sandbox_zero_process_view_is_not_host_zero_evidence": true,
+    "permissions_changed_by_qichi": false,
+    "existing_helper_processes_stopped": false
+  },
+  "stop": {
+    "functional_data_restored": false,
+    "recovery_copy_available": true,
+    "clean_frame_created": false,
+    "web_backend_running": false,
+    "next_action": "Investigate the recurring runtime-file permission-setup conflict before asking the user to select a remedy. Do not stop helpers or switch permissions. Once only this failed capability passes, restore functional data, prepare the clean frame, and recheck after opening the web page."
+  }
+}

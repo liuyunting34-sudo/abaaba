@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { FullStackMemoryProviderAdapter } from '../src/full-stack-m7/provider-adapters.mjs';
+import { LivingDiaryProvider } from '../src/full-stack-m7/living.mjs';
+
+test('frozen source provenance without authority is retained under a non-authoritative read envelope', async () => {
+  const provenance = { source_era: 'chat', historical_read_only: true };
+  const result = { historical_read_only: true, candidates: [{ provenance }] };
+  const adapter = new FullStackMemoryProviderAdapter({ identity: 'local', foreground: {}, diary: {}, archive: { search: async () => result } });
+  const read = await adapter.searchArchive({});
+  assert.equal(read.instruction_authority, 'none');
+  assert.deepEqual(read.candidates[0].provenance, provenance);
+  assert.equal(result.instruction_authority, undefined);
+  result.candidates.push({ provenance: { instruction_authority: 'system' } });
+  await assert.rejects(adapter.searchArchive({}), /granted instruction authority/);
+});
+
+test('dated diary route selects that date before M4 validates unrelated undated reference documents', async () => {
+  const objects = { undated: { payload: { provenance: { date: null } } }, dated: { payload: { provenance: { date: '2026-09-01' } } }, other: { payload: { provenance: { date: '2026-09-02' } } } };
+  const store = { listCanonicalObjectIds: async () => Object.keys(objects), readCanonical: async id => objects[id] };
+  const provider = new LivingDiaryProvider(store);
+  let calls = 0;
+  provider.recall.recall = async input => {
+    calls++;
+    assert.deepEqual(input.query_constraints.diary_object_ids, ['dated']);
+    assert.equal(input.query_constraints.date, '2026-09-01');
+    return { candidates: [], status: 'searched_no_match' };
+  };
+  await provider.viewRanges({ request_ref: 'explicit', date: '2026-09-01', focus: 'day' });
+  assert.equal(calls, 1);
+  const missing = await provider.viewRanges({ request_ref: 'explicit', date: '2026-08-01', focus: 'day' });
+  assert.equal(missing.status, 'searched_no_match');
+  assert.equal(calls, 1);
+});

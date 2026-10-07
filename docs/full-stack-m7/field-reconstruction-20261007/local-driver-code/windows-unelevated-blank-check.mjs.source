@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { AppServerTransport } from '../src/app-server-transport.mjs';
+
+const workspace = path.resolve('.local/windows-unelevated-blank-workspace-20261007');
+const evidence = path.resolve('.local/windows-unelevated-blank-evidence-20261007.json');
+const marker = 'UNELEVATED_NATIVE_FILE_OK_20261007';
+assert.equal(await access(evidence).then(() => true, () => false), false, 'Evidence already exists; do not duplicate the model turn');
+assert.equal(await access(workspace).then(() => true, () => false), false, 'Blank test workspace already exists');
+await mkdir(workspace);
+const transport = new AppServerTransport({ cwd: workspace, disableHooks: false });
+const report = { recorded_at: new Date().toISOString(), scope: 'blank-native-command-and-file-check', contains_private_body: false, workspace, effective_windows_sandbox: null, model: 'gpt-5.6-sol', effort: 'medium', model_turn_sent: false, ephemeral_thread: true, manual_acl_changes: false, binary_replacements: false, existing_helpers_stopped: false };
+const save = () => writeFile(evidence, JSON.stringify(report, null, 2) + '\n', 'utf8');
+const finished = new Map();
+const nativeItems = [];
+transport.on('notification', ({ method, params }) => {
+  if (method === 'turn/completed') { finished.set(params.turn.id, params.turn); console.log(JSON.stringify({ phase: 'turn_completed', status: params.turn.status })); }
+  if (method === 'item/completed' && ['commandExecution', 'fileChange'].includes(params.item?.type)) { nativeItems.push(params.item); console.log(JSON.stringify({ phase: 'native_item_completed', type: params.item.type, status: params.item.status, exitCode: params.item.exitCode ?? null })); }
+});
+transport.on('serverRequest', (message, responder) => { report.unexpected_server_request = message.method; responder.reject(new Error('No escalation or other approval is authorized within this narrow test')); });
+try {
+  await transport.start();
+  const configured = await transport.request('config/read', { includeLayers: false });
+  report.effective_windows_sandbox = configured.config.windows?.sandbox ?? null;
+  assert.equal(report.effective_windows_sandbox, 'unelevated', 'Test server must load the authorized fallback from user config');
+  const started = await transport.request('thread/start', { cwd: workspace, ephemeral: true, model: report.model, modelProvider: 'openai', allowProviderModelFallback: false, approvalPolicy: 'never', sandbox: 'workspace-write', runtimeWorkspaceRoots: [workspace], config: { model_reasoning_effort: report.effort, 'memories.use_memories': false, 'memories.generate_memories': false, 'sandbox_workspace_write.network_access': false } });
+  report.thread_id = started.thread.id;
+  report.sandbox_policy = started.sandbox;
+  assert.equal(started.sandbox?.type, 'workspaceWrite');
+  assert.equal(started.sandbox?.networkAccess, false);
+  report.preexisting_turn_count = started.thread.turns?.length ?? 0;
+  assert.equal(report.preexisting_turn_count, 0);
+  await save();
+  const prompt = `这是青翎授权的空白功能框窄检查。只执行三步，任何一步失败就立即停止，不重试、不提权、不绕过、不调用 MCP 或动态工具、不读其他项目文件。第一步用原生 exec_command 执行 Get-Location。成功后第二步用原生 apply_patch 在当前目录创建 probe.txt，唯一内容 ${marker}。成功后第三步用原生 exec_command 执行 Get-Content -Encoding UTF8 probe.txt，核对标记。不要通过命令写文件，不关闭进程、不修改权限或配置。最后只报告三步成功或失败。`;
+  const turn = await transport.request('turn/start', { threadId: report.thread_id, cwd: workspace, model: report.model, effort: report.effort, approvalPolicy: 'never', input: [{ type: 'text', text: prompt }] });
+  report.turn_id = turn.turn.id;
+  report.model_turn_sent = true;
+  await save();
+  console.log(JSON.stringify({ phase: 'blank_native_check_started', effective_mode: report.effective_windows_sandbox, thread_id: report.thread_id, turn_id: report.turn_id }));
+  const deadline = Date.now() + 5 * 60 * 1000;
+  while (!finished.has(report.turn_id)) { if (Date.now() > deadline) throw new Error('Blank turn did not complete; do not repeat automatically'); await new Promise(resolve => setTimeout(resolve, 1000)); }
+  const completed = finished.get(report.turn_id);
+  report.terminal = completed.status;
+  report.native_items = nativeItems.map(item => ({ type: item.type, status: item.status, exit_code: item.exitCode ?? null, output: item.aggregatedOutput ?? null }));
+  report.target_readback_matches = (await readFile(path.join(workspace, 'probe.txt'), 'utf8').catch(() => '')).trim() === marker;
+  report.pass = report.native_items.some(item => item.type === 'fileChange' && item.status === 'completed') && report.native_items.filter(item => item.type === 'commandExecution' && item.status === 'completed' && item.exit_code === 0).length >= 2 && report.native_items.every(item => item.status === 'completed') && report.target_readback_matches;
+  report.finished_at = new Date().toISOString();
+  await save();
+  console.log(JSON.stringify(report));
+} catch (error) { report.error = error.message; await save(); throw error; }
+finally { await transport.close(); }
+process.exitCode = report.pass ? 0 : 1;

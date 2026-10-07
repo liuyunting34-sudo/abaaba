@@ -1,0 +1,52 @@
+import { readFile, realpath, lstat } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { createInterface } from 'node:readline';
+import path from 'node:path';
+
+const root = path.resolve('runtime/full-stack-m7-living/20261007-03');
+const workspace = path.join(root, 'workspace');
+const rollout = 'C:/Users/86130/.codex/sessions/2026/10/07/rollout-2026-10-07T10-10-58-01a11420-d49d-7f51-af76-9821a3076e3d.jsonl';
+const records = []; const counts = {}; const currentHeaders = []; let lineNumber = 0;
+for await (const line of createInterface({ input: createReadStream(rollout, { encoding: 'utf8' }), crlfDelay: Infinity })) {
+  lineNumber++; const row = JSON.parse(line); const p = row.payload ?? {};
+  const kind = `${row.type}:${p.type ?? ''}:${p.role ?? ''}`;
+  counts[kind] = (counts[kind] ?? 0) + 1;
+  if (records.length < 15) records.push({ line: lineNumber, type: row.type, payload_type: p.type, role: p.role, content_types: p.content?.map(x => x.type) });
+  if (row.type === 'session_meta') console.log(JSON.stringify({ session_metadata: { cwd: p.cwd, cli_version: p.cli_version, source: p.source, dynamic_tool_descriptions: p.dynamic_tools?.map(x => ({name:x.name,description:x.description})) } }));
+  if (lineNumber < 6 && row.type === 'response_item' && p.role === 'developer') console.log(JSON.stringify({ current_engine_message:lineNumber,parts:p.content?.map(x=>({header:x.text?.split('\n',1)[0],text:x.text?.slice(0,3500)})) }));
+  // Only engine-generated current-environment messages at the beginning; never search inherited history.
+  if (lineNumber < 10 && row.type === 'response_item' && p.type === 'message') {
+    for (const c of p.content ?? []) {
+      if (typeof c.text !== 'string') continue;
+      const header = c.text.split('\n', 1)[0];
+      if (header.startsWith('# AGENTS.md instructions for ') || header.startsWith('<environment_context>') || header.startsWith('<permissions instructions>')) {
+        currentHeaders.push({ line: lineNumber, role: p.role, header, contains_current_workspace_path: c.text.includes(workspace) });
+      }
+    }
+  }
+}
+console.log(JSON.stringify({ records, counts, currentHeaders }));
+
+const inside = (p, c) => { const rel=path.relative(p,c); return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith(`..${path.sep}`); };
+const refs = []; const add = (field, base, value) => refs.push({field,base,value});
+const bindings=JSON.parse(await readFile(path.join(root,'provider-bindings.json'),'utf8'));
+for (const [key,value] of Object.entries(bindings.roots)) add(`binding.roots.${key}`,root,value);
+for (const key of ['archive','diary','foreground']) add(`binding.${key}`,root,bindings[key]);
+const profile=JSON.parse(await readFile(path.join(workspace,'state/profile/profile.json'),'utf8'));
+for (const key of ['project_dir','library_dir']) add(`active_profile.${key}`,workspace,profile[key]);
+const library=path.join(workspace,'web-library');
+const manifest=JSON.parse(await readFile(path.join(library,'manifest.json'),'utf8'));
+for (const [key,value] of Object.entries(manifest.paths)) add(`library.paths.${key}`,library,value);
+for (const kind of ['agents','personality']) {
+  const dir=path.resolve(library,manifest.paths[kind]);
+  const metadata=JSON.parse(await readFile(path.join(dir,'metadata.json'),'utf8'));
+  for(const [i,v] of metadata.versions.entries()) add(`${kind}.versions.${i}.file`,dir,v.file);
+}
+const results=[];
+for(const ref of refs) {
+  const resolved=path.resolve(ref.base,ref.value); let ancestor=resolved; let info;
+  while(!(info=await lstat(ancestor).catch(e=>e.code==='ENOENT'?null:Promise.reject(e)))) ancestor=path.dirname(ancestor);
+  const physical=path.resolve(await realpath(ancestor),path.relative(ancestor,resolved));
+  results.push({field:ref.field,relative:!path.isAbsolute(ref.value),lexical_inside_new_run:inside(root,resolved),physical_inside_new_run:inside(await realpath(root),physical),target_exists:ancestor===resolved,is_symlink:info.isSymbolicLink()});
+}
+console.log(JSON.stringify({ active_path_checks:results, relative_path_escape_count:results.filter(x=>x.relative&&(!x.lexical_inside_new_run||!x.physical_inside_new_run)).length, active_path_escape_count:results.filter(x=>!x.lexical_inside_new_run||!x.physical_inside_new_run).length, fallback:bindings.fallback, canonical_fallback:bindings.canonical_fallback, canonical_write_back:bindings.canonical_write_back, model_turns_sent_for_check:0 }));

@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import { access, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { createApplication } from '../src/server.mjs';
+import { createLivingComposition } from '../src/full-stack-m7/living.mjs';
+import { reopenReadinessBundle } from '../src/full-stack-m7/lifecycle.mjs';
+import { sha256 } from '../src/full-stack-m7/contracts.mjs';
+
+const root = path.resolve('../灯下');
+const evidence = path.resolve('.local/windows-unelevated-integration-evidence-20261007.json');
+const browserDone = path.resolve('.local/windows-unelevated-browser-done-20261007');
+const marker = 'UNELEVATED_LOCAL_PATH_OK_20261007';
+assert.equal(await access(evidence).then(() => true, () => false), false, 'Evidence exists; inspect before repeating');
+const { profile } = await reopenReadinessBundle({ ownerRoot: root });
+const saved = JSON.parse(await readFile(path.join(root, profile.model_environment.context_state_relative), 'utf8'));
+const composition = await createLivingComposition({ profile, contextItems: saved.context_items, reopen: true });
+const app = await createApplication({ fullStackComposition: composition });
+const report = { recorded_at: new Date().toISOString(), contains_private_body: false, scope: 'temporary-mode-narrow-integration-check', model_turns_sent: 0, new_run_created: false, new_snapshot_created: false, clean_frame_created: false, project_code_changed: false, manual_acl_changed: false, existing_helpers_stopped: false, expected_run: profile.run, steps: {} };
+const save = () => writeFile(evidence, JSON.stringify(report, null, 2) + '\n', 'utf8');
+const hookFile = path.join(profile.roots.workspace, '.codex/hooks.json');
+const priorHookHash = sha256(await readFile(hookFile, 'utf8'));
+const sandboxPolicy = { type: 'workspaceWrite', writableRoots: profile.permissions.writable_roots, networkAccess: false };
+const shell = 'C:/Users/86130/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/powershell/pwsh.exe';
+const psQuote = value => `'${String(value).replaceAll("'", "''")}'`;
+async function command(argv, label) {
+  const result = await app.chat.transport.request('command/exec', { cwd: profile.roots.workspace, command: argv, sandboxPolicy, timeoutMs: 20000 });
+  report.steps[label] = { exit_code: result.exitCode, pass: result.exitCode === 0 };
+  await save();
+  assert.equal(result.exitCode, 0, `${label}: ${result.stderr || result.stdout}`);
+  return result.stdout;
+}
+try {
+  const threadId = await app.chat.prepareThread();
+  assert.equal(threadId, '01a11567-1344-7d10-98a5-657285d2ae8a');
+  report.functional_thread_id = threadId;
+  assert.equal(app.store.state.activeTurnId, null);
+  const config = await app.chat.transport.request('config/read', { cwd: profile.roots.workspace, includeLayers: false });
+  report.effective_windows_sandbox = config.config.windows?.sandbox;
+  assert.equal(report.effective_windows_sandbox, 'unelevated');
+  report.steps.runtime_attestation = { pass: app.chat.transport.runtimeAttestations.at(-1)?.status === 'PASS' };
+  assert.equal(report.steps.runtime_attestation.pass, true);
+  const prior = JSON.parse(await readFile('docs/full-stack-m7/full_stack_M7_functional_check_evidence_20261007.json', 'utf8'));
+  report.registered_tools = app.toolRegistry.names();
+  assert.deepEqual([...report.registered_tools].sort(), [...prior.real_model_tool_calls_succeeded].sort());
+  report.steps.tool_registration = { pass: true, count: report.registered_tools.length, previous_thirteen_model_call_results_reused: true };
+  const listed = await app.chat.transport.request('hooks/list', { cwds: [profile.roots.workspace] });
+  const project = listed.data?.find(item => path.resolve(item.cwd) === profile.roots.workspace);
+  const localHook = project?.hooks?.find(item => path.resolve(item.sourcePath) === hookFile);
+  assert.equal(localHook?.trustStatus, 'trusted');
+  assert.equal(localHook?.enabled, true);
+  const settings = JSON.parse(await readFile(composition.continuity.settingsFile, 'utf8'));
+  assert.equal(settings.session_id, threadId);
+  report.steps.hook_binding = { pass: true, trust_status: localHook.trustStatus, enabled: localHook.enabled, exact_definition_unchanged: true, session_binding_unchanged: true, natural_postcompact_trigger_verified: false };
+  const inside = value => path.resolve(value).startsWith(`${root}${path.sep}`);
+  assert.ok(Object.values(profile.roots).every(inside));
+  assert.ok([settings.archive_dir, settings.library_dir, settings.event_log].every(inside));
+  assert.notEqual(profile.roots.attachments, profile.roots.dropbox);
+  report.steps.path_binding = { pass: true, roots: profile.roots, canonical_fallback: profile.permissions.canonical_fallback, canonical_write_back: profile.permissions.canonical_write_back };
+  await save();
+  await command([shell, '-NoProfile', '-NonInteractive', '-Command', 'Get-Location'], 'real_workspace_command');
+  const testedRoots = ['workspace', 'runtime', 'memory_store', 'library', 'attachments', 'dropbox'];
+  const targets = testedRoots.map(key => ({ key, file: path.join(profile.roots[key], '.unelevated-path-check-20261007.txt') }));
+  for (const target of targets) assert.equal(await access(target.file).then(() => true, () => false), false);
+  const patch = ['*** Begin Patch', ...targets.flatMap(({ file }) => [`*** Add File: ${file}`, `+${marker}`]), '*** End Patch'].join('\n');
+  await command(['C:/Users/86130/AppData/Local/OpenAI/Codex/bin/9691020b546a15b2/codex.exe', '--codex-run-as-apply-patch', patch], 'real_workspace_native_path_write');
+  const readbackScript = `$ErrorActionPreference='Stop'; $files=@(${targets.map(target => psQuote(target.file)).join(',')}); foreach($file in $files) { if ((Get-Content -LiteralPath $file -Encoding UTF8 -Raw).Trim() -ne ${psQuote(marker)}) { throw 'path marker mismatch' } }; Write-Output 'LOCAL_PATHS_READBACK_OK'`;
+  assert.ok((await command([shell, '-NoProfile', '-NonInteractive', '-Command', readbackScript], 'real_workspace_native_path_read')).includes('LOCAL_PATHS_READBACK_OK'));
+  report.steps.tested_write_paths = { pass: true, roots: testedRoots, content: 'synthetic_marker_only', existing_documents_overwritten: false };
+  const wrapper = path.join(composition.continuity.codeRoot, 'local-continuity.py');
+  const entryScript = `$env:PYTHONUTF8='1'; '{}' | & ${psQuote(composition.continuity.pythonExe)} ${psQuote(wrapper)} entries --settings ${psQuote(composition.continuity.settingsFile)}; exit $LASTEXITCODE`;
+  const entries = JSON.parse(await command([shell, '-NoProfile', '-NonInteractive', '-Command', entryScript], 'native_python_dependency_and_local_tool'));
+  assert.equal(entries.ok, true);
+  assert.equal(entries.entries.length, 4);
+  const at = new Date().toISOString();
+  const transcript = path.join(profile.roots.logs, '.unelevated-hook-fixture-20261007.jsonl');
+  const msg = (id, role, text) => ({ timestamp: at, type: 'response_item', payload: { type: 'message', id, role, content: [{ type: role === 'user' ? 'input_text' : 'output_text', text }] } });
+  await writeFile(transcript, [
+    { timestamp: at, type: 'compacted', payload: { window_number: 3, window_id: 'synthetic-mode-three' } },
+    msg('synthetic-mode-user', 'user', 'SYNTHETIC_MODE_HOOK_USER'),
+    msg('synthetic-mode-assistant', 'assistant', 'SYNTHETIC_MODE_HOOK_ASSISTANT'),
+    { timestamp: at, type: 'compacted', payload: { window_number: 4, window_id: 'synthetic-mode-four' } },
+  ].map(JSON.stringify).join('\n') + '\n', 'utf8');
+  const captureInput = JSON.stringify({ session_id: threadId, hook_event_name: 'PostCompact', trigger: 'auto', transcript_path: transcript });
+  const captureScript = `$env:PYTHONUTF8='1'; ${psQuote(captureInput)} | & ${psQuote(composition.continuity.pythonExe)} ${psQuote(wrapper)} capture --settings ${psQuote(composition.continuity.settingsFile)}; exit $LASTEXITCODE`;
+  assert.equal(JSON.parse(await command([shell, '-NoProfile', '-NonInteractive', '-Command', captureScript], 'native_hook_capture_fixture')).ok, true);
+  const captured = await readFile(path.join(settings.archive_dir, 'nightg-visible-interval-000003-000004.jsonl'), 'utf8');
+  assert.ok(captured.includes('SYNTHETIC_MODE_HOOK_USER') && captured.includes('SYNTHETIC_MODE_HOOK_ASSISTANT'));
+  const mapping = await app.toolRegistry.execute('view_daily_context_ranges', {});
+  assert.equal(mapping.closed_message_count, 2);
+  const reread = await app.toolRegistry.execute('read_daily_context_ranges', { range_ids: [mapping.ranges[0].range_id] });
+  assert.ok(reread.messages.join('\n').includes('SYNTHETIC_MODE_HOOK_USER'));
+  report.steps.hook_capture_and_dynamic_readback = { pass: true, synthetic_visible_messages: 2, native_python_execution: true, automatic_compaction_not_forced: true, natural_hook_trigger_verified: false };
+  assert.equal(sha256(await readFile(hookFile, 'utf8')), priorHookHash);
+  await new Promise((resolve, reject) => { app.server.once('error', reject); app.server.listen(4318, '127.0.0.1', resolve); });
+  const base = 'http://127.0.0.1:4318';
+  const cookie = app.accessControl.issueCookie().split(';')[0];
+  report.http_checks = {};
+  for (const endpoint of ['/index.html', '/library.html', '/chat.html', '/api/health', '/api/quota']) {
+    const response = await fetch(`${base}${endpoint}`, { headers: { cookie }, redirect: 'manual' });
+    report.http_checks[endpoint] = { status: response.status, pass: response.status === 200 };
+    assert.equal(response.status, 200, `HTTP ${endpoint}`);
+    if (endpoint === '/api/health') { const health = await response.json(); assert.equal(health.appServerReady, true); assert.equal(health.activeTurnId, null); assert.equal(health.persistenceHealthy, true); }
+  }
+  report.browser_url = `${base}/login.html`;
+  report.browser_checkpoint_ready = true;
+  await save();
+  console.log(JSON.stringify({ phase: 'browser_checkpoint_ready', url: report.browser_url, attestation: 'PASS', tool_count: report.registered_tools.length, native_paths: testedRoots, hook_fixture: 'PASS', model_turns_sent: 0 }));
+  const deadline = Date.now() + 5 * 60 * 1000;
+  while (!await access(browserDone).then(() => true, () => false)) { if (Date.now() > deadline) throw new Error('Browser checkpoint not confirmed within five minutes'); await new Promise(resolve => setTimeout(resolve, 1000)); }
+  assert.ok((await command([shell, '-NoProfile', '-NonInteractive', '-Command', readbackScript], 'native_readback_after_browser_open')).includes('LOCAL_PATHS_READBACK_OK'));
+  report.browser_observation = 'login_and_home_and_library_opened_without_sending_dialogue';
+  report.steps.browser_open_then_native_recheck = { pass: true };
+  report.pass = true;
+  report.finished_at = new Date().toISOString();
+  await save();
+  console.log(JSON.stringify(report));
+} catch (error) { report.error = error.message; report.pass = false; await save(); throw error; }
+finally { await app.close(); }

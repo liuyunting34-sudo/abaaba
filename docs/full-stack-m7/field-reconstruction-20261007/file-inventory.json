@@ -1,0 +1,14 @@
+{
+  "baseline_commit": "4daf5161e91133529ebb26004214bff73bcf3fa5",
+  "branch": "main",
+  "remote": "https://github.com/liuyunting34-sudo/abaaba.git",
+  "timing": "Snapshot before delivery-only CURRENT_HANDOFF edits and artifact commit. Packet paths excluded so original 9 modified and 12 untracked entries remain visible.",
+  "git_status_porcelain_v1": " M scripts/start-full-stack-m7-living.mjs\n M src/app-server-transport.mjs\n M src/chat-service.mjs\n M src/full-stack-m7/contracts.mjs\n M src/full-stack-m7/living.mjs\n M src/full-stack-m7/provider-adapters.mjs\n M src/full-stack-m7/runtime-attestation.mjs\n M src/library-store.mjs\n M src/server.mjs\n?? docs/full-stack-m7/full_stack_M7_functional_check_evidence_20261007.json\n?? docs/full-stack-m7/栖迟_full_stack_M7中性环境与对话回看接线_20261007.md\n?? docs/full-stack-m7/栖迟_full_stack_M7环境中性化施工与Windows阻塞_20261007.md\n?? docs/full-stack-m7/栖迟_full_stack_M7首句前环境身份窄查发现_20261007.md\n?? docs/full-stack-m7/栖迟_full_stack_M7首句前范围收敛与基础功能测试决定_20261007.md\n?? scripts/local-continuity.py\n?? scripts/prepare-full-stack-m7-neutral.mjs\n?? src/full-stack-m7/continuity.mjs\n?? src/full-stack-m7/neutral-environment.mjs\n?? tests/full-stack-m7-continuity.test.mjs\n?? tests/full-stack-m7-living-routes.test.mjs\n?? tests/full-stack-m7-neutral-environment.test.mjs\n",
+  "git_log_origin_main_to_HEAD": "",
+  "unpushed_commits_at_snapshot": 0,
+  "document_snapshot_count": 25,
+  "archived_untracked_source_count": 7,
+  "archived_local_driver_count": 11,
+  "implementation_changes_during_this_delivery": 0,
+  "omitted_private_material": "No access token, full user config backup, frozen context payload, diary/private text, full session transcript, or functional baseline data copied."
+}

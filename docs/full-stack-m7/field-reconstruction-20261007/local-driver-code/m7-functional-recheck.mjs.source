@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { createApplication } from '../src/server.mjs';
+import { createLivingComposition } from '../src/full-stack-m7/living.mjs';
+import { reopenReadinessBundle } from '../src/full-stack-m7/lifecycle.mjs';
+const root = path.resolve('../灯下');
+const { profile } = await reopenReadinessBundle({ ownerRoot: root });
+const saved = JSON.parse(await readFile(path.join(root, profile.model_environment.context_state_relative), 'utf8'));
+const composition = await createLivingComposition({ profile, contextItems: saved.context_items, reopen: true });
+const app = await createApplication({ fullStackComposition: composition });
+const report = { contains_private_body: false, tools: {} };
+try {
+  const threadId = await app.chat.prepareThread();
+  const native = await app.chat.transport.request('thread/read', { threadId, includeTurns: true });
+  report.native_file_failures = native.thread.turns.flatMap(turn => turn.items ?? []).filter(item => ['commandExecution', 'fileChange'].includes(item.type) && item.status === 'failed').map(({ type, exitCode, aggregatedOutput }) => ({ type, exitCode, output: aggregatedOutput }));
+  console.log(JSON.stringify({ native_file_failures: report.native_file_failures }));
+  const prior = app.store.events.findLast(e => e.type === 'tool.requested' && e.tool === 'search_public_diary_ranges');
+  const diaryArgs = typeof prior.arguments === 'string' ? JSON.parse(prior.arguments) : prior.arguments;
+  const arc = await composition.memory.searchArchive({ request_ref: 'functional-repair', query: '黑风寨' });
+  assert.ok(arc.candidates.length, 'copied archive must return a candidate');
+  report.archive_backend_read = (await composition.memory.readArchive({ request_ref: 'functional-repair', locator_id: arc.candidates[0].locator_id })).messages.length > 0;
+  const diary = await composition.memory.viewDiaryRanges(diaryArgs);
+  assert.ok(diary.candidates.length, 'copied diary must return a candidate');
+  report.diary_backend_read = (await composition.memory.readDiaryRanges({ request_ref: 'functional-repair', range_id: diary.candidates[0].range_id, scope: 'explicit_diary_read' })).text.length > 0;
+  const prompt = `刚才两处动态工具接线错误已经最小修正。这次只补测四个调用，不再试原生文件命令，不重复其余已成功项。用 search_archive_history 查询“黑风寨”，request_ref=functional-repair，选第一条 locator_id 调 read_archive_history_segment 一次，不扩展。再用 search_public_diary_ranges 参数 ${JSON.stringify(diaryArgs)}，选一条 range_id 调 read_public_diary_range，scope=explicit_diary_read。不要读取工程文件或寻找别的项目。最终只说明四个调用是否成功，不复述历史正文。`;
+  const start = app.store.events.length;
+  app.chat.on('event', e => { if (['tool.requested', 'tool.resolved', 'tool.failed', 'turn.completed', 'error'].includes(e.type)) console.log(JSON.stringify({ type: e.type, tool: e.tool, message: ['tool.failed', 'error'].includes(e.type) ? e.message : undefined })); });
+  const turn = await app.chat.sendMessage({ text: prompt, clientMessageId: 'functional-repair-20261007-once' });
+  const deadline = Date.now() + 5 * 60 * 1000;
+  while (!app.store.events.some(e => e.type === 'turn.completed' && e.turnId === turn.turnId)) { if (Date.now() > deadline) throw Error('repair turn did not complete'); await new Promise(r => setTimeout(r, 1000)); }
+  const events = app.store.events.slice(start);
+  for (const name of ['search_archive_history', 'read_archive_history_segment', 'search_public_diary_ranges', 'read_public_diary_range']) report.tools[name] = { resolved: events.filter(e => e.type === 'tool.resolved' && e.tool === name).length, failed: events.filter(e => e.type === 'tool.failed' && e.tool === name).length };
+  report.pass = Object.values(report.tools).every(t => t.resolved > 0 && t.failed === 0);
+  await writeFile(path.resolve('.local/m7-functional-recheck-20261007.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
+  console.log(JSON.stringify(report));
+} finally { await app.close(); }
+process.exit(report.pass ? 0 : 1);

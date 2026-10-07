@@ -1,0 +1,13 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { AppServerTransport } from '../src/app-server-transport.mjs';
+
+const root = path.resolve('runtime/full-stack-m7-living/20261007-03');
+const state = JSON.parse(await readFile(path.join(root, 'runtime/state.json'), 'utf8'));
+const transport = new AppServerTransport({ cwd: path.join(root, 'workspace'), requestTimeoutMs: 15000 });
+try {
+  await transport.start();
+  const result = await transport.request('thread/read', { threadId: state.currentThreadId, includeTurns: false });
+  const thread = result.thread;
+  console.log(JSON.stringify({ path: thread.path, cwd: thread.cwd, status: thread.status, thread_keys: Object.keys(thread), model_turns_sent: 0 }));
+} finally { transport.close(); }

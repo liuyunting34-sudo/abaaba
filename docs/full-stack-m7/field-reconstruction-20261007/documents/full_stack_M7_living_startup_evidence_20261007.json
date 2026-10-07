@@ -1,0 +1,149 @@
+{
+  "status": "PREPARED_WAITING_FOR_QINGLING_FIRST_NATURAL_MESSAGE",
+  "contains_private_body": false,
+  "run_id_hash": "ed48d3e1f36c5867c26cbaa78624a5d78bf1396be45269a9d5d68982f12e61f3",
+  "snapshot_id_hash": "d73303bf36b4d0e80f74f6e4b0ad2e221ddafb08cdff2e9a81a668124069a81a",
+  "frozen_package": "m7.bundle.20261004.pre-freeze.001",
+  "frozen_store": "m7.build.20261004.final.001",
+  "frozen_source_payload_sha256": "3268200c20fd55ccec67f86e2d076955d274a114e86419821d8b94c242be194c",
+  "frozen_source_ordered_ids_sha256": "5bc5db9b4c3114ff6502fba6ca8751ab87005c807dacc86f6dab81fb7cfa6ce3",
+  "bootstrap_descriptor": {
+    "snapshot_id": "context.frozen.d16494a9-fa10-4e9b-adc4-15b98951559d",
+    "source_thread_id_hash": "9e374fcb5a3360ecca590eed86afcb808aace93082dc1b1b302f8d8960e13a33",
+    "ordered_item_ids_hash": "5bc5db9b4c3114ff6502fba6ca8751ab87005c807dacc86f6dab81fb7cfa6ce3",
+    "payload_hash": "cb8edfb7f31713f88ed614602d274aa7611338f9d3a049135c8eeed45eafdef0",
+    "item_count": 736,
+    "native_compaction_count": 1,
+    "body_included": false,
+    "native_structure_preserved": true,
+    "fixed_n_replay": false
+  },
+  "source_baseline": "reused-old-M7-frozen-20261004",
+  "old_m7": "PARKED_HISTORICAL_REFERENCE_DO_NOT_DELETE",
+  "path_tool_scan": {
+    "status": "PASS",
+    "canonical_refs": 0,
+    "old_m7_refs": 0,
+    "checks": {
+      "writable_paths_new_run": true,
+      "memory_providers_new_copy": true,
+      "web_roots_new_run": true,
+      "provider_env_canonical_refs_zero": true,
+      "provider_env_old_m7_refs_zero": true,
+      "no_default_fallback": true,
+      "external_roots_shared_immutable_only": true,
+      "canonical_fallback_zero": true,
+      "canonical_write_back_zero": true
+    },
+    "scanned_file_count": 7
+  },
+  "provider_bindings": {
+    "roots": {
+      "runtime": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\runtime",
+      "workspace": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\workspace",
+      "memory_store": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\workspace\\data\\memory",
+      "library": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\workspace\\web-library",
+      "attachments": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\attachments",
+      "dropbox": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\dropbox",
+      "cache": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\cache",
+      "logs": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\logs",
+      "backups": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\backups",
+      "local_session": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\local-session"
+    },
+    "archive": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\workspace\\data\\memory",
+    "diary": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\workspace\\data\\memory",
+    "foreground": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\runtime\\stage6-library-overlay\\foreground-page",
+    "provider_environment": {},
+    "fallback": "NONE_FAIL_CLOSED",
+    "shared_immutable_code": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\src",
+    "canonical_fallback": 0,
+    "canonical_write_back": 0
+  },
+  "first_natural_message_sent": false,
+  "model_turns_sent_by_qichi": 0,
+  "thread_id_hash": "769caf5b8fce1e76589cbd3379c2242689894f2a26faeb2ffcc723fea38dd85a",
+  "thread_created": true,
+  "context_injected": true,
+  "runtime_attestation": {
+    "schema_version": "full-stack-m7-runtime-attestation-v1",
+    "status": "PASS",
+    "runtime_verified": true,
+    "run": {
+      "run_id": "m7.living.e0d8a512427790a13c47c857",
+      "snapshot_id": "m7.snapshot.living.4eb88a6f9c0a4ce3e166",
+      "cutoff": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+      "branch_point": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+      "run_revision": 1,
+      "epoch": 1
+    },
+    "transport_identity": "codex-app-server-stdio",
+    "model": "gpt-5.6-sol",
+    "effort": "medium",
+    "model_provider": "openai",
+    "thread_model_provider": "openai",
+    "cwd": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\workspace",
+    "workspace_roots": [
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\runtime",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\workspace",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\workspace\\data\\memory",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\workspace\\web-library",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\attachments",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\dropbox",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\cache",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\logs",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\backups",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\local-session"
+    ],
+    "approval_policy": "never",
+    "sandbox": {
+      "type": "workspaceWrite",
+      "writableRoots": [
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\runtime",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\workspace\\data\\memory",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\workspace\\web-library",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\attachments",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\dropbox",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\cache",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\logs",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\backups",
+        "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-living\\20261007-03\\local-session"
+      ],
+      "networkAccess": false,
+      "excludeTmpdirEnvVar": false,
+      "excludeSlashTmp": false
+    },
+    "thread_id_hash": "769caf5b8fce1e76589cbd3379c2242689894f2a26faeb2ffcc723fea38dd85a",
+    "official_memory_read": false,
+    "official_memory_generation": false,
+    "effective_config": {
+      "model": "gpt-5.6-sol",
+      "effort": "medium",
+      "model_provider": "openai",
+      "official_memory_read": false,
+      "official_memory_generation": false,
+      "source": "app-server config/read",
+      "facts_hash": "808e038e76a8a15242d141bd6edc50ff699964407e4207a85e4f09f43355ec09"
+    },
+    "canonical_fallback": 0,
+    "canonical_write_back": 0,
+    "contains_private_body": false
+  },
+  "backend_pid": 5492,
+  "web_url": "http://127.0.0.1:4318",
+  "startup_failures": [
+    {
+      "stage": "PRE_THREAD_EMPTY_DIRECTORY_COPY",
+      "thread_created": false,
+      "model_turns": 0,
+      "cleanup_status": "PASS",
+      "receipt_hash": "6517ad9ac1242a826d8af2f4d184ecb81f485a28a0bd39bad27ef60343af5426"
+    },
+    {
+      "stage": "PRE_THREAD_UNDATED_PUBLIC_DOCUMENT_PROJECTION",
+      "thread_created": false,
+      "model_turns": 0,
+      "cleanup_status": "PASS",
+      "receipt_hash": "3e34a12cfd59cf06a1225422f6852504fe51480d4b0067c27665492a65f2a3b0"
+    }
+  ]
+}

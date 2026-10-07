@@ -1,0 +1,13 @@
+model="gpt-5.6-sol"
+model_reasoning_effort="medium"
+[memories]
+use_memories=false
+generate_memories=false
+[plugins."v04-continuity@personal"]
+enabled=false
+[plugins."nightg-coreading@personal"]
+enabled=false
+[plugins."nightg-gemini-media@personal"]
+enabled=false
+[plugins."v04-continuity-a@continuity-a-local"]
+enabled=false

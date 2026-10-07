@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { readFile, writeFile, access } from 'node:fs/promises';
+import path from 'node:path';
+import { createApplication } from '../src/server.mjs';
+import { createLivingComposition } from '../src/full-stack-m7/living.mjs';
+import { reopenReadinessBundle } from '../src/full-stack-m7/lifecycle.mjs';
+
+const root = path.resolve('../灯下');
+const evidence = path.resolve('.local/m7-native-recheck-after-restart-20261007.json');
+const expectedThread = '01a11567-1344-7d10-98a5-657285d2ae8a';
+const marker = 'NATIVE_RECHECK_AFTER_RESTART_20261007';
+assert.equal(await access(evidence).then(() => true, () => false), false, 'recheck evidence exists; inspect it before sending another turn');
+const { profile } = await reopenReadinessBundle({ ownerRoot: root });
+const state = JSON.parse(await readFile(path.join(profile.roots.runtime, 'state.json'), 'utf8'));
+assert.equal(state.currentThreadId, expectedThread);
+assert.equal(state.activeTurnId, null);
+const target = path.join(profile.roots.workspace, 'state/native-recheck-after-restart.txt');
+assert.equal(await access(target).then(() => true, () => false), false, 'do not overwrite an existing file');
+const saved = JSON.parse(await readFile(path.join(root, profile.model_environment.context_state_relative), 'utf8'));
+const composition = await createLivingComposition({ profile, contextItems: saved.context_items, reopen: true });
+const app = await createApplication({ fullStackComposition: composition });
+const report = { recorded_at: new Date().toISOString(), contains_private_body: false, scope: 'existing-functional-thread-native-file-only', thread_id: expectedThread, new_run_created: false, new_snapshot_created: false, permission_configuration_changed: false, helper_processes_stopped: false, model_turn_sent: false };
+const save = () => writeFile(evidence, JSON.stringify(report, null, 2) + '\n', 'utf8');
+try {
+  assert.equal(await app.chat.prepareThread(), expectedThread);
+  const prompt = `青翎授权重启后只补测上一轮失败的原生文件工具。不要重复任何动态工具、不要读取工程资料或私人历史、不要改权限或关闭进程。\n1. 用原生 exec_command 执行 Get-Location。若工具失败，立即停止，不重试、不绕过，只报告失败。\n2. 若第1步成功，用原生 apply_patch 创建 state/native-recheck-after-restart.txt，唯一内容为 ${marker}。路径相对当前工作区，不再加 workspace 前缀。若失败，立即停止，不重试。\n3. 若第2步成功，用原生 exec_command 读取该文件，核对内容。不要修改或删除其他文件，不提交推送。最终只报告原生命令、文件创建、读回各项结果，不复述其他内容。`;
+  app.chat.on('event', event => {
+    if (['turn.completed', 'error', 'approval.requested'].includes(event.type)) console.log(JSON.stringify({ phase: event.type, status: event.status, message: event.type === 'error' ? event.message : undefined }));
+  });
+  await save();
+  const started = await app.chat.sendMessage({ text: prompt, clientMessageId: 'native-recheck-after-restart-20261007-once' });
+  report.model_turn_sent = true;
+  report.turn_id = started.turnId;
+  await save();
+  console.log(JSON.stringify({ phase: 'native_recheck_started', thread_id: expectedThread, turn_id: started.turnId }));
+  const deadline = Date.now() + 5 * 60 * 1000;
+  while (!app.store.events.some(event => event.type === 'turn.completed' && event.turnId === started.turnId)) {
+    if (Date.now() > deadline) throw new Error('native recheck did not complete within five minutes; do not resend');
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+  const native = await app.chat.transport.request('thread/read', { threadId: expectedThread, includeTurns: true });
+  const turn = native.thread.turns.find(item => item.id === started.turnId);
+  assert.ok(turn, 'native turn must exist');
+  report.terminal = turn.status;
+  report.native_items = (turn.items ?? []).filter(item => ['commandExecution', 'fileChange'].includes(item.type)).map(item => ({ type: item.type, status: item.status, exit_code: item.exitCode ?? null, output: item.aggregatedOutput ?? null }));
+  report.target_readback_matches = (await readFile(target, 'utf8').catch(() => '')).trim() === marker;
+  report.pass = report.native_items.some(item => item.type === 'fileChange' && item.status === 'completed') && report.native_items.filter(item => item.type === 'commandExecution' && item.status === 'completed' && item.exit_code === 0).length >= 2 && report.native_items.every(item => item.status === 'completed') && report.target_readback_matches;
+  report.finished_at = new Date().toISOString();
+  await save();
+  console.log(JSON.stringify(report));
+} catch (error) {
+  report.error = error.message;
+  await save();
+  throw error;
+} finally {
+  await app.close();
+}
+process.exitCode = report.pass ? 0 : 1;

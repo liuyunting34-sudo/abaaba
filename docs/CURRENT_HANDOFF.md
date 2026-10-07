@@ -6,21 +6,19 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-- 当前状态：**FULL RESTART VERIFIED / UNELEVATED NARROW CHECK PASS / SOL REVIEW PENDING**。青翎授权的临时配置已备份并单项修改，完整重启已确认；空白功能框原生命令、文件创建/读回及新 M7 必要接线窄检通过。原生启动阻碍本轮未复现，不等于官方故障已修复。此前 FIRST-DAY FIXES 和十三个实际动态工具成功结果沿用，最终干净框尚未创建，readiness 不重开。
+- 当前状态：**STOP / PROJECT LOCATION CONFLICT / FORENSIC DELIVERY ONLY / SOL JUDGMENT PENDING**。Sol 指出中性环境位于整个 `黑风寨养熊基地` 内，与旧 M7 外置项目结构相悖。停止新测试、修复、迁移、重建和验证。本轮仅交付已有现场资料，不证明位置安全、不提交实现、不提出修复方案。
 
 > **TEMPORARY: windows.sandbox=unelevated due to openai/codex#51601; original=elevated; restore after an official fixed build is installed and verified.**
 
-- working branch：`main`；已验收来源分支仍为 `qichi/full-stack-m7-readiness-20261006`。
-- 当前代码基线 commit：`f0036ad`；本轮临时切换报告、窄证据和本入口由其后的 `main` 文档提交发布，具体提交见 GitHub 的本入口最新提交。中性化、对话回看和窄修代码仍未提交/推送，不把本轮报告当作该批代码已交付。此前账本/网页修复 `0ac5ec340a577b6084dc5110716cd3c2f6abb985`、真实额度实现 `715ee572bf8b738dc8e260396daf605de52c271b` 继续沿用。
-- 当前首读（GitHub 可读）：`docs/full-stack-m7/栖迟_full_stack_M7临时Windows备用模式与恢复交接_20261007.md`（原值/备份、实际窄检结果、隔离差异及恢复条件）。本轮报告与窄证据已完整写出云端复核需要的内容；`docs/full-stack-m7/栖迟_full_stack_M7中性环境与对话回看接线_20261007.md` 是本机未发布的实现记录，不是本轮 Sol 必须读取的入口。此前范围决定、身份发现与原 Windows 占用记录保留为历史；严格目录屏蔽/停进程已取消。Sol 首日两轮验收仍沿用，不重开。
-- 当前窄证据：`docs/full-stack-m7/full_stack_M7_temporary_windows_sandbox_evidence_20261007.json`。独立空白临时框一个模型 turn 验证原生命令/文件；现有灯下功能框零新增 turn，startup attestation、13 工具注册、六处必要路径原生读写、Python 工具、合成钩子捕获/回看、浏览器页面和打开后原生读回 PASS。钩子 `trusted/enabled` 与原绑定不变，真实自然触发仍未观察。重启后宿主见 10 个 node_repl，存在时仍能原生读写，不以数量作为验收或固定六通道证据。旧失败和实际十三工具成功证据仍保留在 `docs/full-stack-m7/full_stack_M7_functional_check_evidence_20261007.json`。
-- 既有新框准备依据：`docs/full-stack-m7/栖迟_full_stack_M7最小复用接线与新框准备完成_20261007.md` 与 `docs/full-stack-m7/full_stack_M7_living_startup_evidence_20261007.json`；执行依据 `docs/full-stack-m7/Sol_full_stack_M7真实启动最小复用施工单_20261007.md`。这是启动时证据，本批不重新判断自然对话或记忆验收进展。
-- 当前接线：中性 root=`C:\Users\86130\Documents\黑风寨养熊基地\灯下`；原 `runtime/full-stack-m7-living/20261007-03` 仍完整保留作恢复参考。重开中性环境使用 `node scripts/start-full-stack-m7-living.mjs --root=../灯下 --tailscale`，不要带 `--create`；准备检查可加 `--prepare-only`。访问码复制保留，只在本机 `runtime/access-token.txt`，不上传。本轮创建的是功能测试 thread，同一 run/snapshot/frozen identity 不变；尚未启动供正常对话的网页后端。
-- next action：Sol 从 GitHub `main` 的本入口读取临时切换报告和窄证据，只复核临时切换的系统影响、隔离差异与恢复方案；结论 PENDING，不重审 M7。此前只转达消息未发布报告的交接缺口，由本轮三份文档发布补齐。本轮停止施工；最终干净框、恢复功能资料与正常对话留待后续原路线，不重做全量验收。
-- blocker / stop：Sol 窄复核仍 PENDING；本轮原生启动检查通过。检查驱动错误退出曾出现一次 Node `UV_HANDLE_CLOSING` assertion，根因及与模式关系未知；正确网页检查的正常关闭 exit 0 未复现。若再次出现，先查关闭链路，不增加绕过、不写成系统永久解决。仍不手改 ACL、不替换二进制、不停辅助程序、不改网页/记忆代码。功能資料、原小网页、本体/旧桌面 M7/冻结来源均保留，最终干净框和盲测未开始，不进入后续阶段。
-- 临时配置备份：本机 `.local/windows-sandbox-backup-20261007/config.toml.original-elevated` 与同目录 `RESTORE.md`；原 SHA256 `DE68233A99CCC9BB17E006824BCD012CF8C10BA530ADF259E71E7E01F01FDB4B`。完整用户配置不上传。恢复不以 issue 关闭为条件：官方修复版实际安装 → 独立 elevated 窄测试通过 → 仅改回 elevated → 完整重启并再验证 → 才移除此临时标记。Sol 恢复方案复核结论仍 PENDING。
-- 准备与基线：原已验证 frozen context、pre-freeze 资料身份、provider 接线与修复结论继续复用；不因换框或本批交接再做环境盘点、重新审核或已结束的验证。旧 `M7-LIVE-RECALL-001` 不重开；新 M7 复制环境的基础功能检查可使用已复制的真实资料，权限来自青翎本轮直接决定，不冒充此前 Sol 验收。
-- 真实额度与手机接线的既有记录：`docs/full-stack-m7/栖迟_full_stack_M7真实额度显示补修_20261007.md`、`docs/full-stack-m7/栖迟_full_stack_M7手机Tailscale接线补修_20261007.md`；不作为本批新增施工重做。
+- working branch：`main`；readiness 来源分支 `qichi/full-stack-m7-readiness-20261006` 保留。
+- 当前现场基线 commit：`4daf5161e91133529ebb26004214bff73bcf3fa5`（此前三份临时模式报告已推送）。本次资料包和本入口由其后的文档提交发布，当前交付 commit 见 GitHub 本入口最新提交。实际中性化/continuity/窄修代码仍为 9 modified + 7 untracked 源码；发布原样 diff 和惰性源码副本，不等于实现已合并或已正式验收。
+- 首读详细记录（GitHub 可读）：`docs/full-stack-m7/field-reconstruction-20261007/README.md`。同目录 `tracked-working-tree.diff`、`untracked-code/`、`engineering-records.json`、`file-inventory.json`、`local-metadata/`、`local-driver-code/` 和 `documents/` 交付原差异、源码、旧调用记录、盘点、非正文绑定及今日 25 份文档。归档驱动和历史命令仅供阅读，不执行。
+- 关键现场：最初 Web 新 root 已在 `abaaba/runtime/full-stack-m7-living/20261007-03`；14:07 的未提交 patch 加入 `path.dirname(repo)/灯下` 精确 reopen 例外；16:06 复制，16:07 才创建功能测试 thread。现在的 `C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下` 只与 `abaaba` 并列，未退出整个工程。没有找到明确批准替代旧外置限制的记录。中性命名授权不作为层级变更授权。
+- 原中性接线详细记录的原样云端副本：`docs/full-stack-m7/field-reconstruction-20261007/documents/栖迟_full_stack_M7中性环境与对话回看接线_20261007.md`。原四份本机未提交文档和 functional evidence 均保留原位；本轮不重写它们的历史判断。
+- 既有窄检结果：临时 unelevated 完整重启后的命令/文件和接线结果仍记录在 `docs/full-stack-m7/栖迟_full_stack_M7临时Windows备用模式与恢复交接_20261007.md` 及 evidence JSON。它们是历史窄证据，不证明目录层级符合要求。此前 13 工具实际调用、synthetic hook 捕获也不替代项目边界判断；自然 PostCompact 触发仍未观察。
+- next action：Sol 从本包复核原样代码、文档、调用时间线和批准缺口，判断相悖结构的形成与影响。当前交接不再限于上一轮临时模式窄复核，也不擅自开启整套测试。等待明确结论后才另定后续。
+- blocker / stop：项目位置冲突待 Sol 判断。不得运行模型/app-server/脚本/smoke/测试，不移动灯下、不重建框、不更新实现；不 teardown 旧 first-live M7、不移动旧冻结点、不导入本体私人正文、不进入后续阶段。原 prepared 树、灯下功能框与功能资料、旧桌面 M7、本体和冻结来源保持。最终干净框尚未创建，正常对话/盲测尚未开始。
+- 临时配置恢复备份：本机 `.local/windows-sandbox-backup-20261007/config.toml.original-elevated` 与同目录 `RESTORE.md`；原 SHA256 `DE68233A99CCC9BB17E006824BCD012CF8C10BA530ADF259E71E7E01F01FDB4B`。完整用户配置不上传。恢复条件仍为官方修复版实际安装、单独 elevated 窄测试通过，再改回 elevated、完整重启并再验证后移除标记，不以 issue 关闭为条件。本轮不执行恢复。Sol 恢复方案结论仍 PENDING。
 
 ## 记忆系统
 
@@ -46,4 +44,4 @@
 ---
 
 更新时间：2026-10-07
-更新者：栖迟（完整重启和临时 unelevated 窄验证完成；本輪发布三份报告文档供云端 Sol 窄复核；恢复标记保留，未创建最终干净框，其他施工代码仍未提交/推送）
+更新者：栖迟（目录层级冲突现场交付；原样资料与 diff 发布供 Sol 判断；STOP，不修改实现，临时恢复标记保留）

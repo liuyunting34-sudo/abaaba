@@ -1,0 +1,67 @@
+import { cp, mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { buildRunManifest, sha256, validateReadinessProfile } from "./contracts.mjs";
+import { reopenReadinessBundle } from "./lifecycle.mjs";
+
+const json = (file, value) => writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+
+export function neutralLivingProfile(source, ownerRoot) {
+  if (source.phase !== "FULL_STACK_M7_LIVING") throw new Error("only the prepared living workspace may be relocated");
+  const root = path.resolve(ownerRoot);
+  const rebase = (value) => {
+    const relative = path.relative(source.owner_root, value);
+    if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) throw new Error("source binding leaves its owner");
+    return path.resolve(root, relative);
+  };
+  const roots = Object.fromEntries(Object.entries(source.roots).map(([key, value]) => [key, rebase(value)]));
+  return validateReadinessProfile({
+    ...source, owner_root: root, roots,
+    model_environment: { context_state_relative: "cache/context-state.json" },
+    permissions: { ...source.permissions, writable_roots: source.permissions.writable_roots.map(rebase) },
+    teardown: { inventory: source.teardown.inventory.map(item => item.target_kind === "external" ? item : { ...item, path: rebase(item.path) }) },
+  });
+}
+
+export function neutralRuntimeConfig(profile) {
+  if (!profile.model_environment) return {};
+  return { project_root_markers: [".nightg-root"] };
+}
+
+export function neutralThreadConfiguration(profile) {
+  return null; // Neutral naming does not change the approved native permission mode.
+}
+
+// Copy the approved prepared environment, not a new run or a newly packaged memory snapshot.
+// The original tree and original prepared thread remain untouched for recovery.
+export async function relocatePreparedLivingEnvironment({ sourceRoot, targetRoot }) {
+  const { profile: source } = await reopenReadinessBundle({ ownerRoot: sourceRoot });
+  const state = JSON.parse(await readFile(path.join(source.roots.runtime, "state.json"), "utf8"));
+  const events = (await readFile(path.join(source.roots.runtime, "timeline.jsonl"), "utf8")).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
+  if (state.activeTurnId || state.transition || events.some(e => ["user.message", "turn.started", "heartbeat.started", "tool.requested"].includes(e.type))) throw new Error("prepared workspace has already begun conversation; do not reset it");
+  const profile = neutralLivingProfile(source, targetRoot);
+  if (await stat(profile.owner_root).then(() => true, e => e.code === "ENOENT" ? false : Promise.reject(e))) throw new Error("neutral destination already exists");
+  await mkdir(profile.owner_root);
+  const oldContext = path.join(source.roots.memory_store, "composition-state.json");
+  for (const [key, sourcePath] of Object.entries(source.roots)) {
+    if (key === "memory_store" || key === "library") continue; // already inside workspace
+    await cp(sourcePath, profile.roots[key], { recursive: true, force: false, errorOnExist: true, filter: file => path.resolve(file) !== oldContext });
+  }
+  await cp(oldContext, path.join(profile.owner_root, profile.model_environment.context_state_relative), { force: false, errorOnExist: true });
+  const activeProfile = { project_dir: profile.roots.workspace, library_dir: profile.roots.library, profile_id: "nightg" };
+  await json(path.join(profile.roots.workspace, "state/profile/profile.json"), activeProfile);
+  const libraryManifest = JSON.parse(await readFile(path.join(profile.roots.library, "manifest.json"), "utf8"));
+  await json(path.join(profile.roots.library, "manifest.json"), { version: libraryManifest.version, profileKind: "nightg_workspace", paths: libraryManifest.paths });
+  await writeFile(path.join(profile.roots.workspace, ".nightg-root"), "", { flag: "wx" });
+  // Preserve the logical Web conversation and all ledger overlays; replace only its prepared task binding.
+  await json(path.join(profile.roots.runtime, "state.json"), { ...state, currentThreadId: null, lines: { ...state.lines, main: { ...state.lines.main, currentThreadId: null } } });
+  const owner = JSON.parse(await readFile(path.join(source.owner_root, "owner.json"), "utf8"));
+  await json(path.join(profile.owner_root, "owner.json"), { ...owner, owner_root_hash: sha256(profile.owner_root) });
+  await json(path.join(profile.owner_root, "run-manifest.json"), buildRunManifest(profile));
+  await json(path.join(profile.owner_root, "external-identities.json"), { run: profile.run, identities: {} });
+  const report = JSON.parse(await readFile(path.join(source.owner_root, "startup-evidence.json"), "utf8"));
+  await json(path.join(profile.owner_root, "startup-evidence.json"), { ...report, status: "NEUTRAL_WORKSPACE_READY_THREAD_NOT_CREATED", prior_prepared_thread_id_hash: sha256(state.currentThreadId), provider_bindings: undefined, runtime_attestation: undefined, thread_created: false });
+  const bindings = { roots: profile.roots, archive: profile.roots.memory_store, diary: profile.roots.memory_store, foreground: path.join(profile.roots.runtime, "stage6-library-overlay/foreground-page"), provider_environment: {}, fallback: "NONE_FAIL_CLOSED", canonical_fallback: 0, canonical_write_back: 0 };
+  await json(path.join(profile.owner_root, "provider-bindings.json"), bindings);
+  await reopenReadinessBundle({ ownerRoot: profile.owner_root, expectedRun: source.run });
+  return { profile, source_thread_id_hash: sha256(state.currentThreadId), run_identity_preserved: sha256(profile.run) === sha256(source.run), context_identity_preserved: sha256(profile.context_snapshot) === sha256(source.context_snapshot) };
+}

@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import path from "node:path";
+import { LocalContinuity } from "../src/full-stack-m7/continuity.mjs";
+import { livingProfile } from "../src/full-stack-m7/living.mjs";
+import { neutralLivingProfile } from "../src/full-stack-m7/neutral-environment.mjs";
+import { LibraryStore } from "../src/library-store.mjs";
+import { createFullStackToolRegistry } from "../src/full-stack-m7/provider-adapters.mjs";
+
+const json = (file, data) => writeFile(file, JSON.stringify(data), "utf8");
+const session = "11111111-2222-3333-4444-555555555555";
+
+test("new conversation reuses capture/review/writing: exact text, explicit ranges, separated private text, and period boundary", async () => {
+  const parent = path.resolve("runtime/test-tmp");
+  await mkdir(parent, { recursive: true });
+  const root = await mkdtemp(path.join(parent, "continuity-"));
+  try {
+    const profile = neutralLivingProfile(livingProfile({ownerRoot:path.join(root,"prior"),seed:"synthetic-continuity",cutoff:"synthetic.cutoff.continuity"}),path.join(root,"new"));
+    for (const dir of Object.values(profile.roots)) await mkdir(dir,{recursive:true});
+    let refreshCount = 0;
+    const library = { refresh: async () => { refreshCount++; } };
+    const continuity = await new LocalContinuity({profile,library}).init();
+    await continuity.bind(session);
+    const settings = JSON.parse(await readFile(continuity.settingsFile,"utf8"));
+    const at = new Date(Date.now()-1000).toISOString();
+    await json(path.join(profile.roots.library,"04_索引/日常段落边界.json"),{version:"0.1",boundaries:[{ended_at:new Date(Date.now()-60000).toISOString()}]});
+    const transcript = path.join(root,"synthetic-transcript.jsonl");
+    const message = (id,role,text) => ({timestamp:at,type:"response_item",payload:{type:"message",id,role,content:[{type:role==="assistant"?"output_text":"input_text",text}]}});
+    await writeFile(transcript,[
+      {timestamp:at,type:"compacted",payload:{window_number:1,window_id:"one"}},
+      message("user.one","user","今天的合成原话，一字不改。"),
+      {timestamp:at,type:"response_item",payload:{type:"function_call_output",output:"TOOL_INTERNAL_SENTINEL"}},
+      message("assistant.one","assistant","我记下了合成对话。"),
+      message("developer.one","developer","DEVELOPER_SENTINEL"),
+      {timestamp:at,type:"compacted",payload:{window_number:2,window_id:"two"}},
+    ].map(JSON.stringify).join("\n")+"\n","utf8");
+    const event = {session_id:session,hook_event_name:"PostCompact",trigger:"auto",transcript_path:transcript};
+    assert.equal((await continuity.invoke("capture",event)).ok,true);
+    const archive = await readFile(path.join(settings.archive_dir,"nightg-visible-interval-000001-000002.jsonl"),"utf8");
+    assert.ok(!archive.includes("TOOL_INTERNAL_SENTINEL")); assert.ok(!archive.includes("DEVELOPER_SENTINEL"));
+    const registry = createFullStackToolRegistry({attachmentStore:{},dropboxStore:{},memoryAdapter:{identity:"local.memory"},dailyContext:continuity});
+    assert.equal(registry.definitions().find(t=>t.name==="view_daily_context_ranges").inputSchema.required,undefined);
+    assert.ok(registry.has("search_public_diary_ranges"));
+    const map = await registry.execute("view_daily_context_ranges",{});
+    assert.equal(map.closed_message_count,2);
+    const read = await registry.execute("read_daily_context_ranges",{range_ids:[map.ranges[0].range_id]});
+    assert.equal(read.full_closed_coverage_read,true);
+    assert.ok(read.messages.join("\n").includes("今天的合成原话，一字不改。"));
+    await assert.rejects(registry.execute("read_daily_context_ranges",{range_ids:["000001-000002:1-99"]}),/RangeNotAvailable/);
+    const entries = await registry.execute("view_available_entries",{scope:"writing"});
+    assert.equal(entries.entries.length,4);
+    const writing = {target_day:"today",public_text:"PUBLIC_WRITING_SENTINEL",private_text:"PRIVATE_WRITING_SENTINEL",finish_daily_period:true,idempotency_key:"synthetic-continuity-writing"};
+    const result = await registry.execute("save_daily_writing",writing);
+    assert.equal(result.writing_saved,true); assert.equal(result.daily_period_finished,true);
+    assert.equal((await registry.execute("save_daily_writing",writing)).idempotent_replay,true);
+    const date = new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+    const publicText = await readFile(path.join(profile.roots.library,"01_日记",date.slice(0,4),`${date}_日记.md`),"utf8");
+    assert.ok(publicText.includes("PUBLIC_WRITING_SENTINEL")); assert.ok(!publicText.includes("PRIVATE_WRITING_SENTINEL"));
+    const displayed = await LibraryStore.prototype.readPublicDiary.call({manifest:{profileKind:"nightg_workspace"},rootDir:profile.roots.library,publicDiaryDir:path.join(profile.roots.library,"public-diaries"),diaryDates:[date],writingOperations:[]},date);
+    assert.ok(displayed.content.includes("PUBLIC_WRITING_SENTINEL")); assert.ok(!displayed.content.includes("PRIVATE_WRITING_SENTINEL"));
+    assert.equal((await registry.execute("view_daily_context_ranges",{})).closed_message_count,0);
+    assert.equal(refreshCount,2);
+  } finally { assert.ok(root.startsWith(`${parent}${path.sep}`)); await rm(root,{recursive:true,force:true}); }
+});

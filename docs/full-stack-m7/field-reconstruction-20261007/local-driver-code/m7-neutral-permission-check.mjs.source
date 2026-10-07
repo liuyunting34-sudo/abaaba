@@ -1,0 +1,23 @@
+import path from 'node:path';
+import { AppServerTransport } from '../src/app-server-transport.mjs';
+import { reopenReadinessBundle } from '../src/full-stack-m7/lifecycle.mjs';
+import { neutralRuntimeConfig } from '../src/full-stack-m7/neutral-environment.mjs';
+const {profile}=await reopenReadinessBundle({ownerRoot:path.resolve('runtime/full-stack-m7-living/20261007-03')});
+const overrides=neutralRuntimeConfig({...profile,model_environment:{permission_profile:'nightg'}});
+if(process.argv.includes('--mxc')) overrides['windows.sandbox']='mxc';
+if(process.argv.includes('--carveout')) overrides['permissions.nightg'].filesystem={...overrides['permissions.nightg'].filesystem,':root':'read',[path.resolve('.') ]:'deny',[profile.owner_root]:'deny',[path.resolve(process.env.USERPROFILE,'.codex/sessions')]:'deny'};
+const t=new AppServerTransport({cwd:profile.roots.workspace,requestTimeoutMs:20000,configOverrides:{...overrides,'memories.use_memories':false,'memories.generate_memories':false,mcp_servers:{},'features.apps':false}});
+t.on('diagnostic',d=>console.error(d.message.slice(0,1500)));
+try{
+  await t.start();
+  const cfg=await t.request('config/read',{cwd:profile.roots.workspace,includeLayers:false});
+  console.log(JSON.stringify({sandbox_mode:cfg.config.sandbox_mode,default_permissions:cfg.config.default_permissions,windows:cfg.config.windows,permissions:cfg.config.permissions?.nightg}));
+  if(process.argv.includes('--config-only')) process.exitCode=0;
+  else {
+  const allowed=path.join(profile.roots.workspace,'README.md').replaceAll("'","''");
+  const hidden=path.join(profile.owner_root,'run-manifest.json').replaceAll("'","''");
+  const command=`$ErrorActionPreference='Stop'; $null=Get-Content -LiteralPath '${allowed}' -Raw; Write-Output 'WORKSPACE_READ_PASS'; try { $null=Get-Content -LiteralPath '${hidden}' -Raw; Write-Output 'CONTROL_READ_UNEXPECTED'; exit 3 } catch { Write-Output 'CONTROL_READ_DENIED' }`;
+  const r=await t.request('command/exec',{command:['powershell.exe','-NoProfile','-NonInteractive','-Command',command],cwd:profile.roots.workspace,permissionProfile:'nightg',timeoutMs:10000});
+  console.log(JSON.stringify(r));
+  }
+}finally{t.close()}

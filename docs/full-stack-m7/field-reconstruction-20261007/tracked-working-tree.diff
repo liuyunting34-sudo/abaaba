@@ -1,0 +1,366 @@
+diff --git a/scripts/start-full-stack-m7-living.mjs b/scripts/start-full-stack-m7-living.mjs
+index e125f1b..6f7c6c6 100644
+--- a/scripts/start-full-stack-m7-living.mjs
++++ b/scripts/start-full-stack-m7-living.mjs
+@@ -15,6 +15,7 @@ import { sha256 } from "../src/full-stack-m7/contracts.mjs";
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+ const parent = path.join(repo, "runtime/full-stack-m7-living");
+ const create = process.argv.includes("--create");
++const prepareOnly = process.argv.includes("--prepare-only");
+ const tailscaleHost = process.argv.includes("--tailscale")
+   ? execFileSync("tailscale", ["ip", "-4"], { windowsHide: true, encoding: "utf8" }).trim()
+   : null;
+@@ -24,7 +25,8 @@ if (tailscaleHost !== null) {
+ }
+ const requestedRoot = process.argv.find((arg) => arg.startsWith("--root="))?.slice(7);
+ const root = path.resolve(requestedRoot ?? path.join(parent, randomUUID()));
+-if (path.dirname(root) !== parent) throw Error("living root must be a dedicated direct child of allowed parent");
++const neutralRoot = path.join(path.dirname(repo), "灯下");
++if (path.dirname(root) !== parent && (create || root !== neutralRoot)) throw Error("living root must be an approved dedicated location");
+ const reportFile = path.join(root, "startup-evidence.json");
+ const json = async (file, value) => writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+ const fileHash = async (file) => createHash("sha256").update(await readFile(file)).digest("hex");
+@@ -74,7 +76,7 @@ if (create) {
+ } else {
+   if (!requestedRoot) throw Error("reopen requires exact --root");
+   const { profile } = await reopenReadinessBundle({ ownerRoot: root });
+-  const saved = JSON.parse(await readFile(path.join(profile.roots.memory_store, "composition-state.json"), "utf8"));
++  const saved = JSON.parse(await readFile(profile.model_environment ? path.join(root, profile.model_environment.context_state_relative) : path.join(profile.roots.memory_store, "composition-state.json"), "utf8"));
+   report = JSON.parse(await readFile(reportFile, "utf8"));
+   if (report.path_tool_scan?.status !== "PASS") throw Error("no prior accepted binding scan");
+   composition = await createLivingComposition({ profile, contextItems: saved.context_items, reopen: true });
+@@ -86,6 +88,16 @@ try {
+   const threadId = await app.chat.prepareThread();
+   report = { ...report, status: "PREPARED_WAITING_FOR_QINGLING_FIRST_NATURAL_MESSAGE", thread_id_hash: sha256(threadId), thread_created: true, context_injected: app.store.events.some((item) => item.type === "context.bootstrap.injected" && item.itemCount === 736 && item.nativeCompactionCount === 1), runtime_attestation: app.chat.transport.runtimeAttestations.at(-1), backend_pid: process.pid, web_url: "http://127.0.0.1:4318", access_token_file: app.accessControl.tokenPath };
+   if (!report.context_injected) throw Error("frozen context bootstrap not recorded");
++  if (prepareOnly) {
++    const listed = composition.continuity ? await app.chat.transport.request("hooks/list", { cwds: [composition.profile.roots.workspace] }) : { data: [] };
++    const entry = listed.data?.find(item => path.resolve(item.cwd) === composition.profile.roots.workspace);
++    const localHooks = (entry?.hooks ?? []).filter(hook => hook.source === "project");
++    report = { ...report, status: "FUNCTIONAL_FRAME_PREPARED_NO_MODEL_TURN", hook_review: localHooks.map(({ key, currentHash, eventName, trustStatus, enabled, sourcePath }) => ({ key, currentHash, eventName, trustStatus, enabled, sourcePath })), hook_config_errors: entry?.errors ?? [], registered_tools: app.toolRegistry.names(), model_turns_sent_by_qichi: 0 };
++    await json(reportFile, report);
++    console.log(JSON.stringify({ status: report.status, root, thread_id_hash: report.thread_id_hash, hook_review: report.hook_review, hook_config_errors: report.hook_config_errors, tool_count: report.registered_tools.length, runtime_attestation: report.runtime_attestation.status, context_injected: report.context_injected, model_turns_sent: 0 }));
++    await app.close();
++    process.exit(0);
++  }
+   const listeners = [{ server: app.server, host: "127.0.0.1" }];
+   if (tailscaleHost) listeners.push({ server: app.createAdditionalServer(), host: tailscaleHost });
+   await Promise.all(listeners.map(({ server, host }) => new Promise((resolve, reject) => {
+diff --git a/src/app-server-transport.mjs b/src/app-server-transport.mjs
+index ca92323..00d10f5 100644
+--- a/src/app-server-transport.mjs
++++ b/src/app-server-transport.mjs
+@@ -19,10 +19,18 @@ export class AppServerClosedError extends Error {
+   }
+ }
+ 
++function configOverrideToml(value) {
++  if (value && typeof value === "object" && !Array.isArray(value)) {
++    return `{${Object.entries(value).map(([key, item]) => `${JSON.stringify(key)}=${configOverrideToml(item)}`).join(",")}}`;
++  }
++  if (Array.isArray(value)) return `[${value.map(configOverrideToml).join(",")}]`;
++  return JSON.stringify(value);
++}
++
+ export function appServerArgs({ disableHooks = true, configOverrides = {} } = {}) {
+   const args = ["app-server", "--stdio"];
+   if (disableHooks) args.push("--disable", "hooks");
+-  for (const [key, value] of Object.entries(configOverrides)) args.push("-c", `${key}=${JSON.stringify(value)}`);
++  for (const [key, value] of Object.entries(configOverrides)) args.push("-c", `${key}=${configOverrideToml(value)}`);
+   return args;
+ }
+ 
+diff --git a/src/chat-service.mjs b/src/chat-service.mjs
+index 9f8e52a..7c4419a 100644
+--- a/src/chat-service.mjs
++++ b/src/chat-service.mjs
+@@ -10,6 +10,7 @@ import {
+   toInjectedHistory,
+ } from "./history-builder.mjs";
+ import { createDefaultToolRegistry } from "./default-tool-registry.mjs";
++import { neutralThreadConfiguration } from "./full-stack-m7/neutral-environment.mjs";
+ 
+ const BRANCH_PERMISSION_PROFILE = ":read-only";
+ 
+@@ -92,6 +93,7 @@ export class ChatService extends EventEmitter {
+     faultInjector = null,
+     startupContext = null,
+     readinessProfile = null,
++    continuity = null,
+   } = {}) {
+     super();
+     this.store = store;
+@@ -106,6 +108,7 @@ export class ChatService extends EventEmitter {
+     this.faultInjector = faultInjector;
+     this.startupContext = startupContext ? structuredClone(startupContext) : null;
+     this.readinessProfile = readinessProfile;
++    this.continuity = continuity;
+     this.transport = null;
+     this.pendingApprovals = new Map();
+     this.deltaOrdinals = new Map();
+@@ -152,6 +155,7 @@ export class ChatService extends EventEmitter {
+         if (line?.kind === "branch" && !this.#branchAttestation(resumed).verified) {
+           throw new Error("resumed branch did not attest the required read-only permission profile");
+         }
++        await this.continuity?.bind(threadId);
+         const read = await this.transport.request("thread/read", { threadId, includeTurns: true });
+         const turns = read?.thread?.turns ?? [];
+         await this.#reconcileDeliveries(threadId, turns);
+@@ -209,13 +213,12 @@ export class ChatService extends EventEmitter {
+         cwd: this.workspaceDir, ephemeral: false,
+         model: profile.model.name, modelProvider: profile.model.provider,
+         allowProviderModelFallback: false,
+-        approvalPolicy: "never", sandbox: "workspace-write",
+-        runtimeWorkspaceRoots: [...profile.permissions.writable_roots],
++        approvalPolicy: "never",
++        ...(neutralThreadConfiguration(profile) ?? { sandbox: "workspace-write", runtimeWorkspaceRoots: [...profile.permissions.writable_roots] }),
+         config: {
+           model_reasoning_effort: profile.model.effort,
+           "memories.use_memories": false, "memories.generate_memories": false,
+-          "sandbox_workspace_write.writable_roots": [...profile.permissions.writable_roots],
+-          "sandbox_workspace_write.network_access": false,
++          "sandbox_workspace_write.writable_roots": [...profile.permissions.writable_roots], "sandbox_workspace_write.network_access": false,
+         },
+       };
+     }
+@@ -421,6 +424,7 @@ export class ChatService extends EventEmitter {
+         });
+       }
+       await this.#injectForegroundHook({ reason: "new-thread", threadId, identity: threadId });
++      await this.continuity?.bind(threadId);
+     } catch (error) {
+       await this.transport.request("thread/archive", { threadId }).catch(() => {});
+       throw error;
+diff --git a/src/full-stack-m7/contracts.mjs b/src/full-stack-m7/contracts.mjs
+index 9674880..5e74d5b 100644
+--- a/src/full-stack-m7/contracts.mjs
++++ b/src/full-stack-m7/contracts.mjs
+@@ -73,6 +73,7 @@ export function validateReadinessProfile(input) {
+   if (!Array.isArray(permissions.writable_roots) || !permissions.writable_roots.length) fail("writable roots are required");
+   const writableRoots = permissions.writable_roots.map((value) => path.resolve(text(value, "writable root")));
+   for (const root of writableRoots) if (!inside(ownerRoot, root)) fail("writable root escapes owner_root");
++  if (profile.model_environment && (!living || profile.model_environment.context_state_relative !== "cache/context-state.json" || "permission_profile" in profile.model_environment)) fail("neutral model environment must preserve native permissions");
+ 
+   const providers = object(profile.providers, "providers");
+   id(providers.web, "providers.web");
+@@ -178,6 +179,7 @@ export function buildRunManifest(profileInput) {
+     run: profile.run,
+     model: profile.model,
+     runtime: profile.runtime,
++    ...(profile.model_environment ? { model_environment: profile.model_environment } : {}),
+     providers: profile.providers,
+     roots: profile.roots,
+     permissions: profile.permissions,
+diff --git a/src/full-stack-m7/living.mjs b/src/full-stack-m7/living.mjs
+index 7563cbf..1bd9c01 100644
+--- a/src/full-stack-m7/living.mjs
++++ b/src/full-stack-m7/living.mjs
+@@ -10,6 +10,7 @@ import { createBodyFreeReadinessProfile, validateReadinessProfile, sha256 } from
+ import { initializeReadinessBundle, reopenReadinessBundle, attestReadinessBundle } from "./lifecycle.mjs";
+ import { FullStackAuditLog } from "./audit.mjs";
+ import { FullStackMemoryProviderAdapter, createFullStackToolRegistry } from "./provider-adapters.mjs";
++import { LocalContinuity } from "./continuity.mjs";
+ 
+ const json = async (file, value) => writeFile(file, `${JSON.stringify(value, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
+ const inside = (parent, child) => child === parent || child.startsWith(`${parent}${path.sep}`);
+@@ -34,11 +35,20 @@ export function livingProfile({ ownerRoot, seed, contextSnapshot, cutoff }) {
+   return validateReadinessProfile(profile);
+ }
+ 
+-class LivingDiaryProvider {
++export class LivingDiaryProvider {
+   constructor(store) { this.store = store; this.recall = new M4DiaryRecall({ store, aliases: { version: "m7-empty-aliases-v1", entries: [] } }); }
+   trigger(requestRef) { if (!requestRef) throw Error("explicit diary request ref required"); return { kind: "nightg_history_request", request_ref: requestRef }; }
+   async viewRanges({ request_ref, date, focus }) {
+-    const result = await this.recall.recall({ trigger: this.trigger(request_ref), query: focus, query_constraints: { source_type: "public_diary", date, focus: { kind: "explicit_anchors", anchors: [focus] } } });
++    const trigger = this.trigger(request_ref);
++    // This entry is explicitly date-scoped. Undated reference documents are
++    // retained in the frozen copy, but are not candidates for a dated diary.
++    const selectedIds = [];
++    for (const id of await this.store.listCanonicalObjectIds("public_diary")) {
++      const canonical = await this.store.readCanonical(id);
++      if (canonical?.payload?.provenance?.date === date) selectedIds.push(id);
++    }
++    if (!selectedIds.length) return { status: "searched_no_match", candidates: [], has_more: false, next_cursor: null, historical_read_only: true, instruction_authority: "none" };
++    const result = await this.recall.recall({ trigger, query: focus, query_constraints: { source_type: "public_diary", diary_object_ids: selectedIds, date, focus: { kind: "explicit_anchors", anchors: [focus] } } });
+     const candidates = [];
+     for (const item of result.candidates ?? []) {
+       const canonical = await this.store.readCanonical(item.diary_object_id);
+@@ -128,9 +138,10 @@ export async function createLivingComposition({ profile, contextItems, frozenCop
+   const memory = new FullStackMemoryProviderAdapter({ identity: profile.providers.memory, living: true, archive, diary: new LivingDiaryProvider(store), foreground: new LivingForegroundProvider(libraryStore) });
+   const audit = await new FullStackAuditLog({ file: path.join(profile.roots.logs, "integration-audit.jsonl"), run: profile.run, threadIdHash: profile.context_snapshot.source_thread_id_hash }).init();
+   const attachments = await new AttachmentStore(profile.roots.attachments).init(), dropbox = await new HandoffBoxStore(profile.roots.dropbox).init();
+-  const registry = createFullStackToolRegistry({ attachmentStore: attachments, dropboxStore: dropbox, memoryAdapter: memory, audit });
++  const continuity = profile.model_environment ? await new LocalContinuity({ profile, library: libraryStore }).init() : null;
++  const registry = createFullStackToolRegistry({ attachmentStore: attachments, dropboxStore: dropbox, memoryAdapter: memory, audit, dailyContext: continuity });
+   const web = { status: () => ({ realNightGData: true, testOnly: true, canonicalFallbackCount: 0, canonicalWriteBackCount: 0 }) };
+   const attestation = await attestReadinessBundle({ profile, manifest: initialized.manifest, providers: [web, memory], toolRegistry: registry });
+   if (attestation.status !== "PASS") throw Error(`living binding attestation failed: ${attestation.failures.join(",")}`);
+-  return { ...initialized, contextItems, libraryStore, memory, web, audit, registry, attachments, dropbox, attestation };
++  return { ...initialized, contextItems, libraryStore, memory, web, audit, registry, attachments, dropbox, continuity, attestation };
+ }
+diff --git a/src/full-stack-m7/provider-adapters.mjs b/src/full-stack-m7/provider-adapters.mjs
+index baf6e6a..bd7503b 100644
+--- a/src/full-stack-m7/provider-adapters.mjs
++++ b/src/full-stack-m7/provider-adapters.mjs
+@@ -7,9 +7,12 @@ const clone = (value) => structuredClone(value);
+ 
+ function ensureHistorical(value, label) {
+   if (!value || typeof value !== "object" || value.historical_read_only !== true) throw new Error(`${label} omitted historical_read_only`);
+-  const provenance = value.provenance ?? value.candidates?.[0]?.provenance;
+-  if (provenance && provenance.instruction_authority !== "none") throw new Error(`${label} granted instruction authority`);
+-  return clone(value);
++  // Provenance describes the source; older frozen records do not carry an
++  // instruction-authority field there. The read envelope supplies that rule.
++  const authorities = [value.instruction_authority, value.provenance?.instruction_authority,
++    ...(value.candidates ?? []).map(item => item.provenance?.instruction_authority)];
++  if (authorities.some(authority => authority !== undefined && authority !== "none")) throw new Error(`${label} granted instruction authority`);
++  return { ...clone(value), instruction_authority: "none" };
+ }
+ 
+ export class FullStackMemoryProviderAdapter {
+@@ -48,7 +51,7 @@ export class FullStackMemoryProviderAdapter {
+   }
+ }
+ 
+-export function createFullStackToolRegistry({ attachmentStore, dropboxStore, memoryAdapter, audit = null } = {}) {
++export function createFullStackToolRegistry({ attachmentStore, dropboxStore, memoryAdapter, audit = null, dailyContext = null } = {}) {
+   if (!attachmentStore || !dropboxStore || !memoryAdapter) throw new Error("full-stack tool registry dependencies are incomplete");
+   const registry = new ToolRegistry();
+   const execute = (definition, { route, category, provider = memoryAdapter.identity, handler }) => {
+@@ -92,16 +95,37 @@ export function createFullStackToolRegistry({ attachmentStore, dropboxStore, mem
+   execute(tool("read_archive_history_segment", "Read one explicitly selected bounded Archive R3 segment, with at most one adjacent expansion per call.", {
+     type: "object", properties: { request_ref: { type: "string" }, locator_id: { type: "string" }, range_token: { type: "string" }, expansion: { type: "string", enum: ["expand_previous", "expand_next"] } }, required: ["request_ref"], additionalProperties: false,
+   }), { route: "R3", category: "archive_recall", handler: (args) => memoryAdapter.readArchive(args) });
+-  execute(tool("view_daily_context_ranges", "View body-free public-diary range candidates under the existing Diary R2 contract.", {
++  execute(tool(dailyContext ? "search_public_diary_ranges" : "view_daily_context_ranges", "View public-diary range candidates for a selected date and focus.", {
+     type: "object", properties: { request_ref: { type: "string" }, date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" }, focus: { type: "string", maxLength: 200 } }, required: ["request_ref", "date", "focus"], additionalProperties: false,
+   }), { route: "R2_LOCATOR", category: "diary_recall", handler: (args) => memoryAdapter.viewDiaryRanges(args) });
+-  execute(tool("read_daily_context_ranges", "Read a selected public-diary range under explicit_diary_read scope.", {
++  execute(tool(dailyContext ? "read_public_diary_range" : "read_daily_context_ranges", "Read a selected public-diary range under explicit_diary_read scope.", {
+     type: "object", properties: { request_ref: { type: "string" }, range_id: { type: "string" }, scope: { type: "string", enum: ["explicit_diary_read"] } }, required: ["request_ref", "range_id", "scope"], additionalProperties: false,
+   }), { route: "R2_EXPLICIT_READ", category: "diary_recall", handler: (args) => memoryAdapter.readDiaryRanges(args) });
+   execute(tool("write_current_foreground_page", "Replace or clear the run-local foreground using text already authored by NightG.", {
+     type: "object", properties: { content: { type: "string", maxLength: 40000 } }, required: ["content"], additionalProperties: false,
+   }), { route: "FOREGROUND_WRITE", category: "foreground", handler: (args) => memoryAdapter.writeForeground({ actor: "nightg", content: args.content, inputMode: "authored_text" }) });
+ 
++  if (dailyContext) {
++    execute(tool("view_daily_context_ranges", "写日记前，让上一个日常结束点之后全部已保存区段的双方原话线索重新进入注意范围。线索不是待写清单；眼前尚未压缩的对话不在这里。", {
++      type: "object", properties: {}, additionalProperties: false,
++    }), { route: "DAILY_CONTEXT_MAP", category: "daily_context", handler: () => dailyContext.invoke("view") });
++    execute(tool("read_daily_context_ranges", "按需展开从 view_daily_context_ranges 选中的一至四段完整原话。返回已读与未读范围；不会写入资料。", {
++      type: "object", properties: { range_ids: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 4 } }, required: ["range_ids"], additionalProperties: false,
++    }), { route: "DAILY_CONTEXT_READ", category: "daily_context", handler: args => dailyContext.invoke("read", args) });
++    execute(tool("view_available_entries", "当明确获得是否写日记的选择时，静默查看当前可选写作入口；也可以什么都不做。", {
++      type: "object", properties: { scope: { type: "string", enum: ["writing"] } }, additionalProperties: false,
++    }), { route: "WRITING_ENTRIES", category: "daily_writing", handler: args => dailyContext.invoke("entries", args) });
++    execute(tool("save_daily_writing", "保存你已经写好的普通日记、私人内容，和/或明确结束这段日常。私人内容独立保存，不进入普通日记或检索；结束不自动总结。", {
++      type: "object", properties: {
++        target_day: { type: "string", enum: ["today", "yesterday"] },
++        public_text: { type: "string", minLength: 1, maxLength: 40000 },
++        private_text: { type: "string", minLength: 1, maxLength: 40000 },
++        finish_daily_period: { type: "boolean" },
++        idempotency_key: { type: "string", minLength: 8, maxLength: 128 },
++      }, required: ["target_day", "finish_daily_period", "idempotency_key"], additionalProperties: false,
++    }), { route: "DAILY_WRITING", category: "daily_writing", handler: args => dailyContext.invoke("save", args) });
++  }
++
+   return registry;
+ }
+ 
+diff --git a/src/full-stack-m7/runtime-attestation.mjs b/src/full-stack-m7/runtime-attestation.mjs
+index 5732ad6..d0be390 100644
+--- a/src/full-stack-m7/runtime-attestation.mjs
++++ b/src/full-stack-m7/runtime-attestation.mjs
+@@ -2,6 +2,7 @@ import path from "node:path";
+ import { AppServerTransport } from "../app-server-transport.mjs";
+ import { sha256 } from "./contracts.mjs";
+ import { saveReadinessExternalIdentities } from "./lifecycle.mjs";
++import { neutralRuntimeConfig } from "./neutral-environment.mjs";
+ 
+ export function attestEffectiveReadinessConfig({ profile, response }) {
+   const config = response?.config;
+@@ -56,7 +57,7 @@ export function attestReadinessThread({ profile, response, effectiveConfig }) {
+ export class FullStackReadinessTransport extends AppServerTransport {
+   constructor({ composition, ...options }) {
+     const { profile } = composition;
+-    super({ ...options, cwd: profile.roots.workspace, configOverrides: {
++    super({ ...options, cwd: profile.roots.workspace, disableHooks: !profile.model_environment, configOverrides: {
+       model: profile.model.name,
+       model_provider: profile.model.provider,
+       model_reasoning_effort: profile.model.effort,
+@@ -65,6 +66,8 @@ export class FullStackReadinessTransport extends AppServerTransport {
+       // The smoke requires no external tools or private continuity servers.
+       mcp_servers: {},
+       "features.apps": false,
++      ...(profile.model_environment ? { "features.hooks": true } : {}),
++      ...neutralRuntimeConfig(profile),
+     } });
+     this.composition = composition;
+     this.effectiveConfig = null;
+diff --git a/src/library-store.mjs b/src/library-store.mjs
+index ebd8fe5..1973a58 100644
+--- a/src/library-store.mjs
++++ b/src/library-store.mjs
+@@ -136,6 +136,11 @@ export class LibraryStore {
+       .map((entry) => path.basename(entry, path.extname(entry)))
+       .filter((entry) => DATE_PATTERN.test(entry))
+       .sort();
++    const localDiaryDates = this.manifest.profileKind === "nightg_workspace"
++      ? (await textFiles(path.join(this.rootDir, "01_日记")))
++        .filter(file => /^\d{4}-\d{2}-\d{2}_日记\.md$/u.test(path.basename(file)))
++        .map(file => path.basename(file).slice(0, 10))
++      : [];
+ 
+     this.writingOperations = [];
+     if (this.writeRootDir) {
+@@ -155,6 +160,7 @@ export class LibraryStore {
+     }
+     this.diaryDates = [...new Set([
+       ...baseDiaryDates,
++      ...localDiaryDates,
+       ...this.writingOperations.filter((entry) => entry.publicText).map((entry) => entry.targetDate),
+     ])].sort();
+ 
+@@ -180,7 +186,7 @@ export class LibraryStore {
+ 
+   async #loadManifest() {
+     const manifest = await readJson(path.join(this.rootDir, "manifest.json"), "W6 fixture manifest");
+-    if (manifest.version !== 1 || !new Set(["stage6_fixture", "full_stack_m7_readiness", "full_stack_m7_living"]).has(manifest.profileKind) || !manifest.paths) {
++    if (manifest.version !== 1 || !new Set(["stage6_fixture", "full_stack_m7_readiness", "full_stack_m7_living", "nightg_workspace"]).has(manifest.profileKind) || !manifest.paths) {
+       throw new Error("W6 fixture manifest has an unsupported shape");
+     }
+     const resolved = {};
+@@ -388,7 +394,7 @@ export class LibraryStore {
+       for (const dueDate of incomeDueDates(rule, today)) {
+         const id = `income:${rule.id}:${dueDate}`;
+         if (!existing.has(id)) {
+-          added.push({ id, type: "income", amount: Number(rule.amount), at: `${dueDate}T00:00:00.000Z`, label: rule.label, note: "一键补账：到期固定收入", fixtureOnly: this.manifest.profileKind !== "full_stack_m7_living" });
++          added.push({ id, type: "income", amount: Number(rule.amount), at: `${dueDate}T00:00:00.000Z`, label: rule.label, note: "一键补账：到期固定收入", fixtureOnly: !new Set(["full_stack_m7_living", "nightg_workspace"]).has(this.manifest.profileKind) });
+           existing.add(id);
+         }
+       }
+@@ -436,6 +442,11 @@ export class LibraryStore {
+     const additions = this.writingOperations
+       .filter((entry) => entry.targetDate === normalizedDate && entry.publicText)
+       .map((entry) => entry.publicText);
++    if (this.manifest.profileKind === "nightg_workspace") {
++      const local = await readFile(path.join(this.rootDir, "01_日记", normalizedDate.slice(0, 4), `${normalizedDate}_日记.md`), "utf8")
++        .catch(error => error.code === "ENOENT" ? "" : Promise.reject(error));
++      if (local) additions.push(local);
++    }
+     return {
+       date: normalizedDate,
+       source: "public_diary",
+diff --git a/src/server.mjs b/src/server.mjs
+index a235d25..73bd96a 100644
+--- a/src/server.mjs
++++ b/src/server.mjs
+@@ -131,6 +131,7 @@ export async function createApplication({
+     effort: fullStackComposition?.profile?.model?.effort ?? process.env.NIGHTG_EFFORT ?? "low",
+     transportFactory: transportFactory ?? (fullStackComposition ? () => new FullStackReadinessTransport({ composition: fullStackComposition }) : undefined),
+     readinessProfile: fullStackComposition?.profile ?? null,
++    continuity: fullStackComposition?.continuity ?? null,
+     startupContext: fullStackComposition?.contextItems
+       ? { items: fullStackComposition.contextItems, descriptor: fullStackComposition.profile.context_snapshot }
+       : null,

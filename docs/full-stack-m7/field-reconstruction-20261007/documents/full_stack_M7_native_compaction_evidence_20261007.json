@@ -1,0 +1,99 @@
+{
+  "schema_version": "full-stack-m7-native-compaction-smoke-v1",
+  "status": "PASS",
+  "finding": "FS-M7-READINESS-004",
+  "exact_model": "gpt-5.6-sol",
+  "effort": "medium",
+  "actual_model_provider": "openai",
+  "contains_private_body": false,
+  "canonical_access": false,
+  "checks": {
+    "actual_thread_compact_start": "PASS",
+    "real_raw_checkpoint_acquired": "PASS",
+    "raw_adapter_preserves_checkpoint": "PASS",
+    "fresh_destination_context_injection": "PASS",
+    "destination_stream_terminal": "PASS",
+    "all_fixture_teardown": "PASS"
+  },
+  "teardown": [
+    {
+      "fixture": "destination",
+      "status": "PASS",
+      "reason": "COMPACTION_SMOKE_RETRY_LOCAL_CLEANUP",
+      "receipt_hash": "bc2babd1f107ac032967f3cacc9c99878c344684d000679677c3a1b27120b2ba",
+      "initial_status": "PARTIAL_FAILURE",
+      "initial_receipt_hash": "304698de9b5c7c37d68082dad6caa6e9d20903652cc230994693ce40b3739c64"
+    },
+    {
+      "fixture": "source",
+      "status": "PASS",
+      "reason": "COMPACTION_SMOKE_COMPLETE",
+      "receipt_hash": "6095992fd5fa6295d18afc1edd2e65befdc90550f90daac84106f21de2f25ab8"
+    }
+  ],
+  "recommendation": "STOP_FOR_SOL_REVIEW",
+  "local_evidence_root": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\abaaba\\runtime\\full-stack-m7-native-compaction\\body-free-sZ0NJS",
+  "source_thread_id_hash": "77926aecfd5a62795ab1de1173c76191ac8da9b802e7a032408aa955b4b0527b",
+  "compaction_ui_marker_observed": true,
+  "raw_source_record_shape": {
+    "record_types": [
+      "session_meta",
+      "response_item",
+      "world_state",
+      "turn_context",
+      "event_msg",
+      "token_usage_record",
+      "compacted"
+    ],
+    "compacted_payload_keys": [
+      "message",
+      "replacement_history",
+      "replacement_history_metadata",
+      "retained_context",
+      "window_number",
+      "first_window_id",
+      "previous_window_id",
+      "window_id",
+      "compaction_response_id",
+      "latest_token_usage_record",
+      "resume_metadata"
+    ],
+    "replacement_types": [
+      "message",
+      "compaction"
+    ]
+  },
+  "checkpoint_source": "actual source rollout compacted.payload.replacement_history",
+  "source_rollout_path_hash": "b461e33b494b236292f09da2a488d012fb9374dd84ab86c91b2223d2831f1f78",
+  "context_snapshot": {
+    "snapshot_id": "context.synthetic.native.78766c94fee0e45d34a2",
+    "source_thread_id_hash": "77926aecfd5a62795ab1de1173c76191ac8da9b802e7a032408aa955b4b0527b",
+    "ordered_item_ids_hash": "090c963bff42037c3159b12a1866517e9a4d89fc9a9012292b97a616d3139390",
+    "payload_hash": "e85cc4dd60d848b68ddf54eb103eb037ecee19931b02ca8ae4463322552967ce",
+    "item_count": 2,
+    "native_compaction_count": 1,
+    "body_included": false,
+    "native_structure_preserved": true,
+    "fixed_n_replay": false
+  },
+  "raw_checkpoint_metadata": [
+    {
+      "type": "compaction",
+      "id": "cmp_0dfdc6c351442f59016ac51cadd9cc87d092d6032fc1eff7a4",
+      "item_hash": "b258cdc41ca0953a8d56049bb8a37e55d32ee19a6dce9630ea0b8385c8b7075c",
+      "encrypted_content_hash": "060331f6e0835c8fa926dca1b2c34d5affc1a87c6725f60bd3cd03751be8ab18",
+      "encrypted_content_bytes": 1636
+    }
+  ],
+  "destination_thread_id_hash": "61bc35a0ce9cff8a3de6eb2d98530ac74409808ead80d07b679c02a7fcd2a1e7",
+  "compact_operations": 1,
+  "source_regular_model_turns": 0,
+  "destination_model_turns": 1,
+  "cleanup_retry_additional_model_calls": 0,
+  "tests": {
+    "native_compaction_protocol_narrow": "3/3 PASS",
+    "previous_19_test_suite_rerun": false,
+    "previous_185_full_suite_rerun": false,
+    "previous_001_002_003_smoke_rerun": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "roots": {
+    "runtime": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\runtime",
+    "workspace": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace",
+    "memory_store": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\data\\memory",
+    "library": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\web-library",
+    "attachments": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\attachments",
+    "dropbox": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\dropbox",
+    "cache": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\cache",
+    "logs": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\logs",
+    "backups": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\backups",
+    "local_session": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\local-session"
+  },
+  "archive": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\data\\memory",
+  "diary": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\data\\memory",
+  "foreground": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\runtime\\stage6-library-overlay\\foreground-page",
+  "provider_environment": {},
+  "fallback": "NONE_FAIL_CLOSED",
+  "canonical_fallback": 0,
+  "canonical_write_back": 0
+}

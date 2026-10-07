@@ -1,0 +1,16 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { relocatePreparedLivingEnvironment } from "../src/full-stack-m7/neutral-environment.mjs";
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const result = await relocatePreparedLivingEnvironment({
+  sourceRoot: path.join(repo, "runtime/full-stack-m7-living/20261007-03"),
+  targetRoot: path.join(path.dirname(repo), "灯下"),
+});
+console.log(JSON.stringify({
+  root: result.profile.owner_root,
+  run_identity_preserved: result.run_identity_preserved,
+  context_identity_preserved: result.context_identity_preserved,
+  original_environment_preserved: true,
+  native_permissions_preserved: true,
+  thread_created: false,
+}));

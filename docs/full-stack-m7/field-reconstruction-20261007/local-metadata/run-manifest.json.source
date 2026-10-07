@@ -1,0 +1,150 @@
+{
+  "schema_version": "full-stack-m7-run-manifest-v1",
+  "phase": "FULL_STACK_M7_LIVING",
+  "source_baseline": "reused-old-M7-frozen-20261004",
+  "test_only": true,
+  "contains_private_body": false,
+  "run": {
+    "run_id": "m7.living.e0d8a512427790a13c47c857",
+    "snapshot_id": "m7.snapshot.living.4eb88a6f9c0a4ce3e166",
+    "cutoff": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "branch_point": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5",
+    "run_revision": 1,
+    "epoch": 1
+  },
+  "model": {
+    "name": "gpt-5.6-sol",
+    "effort": "medium",
+    "provider": "openai"
+  },
+  "runtime": {
+    "transport": "codex-app-server-stdio"
+  },
+  "model_environment": {
+    "context_state_relative": "cache/context-state.json"
+  },
+  "providers": {
+    "web": "web.living.e0d8a512427790a1",
+    "memory": "memory.living.e0d8a512427790a1"
+  },
+  "roots": {
+    "runtime": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\runtime",
+    "workspace": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace",
+    "memory_store": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\data\\memory",
+    "library": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\web-library",
+    "attachments": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\attachments",
+    "dropbox": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\dropbox",
+    "cache": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\cache",
+    "logs": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\logs",
+    "backups": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\backups",
+    "local_session": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\local-session"
+  },
+  "permissions": {
+    "official_memory_read": false,
+    "official_memory_generation": false,
+    "canonical_fallback": 0,
+    "canonical_write_back": 0,
+    "writable_roots": [
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\runtime",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\data\\memory",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\web-library",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\attachments",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\dropbox",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\cache",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\logs",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\backups",
+      "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\local-session"
+    ]
+  },
+  "context_snapshot": {
+    "snapshot_id": "context.frozen.d16494a9-fa10-4e9b-adc4-15b98951559d",
+    "source_thread_id_hash": "9e374fcb5a3360ecca590eed86afcb808aace93082dc1b1b302f8d8960e13a33",
+    "ordered_item_ids_hash": "5bc5db9b4c3114ff6502fba6ca8751ab87005c807dacc86f6dab81fb7cfa6ce3",
+    "payload_hash": "cb8edfb7f31713f88ed614602d274aa7611338f9d3a049135c8eeed45eafdef0",
+    "item_count": 736,
+    "native_compaction_count": 1,
+    "body_included": false,
+    "native_structure_preserved": true,
+    "fixed_n_replay": false
+  },
+  "teardown": {
+    "inventory": [
+      {
+        "category": "state.web_thread",
+        "target_kind": "external",
+        "identity_slot": "web_thread_id",
+        "cleanup_action": "thread.archive",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      },
+      {
+        "category": "state.app_server_session",
+        "target_kind": "external",
+        "identity_slot": "app_server_session_id",
+        "cleanup_action": "session.close",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      },
+      {
+        "category": "state.runtime",
+        "target_kind": "path",
+        "path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\runtime",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      },
+      {
+        "category": "state.workspace",
+        "target_kind": "path",
+        "path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      },
+      {
+        "category": "state.memory_store",
+        "target_kind": "path",
+        "path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\data\\memory",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      },
+      {
+        "category": "state.library",
+        "target_kind": "path",
+        "path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\workspace\\web-library",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      },
+      {
+        "category": "state.attachments",
+        "target_kind": "path",
+        "path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\attachments",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      },
+      {
+        "category": "state.dropbox",
+        "target_kind": "path",
+        "path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\dropbox",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      },
+      {
+        "category": "state.cache",
+        "target_kind": "path",
+        "path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\cache",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      },
+      {
+        "category": "state.logs",
+        "target_kind": "path",
+        "path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\logs",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      },
+      {
+        "category": "state.backups",
+        "target_kind": "path",
+        "path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\backups",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      },
+      {
+        "category": "state.local_session",
+        "target_kind": "path",
+        "path": "C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下\\local-session",
+        "content_state": "DISPOSABLE_FROZEN_PRIVATE_COPY"
+      }
+    ]
+  },
+  "manifest_hash": "eaf2c368a0ce5ed0626a862a1059a6e8bfcd1c6db105a4f6c590259b4c24c8b0"
+}

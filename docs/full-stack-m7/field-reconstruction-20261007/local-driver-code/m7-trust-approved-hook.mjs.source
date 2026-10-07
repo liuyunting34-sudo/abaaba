@@ -1,0 +1,22 @@
+import path from "node:path";
+import { AppServerTransport } from "../src/app-server-transport.mjs";
+
+// Qingling explicitly approved only this exact hook in the current conversation.
+const cwd = path.resolve("../灯下/workspace");
+const source = path.join(cwd, ".codex/hooks.json");
+const approvedHash = "sha256:3431deaa5baff841a777ebf3da82ea3d4590dfd11c4b097eb15b381f29d19725";
+const transport = new AppServerTransport({ cwd, disableHooks: false, configOverrides: { "features.hooks": true, project_root_markers: [".nightg-root"] } });
+try {
+  await transport.start();
+  const listed = await transport.request("hooks/list", { cwds: [cwd] });
+  const hook = listed.data?.flatMap(entry => entry.hooks ?? []).find(item => path.resolve(item.sourcePath) === source && item.eventName === "postCompact");
+  if (!hook || hook.currentHash !== approvedHash || !hook.enabled) throw new Error("approved hook definition changed or is unavailable");
+  if (hook.trustStatus !== "trusted") await transport.request("config/value/write", {
+    keyPath: `hooks.state.${JSON.stringify(hook.key)}.trusted_hash`,
+    value: approvedHash, mergeStrategy: "replace",
+  });
+  const checked = await transport.request("hooks/list", { cwds: [cwd] });
+  const current = checked.data?.flatMap(entry => entry.hooks ?? []).find(item => item.key === hook.key);
+  if (current?.trustStatus !== "trusted" || current.currentHash !== approvedHash) throw new Error("hook trust was not confirmed");
+  console.log(JSON.stringify({ sourcePath: source, eventName: current.eventName, trustStatus: current.trustStatus, enabled: current.enabled, onlyApprovedDefinitionTrusted: true, modelTurnsSent: 0 }));
+} finally { transport.close(); }
