@@ -6,19 +6,20 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-- 当前状态：**STOP / PROJECT LOCATION CONFLICT / FORENSIC DELIVERY ONLY / SOL JUDGMENT PENDING**。Sol 指出中性环境位于整个 `黑风寨养熊基地` 内，与旧 M7 外置项目结构相悖。停止新测试、修复、迁移、重建和验证。本轮仅交付已有现场资料，不证明位置安全、不提交实现、不提出修复方案。
+- 当前状态：**RELEASED / EXTERNAL PROJECT REBUILD / STEP 1–2 / NO NEW THREAD YET**。青翎直接放行新施工单；旧位置错误路线永久停止，不再续修。先落库施工单，再恢复干净 main，从已验收 frozen/pre-freeze 来源在正确外置项目重新组装；功能测试完成清场后另建正式空白框。
+- working branch：`main`；本次起始干净 Git 基线 `299c79d76c113e9962d4c100c64f35a17f29fb00`，新施工单/本入口先以文档提交发布。后续只选择性复用有实际功能价值的实现，不把原 9 modified + 7 untracked 整包提交。
+- 首读完整施工单：`docs/full-stack-m7/青翎_新M7外置项目重建施工单_20261007.md`。这是青翎本轮直接决定；优先于旧错误现场的下一步，不重开旧阶段验收。
+- 唯一新 project root：`C:\Users\86130\Documents\灯下`，必须与整个 `C:\Users\86130\Documents\黑风寨养熊基地` 并列，不得嵌套。涉及两个灯下的操作全部用绝对路径，目录位置只确认一次。
+- 永久停用、暂不删除：`C:\Users\86130\Documents\黑风寨养熊基地\灯下` 与 `C:\Users\86130\Documents\黑风寨养熊基地\abaaba\runtime\full-stack-m7-living\20261007-03`；不启动、不测试、不续修、不迁移其运行状态。正确新项目功能测试通过后按施工单删除全部 disposable 内容；不做旧环境迁移、备份或 teardown 演练。
+- 错误现场仅作工程参考：`docs/full-stack-m7/field-reconstruction-20261007/` 已在 Git；原差异、源码、今日文档和时间线保留。清理代码只针对已归档且青翎已授权丢弃的当天未提交实现，不动正式来源/其他变更。
+- 执行顺序：干净 main → 正确外置项目重新组装 → 一次活动绑定检查 → 新功能 thread 明示功能测试、主要能力各成功一次 → 删除功能测试生活与两套错误环境 → 用 frozen 基线/最终代码创建新的正式空白 thread → 打开网页 → STOP 等青翎首条自然消息。
+- next action：连续执行新施工单，不逐步请求重复审核；只在实际功能故障时最小修复、只检查直接受影响能力。不跑 full suite/185/185/重复 smoke，不清洗历史上下文/Archive/公开日记/AGENTS 中正常的 M7 和测试讨论。
+- blocker / stop：若需要改变项目位置、canonical/test 数据边界、来源、整体权限模式、run/snapshot 生命周期、正式记忆语义或固定流程，立即 STOP 给 Sol，不能为了通行放宽 guard 或绕过。最终正式 thread 创建后栖迟不发送测试 turn、不做最后确认。
+- 必须保留：canonical NightG、本 Project 正式来源、old first-live M7 / NightG-Continuity-A 历史现场、正式 frozen/pre-freeze source、Git 工程记录、`.local/windows-sandbox-backup-20261007/`。不做整个 .local 大扫荡。
 
 > **TEMPORARY: windows.sandbox=unelevated due to openai/codex#51601; original=elevated; restore after an official fixed build is installed and verified.**
 
-- working branch：`main`；readiness 来源分支 `qichi/full-stack-m7-readiness-20261006` 保留。
-- 当前现场基线 commit：`4daf5161e91133529ebb26004214bff73bcf3fa5`（此前三份临时模式报告已推送）。本次资料包和本入口由其后的文档提交发布，当前交付 commit 见 GitHub 本入口最新提交。实际中性化/continuity/窄修代码仍为 9 modified + 7 untracked 源码；发布原样 diff 和惰性源码副本，不等于实现已合并或已正式验收。
-- 首读详细记录（GitHub 可读）：`docs/full-stack-m7/field-reconstruction-20261007/README.md`。同目录 `tracked-working-tree.diff`、`untracked-code/`、`engineering-records.json`、`file-inventory.json`、`local-metadata/`、`local-driver-code/` 和 `documents/` 交付原差异、源码、旧调用记录、盘点、非正文绑定及今日 25 份文档。归档驱动和历史命令仅供阅读，不执行。
-- 关键现场：最初 Web 新 root 已在 `abaaba/runtime/full-stack-m7-living/20261007-03`；14:07 的未提交 patch 加入 `path.dirname(repo)/灯下` 精确 reopen 例外；16:06 复制，16:07 才创建功能测试 thread。现在的 `C:\\Users\\86130\\Documents\\黑风寨养熊基地\\灯下` 只与 `abaaba` 并列，未退出整个工程。没有找到明确批准替代旧外置限制的记录。中性命名授权不作为层级变更授权。
-- 原中性接线详细记录的原样云端副本：`docs/full-stack-m7/field-reconstruction-20261007/documents/栖迟_full_stack_M7中性环境与对话回看接线_20261007.md`。原四份本机未提交文档和 functional evidence 均保留原位；本轮不重写它们的历史判断。
-- 既有窄检结果：临时 unelevated 完整重启后的命令/文件和接线结果仍记录在 `docs/full-stack-m7/栖迟_full_stack_M7临时Windows备用模式与恢复交接_20261007.md` 及 evidence JSON。它们是历史窄证据，不证明目录层级符合要求。此前 13 工具实际调用、synthetic hook 捕获也不替代项目边界判断；自然 PostCompact 触发仍未观察。
-- next action：Sol 从本包复核原样代码、文档、调用时间线和批准缺口，判断相悖结构的形成与影响。当前交接不再限于上一轮临时模式窄复核，也不擅自开启整套测试。等待明确结论后才另定后续。
-- blocker / stop：项目位置冲突待 Sol 判断。不得运行模型/app-server/脚本/smoke/测试，不移动灯下、不重建框、不更新实现；不 teardown 旧 first-live M7、不移动旧冻结点、不导入本体私人正文、不进入后续阶段。原 prepared 树、灯下功能框与功能资料、旧桌面 M7、本体和冻结来源保持。最终干净框尚未创建，正常对话/盲测尚未开始。
-- 临时配置恢复备份：本机 `.local/windows-sandbox-backup-20261007/config.toml.original-elevated` 与同目录 `RESTORE.md`；原 SHA256 `DE68233A99CCC9BB17E006824BCD012CF8C10BA530ADF259E71E7E01F01FDB4B`。完整用户配置不上传。恢复条件仍为官方修复版实际安装、单独 elevated 窄测试通过，再改回 elevated、完整重启并再验证后移除标记，不以 issue 关闭为条件。本轮不执行恢复。Sol 恢复方案结论仍 PENDING。
+- 本轮 unelevated 继续，不恢复 elevated、不重审 Windows sandbox。独立恢复方案及备份仍按 `docs/full-stack-m7/栖迟_full_stack_M7临时Windows备用模式与恢复交接_20261007.md` 保留，不以 issue 关闭为恢复条件。
 
 ## 记忆系统
 
@@ -44,4 +45,4 @@
 ---
 
 更新时间：2026-10-07
-更新者：栖迟（目录层级冲突现场交付；原样资料与 diff 发布供 Sol 判断；STOP，不修改实现，临时恢复标记保留）
+更新者：栖迟（青翎新外置项目施工单落库；旧错误路线停用；按新路线连续施工，临时恢复标记保留）
