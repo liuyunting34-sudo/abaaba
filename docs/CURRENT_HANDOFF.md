@@ -13,8 +13,8 @@
 - 证据：三个合成账本测试、一个直接受影响的 W6 adapter 测试、一个首页页面/资源测试均已通过；相关样式定向检查通过。青翎的使用反馈、栖迟的技术证据与 Sol 待进行的正式复核分别记录。没有为本次推送重跑全量、模型 smoke 或旧准备检查。
 - 既有新框准备依据：`docs/full-stack-m7/栖迟_full_stack_M7最小复用接线与新框准备完成_20261007.md` 与 `docs/full-stack-m7/full_stack_M7_living_startup_evidence_20261007.json`；执行依据 `docs/full-stack-m7/Sol_full_stack_M7真实启动最小复用施工单_20261007.md`。这是启动时证据，本批不重新判断自然对话或记忆验收进展。
 - 既有接线：同一 root=`runtime/full-stack-m7-living/20261007-03`；未来重开使用 `node scripts/start-full-stack-m7-living.mjs --root=runtime/full-stack-m7-living/20261007-03 --tailscale`，不要带 `--create`。访问码仅在该 root 的 `runtime/access-token.txt`，不上传。本批未新建 run/snapshot/thread，也未因推送重启后端。
-- next action：青翎尚未发送第一条自然消息。此前“相对路径窄查”已被 `docs/full-stack-m7/Sol_full_stack_M7首句前盲测身份泄露闭包施工单_20261007.md` 接管。先处理 model-facing cwd/AGENTS 路径中的 `full-stack-m7-living` 暴露，并对自动上下文、736-item startup context、Archive/Diary、model-readable workspace、tool 文案/错误做一次**无模型调用的身份泄露闭包**；同时完成 relative-path escape 检查。PASS 后 fresh thread 停在首句前，青翎再开始自然对话。
-- blocker / stop：**第一条自然消息暂缓。** 已确认当前 prepared thread 的 model-facing cwd 名称含 `full-stack-m7-living`，而 Codex AGENTS 自动注入会携带来源目录信息，存在直接盲测身份泄露风险；workspace 内另有 `testOnly/sourceBaseline/composition-state` 等工程 metadata，历史 Archive/Diary/startup context 也需只查 direct identity leak。当前 prepared thread 无自然 turn、栖迟模型 turn=0，不抢救，修完后在中性 model-facing cwd 建 fresh thread。该闭包禁止模型 smoke、全量 regression、重新预处理或修改 canonical。旧 M7 仍为 **PARKED HISTORICAL REFERENCE / DO NOT DELETE**。
+- next action：青翎尚未发送第一条自然消息。按已收窄的 `docs/full-stack-m7/Sol_full_stack_M7首句前盲测身份泄露闭包施工单_20261007.md`，只检查**当前环境自身**是否通过 cwd/workspace/project 名称、AGENTS 来源标识、当前 config/profile/manifest/tool 输出等把“当前这个框”暴露为测试对象，并同时完成 relative-path escape 检查。736-item startup context、Archive、Diary、AGENTS 正文、记忆库和其它正常历史资料一律不因包含测试讨论而过滤或修改。
+- blocker / stop：**第一条自然消息暂缓，只为当前环境身份窄查。** 青翎已明确：新 M7 可以知道测试/M7/旧测试讨论，历史资料不需盲化；真正 blocker 仅是当前 runtime 细节是否让它推导“我现在就是被测试对象”。当前 `full-stack-m7-living` cwd 是否实际进入模型可见上下文必须先按真实协议确认，不能仅因名称存在就自动重建 thread。禁止模型 probe、历史正文扫描、Archive/Diary suppression、重新预处理或修改 canonical。旧 M7 仍为 **PARKED HISTORICAL REFERENCE / DO NOT DELETE**。
 - 准备与基线：原已验证 frozen context、pre-freeze 资料身份、provider 接线与修复结论继续复用；不因换框或本批交接再做环境盘点、重新审核或已结束的验证。旧 `M7-LIVE-RECALL-001` 结论保持历史现场记录，不补私人 probe。
 - 真实额度与手机接线的既有记录：`docs/full-stack-m7/栖迟_full_stack_M7真实额度显示补修_20261007.md`、`docs/full-stack-m7/栖迟_full_stack_M7手机Tailscale接线补修_20261007.md`；不作为本批新增施工重做。
 
@@ -42,4 +42,4 @@
 ---
 
 更新时间：2026-10-07
-更新者：Sol（首日交付仍 ACCEPTED；首句前发现 model-facing 工程命名/元数据可能泄露测试身份，改为一次 identity-blindness + relative-path 闭包，禁止扩大测试）
+更新者：Sol（按青翎澄清收窄：允许 NightG 知道测试相关历史，只禁止当前环境细节把“当前这个框=测试对象”暴露出来；历史记忆不清洗）
