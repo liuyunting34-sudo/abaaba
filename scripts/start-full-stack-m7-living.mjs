@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApplication } from "../src/server.mjs";
+import { assertSafeBindHost } from "../src/access-control.mjs";
 import { createLivingComposition, livingProfile } from "../src/full-stack-m7/living.mjs";
 import { extractFrozenContext, FROZEN_CUTOFF } from "../src/full-stack-m7/frozen-context.mjs";
 import { CurrentContextSnapshotAdapter } from "../src/full-stack-m7/context-snapshot.mjs";
@@ -14,6 +15,13 @@ import { sha256 } from "../src/full-stack-m7/contracts.mjs";
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const parent = path.join(repo, "runtime/full-stack-m7-living");
 const create = process.argv.includes("--create");
+const tailscaleHost = process.argv.includes("--tailscale")
+  ? execFileSync("tailscale", ["ip", "-4"], { windowsHide: true, encoding: "utf8" }).trim()
+  : null;
+if (tailscaleHost !== null) {
+  if (!tailscaleHost) throw Error("No Tailscale IPv4 address is available. Connect Tailscale and try again.");
+  assertSafeBindHost(tailscaleHost);
+}
 const requestedRoot = process.argv.find((arg) => arg.startsWith("--root="))?.slice(7);
 const root = path.resolve(requestedRoot ?? path.join(parent, randomUUID()));
 if (path.dirname(root) !== parent) throw Error("living root must be a dedicated direct child of allowed parent");
@@ -78,9 +86,15 @@ try {
   const threadId = await app.chat.prepareThread();
   report = { ...report, status: "PREPARED_WAITING_FOR_QINGLING_FIRST_NATURAL_MESSAGE", thread_id_hash: sha256(threadId), thread_created: true, context_injected: app.store.events.some((item) => item.type === "context.bootstrap.injected" && item.itemCount === 736 && item.nativeCompactionCount === 1), runtime_attestation: app.chat.transport.runtimeAttestations.at(-1), backend_pid: process.pid, web_url: "http://127.0.0.1:4318", access_token_file: app.accessControl.tokenPath };
   if (!report.context_injected) throw Error("frozen context bootstrap not recorded");
-  await new Promise((resolve, reject) => { app.server.once("error", reject); app.server.listen(4318, "127.0.0.1", resolve); });
+  const listeners = [{ server: app.server, host: "127.0.0.1" }];
+  if (tailscaleHost) listeners.push({ server: app.createAdditionalServer(), host: tailscaleHost });
+  await Promise.all(listeners.map(({ server, host }) => new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(4318, host, () => { server.off("error", reject); resolve(); });
+  })));
+  report.tailscale_web_url = tailscaleHost ? `http://${tailscaleHost}:4318` : null;
   await json(reportFile, report);
-  console.log(JSON.stringify({ status: report.status, root, thread_id_hash: report.thread_id_hash, port: 4318, token_file: app.accessControl.tokenPath, model_turns_sent: 0 }));
+  console.log(JSON.stringify({ status: report.status, root, thread_id_hash: report.thread_id_hash, port: 4318, web_url: report.web_url, tailscale_web_url: report.tailscale_web_url, token_file: app.accessControl.tokenPath, model_turns_sent: 0 }));
 } catch (error) { await app.close(); throw error; }
 const stop = async () => { await app.close(); process.exit(0); };
 process.on("SIGINT", stop); process.on("SIGTERM", stop);
