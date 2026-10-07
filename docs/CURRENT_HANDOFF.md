@@ -6,15 +6,15 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-- 当前状态：**WEB FIXES IMPLEMENTED / QINGLING TRIAL FEEDBACK INCORPORATED / SOL CODE REVIEW PENDING**。本批账本、默认字体与首页文字图片化已完成；首页最终视觉经青翎明确认可，她已授权统一推送。既有 readiness 保持 ACCEPTED / RELEASED，四个 finding 已 CLOSED，不重开。
+- 当前状态：**FIRST-DAY LIVING M7 + WEB FIXES ACCEPTED / NATURAL USE CONTINUES**。Sol 已复核今天两轮交付：真实 frozen-source living M7、手机 Tailscale、真实共享额度、小账本、系统默认字体、首页手写文字图片化均 ACCEPTED。既有 readiness 保持 CLOSED，不重开。
 - working branch：`main`；已验收来源分支仍为 `qichi/full-stack-m7-readiness-20261006`。
 - 当前实现提交：`0ac5ec340a577b6084dc5110716cd3c2f6abb985`（本批账本与网页呈现修复）；此前真实额度实现 `715ee572bf8b738dc8e260396daf605de52c271b` 原样沿用。
-- 当前首读：`docs/full-stack-m7/栖迟_full_stack_M7网页首日补修交接_20261007.md`。该入口列出最终约定、三个详细记录、代码/测试入口与必要证据；仅保留最终结论，不推送视觉试调流水。
+- 当前首读：`docs/full-stack-m7/Sol_full_stack_M7首日两轮提交正式复核_20261007.md`。栖迟首日交付入口仍为 `docs/full-stack-m7/栖迟_full_stack_M7网页首日补修交接_20261007.md`。
 - 证据：三个合成账本测试、一个直接受影响的 W6 adapter 测试、一个首页页面/资源测试均已通过；相关样式定向检查通过。青翎的使用反馈、栖迟的技术证据与 Sol 待进行的正式复核分别记录。没有为本次推送重跑全量、模型 smoke 或旧准备检查。
 - 既有新框准备依据：`docs/full-stack-m7/栖迟_full_stack_M7最小复用接线与新框准备完成_20261007.md` 与 `docs/full-stack-m7/full_stack_M7_living_startup_evidence_20261007.json`；执行依据 `docs/full-stack-m7/Sol_full_stack_M7真实启动最小复用施工单_20261007.md`。这是启动时证据，本批不重新判断自然对话或记忆验收进展。
 - 既有接线：同一 root=`runtime/full-stack-m7-living/20261007-03`；未来重开使用 `node scripts/start-full-stack-m7-living.mjs --root=runtime/full-stack-m7-living/20261007-03 --tailscale`，不要带 `--create`。访问码仅在该 root 的 `runtime/access-token.txt`，不上传。本批未新建 run/snapshot/thread，也未因推送重启后端。
-- next action：栖迟 STOP；Sol 从本批首读入口及上述实现提交读取代码/测试，进行正式复核。青翎继续使用同一新 M7；普通维护仅按具体反馈处理，不自动重开 W9/readiness 或添加额外门禁。
-- blocker / stop：本批无已知阻塞故障，Sol 代码复核尚未进行，不写成已通过。旧 M7 为 **PARKED HISTORICAL REFERENCE / DO NOT DELETE**，不恢复 active 测试生活；不动原冻结 branch point、不导入冻结点后的本体新增对话或 old M7 测试生活、不代发自然消息或制造私人历史 probe，不进入 M8/M9/M10/W10/W11。
+- next action：青翎继续自然使用同一 full-stack M7。后续只按真实使用中出现的具体问题做普通维护；不自动重开 W9/readiness，不添加额外门禁或预防性测试。
+- blocker / stop：当前无阻塞故障。唯一非阻塞停车场：月收入若未来锚定每月 29/30/31 日，现 `setUTCMonth` 推进在短月份可能 rollover；当前无失败证据，不读私人账本确认、不要求现在修。旧 M7 为 **PARKED HISTORICAL REFERENCE / DO NOT DELETE**，不恢复 active 测试生活；不动原冻结 branch point、不导入冻结点后的本体新增对话或 old M7 测试生活、不制造私人历史 probe，不进入 M8/M9/M10/W10/W11。
 - 准备与基线：原已验证 frozen context、pre-freeze 资料身份、provider 接线与修复结论继续复用；不因换框或本批交接再做环境盘点、重新审核或已结束的验证。旧 `M7-LIVE-RECALL-001` 结论保持历史现场记录，不补私人 probe。
 - 真实额度与手机接线的既有记录：`docs/full-stack-m7/栖迟_full_stack_M7真实额度显示补修_20261007.md`、`docs/full-stack-m7/栖迟_full_stack_M7手机Tailscale接线补修_20261007.md`；不作为本批新增施工重做。
 
@@ -42,4 +42,4 @@
 ---
 
 更新时间：2026-10-07
-更新者：栖迟（本批最终记录与实现已交付；青翎授权推送 main，Sol 正式代码复核待进行）
+更新者：Sol（首日 living M7 与网页两轮交付正式 ACCEPTED；继续自然使用，只处理真实反馈）
