@@ -8,8 +8,9 @@
 
 - 当前状态：**NEW FULL-STACK M7 PREPARED / WAITING FOR QINGLING FIRST NATURAL MESSAGE**。已按最小复用施工单创建新 thread、注入原冻结 736-item context，并取得本轮真实 runtime attestation PASS；第一条自然消息尚未发送。此前 readiness 保持 ACCEPTED / RELEASED，四个 finding 全 CLOSED，不重开。
 - working branch：当前执行在 `main`；已验收来源分支 `qichi/full-stack-m7-readiness-20261006`。
-- 当前实现提交：`a0d9d2bce6408cf74bc161ce63e7f01a784b2525`（现有 living 新框手机 Tailscale 接线补修）；新框准备完成基线 `53d6fdd6664145f480570aa12fa3abfc6b14531a`，readiness 已合入 main `084c31134d732f3d32ef81da9f88feeaeb50d79d`。
+- 当前实现提交：`715ee572bf8b738dc8e260396daf605de52c271b`（现有新框真实账号共享额度显示）；手机接线 `a0d9d2bce6408cf74bc161ce63e7f01a784b2525`，新框准备完成基线 `53d6fdd6664145f480570aa12fa3abfc6b14531a`，readiness 已合入 main `084c31134d732f3d32ef81da9f88feeaeb50d79d`。
 - 当前首读：`docs/full-stack-m7/栖迟_full_stack_M7最小复用接线与新框准备完成_20261007.md`；无正文证据：`docs/full-stack-m7/full_stack_M7_living_startup_evidence_20261007.json`。执行依据为 `docs/full-stack-m7/Sol_full_stack_M7真实启动最小复用施工单_20261007.md`，旧 M7 保留规则覆盖此前 teardown 要求。
+- 最新局部补修：`docs/full-stack-m7/栖迟_full_stack_M7真实额度显示补修_20261007.md`。已将正式只读 `account/rateLimits/read` 接入三个现有页面，显示账号共享的剩余百分比；无数据仍显示横线。新增窄测试 `3/3 PASS`，同一现有新框 HTTP 返回真实额度，thread/token 不变；青翎刷新后试用。不重开 readiness/W9，不追加模型 smoke 或全量检查。
 - 已验证：本轮定向测试 `3/3 PASS`；真实 body-free native-compaction smoke `PASS`，exact `gpt-5.6-sol / medium / openai`、Memory OFF。一次真实 compaction 取得 raw `compaction` checkpoint，迁入 fresh destination 后一个极小 synthetic turn 通过；source/destination teardown 最终均 PASS。destination 初次 workspace EBUSY 的 partial receipt 保留，局部清理重试通过，未增加模型调用。raw `context_compaction` 兼容由窄测试证明。此前 `19/19`、`185/185` 和 001/002/003 smoke 均未重跑。
 - 本轮实际验证：一次 path/tool scan 的 9 项全部 PASS，canonical refs=0、old-M7 refs=0；新 thread 已创建、736-item / 1 native compaction context 已注入。实际 `gpt-5.6-sol / medium / openai`、Memory 双 OFF、approval=never、fallback/write-back=0。两次 pre-thread 局部失败（空目录复制 / 无日期资料投影）均已最小修复，失败新副本 cleanup receipt PASS，没有 thread 或模型 turn。未重跑旧测试与 smoke。
 - next action：栖迟 STOP。青翎电脑进入 `http://127.0.0.1:4318`；手机通过 Tailscale 进入 `http://100.88.210.85:4318`，使用同一新框。访问码在 `runtime/full-stack-m7-living/20261007-03/runtime/access-token.txt`，本轮未变、不上传。手机真实试用待青翎确认。不要再追加检查或记忆考试。以后发生具体故障再修复，不新增第三方审核门。
@@ -36,11 +37,11 @@
 - 当前状态：**W9 ACCEPTED / CLOSED**。PR #10 已干净合入 `main`，merge commit `3d1674bcae6c2f40fd5aea88caaf5b28d1383eb2`。深色正式视觉、电脑 / 手机布局、输入框体验与公开过程事件补口均已通过；正式浅色视觉取消；W9 无剩余产品 / 体验 / 代码复核 / merge hygiene blocker。
 - 最终关账：`docs/stage9/Sol_W9最终验收关账_20261006.md`（closeout commit `5e5a57ba3131712976cdba1c47c9c633accf1cd2`）。
 - 已保留证据：视觉 implementation `2719d0b`；首轮视觉校准 `52c7d66`；真实设备最终校准 / WebP 优化 `49215fe`；公开过程事件补口 `4931628`；相关串行非模型测试 `8/8 PASS`，此前全量非模型基线 `175/175 PASS`。
-- 后置边界：普通附件真实发送 / 模型消费进入新的 full-stack M7 living rehearsal；quota 有可靠公开接口时可在 M7 验证，没有则保持 no-data；production-only adapter / quota / cutover 差异在 W10 non-living preflight 再核。
+- 后置边界：普通附件真实发送 / 模型消费进入新的 full-stack M7 living rehearsal；真实 quota 已通过现有 app-server 只读接口接入 M7 网页，缺失数据保持 no-data，详见 full-stack 当前入口；production-only adapter / quota / cutover 差异在 W10 non-living preflight 再核。
 - next action：**不再启动独立小网页施工线。** 后续 Web 工作只从 `docs/Sol_M7_W10四方会签收口与full_stack总方案_20261006.md` 进入 full-stack M7 readiness：full-stack Web profile / provider adapters / run manifest / audit envelope / teardown / body-free dry-run 与记忆侧在同一跨线基线下推进。
 - 当前禁止：不要重开 W9；不要在旧 W9 branch 上继续加功能；不要把 W10 恢复成第二段完整 NightG 测试生活；不要让网页侧与记忆侧对同一共享 runtime 各自独立施工。
 
 ---
 
 更新时间：2026-10-07
-更新者：栖迟（新框准备完成记录已同步；手机 Tailscale 补修与重开方式同步；旧 M7 保留，停止施工交青翎试用）
+更新者：栖迟（新框真实额度显示补修与固定入口同步；同一 thread/token 保留，停止施工交青翎刷新试用）
