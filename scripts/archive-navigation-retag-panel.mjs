@@ -1,0 +1,10 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRetagPanel } from '../src/memory/archive-navigation-retag-panel.mjs';
+const root=process.argv.find(a=>a.startsWith('--root='))?.slice(7);
+if(!root||!path.isAbsolute(root))throw Error('--root requires the absolute prepared-material directory');
+const port=Number(process.argv.find(a=>a.startsWith('--port='))?.slice(7)??4322);
+if(!Number.isInteger(port)||port<1||port>65535)throw Error('invalid port');
+const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const server=await createRetagPanel({root,panelFile:path.join(repo,'public/archive-navigation-retag-panel.html')});
+server.listen(port,'127.0.0.1',()=>console.log(`Archive403 answer-intake panel: http://127.0.0.1:${port}\nMaterials: ${root}\nNo model calls or memory-store writes.`));

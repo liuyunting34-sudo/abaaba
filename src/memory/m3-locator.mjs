@@ -75,7 +75,7 @@ function indexFingerprint(payload) {
   });
 }
 
-export async function buildM3Locator({ store, canonicalObjectId, sealedHandoffId, aliases }) {
+export async function buildM3Locator({ store, canonicalObjectId, sealedHandoffId, aliases, currentNavigation }) {
   if (!store?.readCanonical || !store?.readDerived || !store?.writeDerived) fail("M3 requires the M1 memory store");
   const aliasConfig = normalizeAliasConfig(aliases);
   const canonical = await store.readCanonical(text(canonicalObjectId, "canonical object ID"));
@@ -97,9 +97,13 @@ export async function buildM3Locator({ store, canonicalObjectId, sealedHandoffId
   const handoff = object(handoffArtifact.payload, "SEALED handoff payload");
   if (handoff.state !== "SEALED" || !equal(handoff.depends_on, { object_id: canonical.object_id, revision: canonical.revision }) || !equal(handoffArtifact.depends_on, handoff.depends_on)) fail("SEALED handoff dependency is stale or invalid");
   if (!Array.isArray(handoff.segments) || !handoff.segments.length) fail("SEALED handoff requires final segments");
+  if (currentNavigation !== undefined && (!Array.isArray(currentNavigation) || currentNavigation.length !== handoff.segments.length)) fail("current navigation must cover every SEALED segment in order");
   const segmentData = []; let cursor = 0;
   for (let ordinal = 0; ordinal < handoff.segments.length; ordinal++) {
-    const segment = object(handoff.segments[ordinal], `SEALED segment ${ordinal + 1}`);
+    const frozen = object(handoff.segments[ordinal], `SEALED segment ${ordinal + 1}`);
+    const current = currentNavigation === undefined ? frozen : object(currentNavigation[ordinal], `current navigation ${ordinal + 1}`);
+    if (current.start_id !== frozen.start_id || current.end_id !== frozen.end_id) fail("current navigation boundary or order differs from the SEALED handoff");
+    const segment = { ...frozen, navigation_labels: current.navigation_labels };
     if (!Array.isArray(segment.navigation_labels) || !segment.navigation_labels.length || segment.navigation_labels.some((label) => typeof label !== "string" || !label.trim())) fail("SEALED segment requires navigation labels");
     const first = ids.indexOf(text(segment.start_id, "segment start ID")), last = ids.indexOf(text(segment.end_id, "segment end ID"));
     if (first !== cursor || last < first) fail("SEALED segments omit, overlap, or reorder canonical messages");
@@ -202,7 +206,8 @@ export class M3Recall {
       const entry = payload.navigation[index], segment = object(handoff.payload.segments[index], `SEALED segment ${index + 1}`);
       if (locatorIds.has(entry.locator_id)) fail("locator contains duplicate IDs"); locatorIds.add(entry.locator_id);
       if (entry.source_order !== index || entry.previous_locator_id !== (payload.navigation[index - 1]?.locator_id ?? null) || entry.next_locator_id !== (payload.navigation[index + 1]?.locator_id ?? null)) fail("locator adjacency is invalid");
-      if (entry.segment_start_id !== segment.start_id || entry.segment_end_id !== segment.end_id || !equal(entry.navigation_labels, segment.navigation_labels)) fail("locator boundary differs from the SEALED handoff");
+      if (entry.segment_start_id !== segment.start_id || entry.segment_end_id !== segment.end_id) fail("locator boundary start/end differs from the SEALED handoff");
+      if (!Array.isArray(entry.navigation_labels) || !entry.navigation_labels.length || entry.navigation_labels.some((label) => typeof label !== "string" || !label.trim())) fail("locator requires non-empty navigation labels");
       if (!equal(entry.depends_on, payload.depends_on) || entry.sealed_handoff_id !== payload.sealed_handoff_id || entry.schema_version !== payload.schema_version || entry.alias_version !== payload.alias_version) fail("locator entry identity is stale");
       if (entry.source_era !== provenance.source_era || !equal(entry.source_range, provenance.source_range) || !equal(entry.provenance, provenance) || entry.historical_read_only !== true) fail("locator provenance is stale");
       const first = ids.indexOf(entry.segment_start_id), last = ids.indexOf(entry.segment_end_id);
