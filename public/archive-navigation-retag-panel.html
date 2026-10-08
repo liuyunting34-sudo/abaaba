@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Archive 403 导航重贴</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 18px;background:#f5f5ef;color:#242721}h1{font-size:25px}section{padding:18px;background:white;border:1px solid #d1d7ce;border-radius:10px;margin:18px 0}button,a.download{font:inherit;display:inline-block;padding:8px 14px;margin:4px;border:1px solid #7f9280;border-radius:6px;background:#e8f0e6;color:#253524;text-decoration:none;cursor:pointer}textarea{width:100%;box-sizing:border-box;min-height:250px;font:14px/1.5 ui-monospace,monospace}#instruction{min-height:200px}select{font:inherit;max-width:100%;padding:8px}#status{white-space:pre-wrap}pre{overflow-wrap:anywhere;white-space:pre-wrap}.error{color:#a32a20}.success{color:#24653a}.muted{color:#63705f}
+</style>
+<h1>Archive 403 · 只重贴导航</h1>
+<p>默认使用 <strong>GLM 5.3 extreme</strong>；青翎已决定仅 B027、B061 改由 <strong>Grok</strong> 补答。每批新开对话，复制当前指令并上传原正文，再把完整回答贴回来。已完成批次不重跑。</p>
+<p class="muted">这里仅检查并保存回答，不改正式记忆。收齐后先交 Sol 复核本次模型例外；另外 743 段及正文、边界不动。</p>
+<section><strong id="progress">读取进度…</strong><p><label>选择批次 <select id="batches"></select></label> <button id="refresh">刷新进度</button></p></section>
+<section id="work" hidden><h2 id="title"></h2><p id="model"></p><p id="saved"></p><label>发给当前模型的指令<textarea id="instruction" readonly></textarea></label><p><button id="copy">复制指令</button> <a id="download" class="download">下载本批正文</a></p><details><summary>或直接从本机上传这个文件</summary><pre id="local-path"></pre></details><label>模型的完整 JSON 回答<textarea id="answer" placeholder="粘贴回答后点下方保存"></textarea></label><button id="submit">检查并保存本批回答</button><p id="status" role="status"></p><button id="next">打开下一批未完成</button></section>
+<script>
+const $=id=>document.getElementById(id);let current=null,state=null;
+async function api(url,options){const r=await fetch(url,options),v=await r.json();if(!r.ok)throw Error(v.error||'操作失败');return v;}
+function note(t,error=false){$('status').textContent=t;$('status').className=error?'error':'success';}
+async function open(id){const b=await api('/api/batch/'+id);current=id;$('batches').value=id;$('work').hidden=false;$('title').textContent=id+' · '+b.count+' 段';$('model').textContent='本批模型：'+b.model+'（保存时如实记录来源）';$('saved').textContent=b.saved?'已保存，不需要重复处理。':'尚未保存';$('instruction').value=b.instruction;$('download').href='/api/batch/'+id+'/input';$('download').download=b.filename;$('local-path').textContent=b.local_path;$('answer').value='';$('submit').disabled=b.saved;note('');}
+async function refresh(preferred){state=await api('/api/state');$('progress').textContent='已保存 '+state.saved_segments+' / 403 段 · 共 '+state.batches.length+' 批'+(state.saved_segments===403?'。全部收齐，请告诉栖迟；这里不会自动写入正式导航。':'');const sel=$('batches');sel.replaceChildren();for(const b of state.batches){const o=document.createElement('option');o.value=b.batch_id;o.textContent=b.batch_id+' · '+b.count+' 段'+(b.saved?' · 已保存':'');sel.append(o);}const id=preferred||state.batches.find(b=>!b.saved)?.batch_id||state.batches[0].batch_id;await open(id);}
+$('batches').onchange=()=>open($('batches').value).catch(e=>note(e.message,true));
+$('refresh').onclick=()=>refresh(current).catch(e=>note(e.message,true));
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('instruction').value);note('指令已复制。发给本批显示的模型，并上传原正文文件。');}catch{$('instruction').focus();$('instruction').select();note('请在指令框中按 Ctrl+C 复制。');}};
+$('submit').onclick=async()=>{try{const raw=$('answer').value;$('submit').disabled=true;const r=await api('/api/batch/'+current,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({raw})});await refresh(current);note('本批 '+r.count+' 段已通过格式和范围检查，保存在本机。点击“打开下一批未完成”继续。');}catch(e){$('submit').disabled=false;note(e.message+'\n请保留模型原回答，告诉栖迟，不需要自行重新跑模型。',true);}};
+$('next').onclick=async()=>{try{const fresh=await api('/api/state'),b=fresh.batches.find(b=>!b.saved);if(b)await refresh(b.batch_id);else note('403 段已经收齐，告诉栖迟即可。');}catch(e){note(e.message,true);}};
+refresh().catch(e=>{$('progress').textContent=e.message;});
+</script></html>
