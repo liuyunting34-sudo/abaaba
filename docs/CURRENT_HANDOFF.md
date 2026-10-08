@@ -8,11 +8,11 @@
 
 - 当前状态：**FORMAL NEW M7 NATURAL LIFE STARTED / 2026-10-08 DESIGN REVISION PUBLISHED / INCREMENTAL UPDATE ONLY**。正确外置 formal M7 已有青翎自然对话；尚未自然触发 Archive 召回，实际用过的记忆工具目前只有日记 / 日常写作一套。当前新增 403 段最终边界导航重贴，以及 `context_reference` + 清醒卡 + 人物卡 + 资料页“社交”。默认原地增量接入，不因本次更新重建新的 M7。
 - working branch：`main`；当前实现及结果 commit：`e4b10cc8b218cc88b2842395ed312119d453a998`。施工单先发布于 `71b4772`；从干净 main 选择性重新实现，没有提交旧 dirty 9+7 整包。
-- 当前首读施工单：`docs/memory/Sol_Archive403最终边界导航重贴施工单_20261008.md`（commit `fdf3085e0d1d05b3a04b9bf1eb5c0da4f45bff04`）与 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`（commit `660471ad0980505f1d5b2ef4c127cfc3925a94ef`）。2026-10-07 外置项目完成记录 `docs/full-stack-m7/栖迟_新M7外置项目完成交接_20261007.md` 继续作为已完成环境基线，不重开旧阶段验收。
+- 当前首读施工单：`docs/memory/Sol_Archive403最终边界导航重贴施工单_20261008.md`（commit `fdf3085e0d1d05b3a04b9bf1eb5c0da4f45bff04`）与 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`（当前修订 commit `23f412a4c7108fa5de75eaf1941f41742812bdd7`）。2026-10-07 外置项目完成记录 `docs/full-stack-m7/栖迟_新M7外置项目完成交接_20261007.md` 继续作为已完成环境基线，不重开旧阶段验收。
 - 唯一新 project root：`C:\Users\86130\Documents\灯下`，必须与整个 `C:\Users\86130\Documents\黑风寨养熊基地` 并列，不得嵌套。涉及两个灯下的操作全部用绝对路径，目录位置只确认一次。
 - 已永久删除：`C:\Users\86130\Documents\黑风寨养熊基地\灯下` 与 `C:\Users\86130\Documents\黑风寨养熊基地\abaaba\runtime\full-stack-m7-living\20261007-03`，以及相关 disposable thread/session。没有备份或迁移它们的生活。功能框也已删除，正式框不是功能框扶正。
 - 错误现场仅作工程参考：`docs/full-stack-m7/field-reconstruction-20261007/` 已在 Git；原差异、源码、今日文档和时间线保留。清理代码只针对已归档且青翎已授权丢弃的当天未提交实现，不动正式来源/其他变更。
-- 正式 thread：`01a11712-1f71-7b11-a649-75e83577252a`；`gpt-5.6-sol / openai / medium`；official Memory off；新的身份，包含原 frozen 上下文，但新 turn 为 0。
+- 正式 thread：`01a11712-1f71-7b11-a649-75e83577252a`；`gpt-5.6-sol / openai / medium`；official Memory off；该 thread 已有青翎自然对话，继续作为当前 formal M7，不因本轮增量设计自动更换身份。
 - 已完成顺序：干净 main → 正确外置项目重新组装 → 一次活动绑定 PASS → 功能 thread 明示目的、主要能力成功 → 删除功能生活与错误环境 → frozen 重建正式环境 → 创建新正式 thread。canonical writeback / old-M7 writeback 为 `0 / 0`。没有强制自然 PostCompact；hook 接线及受控调用完成，自然触发留待生活观察。
 - next action：栖迟按两份 2026-10-08 施工单连续执行：先完成 403 段最终边界导航重贴，再原地接入 `context_reference`、清醒卡、人物卡、24h 人物卡冷却与资料页“社交”。聊天页顶部现有“主线 / 测试分支”栏改为三格“主线 / 测试分支 / 清醒卡”；第一次点清醒卡只打开面板，明确点“用于下一轮”后才挂入下一次回答。只验证受影响能力一次，保留当前 formal thread / conversation identity 和已有自然对话。
 - blocker / stop：若 provider 不存在“模型可见但不成为 user / assistant / system / developer 消息”的低权限 context 通道，或实现人物卡必须启动 Archive 自动搜索，立即 STOP 给 Sol；不得用伪装消息角色绕过。若新增能力只有通过新建 thread 才能生效，也先 STOP，不得自行重建当前 M7。其余按两份新施工单的停止条件执行，不追加 full suite 或重复 smoke。
