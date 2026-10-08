@@ -6,7 +6,7 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-- 当前状态：**ARCHIVE403: FORMAL LOCATORS UPDATED / SAME THREAD REOPENED / SIX-SAMPLE REVIEW PENDING / CLEANUP PENDING**。403 段新导航已正式写入（GLM 388 + Grok 15），743 段 labels 不变；1146 编号、边界与其它 entry 字段不变，canonical / handoff 未改。首读工作分支 `docs/memory/栖迟_Archive403正式写回与六段对照交接_20261008.md`。六段文件已生成，不冒充语义 PASS；私人批处理材料暂留待对照结论。
+- 当前状态：**ARCHIVE403: SIX-SAMPLE PASS / CLEANUP RELEASED / FINAL CLOSEOUT PENDING**。403 段新导航已正式写入（GLM 388 + Grok 15），743 段 labels 不变；1146 编号、边界与其它 entry 字段不变，canonical / handoff 未改。Sol 已完成六段随机语义对照并 PASS，见工作分支 `docs/memory/Sol_Archive403六段随机对照最终复核与关账放行_20261008.md`（commit `14f256e893ffca6f6cd31864d96a3594d9b324ba`）。现在只允许清理本轮私人批处理与可重建中间物、写最终关账，然后 STOP。
 - working branch：`qichi/archive403-retag-20261008`；当前实现 commit：`22ca4ae`；Sol 放行 `1724640`；收答基线 `984fb0af47e1d23e63d926e03ec967bd5f128039`。正式运行基线 `e4b10cc8b218cc88b2842395ed312119d453a998` 原地部署已接受的 M3 authority 修改和本次只重开已有框 / 正常生活状态记录修正，保留本机已通过的网页间距修复，不重建 thread。
 - 当前首读：`docs/memory/Sol_Archive403导航authority与SEALED_handoff解耦窄裁决_20261008.md`（commit `f77c2bb67f131e5f97dd86236ff907b3a898b15f`），再读已同步修正的 `docs/memory/Sol_Archive403最终边界导航重贴施工单_20261008.md`（当前修订 commit `d8a6944a294c7337aa957920da2fed833ab0b7bb`）。随后继续 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`。2026-10-07 外置项目完成记录继续作为环境基线，不重开旧阶段验收。
 - 唯一新 project root：`C:\Users\86130\Documents\灯下`，必须与整个 `C:\Users\86130\Documents\黑风寨养熊基地` 并列，不得嵌套。涉及两个灯下的操作全部用绝对路径，目录位置只确认一次。
@@ -14,7 +14,7 @@
 - 错误现场仅作工程参考：`docs/full-stack-m7/field-reconstruction-20261007/` 已在 Git；原差异、源码、今日文档和时间线保留。清理代码只针对已归档且青翎已授权丢弃的当天未提交实现，不动正式来源/其他变更。
 - 正式 thread：`01a11712-1f71-7b11-a649-75e83577252a`；`gpt-5.6-sol / openai / medium`；official Memory off；该 thread 已有青翎自然对话，继续作为当前 formal M7，不因本轮增量设计自动更换身份。
 - 已完成顺序：干净 main → 正确外置项目重新组装 → 一次活动绑定 PASS → 功能 thread 明示目的、主要能力成功 → 删除功能生活与错误环境 → frozen 重建正式环境 → 创建新正式 thread。canonical writeback / old-M7 writeback 为 `0 / 0`。没有强制自然 PostCompact；hook 接线及受控调用完成，自然触发留待生活观察。
-- next action：青翎将仓库外 `C:\Users\86130\Documents\黑风寨养熊基地\临时审查\Archive403重贴_20261008\Archive403正式新导航_随机六段对照_20261008.md` 交给 Sol 做一次最终门牌/盒子对照。没有明确系统性错位后只清理本轮私人输入和可重建中间文件、写最终关账并 STOP；若错位则 STOP 给 Sol，不重跑 403。电脑入口 http://127.0.0.1:4318 已恢复，原 formal thread 保留，模型 turn 0。手机入口尚未恢复：Tailscale 服务 Running 但返回 NoState / 无分配地址，原因未证实，未修改其配置。卡片/社交仍后置。
+- next action：六段随机对照已由 Sol PASS。栖迟只做收尾：删除本轮仓库外私人批处理输入、可由 canonical + current locator 重建的中间文件及无独立长期用途的一次性面板/审查副本；保留 canonical、SEALED handoff、current locator、既有历史工程原产物与 Git 工程记录；写最终关账并更新本文件后 STOP。不得重跑 403、不得再抽第二组六段、不得跑 full suite、不得新建 M7。卡片/社交继续后置。电脑入口 http://127.0.0.1:4318 已恢复；手机 Tailscale NoState 另案，不在本轮扩张排查。
 - 本轮实际故障：B015 起止字段名兼容已修且保存成功；B028 去除 JSON 前解释文字后保存成功；B027 / B061 多次 GLM 拒答后由青翎决定 Grok 补答，现已保存。字段别名与按批模型来源新增窄测试分别 1/1 PASS；不重跑 full suite。具体原因与证据见详细报告。
 - blocker / stop：若 provider 不存在“模型可见但不成为 user / assistant / system / developer 消息”的低权限 context 通道，或实现人物卡必须启动 Archive 自动搜索，立即 STOP 给 Sol；不得用伪装消息角色绕过。若新增能力只有通过新建 thread 才能生效，也先 STOP，不得自行重建当前 M7。其余按两份新施工单的停止条件执行，不追加 full suite 或重复 smoke。
 - 必须保留：canonical NightG、本 Project 正式来源、old first-live M7 / NightG-Continuity-A 历史现场、正式 frozen/pre-freeze source、Git 工程记录、`.local/windows-sandbox-backup-20261007/`。不做整个 .local 大扫荡。
@@ -25,7 +25,7 @@
 
 ## 记忆系统
 
-- 当前状态：**ARCHIVE403: FORMAL LOCATORS UPDATED / SIX-SAMPLE REVIEW PENDING / FIRST-LIVE M7 PARKED**。当前 run-local locator 已换成新导航，403 更新 / 743 不变 / 总数 1146。只等待一次六段随机对照及本轮临时材料清理，不重跑旧阶段、不启动卡片/社交。首读 `docs/memory/栖迟_Archive403正式写回与六段对照交接_20261008.md`。M8 / M9 未启动。
+- 当前状态：**ARCHIVE403: SIX-SAMPLE PASS / CLEANUP RELEASED / FIRST-LIVE M7 PARKED**。当前 run-local locator 已换成新导航，403 更新 / 743 不变 / 总数 1146；Sol 六段随机对照 PASS。只剩私人批处理与可重建中间物清理、最终关账，不重跑旧阶段、不启动卡片/社交。首读 `docs/memory/Sol_Archive403六段随机对照最终复核与关账放行_20261008.md`。M8 / M9 未启动。
 - working branch：`qichi/archive403-retag-20261008`；当前实现 commit `22ca4ae`。
 - 当前首读：先读 `docs/memory/Sol_Archive403最终边界导航重贴施工单_20261008.md` 与 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`。旧 `docs/memory/Sol_M7_live_recall_R1分页最终验收与激活放行_20261006.md` 继续证明既有 R1/R3 工程能力，但其“R0 普通轮次不进入任何轻量参考”的产品边界已被 2026-10-08 新设计做窄例外：人物卡精确命中可直接读取已存在卡片，不得因此搜索 Archive。
 - next action：旧 M7 永久 parked historical reference，不做破坏性 teardown。当前 memory 工作只做两件事：403 个最终边界错位门牌重贴；实现 `context_reference` 及人物卡窄例外。清醒卡 / 人物卡不改变 Archive 真源，不把触发次数变成重要性，不写回 canonical。
@@ -47,4 +47,4 @@
 ---
 
 更新时间：2026-10-08
-更新者：栖迟（403 正式导航已写回，原框已重开；六段对照与清理待完成；手机 Tailscale 入口未恢复）
+更新者：Sol（403 六段随机语义对照 PASS；清理与最终关账已放行；当前 formal M7 原 thread 保留，手机 Tailscale 问题另案）
