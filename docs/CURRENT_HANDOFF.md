@@ -6,16 +6,16 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-- 当前状态：**FORMAL NEW M7 CREATED / ZERO NEW TURN / WAITING FOR FIRST NATURAL MESSAGE / STOP**。正确外置项目功能测试完成，一次性功能生活和今天两套错误环境已删除；从 frozen 来源重新生成正式环境并创建全新 thread。栖迟未发送正式测试消息，不再 smoke 或追加验收。
+- 当前状态：**ZERO NEW TURN / 2026-10-08 DESIGN REVISION PUBLISHED / HOLD BEFORE NATURAL START**。2026-10-07 创建的正确外置 formal M7 仍为零自然 turn，但在青翎首条自然消息之前新增了两项正式设计：403 段最终边界导航重贴，以及 `context_reference` + 清醒卡 + 人物卡 + 资料页“社交”。当前 formal thread 暂不开始生活，等待新设计实现后从新 baseline 干净重建。
 - working branch：`main`；当前实现及结果 commit：`e4b10cc8b218cc88b2842395ed312119d453a998`。施工单先发布于 `71b4772`；从干净 main 选择性重新实现，没有提交旧 dirty 9+7 整包。
-- 首读详细记录：`docs/full-stack-m7/栖迟_新M7外置项目完成交接_20261007.md`；直接决定原文：`docs/full-stack-m7/青翎_新M7外置项目重建施工单_20261007.md`。不重开旧阶段验收。
+- 当前首读施工单：`docs/memory/Sol_Archive403最终边界导航重贴施工单_20261008.md`（commit `fdf3085e0d1d05b3a04b9bf1eb5c0da4f45bff04`）与 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`（commit `660471ad0980505f1d5b2ef4c127cfc3925a94ef`）。2026-10-07 外置项目完成记录 `docs/full-stack-m7/栖迟_新M7外置项目完成交接_20261007.md` 继续作为已完成环境基线，不重开旧阶段验收。
 - 唯一新 project root：`C:\Users\86130\Documents\灯下`，必须与整个 `C:\Users\86130\Documents\黑风寨养熊基地` 并列，不得嵌套。涉及两个灯下的操作全部用绝对路径，目录位置只确认一次。
 - 已永久删除：`C:\Users\86130\Documents\黑风寨养熊基地\灯下` 与 `C:\Users\86130\Documents\黑风寨养熊基地\abaaba\runtime\full-stack-m7-living\20261007-03`，以及相关 disposable thread/session。没有备份或迁移它们的生活。功能框也已删除，正式框不是功能框扶正。
 - 错误现场仅作工程参考：`docs/full-stack-m7/field-reconstruction-20261007/` 已在 Git；原差异、源码、今日文档和时间线保留。清理代码只针对已归档且青翎已授权丢弃的当天未提交实现，不动正式来源/其他变更。
 - 正式 thread：`01a11712-1f71-7b11-a649-75e83577252a`；`gpt-5.6-sol / openai / medium`；official Memory off；新的身份，包含原 frozen 上下文，但新 turn 为 0。
 - 已完成顺序：干净 main → 正确外置项目重新组装 → 一次活动绑定 PASS → 功能 thread 明示目的、主要能力成功 → 删除功能生活与错误环境 → frozen 重建正式环境 → 创建新正式 thread。canonical writeback / old-M7 writeback 为 `0 / 0`。没有强制自然 PostCompact；hook 接线及受控调用完成，自然触发留待生活观察。
-- next action：青翎打开电脑 `http://127.0.0.1:4318/home.html` 或手机 Tailscale `http://100.88.210.85:4318/home.html`，发送第一条自然消息后正式生活开始。访问码仅保存在新项目 `runtime/access-token.txt`，不上传 Git。
-- blocker / stop：没有仍阻塞使用的已知功能故障；栖迟已 STOP，不发测试 turn、不做最后确认、不再运行本轮三个一次性功能/清场脚本。以后如需改变项目位置、数据边界、来源、整体权限模式、run/snapshot 生命周期、正式记忆语义或固定流程，先 STOP 给 Sol。只在具体使用故障出现后处理，不追加第二轮全量验收。
+- next action：栖迟按两份 2026-10-08 施工单连续执行：先完成 403 段最终边界导航重贴，再接入 `context_reference`、清醒卡、人物卡、24h 人物卡冷却与资料页“社交”。只验证受影响能力一次；完成后删除已过时的零-turn formal runtime，从新 baseline 重建干净 formal M7。栖迟仍不发送 formal 测试消息；青翎第一条自然消息继续后置到新 formal M7 创建完成以后。
+- blocker / stop：当前 HOLD 不是既有 runtime 故障，而是青翎在零自然 turn 阶段确认了新的正式记忆 / Web 语义。若 provider 不存在“模型可见但不成为 user / assistant / system / developer 消息”的低权限 context 通道，或实现人物卡必须启动 Archive 自动搜索，立即 STOP 给 Sol；不得用伪装消息角色绕过。其余按两份新施工单的停止条件执行，不追加 full suite 或重复 smoke。
 - 必须保留：canonical NightG、本 Project 正式来源、old first-live M7 / NightG-Continuity-A 历史现场、正式 frozen/pre-freeze source、Git 工程记录、`.local/windows-sandbox-backup-20261007/`。不做整个 .local 大扫荡。
 
 > **TEMPORARY: windows.sandbox=unelevated due to openai/codex#51601; original=elevated; restore after an official fixed build is installed and verified.**
@@ -26,8 +26,8 @@
 
 - 当前状态：**FIRST-LIVE M7 PARKED / RESTART COMPLETED / NATURAL CONFIRMATION UNOBSERVED**。`M7-LIVE-RECALL-001` 的 run-local Archive R1/R3、来源路由、只读 approval metadata 与 R1 全局 `0–3 + deterministic pagination` 已完成并由 Sol 最终验收；synthetic regression `19/19 PASS`。桌面已重启并加载修复版本，但重启后尚未自然发生新的 Archive 调用；不制造私人历史 probe。M8 / M9 未启动。
 - working branch：`qichi/archive-ingress-v2-20260927`。
-- 当前首读：`docs/memory/Sol_M7_live_recall_R1分页最终验收与激活放行_20261006.md`（acceptance commit `4c8afdd65c8f5e91a11b388b143a99fd39d599d6`）。栖迟返修交接：`docs/memory/栖迟_M7_live_recall_R1全局分页返修完成_20261006.md`；证据：`docs/memory/M7_live_recall_narrow_fix_evidence_20261006.json`。
-- next action：旧 M7 永久 parked historical reference，不做破坏性 teardown。新 full-stack M7 的接线与当前网页维护状态，唯一路线从本文件 full-stack 入口继续。
+- 当前首读：先读 `docs/memory/Sol_Archive403最终边界导航重贴施工单_20261008.md` 与 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`。旧 `docs/memory/Sol_M7_live_recall_R1分页最终验收与激活放行_20261006.md` 继续证明既有 R1/R3 工程能力，但其“R0 普通轮次不进入任何轻量参考”的产品边界已被 2026-10-08 新设计做窄例外：人物卡精确命中可直接读取已存在卡片，不得因此搜索 Archive。
+- next action：旧 M7 永久 parked historical reference，不做破坏性 teardown。当前 memory 工作只做两件事：403 个最终边界错位门牌重贴；实现 `context_reference` 及人物卡窄例外。清醒卡 / 人物卡不改变 Archive 真源，不把触发次数变成重要性，不写回 canonical。
 - blocker / stop：旧 first-live M7 不再要求 teardown 删除。它必须停止作为 active test life，但保留历史现场；新 M7 只能取其 **pre-freeze source package / 已验收代码与修复结论**，不得把 old M7 启动后的测试生活内容迁入新 run。
 - 当前有效覆盖：M5 / 偶然浮现已 **RETIRED**；`LIVE_CONTEXT_VISIBLE` 只属于 control/audit provenance，不进入 NightG 可见上下文。详见 `docs/memory/Sol_M7启动现场复刻与M5产品路线退役裁决_20261005.md`。
 - frozen identity / 启动证据入口：`docs/memory/M7_branch_freeze_manifest_20261004.json`、`docs/memory/栖迟_M7正式框创建与自然对话启动交接_20261005.md`、`docs/memory/M7_formal_start_evidence_20261005.json`。
@@ -40,10 +40,10 @@
 - 最终关账：`docs/stage9/Sol_W9最终验收关账_20261006.md`（closeout commit `5e5a57ba3131712976cdba1c47c9c633accf1cd2`）。
 - 已保留证据：视觉 implementation `2719d0b`；首轮视觉校准 `52c7d66`；真实设备最终校准 / WebP 优化 `49215fe`；公开过程事件补口 `4931628`；相关串行非模型测试 `8/8 PASS`，此前全量非模型基线 `175/175 PASS`。
 - 后置边界：普通附件真实发送 / 模型消费进入新的 full-stack M7 living rehearsal；真实 quota 已通过现有 app-server 只读接口接入 M7 网页，缺失数据保持 no-data，详见 full-stack 当前入口；production-only adapter / quota / cutover 差异在 W10 non-living preflight 再核。
-- next action：**不再启动独立小网页施工线。** 后续 Web 工作只从 `docs/Sol_M7_W10四方会签收口与full_stack总方案_20261006.md` 进入 full-stack M7 readiness：full-stack Web profile / provider adapters / run manifest / audit envelope / teardown / body-free dry-run 与记忆侧在同一跨线基线下推进。
-- 当前禁止：不要重开 W9；不要在旧 W9 branch 上继续加功能；不要把 W10 恢复成第二段完整 NightG 测试生活；不要让网页侧与记忆侧对同一共享 runtime 各自独立施工。
+- next action：**不重开独立 W9 施工线。** 本次 Web 改动属于 full-stack M7 的当前跨线变更，按 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md` 实现：聊天侧增加中性“参考”入口；资料页增加“社交”子页，展示人物卡作用 / 维护规则 / 名字列表 / 人物详情；与记忆侧在同一 runtime 基线下施工。
+- 当前禁止：不要重开 W9；不要在旧 W9 branch 上继续加功能；不要把人物卡做成 CRM / 人物评分系统；不要把清醒卡伪装成青翎 user message；不要把 W10 恢复成第二段完整 NightG 测试生活；不要让网页侧与记忆侧对同一共享 runtime 各自独立施工。
 
 ---
 
-更新时间：2026-10-07
-更新者：栖迟（正确外置正式框已创建；功能生活及错误环境已清场；零正式测试 turn，等待青翎首条自然消息；临时恢复标记保留）
+更新时间：2026-10-08
+更新者：Sol（青翎确认 403 段门牌重贴、`context_reference` 清醒卡、人物卡与资料页“社交”设计；零-turn formal M7 暂停自然启动，等待实现后从新 baseline 重建）
