@@ -525,6 +525,29 @@ NightG 看了 reference 后如果明确想核验原现场，再使用现有 R1 /
 
 只有出现**现实技术必要性**，例如底层 provider 明确要求新 thread 才能加载新增能力、现有 runtime 无法安全升级且会破坏消息结构，才 STOP 给 Sol 重新判断。栖迟不得仅因为“配置变了更干净”或“重建更好验证”主动创建更新的 M7。
 
+### 11.1 Archive403 已成为正式记忆基线
+
+2026-10-08 Archive403 已 ACCEPTED / CLEANED / CLOSED，并已合入 `main`。当前正式 M7 已原地绑定新导航：
+
+- chat current locator：`m3.index.c316f051d289408c25c89233224ec8ee`
+- codex current locator：`m3.index.ce96140b851a29408fd5861af697386e`
+
+从本施工单开始，这两份 current locator 所代表的 **403 新导航 + 743 原导航** 属于当前正式记忆基线，不再把 pre-freeze / frozen 包里的旧 locator 当成“更干净的正式来源”。
+
+测试与正式接入必须遵守：
+
+1. **测试框只能从当前正式记忆基线复制。** 如需要真实结构测试，可以创建 current memory 的 disposable clone；也可以使用合成 fixture。不得从旧 frozen locator 生成一个版本更老的测试框，却拿它证明正式接入。
+2. **测试框永远不能扶正。** 测试 life、测试 thread、测试 runtime 完成后按既有规则删除；其中产生的状态不得迁回正式 M7。
+3. **正式 M7 默认只原地 reopen / rebind。** 清醒卡 / 人物卡通过后，把新增能力接入当前 `C:\Users\86130\Documents\灯下`，不重新 assemble Archive，不用旧 frozen locator 覆盖 `workspace/data/memory`。
+4. 若施工必须临时复制正式 memory，复制时以当前 active locator 为源；复制完成后不得反向同步整个测试 memory root。
+5. 正式接入前后各做一次机械确认：上述 chat / codex current locator artifact_id 仍然存在且仍为 active。若 ID 缺失、变回旧值、出现同 era 两份 active locator，立即 STOP。
+6. 未来确实需要重新生成正式 M7 时，新的 build baseline 必须显式吸收**当时 current accepted locator / current accepted memory state**，不能因为“从 frozen 重建”而回滚已验收的后续记忆更新。
+7. `main` 是后续代码施工基线；Archive403 已验收的 M3 authority、reopen 修正、测试和工程记录已经合入主干。后续新分支必须从当前 `main` 起，不从已退休的 Archive403 工作分支或 2026-10-07 旧 baseline 起。
+
+一句话：
+
+> **测试框可以复制主框现在的记忆；主框不能在测试结束后重新去旧 baseline 领一份记忆。**
+
 ## 12. 施工顺序
 
 推荐顺序：
