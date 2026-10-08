@@ -6,8 +6,8 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-- 当前状态：**ARCHIVE403: ACCEPTED / CLEANED / CLOSED / STOP**。403 段正式新导航已生效（GLM 388 + 实名 Grok 15），743 段不变，总数 1146；Sol 六段随机对照 PASS，本轮私有批处理输入、临时收答、抽样/中间物及一次性面板运行物已清理。正文、SEALED handoff、1146 身份/边界等不变，原 formal M7 保留。首读工作分支 `docs/memory/栖迟_Archive403最终关账_20261008.md`。
-- working branch：`qichi/archive403-retag-20261008`；最终关账记录 commit：`891db6492cdabbb061f238c3affeeedf0bee7f4a`；实现 commit `22ca4ae`；Sol 最终复核 commit `14f256e893ffca6f6cd31864d96a3594d9b324ba`。正式运行基线 `e4b10cc8b218cc88b2842395ed312119d453a998` 原地部署本轮 M3 authority / reopen 修正，不重建框，保留已通过的网页间距本机修改。
+- 当前状态：**ARCHIVE403: ACCEPTED / CLEANED / CLOSED / MERGED TO MAIN / STOP**。403 段正式新导航已生效（GLM 388 + 实名 Grok 15），743 段不变，总数 1146；Sol 六段随机对照 PASS，本轮私有批处理输入、临时收答、抽样/中间物及一次性面板运行物已清理。正文、SEALED handoff、1146 身份/边界等不变，原 formal M7 保留。首读 main `docs/memory/栖迟_Archive403最终关账_20261008.md`。 已验收代码、测试和工程记录已合入 main，未重跑测试或改动生活框。
+- working branch：`main`；Archive403 来源分支 `qichi/archive403-retag-20261008` 已完整合入，退休、不再施工；本轮合并 commit `04ee6bb3dc2eb9bd0958e15abdc6922658e85895`。实现 commit `22ca4ae`，关账记录 `891db6492cdabbb061f238c3affeeedf0bee7f4a`，Sol 最终复核 `14f256e893ffca6f6cd31864d96a3594d9b324ba` 均已在 main 历史。M3 authority / reopen 修正已在合并后一次源码比对中确认等于已验收版本。主运行工作目录的未提交网页修改保留，未强制拉取、重置或部署其它代码。
 - 当前首读：`docs/memory/栖迟_Archive403最终关账_20261008.md`，Sol 裁决 `docs/memory/Sol_Archive403六段随机对照最终复核与关账放行_20261008.md`。外置项目原完成记录仍为环境基线，不重开旧阶段。
 - 唯一新 project root：`C:\Users\86130\Documents\灯下`，必须与整个 `C:\Users\86130\Documents\黑风寨养熊基地` 并列，不得嵌套。涉及两个灯下的操作全部用绝对路径，目录位置只确认一次。
 - 已永久删除：`C:\Users\86130\Documents\黑风寨养熊基地\灯下` 与 `C:\Users\86130\Documents\黑风寨养熊基地\abaaba\runtime\full-stack-m7-living\20261007-03`，以及相关 disposable thread/session。没有备份或迁移它们的生活。功能框也已删除，正式框不是功能框扶正。
@@ -26,7 +26,7 @@
 ## 记忆系统
 
 - 当前状态：**ARCHIVE403: ACCEPTED / CLEANED / CLOSED / FIRST-LIVE M7 PARKED**。403 正式新导航、743 原 labels、1146 总数；六段 Sol PASS，临时材料已清理。首读 `docs/memory/栖迟_Archive403最终关账_20261008.md`。M8 / M9 未启动。
-- working branch：`qichi/archive403-retag-20261008`；最终关账记录 commit `891db6492cdabbb061f238c3affeeedf0bee7f4a`；实现 commit `22ca4ae`。
+- working branch：`main`；Archive403 来源分支已退休；主干合并 commit `04ee6bb3dc2eb9bd0958e15abdc6922658e85895`，实现 `22ca4ae`、最终关账记录 `891db6492cdabbb061f238c3affeeedf0bee7f4a` 均保留在合并历史。
 - 当前首读：`docs/memory/栖迟_Archive403最终关账_20261008.md` 与 `docs/memory/Sol_Archive403六段随机对照最终复核与关账放行_20261008.md`。后续独立卡片/社交线见 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`，不在本轮开工。
 - next action：本轮已 STOP；Archive403 不再返工或扩大审核。下一轮仅按明确继续要求进入卡片/社交线，不能自动搜索 Archive 或改写 canonical。旧 M7 保留为 parked historical reference，不 teardown。
 - blocker / stop：旧 first-live M7 不再要求 teardown 删除。它必须停止作为 active test life，但保留历史现场；新 M7 只能取其 **pre-freeze source package / 已验收代码与修复结论**，不得把 old M7 启动后的测试生活内容迁入新 run。
@@ -47,4 +47,4 @@
 ---
 
 更新时间：2026-10-08
-更新者：栖迟（Archive403 六段 Sol PASS；临时材料清理完成，正式关账 STOP；未启动卡片/社交）
+更新者：栖迟（Archive403 已验收代码、测试与工程记录合入 main；交接以主干最新内容为准；一次确认 M3 authority / reopen，分支退休，STOP）
