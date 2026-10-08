@@ -14,9 +14,9 @@
 - 错误现场仅作工程参考：`docs/full-stack-m7/field-reconstruction-20261007/` 已在 Git；原差异、源码、今日文档和时间线保留。清理代码只针对已归档且青翎已授权丢弃的当天未提交实现，不动正式来源/其他变更。
 - 正式 thread：`01a11712-1f71-7b11-a649-75e83577252a`；`gpt-5.6-sol / openai / medium`；official Memory off；该 thread 已有青翎自然对话，继续作为当前 formal M7，不因本轮增量设计自动更换身份。
 - 已完成顺序：干净 main → 正确外置项目重新组装 → 一次活动绑定 PASS → 功能 thread 明示目的、主要能力成功 → 删除功能生活与错误环境 → frozen 重建正式环境 → 创建新正式 thread。canonical writeback / old-M7 writeback 为 `0 / 0`。没有强制自然 PostCompact；hook 接线及受控调用完成，自然触发留待生活观察。
-- next action：本轮 STOP，不再清理、抽样、重跑模型、测试或新建 M7。下一条独立施工线为 `context_reference` / 清醒卡 / 人物卡 / 资料页“社交”，按 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md` 在后续明确继续时开工，本轮未启动。电脑入口上轮已恢复；手机 Tailscale NoState 另案，本轮未处理，不宣称手机已恢复。
+- next action：本轮 STOP，不再清理、抽样或重跑 403。下一条独立施工线为 `context_reference` / 清醒卡 / 人物卡 / 资料页“社交”，按已更新的 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md` 开工。**Archive403 新 locator 已成为正式记忆基线**：测试框只能复制当前正式 memory 或用合成 fixture，不能从旧 frozen locator 起步后再扶正；正式 M7 只原地 reopen/rebind，不重新 assemble Archive。电脑入口上轮已恢复；手机 Tailscale NoState 另案。
 - 本轮实际故障：B015 起止字段名兼容已修且保存成功；B028 去除 JSON 前解释文字后保存成功；B027 / B061 多次 GLM 拒答后由青翎决定 Grok 补答，现已保存。字段别名与按批模型来源新增窄测试分别 1/1 PASS；不重跑 full suite。具体原因与证据见详细报告。
-- blocker / stop：Archive403 无待决 schema / 语义 blocker，ACCEPTED / CLOSED，已 STOP。后续卡片若缺少模型可见但非 user/assistant/system/developer 消息的低权限通道，或要求启动 Archive 自动搜索、新建 thread，必须 STOP 给 Sol；不自行绕过或换当前 M7 身份。
+- blocker / stop：Archive403 无待决 schema / 语义 blocker，ACCEPTED / CLOSED。后续卡片施工若出现以下任一情况必须 STOP：缺少模型可见但非 user/assistant/system/developer 消息的低权限通道；要求启动 Archive 自动搜索；要求新建 thread；要求用旧 frozen / pre-403 locator 重建正式 memory；正式接入前后 chat / codex current locator 不再分别为 `m3.index.c316f051d289408c25c89233224ec8ee` / `m3.index.ce96140b851a29408fd5861af697386e`，或同 era 出现两份 active locator。不得自行绕过、扶正测试框或换当前 M7 身份。
 - 必须保留：canonical NightG、本 Project 正式来源、old first-live M7 / NightG-Continuity-A 历史现场、正式 frozen/pre-freeze source、Git 工程记录、`.local/windows-sandbox-backup-20261007/`。不做整个 .local 大扫荡。
 
 > **TEMPORARY: windows.sandbox=unelevated due to openai/codex#51601; original=elevated; restore after an official fixed build is installed and verified.**
@@ -28,7 +28,7 @@
 - 当前状态：**ARCHIVE403: ACCEPTED / CLEANED / CLOSED / FIRST-LIVE M7 PARKED**。403 正式新导航、743 原 labels、1146 总数；六段 Sol PASS，临时材料已清理。首读 `docs/memory/栖迟_Archive403最终关账_20261008.md`。M8 / M9 未启动。
 - working branch：`main`；Archive403 来源分支已退休；主干合并 commit `04ee6bb3dc2eb9bd0958e15abdc6922658e85895`，实现 `22ca4ae`、最终关账记录 `891db6492cdabbb061f238c3affeeedf0bee7f4a` 均保留在合并历史。
 - 当前首读：`docs/memory/栖迟_Archive403最终关账_20261008.md` 与 `docs/memory/Sol_Archive403六段随机对照最终复核与关账放行_20261008.md`。后续独立卡片/社交线见 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`，不在本轮开工。
-- next action：本轮已 STOP；Archive403 不再返工或扩大审核。下一轮仅按明确继续要求进入卡片/社交线，不能自动搜索 Archive 或改写 canonical。旧 M7 保留为 parked historical reference，不 teardown。
+- next action：Archive403 不再返工或扩大审核。下一轮进入卡片/社交线时，后续代码分支从当前 `main` 起；测试 memory 只能复制当前 accepted memory baseline，测试结束不得反向覆盖正式 memory。正式接入继续使用当前 active chat / codex locator，不从旧 frozen 包重建。旧 M7 保留为 parked historical reference，不 teardown。
 - blocker / stop：旧 first-live M7 不再要求 teardown 删除。它必须停止作为 active test life，但保留历史现场；新 M7 只能取其 **pre-freeze source package / 已验收代码与修复结论**，不得把 old M7 启动后的测试生活内容迁入新 run。
 - 当前有效覆盖：M5 / 偶然浮现已 **RETIRED**；`LIVE_CONTEXT_VISIBLE` 只属于 control/audit provenance，不进入 NightG 可见上下文。详见 `docs/memory/Sol_M7启动现场复刻与M5产品路线退役裁决_20261005.md`。
 - frozen identity / 启动证据入口：`docs/memory/M7_branch_freeze_manifest_20261004.json`、`docs/memory/栖迟_M7正式框创建与自然对话启动交接_20261005.md`、`docs/memory/M7_formal_start_evidence_20261005.json`。
@@ -47,4 +47,4 @@
 ---
 
 更新时间：2026-10-08
-更新者：栖迟（Archive403 已验收代码、测试与工程记录合入 main；交接以主干最新内容为准；一次确认 M3 authority / reopen，分支退休，STOP）
+更新者：Sol（确认 Archive403 已合入 main；将新 chat/codex locator 固定为后续卡片施工的正式记忆基线，测试只能复制当前基线，禁止测试框扶正或正式框回滚旧 locator）
