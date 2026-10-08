@@ -6,7 +6,7 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-- 当前状态：**ZERO NEW TURN / 2026-10-08 DESIGN REVISION PUBLISHED / HOLD BEFORE NATURAL START**。2026-10-07 创建的正确外置 formal M7 仍为零自然 turn，但在青翎首条自然消息之前新增了两项正式设计：403 段最终边界导航重贴，以及 `context_reference` + 清醒卡 + 人物卡 + 资料页“社交”。当前 formal thread 暂不开始生活，等待新设计实现后从新 baseline 干净重建。
+- 当前状态：**FORMAL NEW M7 NATURAL LIFE STARTED / 2026-10-08 DESIGN REVISION PUBLISHED / INCREMENTAL UPDATE ONLY**。正确外置 formal M7 已有青翎自然对话；尚未自然触发 Archive 召回，实际用过的记忆工具目前只有日记 / 日常写作一套。当前新增 403 段最终边界导航重贴，以及 `context_reference` + 清醒卡 + 人物卡 + 资料页“社交”。默认原地增量接入，不因本次更新重建新的 M7。
 - working branch：`main`；当前实现及结果 commit：`e4b10cc8b218cc88b2842395ed312119d453a998`。施工单先发布于 `71b4772`；从干净 main 选择性重新实现，没有提交旧 dirty 9+7 整包。
 - 当前首读施工单：`docs/memory/Sol_Archive403最终边界导航重贴施工单_20261008.md`（commit `fdf3085e0d1d05b3a04b9bf1eb5c0da4f45bff04`）与 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`（commit `660471ad0980505f1d5b2ef4c127cfc3925a94ef`）。2026-10-07 外置项目完成记录 `docs/full-stack-m7/栖迟_新M7外置项目完成交接_20261007.md` 继续作为已完成环境基线，不重开旧阶段验收。
 - 唯一新 project root：`C:\Users\86130\Documents\灯下`，必须与整个 `C:\Users\86130\Documents\黑风寨养熊基地` 并列，不得嵌套。涉及两个灯下的操作全部用绝对路径，目录位置只确认一次。
@@ -14,8 +14,8 @@
 - 错误现场仅作工程参考：`docs/full-stack-m7/field-reconstruction-20261007/` 已在 Git；原差异、源码、今日文档和时间线保留。清理代码只针对已归档且青翎已授权丢弃的当天未提交实现，不动正式来源/其他变更。
 - 正式 thread：`01a11712-1f71-7b11-a649-75e83577252a`；`gpt-5.6-sol / openai / medium`；official Memory off；新的身份，包含原 frozen 上下文，但新 turn 为 0。
 - 已完成顺序：干净 main → 正确外置项目重新组装 → 一次活动绑定 PASS → 功能 thread 明示目的、主要能力成功 → 删除功能生活与错误环境 → frozen 重建正式环境 → 创建新正式 thread。canonical writeback / old-M7 writeback 为 `0 / 0`。没有强制自然 PostCompact；hook 接线及受控调用完成，自然触发留待生活观察。
-- next action：栖迟按两份 2026-10-08 施工单连续执行：先完成 403 段最终边界导航重贴，再接入 `context_reference`、清醒卡、人物卡、24h 人物卡冷却与资料页“社交”。只验证受影响能力一次；完成后删除已过时的零-turn formal runtime，从新 baseline 重建干净 formal M7。栖迟仍不发送 formal 测试消息；青翎第一条自然消息继续后置到新 formal M7 创建完成以后。
-- blocker / stop：当前 HOLD 不是既有 runtime 故障，而是青翎在零自然 turn 阶段确认了新的正式记忆 / Web 语义。若 provider 不存在“模型可见但不成为 user / assistant / system / developer 消息”的低权限 context 通道，或实现人物卡必须启动 Archive 自动搜索，立即 STOP 给 Sol；不得用伪装消息角色绕过。其余按两份新施工单的停止条件执行，不追加 full suite 或重复 smoke。
+- next action：栖迟按两份 2026-10-08 施工单连续执行：先完成 403 段最终边界导航重贴，再原地接入 `context_reference`、清醒卡、人物卡、24h 人物卡冷却与资料页“社交”。聊天页顶部现有“主线 / 测试分支”栏改为三格“主线 / 测试分支 / 清醒卡”；第一次点清醒卡只打开面板，明确点“用于下一轮”后才挂入下一次回答。只验证受影响能力一次，保留当前 formal thread / conversation identity 和已有自然对话。
+- blocker / stop：若 provider 不存在“模型可见但不成为 user / assistant / system / developer 消息”的低权限 context 通道，或实现人物卡必须启动 Archive 自动搜索，立即 STOP 给 Sol；不得用伪装消息角色绕过。若新增能力只有通过新建 thread 才能生效，也先 STOP，不得自行重建当前 M7。其余按两份新施工单的停止条件执行，不追加 full suite 或重复 smoke。
 - 必须保留：canonical NightG、本 Project 正式来源、old first-live M7 / NightG-Continuity-A 历史现场、正式 frozen/pre-freeze source、Git 工程记录、`.local/windows-sandbox-backup-20261007/`。不做整个 .local 大扫荡。
 
 > **TEMPORARY: windows.sandbox=unelevated due to openai/codex#51601; original=elevated; restore after an official fixed build is installed and verified.**
@@ -40,10 +40,10 @@
 - 最终关账：`docs/stage9/Sol_W9最终验收关账_20261006.md`（closeout commit `5e5a57ba3131712976cdba1c47c9c633accf1cd2`）。
 - 已保留证据：视觉 implementation `2719d0b`；首轮视觉校准 `52c7d66`；真实设备最终校准 / WebP 优化 `49215fe`；公开过程事件补口 `4931628`；相关串行非模型测试 `8/8 PASS`，此前全量非模型基线 `175/175 PASS`。
 - 后置边界：普通附件真实发送 / 模型消费进入新的 full-stack M7 living rehearsal；真实 quota 已通过现有 app-server 只读接口接入 M7 网页，缺失数据保持 no-data，详见 full-stack 当前入口；production-only adapter / quota / cutover 差异在 W10 non-living preflight 再核。
-- next action：**不重开独立 W9 施工线。** 本次 Web 改动属于 full-stack M7 的当前跨线变更，按 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md` 实现：聊天侧增加中性“参考”入口；资料页增加“社交”子页，展示人物卡作用 / 维护规则 / 名字列表 / 人物详情；与记忆侧在同一 runtime 基线下施工。
+- next action：**不重开独立 W9 施工线。** 本次 Web 改动属于 full-stack M7 的当前跨线变更，按 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md` 实现：聊天页顶部现有线路栏由两格改为三格“主线 / 测试分支 / 清醒卡”，清醒卡采用二次明确动作避免误触；资料页增加“社交”子页，展示人物卡作用 / 维护规则 / 名字列表 / 人物详情；与记忆侧在同一 runtime 基线下原地增量施工。
 - 当前禁止：不要重开 W9；不要在旧 W9 branch 上继续加功能；不要把人物卡做成 CRM / 人物评分系统；不要把清醒卡伪装成青翎 user message；不要把 W10 恢复成第二段完整 NightG 测试生活；不要让网页侧与记忆侧对同一共享 runtime 各自独立施工。
 
 ---
 
 更新时间：2026-10-08
-更新者：Sol（青翎确认 403 段门牌重贴、`context_reference` 清醒卡、人物卡与资料页“社交”设计；零-turn formal M7 暂停自然启动，等待实现后从新 baseline 重建）
+更新者：Sol（青翎补充确认：formal M7 已开始自然生活，本轮只做原地增量；清醒卡固定放聊天页顶部线路栏第三格，并采用打开面板后再“用于下一轮”的二次动作）
