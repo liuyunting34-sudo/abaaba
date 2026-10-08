@@ -6,17 +6,17 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-- 当前状态：**ARCHIVE403: ACCEPTED / CLEANED / CLOSED / MERGED TO MAIN / STOP**。403 段正式新导航已生效（GLM 388 + 实名 Grok 15），743 段不变，总数 1146；Sol 六段随机对照 PASS，本轮私有批处理输入、临时收答、抽样/中间物及一次性面板运行物已清理。正文、SEALED handoff、1146 身份/边界等不变，原 formal M7 保留。首读 main `docs/memory/栖迟_Archive403最终关账_20261008.md`。 已验收代码、测试和工程记录已合入 main，未重跑测试或改动生活框。
-- working branch：`main`；Archive403 来源分支 `qichi/archive403-retag-20261008` 已完整合入，退休、不再施工；本轮合并 commit `04ee6bb3dc2eb9bd0958e15abdc6922658e85895`。实现 commit `22ca4ae`，关账记录 `891db6492cdabbb061f238c3affeeedf0bee7f4a`，Sol 最终复核 `14f256e893ffca6f6cd31864d96a3594d9b324ba` 均已在 main 历史。M3 authority / reopen 修正已在合并后一次源码比对中确认等于已验收版本。主运行工作目录的未提交网页修改保留，未强制拉取、重置或部署其它代码。
-- 当前首读：`docs/memory/栖迟_Archive403最终关账_20261008.md`，Sol 裁决 `docs/memory/Sol_Archive403六段随机对照最终复核与关账放行_20261008.md`。外置项目原完成记录仍为环境基线，不重开旧阶段。
+- 当前状态：**CARDS: START ALIGNMENT DONE / NEW BRANCH READY / IMPLEMENTATION NOT STARTED**。已按 README → 当前 main CURRENT_HANDOFF → 最新卡片施工单对齐；新分支从 main `f9ed511` 创建。Archive403 仍 ACCEPTED / CLEANED / CLOSED / MERGED TO MAIN，其 current chat/codex locator 是后续正式记忆基线，不回退旧 frozen。尚未核实合规 context_reference 通道，未扫描私人正文、启动模型/测试或接入正式框。
+- working branch：`qichi/context-reference-cards-20261008`；开工对齐记录 commit `f2c8c2a4f9c89e52a97f0da79ceec830ca6ba77a`；起点为当前 main `f9ed511425e75cb624448ac1589097fe633abd78`，不是退休的 Archive403 分支。干净施工目录为 `C:\Users\86130\Documents\黑风寨养熊基地\abaaba\.local\archive403-main-handoff-20261008`（目录旧名称不代表代码基线）；主运行目录未提交网页改动未带入。
+- 当前首读：工作分支 `docs/栖迟_context_reference卡片开工前对齐_20261008.md`，然后 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`，严格使用当前 main 已更新的 11.1 正式记忆基线规则。Archive403 最终关账与 Sol PASS 记录保持历史有效，不重开验收。
 - 唯一新 project root：`C:\Users\86130\Documents\灯下`，必须与整个 `C:\Users\86130\Documents\黑风寨养熊基地` 并列，不得嵌套。涉及两个灯下的操作全部用绝对路径，目录位置只确认一次。
 - 已永久删除：`C:\Users\86130\Documents\黑风寨养熊基地\灯下` 与 `C:\Users\86130\Documents\黑风寨养熊基地\abaaba\runtime\full-stack-m7-living\20261007-03`，以及相关 disposable thread/session。没有备份或迁移它们的生活。功能框也已删除，正式框不是功能框扶正。
 - 错误现场仅作工程参考：`docs/full-stack-m7/field-reconstruction-20261007/` 已在 Git；原差异、源码、今日文档和时间线保留。清理代码只针对已归档且青翎已授权丢弃的当天未提交实现，不动正式来源/其他变更。
 - 正式 thread：`01a11712-1f71-7b11-a649-75e83577252a`；`gpt-5.6-sol / openai / medium`；official Memory off；该 thread 已有青翎自然对话，继续作为当前 formal M7，不因本轮增量设计自动更换身份。
 - 已完成顺序：干净 main → 正确外置项目重新组装 → 一次活动绑定 PASS → 功能 thread 明示目的、主要能力成功 → 删除功能生活与错误环境 → frozen 重建正式环境 → 创建新正式 thread。canonical writeback / old-M7 writeback 为 `0 / 0`。没有强制自然 PostCompact；hook 接线及受控调用完成，自然触发留待生活观察。
-- next action：本轮 STOP，不再清理、抽样或重跑 403。下一条独立施工线为 `context_reference` / 清醒卡 / 人物卡 / 资料页“社交”，按已更新的 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md` 开工。**Archive403 新 locator 已成为正式记忆基线**：测试框只能复制当前正式 memory 或用合成 fixture，不能从旧 frozen locator 起步后再扶正；正式 M7 只原地 reopen/rebind，不重新 assemble Archive。电脑入口上轮已恢复；手机 Tailscale NoState 另案。
+- next action：先核实 provider / app-server 是否存在模型可见但不序列化为 user/assistant/system/developer 消息的低权限参考入口；不存在即 STOP 给 Sol，不先做卡片或扫描正文。可行后按施工单最短路线：一次性 reference → 清醒卡选择 → 人物卡精确命中/24h 冷却 → 社交页 → 首批 DRAFT 与青翎初审 → 受影响能力一次成功 → 清理 → 原 formal M7 原地增量接入并交接 STOP。测试只用当前 accepted memory clone 或合成 fixture，不扶正、不反向覆盖；正式接入前后各一次确认已验收 locator。手机 Tailscale 另案，unelevated 继续。
 - 本轮实际故障：B015 起止字段名兼容已修且保存成功；B028 去除 JSON 前解释文字后保存成功；B027 / B061 多次 GLM 拒答后由青翎决定 Grok 补答，现已保存。字段别名与按批模型来源新增窄测试分别 1/1 PASS；不重跑 full suite。具体原因与证据见详细报告。
-- blocker / stop：Archive403 无待决 schema / 语义 blocker，ACCEPTED / CLOSED。后续卡片施工若出现以下任一情况必须 STOP：缺少模型可见但非 user/assistant/system/developer 消息的低权限通道；要求启动 Archive 自动搜索；要求新建 thread；要求用旧 frozen / pre-403 locator 重建正式 memory；正式接入前后 chat / codex current locator 不再分别为 `m3.index.c316f051d289408c25c89233224ec8ee` / `m3.index.ce96140b851a29408fd5861af697386e`，或同 era 出现两份 active locator。不得自行绕过、扶正测试框或换当前 M7 身份。
+- blocker / stop：出现任一项立即 STOP 给 Sol：缺少合规低权限 context 通道；人物卡要求 Archive 自动搜索或猜身份；需要新建 thread、重建 snapshot、放宽写保护或改变项目位置；用旧 frozen/pre-403 locator 重建正式 memory；接入前后 current chat/codex locator 缺失/回退或同 era 两份 active；人物卡维护权限无法最小接入。当前通道是否存在尚未核实，不冒充已通过。
 - 必须保留：canonical NightG、本 Project 正式来源、old first-live M7 / NightG-Continuity-A 历史现场、正式 frozen/pre-freeze source、Git 工程记录、`.local/windows-sandbox-backup-20261007/`。不做整个 .local 大扫荡。
 
 > **TEMPORARY: windows.sandbox=unelevated due to openai/codex#51601; original=elevated; restore after an official fixed build is installed and verified.**
@@ -25,10 +25,10 @@
 
 ## 记忆系统
 
-- 当前状态：**ARCHIVE403: ACCEPTED / CLEANED / CLOSED / FIRST-LIVE M7 PARKED**。403 正式新导航、743 原 labels、1146 总数；六段 Sol PASS，临时材料已清理。首读 `docs/memory/栖迟_Archive403最终关账_20261008.md`。M8 / M9 未启动。
-- working branch：`main`；Archive403 来源分支已退休；主干合并 commit `04ee6bb3dc2eb9bd0958e15abdc6922658e85895`，实现 `22ca4ae`、最终关账记录 `891db6492cdabbb061f238c3affeeedf0bee7f4a` 均保留在合并历史。
-- 当前首读：`docs/memory/栖迟_Archive403最终关账_20261008.md` 与 `docs/memory/Sol_Archive403六段随机对照最终复核与关账放行_20261008.md`。后续独立卡片/社交线见 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`，不在本轮开工。
-- next action：Archive403 不再返工或扩大审核。下一轮进入卡片/社交线时，后续代码分支从当前 `main` 起；测试 memory 只能复制当前 accepted memory baseline，测试结束不得反向覆盖正式 memory。正式接入继续使用当前 active chat / codex locator，不从旧 frozen 包重建。旧 M7 保留为 parked historical reference，不 teardown。
+- 当前状态：**CARDS PRESTART ALIGNED / IMPLEMENTATION NOT STARTED**。Archive403 已 ACCEPTED / CLEANED / CLOSED / MERGED TO MAIN，403 更新 / 743 不变 / 总数 1146，六段 Sol PASS 不重跑。卡片分支已从当前 main 起步，暂无新的实现或测试结论；M8 / M9 未启动。
+- working branch：`qichi/context-reference-cards-20261008`；开工记录 `f2c8c2a4f9c89e52a97f0da79ceec830ca6ba77a`；代码起点 main `f9ed511425e75cb624448ac1589097fe633abd78`。
+- 当前首读：工作分支 `docs/栖迟_context_reference卡片开工前对齐_20261008.md` 与 `docs/Sol_context_reference清醒卡人物卡与资料页社交接入施工单_20261008.md`。Archive403 关账和已验收能力只沿用，不复审。
+- next action：先查合规 context_reference 入口；首批 DRAFT 扫描排在入口与基础实现之后，青翎初审后才激活。测试只能复制当前 accepted memory 或用合成 fixture；正式 M7 不重新 assemble Archive，不覆盖当前 locator。旧 M7 继续 parked historical reference，不 teardown。
 - blocker / stop：旧 first-live M7 不再要求 teardown 删除。它必须停止作为 active test life，但保留历史现场；新 M7 只能取其 **pre-freeze source package / 已验收代码与修复结论**，不得把 old M7 启动后的测试生活内容迁入新 run。
 - 当前有效覆盖：M5 / 偶然浮现已 **RETIRED**；`LIVE_CONTEXT_VISIBLE` 只属于 control/audit provenance，不进入 NightG 可见上下文。详见 `docs/memory/Sol_M7启动现场复刻与M5产品路线退役裁决_20261005.md`。
 - frozen identity / 启动证据入口：`docs/memory/M7_branch_freeze_manifest_20261004.json`、`docs/memory/栖迟_M7正式框创建与自然对话启动交接_20261005.md`、`docs/memory/M7_formal_start_evidence_20261005.json`。
@@ -47,4 +47,4 @@
 ---
 
 更新时间：2026-10-08
-更新者：Sol（确认 Archive403 已合入 main；将新 chat/codex locator 固定为后续卡片施工的正式记忆基线，测试只能复制当前基线，禁止测试框扶正或正式框回滚旧 locator）
+更新者：栖迟（按固定路线完成开工前对齐，从当前 main 建立干净卡片施工分支；代码与正式数据未改，下一步先核实参考入口）
