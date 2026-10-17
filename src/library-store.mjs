@@ -252,6 +252,18 @@ export class LibraryStore {
     return { kind, from: before.id, to: after.id, content: simpleDiff(before.content, after.content) };
   }
 
+  async peopleBook() {
+    // One optional live document, rooted in this library. No cache or fallback.
+    const filePath = path.join(this.rootDir, "people", "人物小册子.md");
+    try {
+      const [content, details] = await Promise.all([readFile(filePath, "utf8"), stat(filePath)]);
+      return { available: true, content, updatedAt: details.mtime.toISOString() };
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      return { available: false, content: "", updatedAt: null };
+    }
+  }
+
   async #loadForeground() {
     const root = this.paths.foregroundPage;
     const baseCurrent = assertPublicForeground(

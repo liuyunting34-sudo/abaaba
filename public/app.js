@@ -248,11 +248,13 @@ function render({ preserveScroll = false } = {}) {
 }
 
 async function loadSnapshot({ older = false } = {}) {
+  window.nightgDiagnostics?.mark("snapshot-start");
   const before = older && nextBefore ? `&before=${encodeURIComponent(nextBefore)}` : "";
   const response = await apiFetch(`/api/snapshot?lineId=${encodeURIComponent(currentLineId)}&limit=250${before}`);
   if (!response.ok) throw new Error("无法读取本地时间线");
   const liveEvents = older ? [] : events;
   const snapshot = await response.json();
+  window.nightgDiagnostics?.mark("snapshot-parsed");
   logicalConversationId = snapshot.state.logicalConversationId ?? logicalConversationId;
   lastCursor = Math.max(lastCursor, snapshot.cursor ?? 0);
   currentLineId = snapshot.state.currentLineId ?? currentLineId;
@@ -264,6 +266,7 @@ async function loadSnapshot({ older = false } = {}) {
   }
   reconcilePendingSubmission();
   render({ preserveScroll: older });
+  window.nightgDiagnostics?.mark("snapshot-rendered");
   return snapshot;
 }
 
@@ -279,9 +282,11 @@ loadOlder.addEventListener("click", async () => {
 });
 
 async function loadLines() {
+  window.nightgDiagnostics?.mark("lines-start");
   const response = await apiFetch("/api/lines");
   if (!response.ok) throw new Error("无法读取线路状态");
   const result = await response.json();
+  window.nightgDiagnostics?.mark("lines-parsed");
   lines = result.lines;
   sharedActiveTurnId = result.activeTurnId ?? null;
   sharedTransition = result.transition ?? null;
@@ -332,6 +337,7 @@ function refreshSharedState({ forceSnapshot = false } = {}) {
 function connectEvents(after = lastCursor) {
   const source = new EventSource(`/api/events?after=${encodeURIComponent(after)}`);
   source.addEventListener("ready", () => {
+    window.nightgDiagnostics?.record?.("sse-ready");
     status.textContent = "";
     status.hidden = true;
     refreshSharedState();
@@ -359,6 +365,7 @@ function connectEvents(after = lastCursor) {
     render();
   });
   source.onerror = () => {
+    window.nightgDiagnostics?.record?.("sse-error");
     status.textContent = "正在重连…";
     status.hidden = false;
   };
@@ -571,8 +578,10 @@ window.addEventListener("resize", resizeMessageInput);
 timeline.addEventListener("scroll", () => saveDeviceState(), { passive: true });
 window.addEventListener("pagehide", () => saveDeviceState());
 
+window.nightgDiagnostics?.mark("bootstrap-start");
 await loadLines();
 const initialSnapshot = await loadSnapshot();
 restoreDeviceState();
 reconcilePendingSubmission();
 connectEvents(initialSnapshot.cursor ?? lastCursor);
+window.nightgDiagnostics?.mark("bootstrap-ready");
