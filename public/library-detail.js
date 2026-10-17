@@ -1,5 +1,5 @@
-import { foregroundVersionOptions } from "/library-view-model.mjs";
-import { bindThemeButton } from "/theme.js";
+import { foregroundVersionOptions, peopleBookSections } from "/library-view-model.mjs";
+import { bindThemeButton, setThemeImage } from "/theme.js";
 
 const content = document.querySelector("#detail-content");
 const errorView = document.querySelector("#detail-error");
@@ -163,6 +163,39 @@ async function ledgerPage() {
   await load();
 }
 
+async function peoplePage() {
+  pageHeading("人物小册子", "按需查看 · 此页只读");
+  const refresh = element("button", "warm-button", "刷新内容");
+  refresh.type = "button";
+  const meta = element("p", "muted");
+  const body = element("div", "people-book");
+  content.append(refresh, meta, body);
+  const load = async () => {
+    const result = await apiJson("/api/library/people", { cache: "no-store" });
+    meta.textContent = result.available
+      ? `文件更新时间：${new Date(result.updatedAt).toLocaleString()}；与 NightG 查看、维护的是同一份文件。`
+      : "人物小册子暂未放入资料目录。";
+    body.replaceChildren();
+    for (const section of peopleBookSections(result.content)) {
+      const block = element("section", "reading-block person-section");
+      if (section.heading) block.append(element("h2", "person-name", section.heading));
+      for (const entry of section.entries) {
+        if (entry.label) {
+          const fields = element("dl", "person-fields");
+          fields.append(element("dt", "", entry.label), element("dd", "", entry.text));
+          block.append(fields);
+        } else if (entry.text) block.append(element("p", "person-note", entry.text));
+      }
+      body.append(block);
+    }
+  };
+  refresh.addEventListener("click", () => run(async () => {
+    refresh.disabled = true;
+    try { await load(); } finally { refresh.disabled = false; }
+  }));
+  await load();
+}
+
 async function diaryPage() {
   const date = new URLSearchParams(location.search).get("date");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "")) throw new Error("缺少有效的公开日记日期");
@@ -177,7 +210,7 @@ function gamesPage() {
   pageHeading("游戏小屋", "通用入口");
   const body = element("section", "reading-block game-entry-page");
   const icon = element("img", "game-entry-icon");
-  icon.src = "/assets/w9/data-games.webp";
+  setThemeImage(icon, "/assets/w9/data-games.webp");
   icon.alt = "";
   body.append(icon);
   content.append(body);
@@ -193,6 +226,7 @@ const routes = {
   personality: () => documentPage("personality", "人格自述"),
   foreground: foregroundPage,
   ledger: ledgerPage,
+  people: peoplePage,
   diary: diaryPage,
   games: gamesPage,
 };

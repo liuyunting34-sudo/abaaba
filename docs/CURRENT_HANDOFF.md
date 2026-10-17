@@ -6,18 +6,25 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
+### 当前任务：Lite 视觉主题（2026-10-17，已接入 / 等青翎使用反馈）
+
+- 第三项施工单已收到；首读：`docs/full-stack-m7/栖迟_Lite视觉主题接入与使用记录_20261017.md`；授权：`docs/full-stack-m7/青翎转交_Lite视觉主题施工单_20261017.md`。
+- working branch：本地 `qichi/lite-theme-20261017`（本条所在实现提交，后续仅更新指针）；不推送。运行 checkout 的既有改动保留，不切换分支或重启后台。
+- 结果：原主题按钮增加 Lite；只改视觉和装饰图加载，继续共用当前 thread、timeline、聊天脚本 / 节点 / 数据、API、SSE、后端、鉴权、记忆和工具。4/4 窄测试通过，真实窄屏聊天 / 首页 / 资料页与切回插画已查看；没有发模型消息。桌面宽屏与青翎实际设备使用反馈尚未独立确认。
+- next action / stop：青翎首次刷新后正常切换使用；停止施工，不制造网络压力、不重写聊天恢复或渲染。Lite 不是空白修复，原故障根因仍未知。SKILL 独立测试已完成；R1 embedding 继续等待青翎 + Sol 讨论。
+
 ### 当前任务：SKILL 独立空白 CLI 测试（2026-10-17，完整成功 / 已清理 / STOP）
 
-- 青翎要求 embedding 先等待她与 Sol 讨论，继续第二项；第三项尚未提供。
+- 青翎要求 embedding 先等待她与 Sol 讨论，第二项现已完成；第三项 Lite 见上方当前入口。
 - 首读：`docs/full-stack-m7/栖迟_SKILL空白CLI完整链路通过与迁移经验_20261017.md`；授权见 `docs/full-stack-m7/青翎转交_SKILL独立空白CLI测试施工单_20261017.md`。首轮失败记录保留历史，不覆盖后续完整成功。
 - 青翎在首轮失败后明确授权查因、解决后继续。确认两处原因：非交互 exec 默认覆盖为 never；本机 Python tempfile 的 0o700 私有目录关闭继承，排除受限身份，导致建目录后无法写内部文件。普通与私有创建模式的同目录合成对照已定位，不是单纯换 Temp 就修好。
 - **完整成功一次**：CLI 原生 stdio 后台保留 workspace-write / on-request / user reviewer；空白安装会话自己调用官方 helper，青翎只批准该条安装命令执行一次，helper exit 0。不同新进程 / 新会话列出临时 home 下 user-scope Skill，读取其说明与 Flask 参考，在沙箱内审查合成 fixture 并实际写报告、返回 USE_OK。两会话真实 turn_context 均为 on-request。没有改 Python 的保护、官方 helper、全会话权限或永久规则。
 - 临时项目 / CODEX_HOME / 登录缓存副本 / Skill / 合成报告 / 会话 / 原始日志 / 诊断目录与部署 helper 已按完整绝对路径删除，三处存在检查均 false；仅保留无私人资料的工程记录。原 M7 / 本体 / 现有 Skill / 全局 config/auth / 宿主 unelevated 未修改，不重跑完整链路。
-- working branch：本地 `qichi/skill-cli-isolated-20261017`，首轮历史提交 `9d4749d`，后续本地文档提交记录本次成功；不推送。next action：本项完成后 STOP，等待青翎 + Sol 的后续任务。embedding 仍待讨论，第三项尚未收到。正式搬迁权限尚未决定；本机能力通过不等于现行 M7 的 never 已改变。
+- working branch / commit：本地 `qichi/skill-cli-isolated-20261017` / `e502663`，首轮历史提交 `9d4749d`；不推送。next action：本项完成后 STOP，不重跑。embedding 仍待讨论，第三项 Lite 已接入。正式搬迁权限尚未决定；本机能力通过不等于现行 M7 的 never 已改变。
 
 ### 当前任务：R1 受限 Embedding（2026-10-17，本地）
 
-- 当前状态：**M7 TEST PERIOD EXTENDED / R1 EMBEDDING BLOCKED: NO DIRECTLY REUSABLE PROJECT CAPABILITY / NOT IMPLEMENTED / STOP**。青翎明确延长测试期并逐项转交三项任务；目前只收到第一项，不推测其余两项。此前日常试用收尾是历史结果，不再作为当前任务已结束的状态。
+- 当前状态：**M7 TEST PERIOD EXTENDED / R1 EMBEDDING BLOCKED: NO DIRECTLY REUSABLE PROJECT CAPABILITY / NOT IMPLEMENTED / STOP**。青翎明确延长测试期并逐项转交三项任务；另外两项进度见上方。此前日常试用收尾是历史结果，不再作为当前任务已结束的状态。
 - working branch / commit：本地文档分支 `qichi/r1-embedding-gap-20261017`（本条所在提交），基线为已推送 main `7675e0818ef5c96e6e7576e6f8f21fd0536f7b5a`；未推送。运行 checkout 仍为原本机 main 加既有改动，不切换、不重启。
 - 首读：`docs/memory/青翎转交_R1受限Embedding候选扩展施工单_20261017.md` → `docs/memory/栖迟_R1受限Embedding复用缺口与停止记录_20261017.md`。
 - 已确认：当前项目只有机械 R1，没有可直接复用的 embedding 实现 / 依赖 / 已接线本地模型。没有以字符匹配或固定同义词冒充语义能力；没有读取真实 Archive 正文，没有修改实现或数据，没有运行模型或测试。六项窄验证未执行，不写 PASS。
@@ -82,4 +89,4 @@
 ---
 
 更新时间：2026-10-17
-更新者：栖迟（按青翎续查授权完成 SKILL 根因定位、单次审批安装及新会话实际使用；临时环境已清理；本地提交、不推送；embedding 待讨论，第三项尚未收到）
+更新者：栖迟（SKILL 独立链路完成并清理；Lite 已接入待使用反馈；embedding 待讨论；本地保存，不推送）

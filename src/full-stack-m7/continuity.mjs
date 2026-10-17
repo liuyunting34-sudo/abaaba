@@ -55,7 +55,7 @@ export class LocalContinuity {
     const hookFile = path.join(this.profile.roots.workspace, ".codex/hooks.json");
     if (!await exists(hookFile)) await atomicJson(hookFile, {
       description: "Save closed visible conversation intervals.",
-      hooks: { PostCompact: [{ matcher: "auto", hooks: [{ type: "command", command, commandWindows: command, timeout: 60, statusMessage: "Saving the closed visible conversation interval" }] }] },
+      hooks: { PostCompact: [{ matcher: "auto", hooks: [{ type: "command", command, commandWindows: `& ${command}`, timeout: 60, statusMessage: "Saving the closed visible conversation interval" }] }] },
     });
     return this;
   }

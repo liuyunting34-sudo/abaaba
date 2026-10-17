@@ -226,8 +226,9 @@ button:disabled, textarea:disabled { opacity: 0.55; cursor: wait; }
 .message-meta { margin: 0 0 7px; color: var(--ng-text-secondary); font-size: 14px; font-weight: 700; }
 .user-message { align-items: flex-end; }
 .user-message .message-meta { position: relative; z-index: 1; margin-bottom: -10px; text-align: right; }
-.assistant-turn { align-items: flex-start; }
-.assistant-turn .message-meta { position: relative; z-index: 1; margin-bottom: -10px; }
+.assistant-turn { align-items: flex-start; gap: 7px; }
+.assistant-turn .message-meta { margin: 0; }
+.assistant-turn .process-card { margin: 0; }
 .bubble {
   max-width: min(78%, 720px);
   font-family: var(--ng-font-reading);
@@ -347,6 +348,7 @@ button:disabled, textarea:disabled { opacity: 0.55; cursor: wait; }
 .app-entry { display: grid; grid-column: span 2; min-width: 0; justify-items: center; gap: 0; color: var(--ng-text-primary); text-decoration: none; }
 .app-entry:nth-child(4) { grid-column: 2 / span 2; }
 .app-entry:nth-child(5) { grid-column: 4 / span 2; }
+.app-grid--six .app-entry:nth-child(4), .app-grid--six .app-entry:nth-child(5) { grid-column: span 2; }
 .app-tile { display: grid; width: min(100px, 100%); aspect-ratio: 1; place-items: center; background: url("/assets/w9/data-app-tile.webp") center / contain no-repeat; }
 .app-tile img { display: block; width: 62%; height: 62%; object-fit: contain; transition: opacity 150ms ease, transform 120ms ease; }
 .app-entry:hover .app-tile img { opacity: 0.9; transform: translateY(-1px); }
@@ -368,6 +370,11 @@ button:disabled, textarea:disabled { opacity: 0.55; cursor: wait; }
 .diff-view { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--ng-line); color: var(--ng-text-secondary); }
 .muted { color: var(--ng-text-secondary); font-size: 13px; line-height: 1.55; }
 .diary-detail { font-family: var(--ng-font-reading); white-space: pre-wrap; }
+.person-name { margin: 0 0 18px; font-size: 21px; }
+.person-fields { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: 12px; margin: 12px 0; }
+.person-fields dt { color: var(--ng-text-secondary); }
+.person-fields dd { min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.person-note { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ledger-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .ledger-balance { font-size: 20px; }
 .ledger-purpose { margin: 0 0 22px; }
