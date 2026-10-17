@@ -53,12 +53,10 @@ html[data-theme="lite"] .image-button {
   font-size: 14px;
 }
 html[data-theme="lite"] .image-button::before,
-html[data-theme="lite"] .line-entry::before,
 html[data-theme="lite"] .home-entry::before { content: attr(data-lite-label); }
 html[data-theme="lite"] .site-header .quota { gap: 5px; color: var(--ng-text-secondary); font-size: clamp(10px, 2.8vw, 14px); }
 html[data-theme="lite"] .site-header .quota i { height: 12px; }
-html[data-theme="lite"] .line-bar { min-height: 50px; padding: 5px var(--ng-page-gutter); }
-html[data-theme="lite"] .line-entry { width: auto; height: auto; min-height: 38px; padding: 7px 16px; border: 1px solid var(--ng-line); border-radius: 8px; opacity: 1; color: var(--ng-text-secondary); font-size: 14px; }
+html[data-theme="lite"] .line-entry { border-color: var(--ng-line); border-radius: 8px; opacity: 1; color: var(--ng-text-secondary); }
 html[data-theme="lite"] .line-entry[aria-current="true"] { border-color: var(--ng-gold-bright); color: var(--ng-text-primary); background: var(--ng-surface); }
 html[data-theme="lite"] .line-entry[aria-current="true"]::after { display: none; }
 html[data-theme="lite"] .message-meta { color: var(--ng-text-secondary); }
