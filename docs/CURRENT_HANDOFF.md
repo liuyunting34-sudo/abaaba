@@ -2,7 +2,18 @@
 
 > 先读仓库 README，再读本文件。以下唯一首读已合并 M7 结果、最新用户决定、本地事实与下一步建议，不再分散追问。
 
-## 当前交接：canonical 增量预处理完成 + 公开日记书架工程审查通过
+## 当前施工：M8 pilot store 静态构建
+
+- **状态：RELEASED / M8 PRE-START / STORE BUILD ONLY / NO ACTIVATION**。
+- **当前施工单：`docs/memory/Sol_M8_pilot_store静态构建施工单_20261018.md`**。
+- 本轮只从 current canonical source 建立独立 M8 pilot store，并准备 inactive candidate wiring；不把 current canonical NightG 切到 M8。
+- 复用已验收代码 / schema / 规则 / 配置 / 生成流程及兼容的 canonical 派生成果；拒绝 M7 test database/cache/session/test-life provenance。
+- 当前可用 canonical 预处理水位为 18,243 条，processed/extracted 已到 PKG-0077 末条；本轮可据此先构建 pilot，不做 final delta，不要求实时四水位闭合。
+- M8 pilot root 必须沿现有正式 root/profile 约定机械确定；若现有规则无法唯一确定物理位置，STOP 交青翎 + Sol，不自行发明目录体系。
+- **明确不做**：activation、NightG AGENTS、final cutover、M9、M7 清理、安静书架返工、模型重跑或 M7 全量回归。
+- 完成后只更新本固定入口，给出 exact M8 paths / store_head / inactive wiring / no-activation 证明并 STOP；不要新增阶段完成纪念文档。
+
+## 已完成前置：canonical 增量预处理完成 + 公开日记书架工程审查通过
 
 - **状态：SOL RESOLUTIONS APPLIED / DELTA PREPROCESSING COMPLETE**。本批5包全部 `provisional-complete`；正式 Archive / locator / store activation 尚未启动。
 - **工作分支：`qichi/canonical-dialogue-catchup-20261017`**；本次阶段结果 commit：`8746d9d36a7c23eca72d54df3f6987e74bea3241`（固定入口发布提交可在其后）；实现基线 `4caf4e0`。原 dirty runtime checkout 未覆盖；实现仍留工作分支，未合入 main。
@@ -12,8 +23,8 @@
 - 一次机械对账通过：五包全过预处理gate、范围无缺漏重复、thread/visible/mainline与完整exchange边界正确；旧72包、模型原答/candidate/review/seam、source snapshot及ingress文件未变。没有追加同步、模型调用或补测。
 - 私人正文、标签原产物与模型原答未进Git。裁决保存在原本地队列；`abaaba/.local/canonical-delta-sol-review-20261018.md` 仍是裁决前原始审查材料，不替代最新resolution收据。
 - 独立用户授权的 **V0.4 公开日记安静书架：ENGINEERING REVIEW ACCEPTED / DEPLOYED / NATURAL USE UNVERIFIED**。青翎转交Sol工程审查通过、无返工blocker；沿用原规则，原日记/profile/本体AGENTS未改，重读感想仍私密。重载及真实使用尚未确认，不制造试读。仅此项作为用户指定M8测试，不代表整体activation已启动。
-- next action：**STOP，等待青翎下一步安排。无需Sol再次重复裁决或追加总结文档。**
-- STOP：不追加同步/重跑模型、不激活正式记忆、不启动其它M8能力、不改NightG AGENTS、不清理M7资料。
+- 前置阶段已经由 Sol 验收通过；无需重复裁决或补测。
+- 当前后续施工以本文件顶部的 M8 pilot store 施工单为准；本节不再作为 STOP 阻断新的已授权施工。
 
 ## full-stack M7 与后续交接
 
