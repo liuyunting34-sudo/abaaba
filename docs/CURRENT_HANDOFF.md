@@ -2,18 +2,18 @@
 
 > 先读仓库 README，再读本文件。以下唯一首读已合并 M7 结果、最新用户决定、本地事实与下一步建议，不再分散追问。
 
-## 当前交接：canonical 增量待裁决 + 公开日记安静书架
+## 当前交接：canonical 增量预处理完成 + 公开日记书架工程审查通过
 
-- **状态：MODEL ANSWERS SAVED / AWAITING SOL RESOLUTIONS**。不是本批正式处理完成。
-- **工作分支：`qichi/canonical-dialogue-catchup-20261017`**；交付代码/记录 commit：`4caf4e014aedff0b02011bb7f64ea86933a05819`（固定入口发布提交可在其后）。基于 main `37f5998`，不覆盖原 dirty runtime checkout。
-- **唯一首读：`docs/memory/栖迟_canonical增量待裁决与公开日记书架交接_20261018.md`**。同目录附无正文 `canonical-delta-review-receipt-20261018.json` 和 V0.4 实现/测试审查补丁 `v04-public-diary-20261018.patch`；都在工作分支，尚未合入 main 实现。
-- 当前5包 PKG-0073～0077 的 Gemini / GLM 回答已保存。4包内部边界 + 3处接缝仍需 Sol 裁决；第77包内部 PASS 不代表整包通过。栖迟未代裁决，未改导航，未进正式 Archive / locator / store。
-- 现存提取总计18,243条，较原17,051新增1,192条 / 562完整exchange；pending delta=0，无未完成尾部。extracted 为 `codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016ad38d09d59c81919121799172f5445b`；queue processed 仍为PKG-0072末条。不是当前运行本体的实时最新水位声明。
-- 私人原文及模型原回答留本地，不进Git；已为青翎整理单文件 `abaaba/.local/canonical-delta-sol-review-20261018.md` 供单独上传 Sol。Git 收据不替代内容裁决材料。
-- 独立用户授权的 **V0.4 公开日记安静书架：IMPLEMENTED / DEPLOYED / NATURAL USE UNVERIFIED**。沿用原书架规则，原日记/profile/本体AGENTS未改；重读感想仍私密。假资料19项与MCP接线已通过，本次不重跑；重载及自然使用尚未确认。仅此项作为青翎指定M8测试，不代表整体M8 activation已启动。
-- 原增量施工单仍为 `docs/memory/Sol_canonical新增对话增量补齐施工单_20261017.md`；遗漏既有实现依赖按青翎授权窄复用，Antigravity路径保持不动。原日志历史容器缺席的连续追加修复、摘要frames修复及既有窄验证见唯一首读；本次无新模型调用或补测。
-- next action：**Sol读取分支首读、收据与补丁，并结合青翎上传的私人材料作既有边界/接缝裁决。**
-- STOP：不自行裁决/重跑模型、不补抽取、不激活正式记忆、不启动其它M8能力、不改NightG AGENTS、不清理M7资料。
+- **状态：SOL RESOLUTIONS APPLIED / DELTA PREPROCESSING COMPLETE**。本批5包全部 `provisional-complete`；正式 Archive / locator / store activation 尚未启动。
+- **工作分支：`qichi/canonical-dialogue-catchup-20261017`**；本次阶段结果 commit：`8746d9d36a7c23eca72d54df3f6987e74bea3241`（固定入口发布提交可在其后）；实现基线 `4caf4e0`。原 dirty runtime checkout 未覆盖；实现仍留工作分支，未合入 main。
+- **唯一首读：`docs/memory/栖迟_canonical增量待裁决与公开日记书架交接_20261018.md`**（原文件已更新完成状态，不另建裁决文档）。同目录 `canonical-delta-review-receipt-20261018.json` 已更新resolution ID、最终水位和一次机械对账；V0.4代码/测试补丁仍为 `v04-public-diary-20261018.patch`。
+- 青翎转交Sol明确裁决，栖迟经既有 createBoundaryResolution / createSeamResolution / 面板resolve机械落地：0073～0076四项 REPLACE_SEGMENTS；72→73 KEEP_SPLIT、75→76 KEEP_SPLIT、76→77 MERGE_ACROSS_BLOCK三项人工接缝；73→74、74→75原自动MERGE保留；0077内部PASS原样保留。未改段/标签沿用，新拆段只用Sol给定薄标签，未用0075第一次失败GLM切点。0075第1/2段明确KEEP_SPLIT。
+- 总计18,243条，较原17,051新增 **1,192条 / 562完整exchange / 5包**；processed已推进到0077末条，与本批extracted同为 `codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016ad38d09d59c81919121799172f5445b`。pending delta=0、无未完成尾部；这是本批缓存水位，不声称覆盖持续运行本体的实时最新对话。独立ingress文件processed_head仍null，未补写。
+- 一次机械对账通过：五包全过预处理gate、范围无缺漏重复、thread/visible/mainline与完整exchange边界正确；旧72包、模型原答/candidate/review/seam、source snapshot及ingress文件未变。没有追加同步、模型调用或补测。
+- 私人正文、标签原产物与模型原答未进Git。裁决保存在原本地队列；`abaaba/.local/canonical-delta-sol-review-20261018.md` 仍是裁决前原始审查材料，不替代最新resolution收据。
+- 独立用户授权的 **V0.4 公开日记安静书架：ENGINEERING REVIEW ACCEPTED / DEPLOYED / NATURAL USE UNVERIFIED**。青翎转交Sol工程审查通过、无返工blocker；沿用原规则，原日记/profile/本体AGENTS未改，重读感想仍私密。重载及真实使用尚未确认，不制造试读。仅此项作为用户指定M8测试，不代表整体activation已启动。
+- next action：**STOP，等待青翎下一步安排。无需Sol再次重复裁决或追加总结文档。**
+- STOP：不追加同步/重跑模型、不激活正式记忆、不启动其它M8能力、不改NightG AGENTS、不清理M7资料。
 
 ## full-stack M7 与后续交接
 
@@ -42,4 +42,4 @@ Windows 独立恢复方案/备份继续保留；本轮不恢复或重审。
 - 工程有效代码/必要经验、正式记忆材料、Project 正式来源和 Windows backup 保留；其它已完成测试残留留待明确位置和依赖后清理，不整个 .local 或全电脑扫荡。
 
 更新时间：2026-10-18
-更新者：栖迟（按青翎要求发布本批处理结果与独立授权的公开日记书架；待 Sol 裁决，不补测）
+更新者：栖迟（按青翎转交的Sol明确裁决落地本批结果；不追加同步、不补测）
