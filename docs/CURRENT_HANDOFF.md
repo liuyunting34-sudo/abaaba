@@ -6,6 +6,17 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
+### 当前任务：R1 受限 Embedding（2026-10-17，本地）
+
+- 当前状态：**M7 TEST PERIOD EXTENDED / R1 EMBEDDING BLOCKED: NO DIRECTLY REUSABLE PROJECT CAPABILITY / NOT IMPLEMENTED / STOP**。青翎明确延长测试期并逐项转交三项任务；目前只收到第一项，不推测其余两项。此前日常试用收尾是历史结果，不再作为当前任务已结束的状态。
+- working branch / commit：本地文档分支 `qichi/r1-embedding-gap-20261017`（本条所在提交），基线为已推送 main `7675e0818ef5c96e6e7576e6f8f21fd0536f7b5a`；未推送。运行 checkout 仍为原本机 main 加既有改动，不切换、不重启。
+- 首读：`docs/memory/青翎转交_R1受限Embedding候选扩展施工单_20261017.md` → `docs/memory/栖迟_R1受限Embedding复用缺口与停止记录_20261017.md`。
+- 已确认：当前项目只有机械 R1，没有可直接复用的 embedding 实现 / 依赖 / 已接线本地模型。没有以字符匹配或固定同义词冒充语义能力；没有读取真实 Archive 正文，没有修改实现或数据，没有运行模型或测试。六项窄验证未执行，不写 PASS。
+- next action / blocker：依施工单的缺口条款 STOP，交回青翎 + Sol 决定是否另行授权引入明确的本地 embedding 能力或提供已有能力入口；本轮不自行选型、下载、接服务 / 账号或改权限，不推送。现有机械 R1 保持原样，漏召回风险尚未改善。
+- 本单只允许显式历史检索动作中的受限语义候选扩展，不恢复自动 / 半自动召回、清醒卡或自动人物卡；旧停止边界、真实自动保存未确认与网页空白待观察等仍保留。
+
+### 上轮已推送的日常试用结果（历史交付，待 Sol 复核）
+
 - 当前状态：**M7 DAILY-LIFE TRIAL COMPLETE WITH KNOWN FOLLOW-UPS / NOT ALL ITEMS VERIFIED / AWAITING SOL REVIEW**。2026-10-17 青翎反馈人物小册子已由 NightG 主动、顺利阅读，结束本轮日常试用并授权推送 GitHub，等待 Sol 看完再决定下一步；不再要求维持第二份日常或攒第三次压缩。两次自然压缩及技术接续已有记录；钩子 Windows 启动修复与受控保存通过，真实自动保存未确认，按青翎决定转到本体搬家后观察。网页空白根因未知，网络相关性只是线索。不是所有问题清零、正式搬迁就绪或 Sol 已验收；Archive403 仍 CLOSED。
 - working branch / 当前 commit：复核分支 `qichi/m7-trial-conclusions-20261017`；代码与完整工程记录提交 `d4c7cdbb27d4c891e18bd4e85a87ff26cdf408cb`，基线为远端 main `96de18a`，后续提交只补本交付指针。运行 checkout 仍为本机 `main` / `a4c2f236ace60f8c747b552c2fd93c9dc3f0ab3a` 加既有本地改动，本次未切换运行代码或重启后台。旧卡片分支仅为历史，不续工。
 - 当前首读：`docs/full-stack-m7/栖迟_M7日常试用收尾与Sol复核交接_20261017.md`。其中汇总已完成、未验证、后续观察和停止边界；详细修复记录、代码和合成测试在上述复核分支，不表示已合入 main。暂停规则仍以 `docs/memory/Sol_卡片与自动召回暂停裁决_20261009.md` 为准；旧卡片施工单不是执行入口，已结算阶段不复审。
@@ -61,4 +72,4 @@
 ---
 
 更新时间：2026-10-17
-更新者：栖迟（青翎授权交付日常试用结论与相关修复；保留远端卡片 / 自动召回暂停裁决；等待 Sol 复核，停止施工）
+更新者：栖迟（青翎延长测试期；第一项 R1 受限 Embedding 因无可直接复用能力按单 STOP；本地记录和提交，不推送；此前已交付结论保留为历史）
