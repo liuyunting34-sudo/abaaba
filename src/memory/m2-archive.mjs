@@ -1,6 +1,7 @@
 import { integrityHash, normalizeVisibleMainlineRecord, validateEnvelope, validateProvenance } from "./contracts.mjs";
 
-export const M2_DEFAULTS = Object.freeze({ target_body_chars: 40_000, halo_body_chars: 5_000, packing_version: "m2-packing-v1" });
+export const M2_DEFAULTS = Object.freeze({ target_body_chars: 40_000, halo_body_chars: 5_000, packing_version: "m2-packing-v1", boundary_mode: "message" });
+export const ATTACHMENT_PLACEHOLDERS = Object.freeze({ image: "[图片]", video: "[视频]", audio: "[音频]", file: "[文件]", unknown: "[附件]" });
 const SEAM_HINTS = new Set(["KEEP_SPLIT_CANDIDATE", "MERGE_CANDIDATE", "NEEDS_REVIEW"]);
 const SEAM_DECISIONS = new Set(["KEEP_SPLIT", "MERGE_ACROSS_BLOCK", "FLAGGED", "NEEDS_REVIEW"]);
 
@@ -19,7 +20,14 @@ function parseObject(raw, label) {
 }
 
 function chars(text) { return [...text].length; }
-function bodyChars(message) { return chars(message.text) + message.visible_multimodal_text.reduce((sum, text) => sum + chars(text), 0); }
+export function renderArchiveMessageBody(message) {
+  const parts = [];
+  if (message.attachment_kinds?.length) parts.push(message.attachment_kinds.map((kind) => ATTACHMENT_PLACEHOLDERS[kind]).join(""));
+  if (message.text) parts.push(message.text);
+  if (message.visible_multimodal_text?.length) parts.push(...message.visible_multimodal_text);
+  return parts.join("\n");
+}
+export function archiveMessageBodyChars(message) { return chars(renderArchiveMessageBody(message)); }
 function range(ids) { return ids.length ? { start_id: ids[0], end_id: ids.at(-1), message_ids: [...ids] } : { start_id: null, end_id: null, message_ids: [] }; }
 function equal(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function stableId(prefix, value) { return `${prefix}.${integrityHash(value).slice(0, 32)}`; }
@@ -59,7 +67,32 @@ export function archiveSource(envelope) {
   return { object_id: canonical.object_id, revision: canonical.revision, source_pointer: canonical.source_pointer, provenance, messages };
 }
 
-export function packArchiveMessages(source, options = {}) {
+export function analyzeArchiveExchanges(messages, { allow_consecutive_users = false } = {}) {
+  const units = [];
+  let index = 0;
+  while (index < messages.length) {
+    if (messages[index].role !== "user") throw new Error(`exchange must start with user at message ${messages[index].id}`);
+    const first = index++;
+    if (allow_consecutive_users) while (index < messages.length && messages[index].role === "user") index++;
+    const afterUsers = index;
+    while (index < messages.length && messages[index].role === "assistant") index++;
+    if (index === afterUsers) {
+      if (index === messages.length) return { units, complete_after: first, incomplete_tail: range(messages.slice(first).map((message) => message.id)) };
+      throw new Error(`user message ${messages[first].id} has no assistant response before the next user message`);
+    }
+    units.push([first, index]);
+  }
+  return { units, complete_after: messages.length, incomplete_tail: range([]) };
+}
+
+function packingUnits(messages, mode) {
+  if (mode === "message") return messages.map((_, index) => [index, index + 1]);
+  if (mode === "complete_exchange") return analyzeArchiveExchanges(messages).units;
+  if (mode === "complete_exchange_multi_user") return analyzeArchiveExchanges(messages, { allow_consecutive_users: true }).units;
+  throw new Error(`unsupported boundary_mode: ${mode}`);
+}
+
+export function packArchiveMessageRange(source, options = {}, selected = {}) {
   const config = { ...M2_DEFAULTS, ...options };
   for (const key of ["target_body_chars", "halo_body_chars"]) {
     if (!Number.isInteger(config[key]) || config[key] < 1) throw new Error(`invalid ${key}`);
@@ -67,26 +100,38 @@ export function packArchiveMessages(source, options = {}) {
   requiredText(config.packing_version, "packing version");
   const messages = source.messages;
   if (!Array.isArray(messages) || !messages.length) throw new Error("archive source has no messages");
+  const startIndex = selected.start_index ?? 0;
+  const endIndex = selected.end_index ?? messages.length;
+  if (!Number.isInteger(startIndex) || !Number.isInteger(endIndex) || startIndex < 0 || endIndex > messages.length || startIndex >= endIndex) throw new Error("invalid archive packing range");
+  const allUnits = packingUnits(messages, config.boundary_mode);
+  const units = allUnits.filter(([first, after]) => first >= startIndex && after <= endIndex);
+  if (!units.length || units[0][0] !== startIndex || units.at(-1)[1] !== endIndex) throw new Error("packing range must align with complete boundary units");
   const cores = [];
-  let start = 0;
+  let start = units[0][0];
   let size = 0;
-  for (let index = 0; index < messages.length; index++) {
-    const nextSize = bodyChars(messages[index]);
-    if (index > start && size + nextSize > config.target_body_chars) {
-      cores.push([start, index]);
-      start = index;
+  for (const [first, after] of units) {
+    const nextSize = messages.slice(first, after).reduce((sum, message) => sum + archiveMessageBodyChars(message), 0);
+    if (first > start && size + nextSize > config.target_body_chars) {
+      cores.push([start, first]);
+      start = first;
       size = 0;
     }
     size += nextSize;
   }
-  cores.push([start, messages.length]);
+  cores.push([start, endIndex]);
   return cores.map(([first, after], ordinal) => {
-    let left = first;
+    let left = first, unitIndex = allUnits.findIndex((unit) => unit[1] === first);
     let haloSize = 0;
-    while (left > 0 && haloSize < config.halo_body_chars) haloSize += bodyChars(messages[--left]);
-    let right = after;
+    while (unitIndex >= 0 && haloSize < config.halo_body_chars) {
+      const unit = allUnits[unitIndex--]; left = unit[0];
+      haloSize += messages.slice(unit[0], unit[1]).reduce((sum, message) => sum + archiveMessageBodyChars(message), 0);
+    }
+    let right = after; unitIndex = allUnits.findIndex((unit) => unit[0] === after);
     haloSize = 0;
-    while (right < messages.length && haloSize < config.halo_body_chars) haloSize += bodyChars(messages[right++]);
+    while (unitIndex >= 0 && unitIndex < allUnits.length && haloSize < config.halo_body_chars) {
+      const unit = allUnits[unitIndex++]; right = unit[1];
+      haloSize += messages.slice(unit[0], unit[1]).reduce((sum, message) => sum + archiveMessageBodyChars(message), 0);
+    }
     const coreIds = messages.slice(first, after).map((m) => m.id);
     const leftIds = messages.slice(left, first).map((m) => m.id);
     const rightIds = messages.slice(after, right).map((m) => m.id);
@@ -96,10 +141,14 @@ export function packArchiveMessages(source, options = {}) {
       depends_on: { object_id: source.object_id, revision: source.revision },
       core: range(coreIds), left_halo: range(leftIds), right_halo: range(rightIds),
       source_range: { canonical: source.provenance.source_range, core: range(coreIds), left_halo: range(leftIds), right_halo: range(rightIds) },
-      core_body_chars: messages.slice(first, after).reduce((n, m) => n + bodyChars(m), 0),
+      core_body_chars: messages.slice(first, after).reduce((n, m) => n + archiveMessageBodyChars(m), 0),
       processing: { ...config }, provenance: structuredClone(source.provenance), state: "CANDIDATE",
     };
   });
+}
+
+export function packArchiveMessages(source, options = {}) {
+  return packArchiveMessageRange(source, options, { start_index: 0, end_index: source.messages.length });
 }
 
 export function validateMechanicalBlocks(source, blocks, options = {}) {

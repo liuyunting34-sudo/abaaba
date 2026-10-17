@@ -209,11 +209,17 @@ export function normalizeVisibleMainlineRecord(input) {
       height: Number.isInteger(value.height) && value.height >= 0 ? value.height : null,
     };
   });
+  const allowedAttachmentKinds = new Set(["image", "video", "audio", "file", "unknown"]);
+  const attachmentKinds = (record.attachment_kinds ?? []).map((kind) => {
+    if (!allowedAttachmentKinds.has(kind)) throw new Error(`unsupported attachment kind: ${kind}`);
+    return kind;
+  });
   return {
     role: record.role,
     text: typeof record.text === "string" ? record.text : "",
     visible_multimodal_text: visibleMultimodal,
     attachments,
+    attachment_kinds: attachmentKinds,
     source_era: record.source_era,
     visible: true,
     mainline: true,

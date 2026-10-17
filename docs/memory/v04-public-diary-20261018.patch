@@ -1,0 +1,487 @@
+diff --git a/mcp/private_reading/private_reading.py b/mcp/private_reading/private_reading.py
+--- a/mcp/private_reading/private_reading.py
++++ b/mcp/private_reading/private_reading.py
+@@ -12,6 +12,7 @@
+ from pathlib import Path, PurePosixPath
+ 
+ import msvcrt
++from public_diary_shelf import DIARY_ID_PATTERN, find_diary, scan_diaries
+ 
+ 
+ MAX_HEADER_BYTES = 16 * 1024
+@@ -73,6 +74,24 @@
+     return match
+ 
+ 
++def _validate_shelf_id(value: str) -> re.Match[str]:
++    match = SECRET_ID_PATTERN.fullmatch(value.strip()) or DIARY_ID_PATTERN.fullmatch(value.strip())
++    if not match:
++        raise PrivateReadingError("书架条目编号格式不正确。")
++    return match
++
++
++def _shelf_record(library_dir: Path, record_id: str, diary_config: Path | None):
++    _validate_shelf_id(record_id)
++    if DIARY_ID_PATTERN.fullmatch(record_id):
++        return find_diary(library_dir, diary_config, record_id)
++    private_root = _private_root(library_dir)
++    record = _load_record(_record_path(private_root, record_id), private_root)
++    if record.visibility == "public":
++        raise PrivateReadingError("这条内容已经不属于隐藏重读范围。")
++    return record
++
++
+ def _safe_source_file(value: str) -> str:
+     normalized = value.replace("\\", "/").strip()
+     path = PurePosixPath(normalized)
+@@ -227,7 +246,7 @@
+         raise PrivateReadingError("重读状态侧表内容不正确。")
+     covered: set[str] = set()
+     for item in values:
+-        _validate_secret_id(item)
++        _validate_shelf_id(item)
+         if item in covered:
+             raise PrivateReadingError("重读状态侧表存在重复编号。")
+         covered.add(item)
+@@ -242,6 +261,7 @@
+     month: str | None = None,
+     before_id: str | None = None,
+     limit: int = MAX_CANDIDATES,
++    diary_config: Path | None = None,
+ ) -> dict:
+     normalized_scope = scope.strip().lower()
+     if normalized_scope not in ALLOWED_SCOPE:
+@@ -259,7 +279,7 @@
+     if month and not MONTH_PATTERN.fullmatch(month):
+         raise PrivateReadingError("候选月份必须使用 YYYY-MM。")
+     if before_id:
+-        _validate_secret_id(before_id)
++        _validate_shelf_id(before_id)
+ 
+     private_root = _private_root(library_dir)
+     covered, state_revision = _load_state(private_root)
+@@ -268,6 +288,7 @@
+         for record in _scan_records(private_root)
+         if record.visibility != "public" and record.carrier != "engineering_test"
+     ]
++    records.extend(scan_diaries(library_dir, diary_config))
+     records = [
+         record
+         for record in records
+@@ -277,7 +298,7 @@
+         records = [record for record in records if record.carrier == normalized_carrier]
+     if month:
+         records = [record for record in records if record.created_at.strftime("%Y-%m") == month]
+-    records.sort(key=lambda item: (item.created_at, item.secret_id), reverse=True)
++    records.sort(key=lambda item: (item.created_at.isoformat(), item.secret_id), reverse=True)
+ 
+     start = 0
+     if before_id:
+@@ -304,7 +325,12 @@
+     }
+ 
+ 
+-def read_hidden_segment(library_dir: Path, secret_id: str) -> dict:
++def read_hidden_segment(library_dir: Path, secret_id: str, *, diary_config: Path | None = None) -> dict:
++    if DIARY_ID_PATTERN.fullmatch(secret_id):
++        record = _shelf_record(library_dir, secret_id, diary_config)
++        return {"id": record.secret_id, "date": record.created_at.date().isoformat(),
++                "carrier": "diary", "entry": record.entry,
++                "source_revision": record.source_revision, "body": record.body}
+     private_root = _private_root(library_dir)
+     path = _record_path(private_root, secret_id)
+     if not path.is_file():
+@@ -345,6 +371,7 @@
+     *,
+     expected_source_revision: str,
+     now: datetime | None = None,
++    diary_config: Path | None = None,
+ ) -> dict:
+     normalized_body = body.strip()
+     if not normalized_body:
+@@ -353,12 +380,8 @@
+         raise PrivateReadingError("重读记录正文过长。")
+ 
+     private_root = _private_root(library_dir)
+-    source_path = _record_path(private_root, secret_id)
+-    if not source_path.is_file():
+-        raise PrivateReadingError("找不到这条隐藏片段。")
+-    source_record = _load_record(source_path, private_root)
+-    if source_record.visibility == "public":
+-        raise PrivateReadingError("这条内容已经不属于隐藏重读范围。")
++    source_record = _shelf_record(library_dir, secret_id, diary_config)
++    source_path = source_record.path
+ 
+     current_source_revision = _file_revision(source_path)
+     if current_source_revision != expected_source_revision:
+@@ -383,7 +406,7 @@
+     document = (
+         "---\n"
+         f"id: {note_id}\n"
+-        f"source_secret_id: {secret_id}\n"
++        f"{'source_diary_id' if DIARY_ID_PATTERN.fullmatch(secret_id) else 'source_secret_id'}: {secret_id}\n"
+         f"source_revision: {current_source_revision}\n"
+         f"created_at: {timestamp.isoformat(timespec='seconds')}\n"
+         "visibility: hidden\n"
+@@ -436,17 +459,13 @@
+     *,
+     expected_state_revision: str,
+     now: datetime | None = None,
++    diary_config: Path | None = None,
+ ) -> dict:
+     normalized_state = state.strip().lower()
+     if normalized_state not in ALLOWED_SCOPE:
+         raise PrivateReadingError("重读状态只能是 shelved 或 covered。")
+     private_root = _private_root(library_dir)
+-    record_path = _record_path(private_root, secret_id)
+-    if not record_path.is_file():
+-        raise PrivateReadingError("找不到这条隐藏片段。")
+-    record = _load_record(record_path, private_root)
+-    if record.visibility == "public":
+-        raise PrivateReadingError("这条内容已经不属于隐藏重读范围。")
++    _shelf_record(library_dir, secret_id, diary_config)
+ 
+     with _state_lock(private_root):
+         covered, current_revision = _load_state(private_root)
+diff --git a/mcp/bridges/private_reading_bridge.py b/mcp/bridges/private_reading_bridge.py
+--- a/mcp/bridges/private_reading_bridge.py
++++ b/mcp/bridges/private_reading_bridge.py
+@@ -25,6 +25,7 @@
+ def _handle(request: dict) -> dict:
+     action = request.get("action")
+     library = _library_dir()
++    diary_config = profile_layout.configured_profile().navigation_config
+     if action == "list_hidden_candidates":
+         result = backend.list_hidden_candidates(
+             library,
+@@ -33,10 +34,11 @@
+             month=request.get("month"),
+             before_id=request.get("before_id"),
+             limit=int(request.get("limit", backend.MAX_CANDIDATES)),
++            diary_config=diary_config,
+         )
+         return {"ok": True, **result}
+     if action == "read_hidden_segment":
+-        result = backend.read_hidden_segment(library, str(request.get("id", "")))
++        result = backend.read_hidden_segment(library, str(request.get("id", "")), diary_config=diary_config)
+         return {"ok": True, **result}
+     if action == "append_hidden_reread_note":
+         result = backend.append_hidden_reread_note(
+@@ -44,6 +46,7 @@
+             str(request.get("id", "")),
+             str(request.get("body", "")),
+             expected_source_revision=str(request.get("source_revision", "")),
++            diary_config=diary_config,
+         )
+         return {"ok": True, **result}
+     if action == "set_hidden_reread_state":
+@@ -52,6 +55,7 @@
+             str(request.get("id", "")),
+             str(request.get("state", "")),
+             expected_state_revision=str(request.get("state_revision", "")),
++            diary_config=diary_config,
+         )
+         return {"ok": True, **result}
+     raise backend.PrivateReadingError("unsupported")
+diff --git a/mcp/private_tools.mjs b/mcp/private_tools.mjs
+--- a/mcp/private_tools.mjs
++++ b/mcp/private_tools.mjs
+@@ -90,7 +90,7 @@
+   };
+ }
+ 
+-const secretIdSchema = z.string().regex(/^secret_\d{8}_\d{4,6}_[0-9a-f]{4,16}$/);
++const secretIdSchema = z.string().regex(/^(?:secret_\d{8}_\d{4,6}_[0-9a-f]{4,16}|diary_\d{8}_[0-9a-f]{16})$/);
+ const selectionTokenSchema = z.string().regex(/^sel_[A-Za-z0-9_-]{32}$/);
+ const carrierSchema = z.enum(["diary", "blackboard", "letter", "personality_cycle"]);
+ const rereadNoteSchema = z.string().trim().min(1).max(60_000);
+@@ -127,7 +127,7 @@
+   "list_hidden_candidates",
+   {
+     description:
+-      "想打开安静书架时，每页查看最多 5 条无语义候选。" +
++      "想打开安静书架时，每页查看最多 5 条私密材料或公开日记的无语义候选。" +
+       "宽泛整理机会、晚安、压缩或事件重要性本身不触发调用；不按正文搜索。" +
+       "是否继续选读同页其他内容或主动翻到更早页面，由当前真实兴趣决定；随时可以停止，不要求读完、总结或汇报。",
+     inputSchema: {
+diff --git a/mcp/inner-reading.mjs b/mcp/inner-reading.mjs
+--- a/mcp/inner-reading.mjs
++++ b/mcp/inner-reading.mjs
+@@ -8,7 +8,7 @@
+   name: "v04-continuity-inner-reading",
+   version: "0.1.0",
+   instructions:
+-    "这是资料主体的安静书架窄入口。" +
++    "这是资料主体重读私密材料和公开日记的安静书架窄入口。" +
+     "只有 AI 自己决定进入时才列少量候选、选择单条读取；读取不自动产生摘要、结论或对外汇报。" +
+     "本地文件与 Codex 运行记录仍可能被电脑所有者看到，因此这里只减少暴露，不声称绝对私密。",
+ });
+diff --git a/skills/v04-continuity-workflows/SKILL.md b/skills/v04-continuity-workflows/SKILL.md
+--- a/skills/v04-continuity-workflows/SKILL.md
++++ b/skills/v04-continuity-workflows/SKILL.md
+@@ -19,7 +19,7 @@
+ ## Process groups
+ 
+ - `formal-records`: optional daily writing, read-only review of closed daily-context ranges, handoff, migration-calibration, and persona-statement reads or writes.
+-- `inner-reading`: optional self-directed rereading and inner notes for hidden material. Each read opens one bounded item, but the active AI may continue choosing more items or earlier pages for as long as it genuinely wants, and may stop at any time without finishing, summarizing, or reporting.
++- `inner-reading`: optional self-directed rereading of private material and public diaries, with private inner notes for either. Each read opens one bounded item, but the active AI may continue choosing more items or earlier pages for as long as it genuinely wants, and may stop at any time without finishing, summarizing, or reporting. Public diaries use the same quiet candidates, explicit selection and shelved/covered choices; this does not change their public visibility or rewrite their original text. Reread notes remain private.
+ - `ordinary-navigation`: current entry view, narrow public-record search/read, and explicitly chosen read-only lookup of earlier visible dialogue.
+ 
+ Each process exposes only its own approved tools. A tool being visible is not a request to call it.
+diff --git a/mcp/private_reading/public_diary_shelf.py b/mcp/private_reading/public_diary_shelf.py
+new file mode 100644
+--- /dev/null
++++ b/mcp/private_reading/public_diary_shelf.py
+@@ -0,0 +1,73 @@
++"""Public diary candidates for the existing quiet shelf; no source writes."""
++from __future__ import annotations
++
++import hashlib
++import json
++import re
++import sys
++from dataclasses import dataclass
++from datetime import datetime
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "record_navigation"))
++import record_navigation as navigation
++
++DIARY_ID_PATTERN = re.compile(r"^diary_(?P<date>\d{8})_[0-9a-f]{16}$")
++
++
++@dataclass(frozen=True)
++class DiaryRecord:
++    secret_id: str  # shared shelf identity, not a secret classification
++    created_at: datetime
++    entry: str
++    path: Path
++    body: str
++    source_revision: str
++    carrier: str = "diary"
++    visibility: str = "public"
++
++
++def scan_diaries(library_dir: Path, config_path: Path | None) -> list[DiaryRecord]:
++    if config_path is None:
++        return []
++    if json.loads(config_path.read_text(encoding="utf-8")).get("collections") == []:
++        return []
++    records: list[DiaryRecord] = []
++    specs = navigation.load_collection_specs(config_path)
++    for spec in specs:
++        if spec.record_type not in {"diary", "historical_diary"}:
++            continue
++        root = navigation._collection_root(library_dir, spec)
++        if not root.is_dir():
++            continue
++        for discovered in sorted(root.glob(spec.pattern)):
++            relative = discovered.relative_to(root).as_posix()
++            path = navigation._safe_path(root, relative)
++            if not path.is_file():
++                continue
++            raw = path.read_bytes()
++            if len(raw) > navigation.MAX_FILE_BYTES:
++                raise navigation.RecordTooLargeError("日记文件超过既有公开读取上限。")
++            revision = hashlib.sha256(raw).hexdigest()
++            projection = navigation._public_projection(raw.decode("utf-8-sig"))
++            sections = navigation._document_sections(path, spec, projection)
++            for index, section in enumerate(sections, start=1):
++                date = str(section["time_value"])
++                identity = json.dumps([spec.collection_id, str(root), relative, index], ensure_ascii=False)
++                opaque = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
++                records.append(DiaryRecord(
++                    secret_id=f"diary_{date.replace('-', '')}_{opaque}",
++                    created_at=datetime.fromisoformat(date),
++                    entry="历史日记" if spec.record_type == "historical_diary" else "公开日记",
++                    path=path, body=str(section["content"]), source_revision=revision,
++                ))
++    return records
++
++
++def find_diary(library_dir: Path, config_path: Path | None, record_id: str) -> DiaryRecord:
++    if not DIARY_ID_PATTERN.fullmatch(record_id):
++        raise ValueError("公开日记书架编号格式不正确。")
++    matches = [record for record in scan_diaries(library_dir, config_path) if record.secret_id == record_id]
++    if len(matches) != 1:
++        raise ValueError("这条日记不在当前配置的公开日记集合中。")
++    return matches[0]
+diff --git a/scripts/test_quiet_shelf_public_diary.py b/scripts/test_quiet_shelf_public_diary.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/test_quiet_shelf_public_diary.py
+@@ -0,0 +1,108 @@
++from __future__ import annotations
++
++import hashlib
++import json
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++PLUGIN = Path(__file__).resolve().parent.parent
++SYSTEM = PLUGIN.parent.parent
++sys.path.insert(0, str(PLUGIN / "mcp" / "private_reading"))
++import private_reading as reader
++sys.path.append(str(SYSTEM / "05_原型工具" / "private_reading"))
++from test_private_reading import PrivateReadingTests, write_secret, digest
++
++
++def setup_diary(root: Path):
++    library = root / "06_资料库"
++    diary = library / "01_日记" / "2026" / "2026-07-12_日记.md"
++    diary.parent.mkdir(parents=True)
++    diary.write_text("# 2026-07-12\n\nPUBLIC_DIARY_FAKE_BODY\n[隐藏内容引用：FAKE_SECRET_ID]\n", encoding="utf-8")
++    config = root / "collections.json"
++    config.write_text(json.dumps({"version": "0.1", "collections": [{
++        "id": "diary", "name": "日记", "type": "diary", "root": "01_日记",
++        "pattern": "*/*_日记.md", "time_mode": "filename_date", "default_status": "history",
++    }]}, ensure_ascii=False), encoding="utf-8")
++    return library, diary, config
++
++
++class PublicDiaryShelfTests(unittest.TestCase):
++    def test_mixed_candidates_have_no_semantic_body_title_or_path(self):
++        with tempfile.TemporaryDirectory() as temp:
++            library, diary, config = setup_diary(Path(temp))
++            write_secret(library, "secret_20260711_0900_abcd")
++            result = reader.list_hidden_candidates(library, scope="shelved", diary_config=config)
++            self.assertEqual(len(result["candidates"]), 2)
++            public = result["candidates"][0]
++            self.assertRegex(public["id"], r"^diary_20260712_[0-9a-f]{16}$")
++            self.assertEqual(set(public), {"id", "date", "carrier", "entry"})
++            rendered = json.dumps(result, ensure_ascii=False)
++            self.assertNotIn("PUBLIC_DIARY_FAKE_BODY", rendered)
++            self.assertNotIn(str(diary), rendered)
++            self.assertNotIn("FAKE_SECRET_ID", rendered)
++
++    def test_read_note_cover_and_restore_leave_public_source_unchanged(self):
++        with tempfile.TemporaryDirectory() as temp:
++            library, diary, config = setup_diary(Path(temp))
++            before = digest(diary)
++            shelf = reader.list_hidden_candidates(library, scope="shelved", diary_config=config)
++            record_id = shelf["candidates"][0]["id"]
++            read = reader.read_hidden_segment(library, record_id, diary_config=config)
++            self.assertIn("PUBLIC_DIARY_FAKE_BODY", read["body"])
++            self.assertNotIn("FAKE_SECRET_ID", read["body"])
++            result = reader.append_hidden_reread_note(library, record_id, "PRIVATE_NEW_NOTE", expected_source_revision=read["source_revision"], diary_config=config)
++            notes = list((library / "06_私密段落库" / "重读记录").rglob("*.md"))
++            self.assertEqual(len(notes), 1)
++            note = notes[0].read_text(encoding="utf-8")
++            self.assertIn("visibility: hidden", note)
++            self.assertIn("source_diary_id: " + record_id, note)
++            self.assertTrue(result["saved"])
++            reader.set_hidden_reread_state(library, record_id, "covered", expected_state_revision=shelf["state_revision"], diary_config=config)
++            self.assertEqual(reader.list_hidden_candidates(library, scope="shelved", diary_config=config)["candidates"], [])
++            covered = reader.list_hidden_candidates(library, scope="covered", diary_config=config)
++            reader.set_hidden_reread_state(library, record_id, "shelved", expected_state_revision=covered["state_revision"], diary_config=config)
++            self.assertEqual(len(reader.list_hidden_candidates(library, scope="shelved", diary_config=config)["candidates"]), 1)
++            self.assertEqual(digest(diary), before)
++
++    def test_changed_diary_cannot_receive_note_from_stale_read(self):
++        with tempfile.TemporaryDirectory() as temp:
++            library, diary, config = setup_diary(Path(temp))
++            record_id = reader.list_hidden_candidates(library, scope="shelved", diary_config=config)["candidates"][0]["id"]
++            read = reader.read_hidden_segment(library, record_id, diary_config=config)
++            diary.write_text(diary.read_text(encoding="utf-8") + "changed", encoding="utf-8")
++            with self.assertRaises(reader.StateConflictError):
++                reader.append_hidden_reread_note(library, record_id, "NO_WRITE", expected_source_revision=read["source_revision"], diary_config=config)
++
++    def test_public_cursor_and_explicit_month_stay_bounded(self):
++        with tempfile.TemporaryDirectory() as temp:
++            library, diary, config = setup_diary(Path(temp))
++            for day in range(13, 19):
++                (diary.parent / f"2026-07-{day}_日记.md").write_text(f"PUBLIC_DAY_{day}", encoding="utf-8")
++            first = reader.list_hidden_candidates(library, scope="shelved", carrier="diary", month="2026-07", diary_config=config)
++            second = reader.list_hidden_candidates(library, scope="shelved", carrier="diary", month="2026-07", before_id=first["next_before_id"], diary_config=config)
++            self.assertEqual(len(first["candidates"]), 5)
++            self.assertEqual(len(second["candidates"]), 2)
++            self.assertTrue(set(x["id"] for x in first["candidates"]).isdisjoint(x["id"] for x in second["candidates"]))
++            self.assertEqual(reader.list_hidden_candidates(library, scope="shelved", month="2026-08", diary_config=config)["candidates"], [])
++
++    def test_existing_configured_historical_entries_are_individual_candidates(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            library, diary, config = setup_diary(root)
++            history = root / "historical"
++            history.mkdir()
++            (history / "history.md").write_text("**2026-06-01**\nFIRST_DAY\n\n**2026-06-02**\nSECOND_DAY\n", encoding="utf-8")
++            settings = json.loads(config.read_text(encoding="utf-8"))
++            settings["collections"].append({"id": "historical_diary", "name": "历史日记", "type": "historical_diary", "root": {"scope": "external", "path": str(history)}, "pattern": "*.md", "time_mode": "inline_diary_date", "default_status": "history"})
++            config.write_text(json.dumps(settings, ensure_ascii=False), encoding="utf-8")
++            candidates = reader.list_hidden_candidates(library, scope="shelved", month="2026-06", diary_config=config)["candidates"]
++            self.assertEqual(len(candidates), 2)
++            read = reader.read_hidden_segment(library, candidates[0]["id"], diary_config=config)
++            self.assertIn("SECOND_DAY", read["body"])
++            self.assertNotIn("FIRST_DAY", read["body"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/scripts/test-quiet-shelf-public-diary.mjs b/scripts/test-quiet-shelf-public-diary.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/test-quiet-shelf-public-diary.mjs
+@@ -0,0 +1,61 @@
++import assert from "node:assert/strict";
++import { createHash } from "node:crypto";
++import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++import { Client } from "@modelcontextprotocol/sdk/client/index.js";
++import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
++import { createTestProfile } from "../../../05_原型工具/runtime_profile/test_profile_fixture.mjs";
++
++const plugin = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
++const root = await mkdtemp(path.join(tmpdir(), "quiet-public-diary-"));
++const library = path.join(root, "06_资料库"), publicDir = path.join(library, "01_日记", "2026");
++const hash = (body) => createHash("sha256").update(body).digest("hex");
++const client = new Client({ name: "quiet-shelf-fake-test", version: "0.1.0" });
++try {
++  const profile = await createTestProfile({ root, projectDir: path.join(root, "project"), libraryDir: library,
++    pythonExe: process.env.V04_TEST_PYTHON_EXE,
++    collections: [{ id: "diary", name: "日记", type: "diary", root: "01_日记", pattern: "*/*_日记.md", time_mode: "filename_date", default_status: "history" }],
++  });
++  await mkdir(publicDir, { recursive: true });
++  for (let day = 12; day <= 17; day++) await writeFile(path.join(publicDir, `2026-07-${day}_日记.md`), `SYNTHETIC_PUBLIC_DIARY_${day}\n`, "utf8");
++  const original = path.join(publicDir, "2026-07-12_日记.md"), before = hash(await readFile(original));
++  await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(plugin, "mcp", "inner-reading.mjs")],
++    cwd: plugin, env: { ...process.env, V04_PROFILE_DIR: profile }, stderr: "pipe" }));
++  const call = (name, args) => client.callTool({ name, arguments: args });
++  const tools = await client.listTools();
++  assert.equal(tools.tools.length, 4);
++  const first = (await call("list_hidden_candidates", { scope: "shelved" })).structuredContent;
++  assert.equal(first.candidates.length, 5);
++  assert(!JSON.stringify(first).includes("SYNTHETIC_PUBLIC_DIARY"));
++  const second = (await call("list_hidden_candidates", { scope: "shelved", before_id: first.next_before_id })).structuredContent;
++  assert.equal(second.candidates.length, 1);
++  const selected = second.candidates[0], args = { selection_token: selected.selection_token };
++  assert.match(selected.id, /^diary_20260712_/);
++  const direct = await call("read_hidden_segment", { id: selected.id });
++  assert.equal(direct.isError, true);
++  const unselectedNote = await call("append_hidden_reread_note", { ...args, body: "NO_READ_NO_NOTE" });
++  assert.equal(unselectedNote.structuredContent.error_code, "SelectionRequired");
++  const read = await call("read_hidden_segment", args);
++  assert.equal(read.isError, undefined);
++  assert.equal(read.content[0].text.trim(), "SYNTHETIC_PUBLIC_DIARY_12");
++  assert(!JSON.stringify(read.structuredContent).includes("SYNTHETIC_PUBLIC_DIARY"));
++  assert.equal((await call("read_hidden_segment", args)).structuredContent.error_code, "SelectionRequired");
++  const note = await call("append_hidden_reread_note", { ...args, body: "SYNTHETIC_PRIVATE_REREAD_NOTE" });
++  assert.deepEqual(note.structuredContent, { ok: true, saved: true });
++  const notesDir = path.join(library, "06_私密段落库", "重读记录", String(new Date().getFullYear()));
++  const notes = await readdir(notesDir);
++  assert.equal(notes.length, 1);
++  assert.match(await readFile(path.join(notesDir, notes[0]), "utf8"), /visibility: hidden/);
++  assert.equal((await call("set_hidden_reread_state", { ...args, state: "covered" })).structuredContent.state, "covered");
++  const covered = (await call("list_hidden_candidates", { scope: "covered" })).structuredContent;
++  assert.equal(covered.candidates[0].id, selected.id);
++  const back = await call("set_hidden_reread_state", { selection_token: covered.candidates[0].selection_token, state: "shelved" });
++  assert.equal(back.structuredContent.state, "shelved");
++  assert.equal(hash(await readFile(original)), before);
++  console.log("PASS: public diary shelf MCP; bounded paging, selection, one read, private note, cover/restore; original unchanged");
++} finally {
++  await client.close().catch(() => {});
++  await rm(root, { recursive: true, force: true });
++}

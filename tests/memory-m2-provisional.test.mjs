@@ -8,6 +8,7 @@ import { Readable } from "node:stream";
 import { M2ProvisionalQueue } from "../src/memory/m2-provisional.mjs";
 import { parseShadowSampleTxt } from "../src/memory/m2-shadow-txt.mjs";
 import { readJsonBody } from "../src/memory/m2-panel-http.mjs";
+import { integrityHash } from "../src/memory/contracts.mjs";
 
 function copy(count, { closed = true, text = "熊熊熊熊熊" } = {}) {
   return { copy_kind: "synthetic_fixture", source_object_id: "m2-test-copy", source_date: "2026-09-24", source_era: "codex", closed_copy: closed,
@@ -81,7 +82,7 @@ test("M2 two-step validators retain failures and require sparse human resolution
   first = await queue.resolve("PKG-0001", { reviewer: "Sol", reason: "人工确认合成范围", decision: "ACCEPT_SEGMENTS" });
   assert.equal(first.stage, "provisional-complete");
   await geminiAnswer(queue, "PKG-0002", { leftOpen: true });
-  let second = await glmAnswer(queue, "PKG-0002", { issue: "left_may_continue" });
+  let second = await glmAnswer(queue, "PKG-0002", { issue: "none" });
   assert.equal(second.stage, "needs_sol_seam_resolution");
   assert.equal(second.seam.review_basis.gemini.candidate, "NEEDS_REVIEW");
   second = await queue.resolve("PKG-0002", { reviewer: "Sol", reason: "人工确认跨块连续", decision: "MERGE_ACROSS_BLOCK" });
@@ -109,6 +110,12 @@ test("M2 old shadow TXT importer preserves declared CORE, halos and human-readab
   assert.deepEqual(pkg.block.core.message_ids, ["M000002", "M000003"]);
   assert.match(pkg.instruction, /本机原始资料文件路径/);
   assert.doesNotMatch(pkg.instruction, /随本指令上传/);
+  assert.match(pkg.instruction, /唯一的语义判断规则；本指令只规定本包身份和输出合同/);
+  assert.match(pkg.instruction, /Antigravity Project 中的 AGENTS\.md/);
+  assert.doesNotMatch(pkg.instruction, /NightG 编写/);
+  assert.match(pkg.instruction, /第一个字符必须是 \{/);
+  assert.doesNotMatch(pkg.instruction, /新的、持续发展的事件/);
+  assert.doesNotMatch(pkg.instruction, /抽象分析转成/);
   const original = await queue.file("PKG-0001", "original");
   assert.match(original.content, /<<< LEFT_HALO START >>>/);
   assert.match(original.content, /SOURCE_FRAME:synthetic/);
@@ -169,6 +176,26 @@ test("M2 manual files finish one package in exactly one Gemini and one GLM inter
     assert.equal(pkg.versions.workflow, "manual-two-step-v1");
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
+
+test("M2 exposes three GLM tasks together and reconciles adjacent seams after out-of-order returns", async () => withQueue(async (queue) => {
+  await queue.scan(copy(6));
+  for (const id of ["PKG-0001", "PKG-0002", "PKG-0003"]) await geminiAnswer(queue, id);
+  for (const id of ["PKG-0001", "PKG-0002", "PKG-0003"]) assert.equal((await queue.package(id)).stage, "glm_review");
+
+  let third = await glmAnswer(queue, "PKG-0003");
+  assert.equal(third.stage, "waiting_previous_review");
+  let second = await glmAnswer(queue, "PKG-0002");
+  assert.equal(second.stage, "waiting_previous_review");
+  third = await queue.package("PKG-0003");
+  assert.equal(third.stage, "provisional-complete");
+  assert.ok(third.seam);
+
+  await glmAnswer(queue, "PKG-0001");
+  second = await queue.package("PKG-0002");
+  assert.equal(second.stage, "provisional-complete");
+  assert.ok(second.seam);
+  assert.deepEqual((await queue.list()).packages.map((pkg) => pkg.stage), ["provisional-complete", "provisional-complete", "provisional-complete"]);
+}));
 
 test("M2 GLM thin contract enforces counts and per-item character limits", async () => withQueue(async (queue) => {
   await queue.scan(copy(2));
@@ -323,4 +350,45 @@ test("M2 restart preserves superseded evidence and returns to two-step Gemini st
   assert.equal(restarted.attempts.length, 0);
   assert.equal(restarted.superseded_runs.length, 1);
   assert.equal(typeof restarted.superseded_runs[0].raw_outputs.gemini_split, "string");
+}));
+
+test("M2 catch-up recognizes existing completed manual finals without reopening model work", async () => withQueue(async (queue) => {
+  await queue.scan(copy(4));
+  for (const id of ["PKG-0001", "PKG-0002"]) {
+    await geminiAnswer(queue, id);
+    await glmAnswer(queue, id);
+  }
+  const statePath = path.join(queue.root, "state.json"), stored = JSON.parse(await readFile(statePath, "utf8"));
+  const { integrity, ...state } = stored;
+  state.packages[0].review = null;
+  state.packages[0].manual_semantic_final = { artifact_id: "synthetic-existing-final" };
+  state.packages[1].seam = null;
+  state.packages[1].manual_semantic_seam_final = { artifact_id: "synthetic-existing-seam-final" };
+  await writeFile(statePath, `${JSON.stringify({ ...state, integrity: integrityHash(state) }, null, 2)}\n`, "utf8");
+  const before = await readFile(statePath, "utf8");
+  assert.deepEqual((await queue.list()).packages.map((pkg) => pkg.stage), ["provisional-complete", "provisional-complete"]);
+  assert.equal((await queue.package("PKG-0001")).output_kind, null);
+  assert.equal((await queue.package("PKG-0002")).output_kind, null);
+  assert.equal(await readFile(statePath, "utf8"), before);
+}));
+
+test("M2 holds untouched old-prompt packages until explicit canary release", async () => withQueue(async (queue) => {
+  await queue.scan(copy(2));
+  const statePath = path.join(queue.root, "state.json"), stored = JSON.parse(await readFile(statePath, "utf8"));
+  const { integrity, ...state } = stored;
+  state.packages[0].versions.gemini_split_prompt = "m2-manual-gemini-v1";
+  state.packages[0].versions.glm_review_prompt = "m2-manual-glm-v2";
+  await writeFile(statePath, `${JSON.stringify({ ...state, integrity: integrityHash(state) }, null, 2)}\n`, "utf8");
+
+  assert.equal((await queue.list()).packages[0].stage, "awaiting_canary_release");
+  const held = await queue.package("PKG-0001");
+  assert.equal(held.stage, "awaiting_canary_release");
+  assert.equal(held.output_kind, null);
+  assert.equal(held.instruction, null);
+  await assert.rejects(() => queue.file("PKG-0001", "original"), /waiting for explicit canary release/);
+
+  const released = await queue.restartPackage("PKG-0001", "single-package canary release");
+  assert.equal(released.stage, "gemini_split");
+  assert.equal(released.versions.gemini_split_prompt, "m2-manual-gemini-v4.1");
+  assert.equal(released.versions.glm_review_prompt, "m2-manual-glm-v3");
 }));
