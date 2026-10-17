@@ -2,6 +2,16 @@
 
 > 先读仓库 README，再读本文件。以下唯一首读已合并 M7 结果、最新用户决定、本地事实与下一步建议，不再分散追问。
 
+## 当前唯一施工：canonical 新增对话增量补齐
+
+- **状态：RELEASED / M8 PRE-START / NOT M8 ACTIVATED**。
+- **当前施工单：`docs/memory/Sol_canonical新增对话增量补齐施工单_20261017.md`**。本轮只从上次 verified high-water 之后补齐 canonical NightG 正式主线新增 visible-mainline 对话，追到当前最后一个完整 user→assistant exchange。
+- 复用现有 incremental ingress、stable identity、完整 exchange 装包与 M2 provisional preprocessing；不重做旧历史，不引入新 pipeline。
+- **明确不做**：M8 pilot store、安静书架、diary span、R2 改动、NightG AGENTS、M7 本地清理、R1/R3 改动。
+- 若进入需要青翎执行 Gemini / GLM 人工步骤的节点，只停在该人工节点并报告最小所需动作；不要为绕过人工步骤另造自动化。
+- 本施工单的 STOP 只约束本施工线；另有青翎 + Sol 的独立明确施工单且写入范围不冲突时，可以并行，但不得自行预做未授权事项。
+- next：栖迟按本施工单执行；完成或遇到真实 blocker 后更新本固定入口并 STOP。
+
 ## full-stack M7 与后续交接
 
 - **M7 ACCEPTED / CLOSED**。青翎转交 Sol 最终复核通过及本次合并施工单；物理清理后移已接受，内容尚未删除，不把清理写成 PASS，也不继续 M7 生活。
