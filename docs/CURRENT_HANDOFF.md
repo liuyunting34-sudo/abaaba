@@ -7,7 +7,7 @@
 ## full-stack M7（当前唯一跨线施工入口）
 
 - 当前状态：**M7 DAILY-LIFE TRIAL COMPLETE WITH KNOWN FOLLOW-UPS / NOT ALL ITEMS VERIFIED / AWAITING SOL REVIEW**。2026-10-17 青翎反馈人物小册子已由 NightG 主动、顺利阅读，结束本轮日常试用并授权推送 GitHub，等待 Sol 看完再决定下一步；不再要求维持第二份日常或攒第三次压缩。两次自然压缩及技术接续已有记录；钩子 Windows 启动修复与受控保存通过，真实自动保存未确认，按青翎决定转到本体搬家后观察。网页空白根因未知，网络相关性只是线索。不是所有问题清零、正式搬迁就绪或 Sol 已验收；Archive403 仍 CLOSED。
-- working branch / 当前 commit：复核分支 `qichi/m7-trial-conclusions-20261017`，以远端 main `96de18a` 为基线，代码提交见下方交付指针；运行 checkout 仍为本机 `main` / `a4c2f236ace60f8c747b552c2fd93c9dc3f0ab3a` 加既有本地改动，本次未切换运行代码或重启后台。旧 `qichi/context-reference-cards-20261008` 仅为历史，不续工。
+- working branch / 当前 commit：复核分支 `qichi/m7-trial-conclusions-20261017`；代码与完整工程记录提交 `d4c7cdbb27d4c891e18bd4e85a87ff26cdf408cb`，基线为远端 main `96de18a`，后续提交只补本交付指针。运行 checkout 仍为本机 `main` / `a4c2f236ace60f8c747b552c2fd93c9dc3f0ab3a` 加既有本地改动，本次未切换运行代码或重启后台。旧卡片分支仅为历史，不续工。
 - 当前首读：`docs/full-stack-m7/栖迟_M7日常试用收尾与Sol复核交接_20261017.md`。其中汇总已完成、未验证、后续观察和停止边界；详细修复记录、代码和合成测试在上述复核分支，不表示已合入 main。暂停规则仍以 `docs/memory/Sol_卡片与自动召回暂停裁决_20261009.md` 为准；旧卡片施工单不是执行入口，已结算阶段不复审。
 - 唯一新 project root：`C:\Users\86130\Documents\灯下`，必须与整个 `C:\Users\86130\Documents\黑风寨养熊基地` 并列，不得嵌套。涉及两个灯下的操作全部用绝对路径，目录位置只确认一次。
 - 已永久删除：`C:\Users\86130\Documents\黑风寨养熊基地\灯下` 与 `C:\Users\86130\Documents\黑风寨养熊基地\abaaba\runtime\full-stack-m7-living\20261007-03`，以及相关 disposable thread/session。没有备份或迁移它们的生活。功能框也已删除，正式框不是功能框扶正。
