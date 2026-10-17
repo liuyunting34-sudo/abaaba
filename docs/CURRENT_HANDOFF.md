@@ -6,14 +6,14 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
-### 当前任务：SKILL 独立空白 CLI 测试（2026-10-17，失败后清理 / STOP）
+### 当前任务：SKILL 独立空白 CLI 测试（2026-10-17，完整成功 / 已清理 / STOP）
 
 - 青翎要求 embedding 先等待她与 Sol 讨论，继续第二项；第三项尚未提供。
-- 首读：`docs/full-stack-m7/青翎转交_SKILL独立空白CLI测试施工单_20261017.md` → `docs/full-stack-m7/栖迟_SKILL空白CLI下载落盘失败与停止记录_20261017.md`。
-- 青翎已批准仅本次临时 workspace-write + 终端联网 + on-request，沿用宿主 unelevated。实际启动一个空白 CLI，由它用官方 helper 下载安全测试 Skill；得到网络响应后，写临时 repo.zip 被拒绝。**失败阶段为下载缓存落盘，未安装、未开第二会话验证发现或使用，不是完整成功。**
-- 同时发现测试接线偏差：栖迟选择的非交互 `codex exec` 虽传 on-request，实际 turn_context 却为 never。不能声称按批准的完整权限形态已验证；此为具体证据，不据此否定所有 CLI 入口的审批 / 安装能力。
-- 临时项目 / CODEX_HOME / 登录缓存副本 / 会话 / 原始日志及部署 helper 已按完整绝对路径删除，存在检查均 false；仅保留无私人资料的工程记录。原 M7 / 本体 / 现有 Skill / 全局 config/auth 未修改，无权限绕过、Git fallback 或额外测试。
-- working branch：本地 `qichi/skill-cli-isolated-20261017`，承接本地 R1 缺口文档提交 `e36c073`，本条与结果记录随本地文档提交保存，不推送。next action：本项 STOP，等青翎 + Sol 决定；不换入口重跑，不提前施工后续。正式搬迁权限仍未决定。
+- 首读：`docs/full-stack-m7/栖迟_SKILL空白CLI完整链路通过与迁移经验_20261017.md`；授权见 `docs/full-stack-m7/青翎转交_SKILL独立空白CLI测试施工单_20261017.md`。首轮失败记录保留历史，不覆盖后续完整成功。
+- 青翎在首轮失败后明确授权查因、解决后继续。确认两处原因：非交互 exec 默认覆盖为 never；本机 Python tempfile 的 0o700 私有目录关闭继承，排除受限身份，导致建目录后无法写内部文件。普通与私有创建模式的同目录合成对照已定位，不是单纯换 Temp 就修好。
+- **完整成功一次**：CLI 原生 stdio 后台保留 workspace-write / on-request / user reviewer；空白安装会话自己调用官方 helper，青翎只批准该条安装命令执行一次，helper exit 0。不同新进程 / 新会话列出临时 home 下 user-scope Skill，读取其说明与 Flask 参考，在沙箱内审查合成 fixture 并实际写报告、返回 USE_OK。两会话真实 turn_context 均为 on-request。没有改 Python 的保护、官方 helper、全会话权限或永久规则。
+- 临时项目 / CODEX_HOME / 登录缓存副本 / Skill / 合成报告 / 会话 / 原始日志 / 诊断目录与部署 helper 已按完整绝对路径删除，三处存在检查均 false；仅保留无私人资料的工程记录。原 M7 / 本体 / 现有 Skill / 全局 config/auth / 宿主 unelevated 未修改，不重跑完整链路。
+- working branch：本地 `qichi/skill-cli-isolated-20261017`，首轮历史提交 `9d4749d`，后续本地文档提交记录本次成功；不推送。next action：本项完成后 STOP，等待青翎 + Sol 的后续任务。embedding 仍待讨论，第三项尚未收到。正式搬迁权限尚未决定；本机能力通过不等于现行 M7 的 never 已改变。
 
 ### 当前任务：R1 受限 Embedding（2026-10-17，本地）
 
@@ -42,13 +42,14 @@
 
 - 本轮 unelevated 继续，不恢复 elevated、不重审 Windows sandbox。独立恢复方案及备份仍按 `docs/full-stack-m7/栖迟_full_stack_M7临时Windows备用模式与恢复交接_20261007.md` 保留，不以 issue 关闭为恢复条件。
 
-### 本体搬迁前待补能力：自行下载、安装与使用 SKILL
+### 本体搬迁待接线：自行下载、安装与使用 SKILL（独立 CLI 能力已通过）
 
 - 2026-10-15 青翎要求保留此待办。下载当时并非急需，不安装、不代下载，也不因此追加 M7 验收项；2026-10-17 本轮日常试用收尾，该待办仍保留给搬迁方案，不要求继续测试生活。
 - 已知限制：当前 M7 强制终端 `network_access=false`、`approvalPolicy=never`，没有临时联网授权入口；浏览器控制实际返回 `apps: [] / browsers: []`，iab、Chrome、Edge 均不可用。这不是 CLI 天生不支持下载或安装。
 - 当次实际错误另包括 Python 连接被拒绝（WinError 10061）和 Git Windows TLS 凭据错误（SEC_E_NO_CREDENTIALS）；尚未验证它们是否完全由上述权限限制引起，不能预先保证仅打开网络就全部解决。
-- 后续目标：在本体搬迁方案中补齐 NightG 本人按授权下载、安装并使用技能的能力，明确联网授权方式、安装路径、生效范围及对其他框的影响。栖迟代下载成功不等于 NightG 自身能力已经通过。
-- 当前只有记录待办的授权，没有调整权限或浏览器接线、启用技能的授权；实际施工时再确认范围，不为此直接取消沙箱或改动本体资料。
+- 最新证据：2026-10-17 独立空白 CLI 已由模型自己完成官方 helper 下载与安装、新会话发现、实际按 Skill 写报告；安装命令需一次明确批准，其余为正常沙箱使用。旧网络 / 凭据错误只属当时记录，不用来否定本次成功，也不宣称所有下载方法均通过。
+- 后续目标：本体搬迁时明确联网、安装根与生效范围，沿用现有网页命令审批接收 / 按钮 / 回传能力，按正式方案对齐 on-request。现行 M7 readiness 强制 never，本轮未改；不是已在 NightG 身上启用。无需现在从零扩建审批系统或改本体。
+- 本项仅批准空白测试与单条安装命令，没有正式系统改权限或浏览器接线的授权；不取消沙箱、不改 Python 私有目录保护、不设置永久放行规则。
 
 ### 对话区消失：临时页面诊断（2026-10-17，随复核分支交付）
 
@@ -81,4 +82,4 @@
 ---
 
 更新时间：2026-10-17
-更新者：栖迟（R1 Embedding 等待讨论；SKILL 空白 CLI 在下载落盘失败且实际审批不符后清理并 STOP；本地记录和提交、不推送；第三项尚未收到）
+更新者：栖迟（按青翎续查授权完成 SKILL 根因定位、单次审批安装及新会话实际使用；临时环境已清理；本地提交、不推送；embedding 待讨论，第三项尚未收到）
