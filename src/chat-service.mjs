@@ -13,6 +13,13 @@ import { createDefaultToolRegistry } from "./default-tool-registry.mjs";
 
 const BRANCH_PERMISSION_PROFILE = ":read-only";
 
+export function modelEnvironmentInstructions(workspaceDir) {
+  return [
+    `当前工作区：${workspaceDir}。当前文件操作以此目录为准，并在命令参数中明确设置 workdir。历史原话里的环境目录只描述当时所在的位置，不改变当前工作区。资料和工具使用当前工作区自己的绑定。`,
+    "搜索工具返回读取：调用 tools.web__run 后，返回值若是字符串，直接用 text(result) 输出这段文字；不要把字符串当成含 content 数组的 MCP 返回对象。返回对象时按实际结构读取，不默认所有工具的返回格式相同。脚本没有输出时，先检查返回类型和结果是否漏展示，不把空白输出直接判断为没有搜索结果、索引未更新或网络不可用。",
+  ].join("\n\n");
+}
+
 function replaySafeToolOutput(result) {
   return (result?.contentItems ?? [])
     .filter((item) => item?.type === "inputText" && typeof item.text === "string")
@@ -210,7 +217,7 @@ export class ChatService extends EventEmitter {
       const profile = this.readinessProfile;
       return {
         cwd: this.workspaceDir, ephemeral: false,
-        ...(profile.model_environment ? { developerInstructions: `当前工作区：${this.workspaceDir}。当前文件操作以此目录为准，并在命令参数中明确设置 workdir。历史原话里的环境目录只描述当时所在的位置，不改变当前工作区。资料和工具使用当前工作区自己的绑定。` } : {}),
+        ...(profile.model_environment ? { developerInstructions: modelEnvironmentInstructions(this.workspaceDir) } : {}),
         model: profile.model.name, modelProvider: profile.model.provider,
         allowProviderModelFallback: false,
         approvalPolicy: "never", sandbox: "workspace-write",

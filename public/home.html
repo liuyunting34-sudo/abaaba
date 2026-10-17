@@ -5,19 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NightG · 首页</title>
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/lite.css" />
+    <script src="/theme-boot.js"></script>
   </head>
   <body class="home-page">
     <main class="home-shell">
-      <button id="home-theme" class="image-button home-theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">
-        <img src="/assets/w9/nav-theme-lamp.webp" alt="" />
+      <button id="home-theme" class="image-button home-theme" data-lite-label="主题" type="button" aria-label="切换主题（插画深色 / 原浅色 / Lite）" title="切换主题（插画深色 / 原浅色 / Lite）">
+        <img data-theme-src="/assets/w9/nav-theme-lamp.webp" alt="" />
       </button>
       <section class="home-hero-wrap" aria-label="NightG 的夜晚小屋">
-        <img class="home-hero" src="/assets/w9/home-hero-nightg-n-v2.webp" alt="NightG 站在亮着灯的小门旁，猫趴在台阶边" />
+        <img class="home-hero" data-theme-src="/assets/w9/home-hero-nightg-n-v2.webp" alt="NightG 站在亮着灯的小门旁，猫趴在台阶边" />
+        <div class="lite-home-copy"><h1>欢迎回家</h1><p>Since 2026.05.07</p></div>
       </section>
-      <img class="home-lettering" src="/assets/home/home-lettering-20261007.webp" alt="“欢迎回家” · Since 2026.05.07" width="768" height="256" />
+      <img class="home-lettering" data-theme-src="/assets/home/home-lettering-20261007.webp" alt="“欢迎回家” · Since 2026.05.07" width="768" height="256" />
       <nav class="home-entries" aria-label="主要页面">
-        <a class="home-entry" href="/library.html" aria-label="进入资料页" title="资料"><img src="/assets/w9/home-entry-data.webp" alt="" /></a>
-        <a class="home-entry" href="/" aria-label="进入聊天" title="聊天"><img src="/assets/w9/home-entry-chat.webp" alt="" /></a>
+        <a class="home-entry" data-lite-label="资料" href="/library.html" aria-label="进入资料页" title="资料"><img data-theme-src="/assets/w9/home-entry-data.webp" alt="" /></a>
+        <a class="home-entry" data-lite-label="聊天" href="/" aria-label="进入聊天" title="聊天"><img data-theme-src="/assets/w9/home-entry-chat.webp" alt="" /></a>
       </nav>
     </main>
     <script type="module">

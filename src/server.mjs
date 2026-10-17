@@ -20,6 +20,7 @@ import { GameHouse } from "./game-house.mjs";
 import { createDefaultToolRegistry } from "./default-tool-registry.mjs";
 import { FullStackReadinessTransport } from "./full-stack-m7/runtime-attestation.mjs";
 import { normalizeAccountQuota } from "./account-quota.mjs";
+import { createClientDiagnosticSink } from "./web-client-diagnostics.mjs";
 
 const sourceDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(sourceDir, "..");
@@ -140,6 +141,7 @@ export async function createApplication({
     trigger: (payload) => chat.triggerHeartbeat(payload),
   }).init();
   const streams = new Set();
+  const clientDiagnostics = createClientDiagnosticSink(resolvedRuntimeDir);
   function writeTimeline(stream, event) {
     if (!event?.sequence || event.sequence <= stream.lastSent) return;
     stream.response.write(`id: ${event.sequence}\nevent: timeline\ndata: ${JSON.stringify(event)}\n\n`);
@@ -188,6 +190,13 @@ export async function createApplication({
         return sendJson(response, 403, { error: "origin is not allowed" });
       }
 
+      if (request.method === "POST" && url.pathname === "/api/client-diagnostics") {
+        const body = await readJson(request, 16 * 1024);
+        // Diagnostics failure must not disrupt the chat or report private input.
+        await clientDiagnostics.record(body.entries).catch(() => {});
+        response.writeHead(204);
+        return response.end();
+      }
       if (request.method === "GET" && url.pathname === "/api/quota") {
         response.setHeader("cache-control", "no-store");
         try {
@@ -288,6 +297,10 @@ export async function createApplication({
       if (request.method === "GET" && url.pathname === "/api/library/diaries") {
         const month = url.searchParams.get("month") ?? "";
         return sendJson(response, 200, { month, dates: libraryStore.listPublicDiaryDates(month) });
+      }
+      if (request.method === "GET" && url.pathname === "/api/library/people") {
+        response.setHeader("cache-control", "no-store");
+        return sendJson(response, 200, await libraryStore.peopleBook());
       }
       const diaryMatch = url.pathname.match(/^\/api\/library\/diaries\/(\d{4}-\d{2}-\d{2})$/);
       if (request.method === "GET" && diaryMatch) {
@@ -472,6 +485,7 @@ export async function createApplication({
       return additional;
     },
     async close() {
+      await clientDiagnostics.flush();
       for (const stream of streams) stream.response.end();
       await chat.close();
       await backupService.schedule({ store, attachmentStore, libraryStore });

@@ -5,20 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NightG · 聊天</title>
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/lite.css" />
+    <script src="/theme-boot.js"></script>
   </head>
   <body class="chat-page">
-    <img class="page-edge chat-edge chat-edge-left" src="/assets/w9/chat-edge-left.webp" alt="" />
-    <img class="page-edge chat-edge chat-edge-right" src="/assets/w9/chat-edge-right.webp" alt="" />
+    <img class="page-edge chat-edge chat-edge-left" data-theme-src="/assets/w9/chat-edge-left.webp" alt="" />
+    <img class="page-edge chat-edge chat-edge-right" data-theme-src="/assets/w9/chat-edge-right.webp" alt="" />
     <main class="shell chat-shell">
       <header class="site-header">
-        <a class="image-button nav-home" href="/home.html" aria-label="返回首页" title="返回首页"><img src="/assets/w9/nav-home-door.webp" alt="" /></a>
+        <a class="image-button nav-home" data-lite-label="首页" href="/home.html" aria-label="返回首页" title="返回首页"><img data-theme-src="/assets/w9/nav-home-door.webp" alt="" /></a>
         <p class="quota" aria-label="使用额度"><span>5小时：—</span><i aria-hidden="true"></i><span>本周：—</span></p>
-        <button id="theme" class="image-button nav-theme" type="button" aria-label="切换明暗主题" title="切换明暗主题"><img src="/assets/w9/nav-theme-lamp.webp" alt="" /></button>
+        <button id="theme" class="image-button nav-theme" data-lite-label="主题" type="button" aria-label="切换主题（插画深色 / 原浅色 / Lite）" title="切换主题（插画深色 / 原浅色 / Lite）"><img data-theme-src="/assets/w9/nav-theme-lamp.webp" alt="" /></button>
       </header>
       <section class="line-bar" aria-label="聊天线路">
-        <button id="main-line" class="line-entry" type="button" aria-label="切换到主线" title="主线"><img src="/assets/w9/chat-line-main.webp" alt="" /></button>
+        <button id="main-line" class="line-entry" type="button" aria-label="切换到主线" title="主线">主线</button>
         <div class="branch-entry-wrap">
-          <button id="branch-menu-toggle" class="line-entry" type="button" aria-label="查看测试分支" title="测试分支" aria-expanded="false"><img src="/assets/w9/chat-line-branch.webp" alt="" /></button>
+          <button id="branch-menu-toggle" class="line-entry" type="button" aria-label="查看测试分支" title="测试分支" aria-expanded="false">分支</button>
           <div id="branch-menu" class="branch-menu" hidden>
             <label for="lines">未归档线路</label>
             <select id="lines" aria-label="当前线路"></select>
@@ -49,6 +51,7 @@
       </div>
       <p id="error" class="error" role="alert"></p>
     </main>
+    <script src="/chat-diagnostics.js"></script>
     <script type="module" src="/quota.js"></script>
     <script type="module" src="/app.js"></script>
   </body>

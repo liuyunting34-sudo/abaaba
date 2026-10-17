@@ -1,0 +1,101 @@
+/* Appearance only: the same document, timeline nodes and application scripts. */
+.lite-home-copy { display: none; }
+html[data-theme="lite"] {
+  color-scheme: light;
+  --ng-bg: #f3f2ee;
+  --ng-bg-deep: #eae8e2;
+  --ng-surface: #fffefa;
+  --ng-surface-soft: #e9e7df;
+  --ng-process-bg: #e9e7df;
+  --ng-text-primary: #302f2a;
+  --ng-text-secondary: #66645c;
+  --ng-text-faint: #79766c;
+  --ng-ink: #302f2a;
+  --ng-ink-secondary: #59564c;
+  --ng-gold: #ddd1b8;
+  --ng-gold-bright: #775c30;
+  --ng-line: #d4d1c7;
+  --ng-line-strong: #a9a18e;
+}
+html[data-theme="lite"] body,
+html[data-theme="lite"] .chat-shell,
+html[data-theme="lite"] .composer-wrap { background: var(--ng-bg); color: var(--ng-text-primary); }
+html[data-theme="lite"] .page-edge,
+html[data-theme="lite"] .home-hero,
+html[data-theme="lite"] .home-lettering,
+html[data-theme="lite"] .calendar-frame-art,
+html[data-theme="lite"] .data-bottom-art,
+html[data-theme="lite"] .image-button img,
+html[data-theme="lite"] .home-entry img,
+html[data-theme="lite"] .line-entry img,
+html[data-theme="lite"] .app-tile,
+html[data-theme="lite"] .game-entry-icon { display: none; }
+
+html[data-theme="lite"] .site-header {
+  grid-template-columns: 58px minmax(0, 1fr) 58px;
+  min-height: 64px;
+  height: auto;
+  padding: 8px var(--ng-page-gutter);
+}
+html[data-theme="lite"] .site-header .image-button,
+html[data-theme="lite"] .image-button {
+  width: auto;
+  height: auto;
+  min-width: 44px;
+  min-height: 40px;
+  margin: 0;
+  align-self: center;
+  padding: 8px;
+  border: 1px solid var(--ng-line);
+  border-radius: 8px;
+  color: var(--ng-text-primary);
+  background: var(--ng-surface);
+  font-size: 14px;
+}
+html[data-theme="lite"] .image-button::before,
+html[data-theme="lite"] .home-entry::before { content: attr(data-lite-label); }
+html[data-theme="lite"] .site-header .quota { gap: 5px; color: var(--ng-text-secondary); font-size: clamp(10px, 2.8vw, 14px); }
+html[data-theme="lite"] .site-header .quota i { height: 12px; }
+html[data-theme="lite"] .line-entry { border-color: var(--ng-line); border-radius: 8px; opacity: 1; color: var(--ng-text-secondary); }
+html[data-theme="lite"] .line-entry[aria-current="true"] { border-color: var(--ng-gold-bright); color: var(--ng-text-primary); background: var(--ng-surface); }
+html[data-theme="lite"] .line-entry[aria-current="true"]::after { display: none; }
+html[data-theme="lite"] .message-meta { color: var(--ng-text-secondary); }
+html[data-theme="lite"] .user-message .message-meta { margin: 0 0 7px; }
+html[data-theme="lite"] .bubble.user,
+html[data-theme="lite"] .bubble.assistant { padding: 14px 16px; border: 1px solid var(--ng-line); border-image: none; border-radius: 10px; color: var(--ng-ink); }
+html[data-theme="lite"] .bubble.user { background: #e5e0d3; }
+html[data-theme="lite"] .bubble.assistant { background: var(--ng-surface); }
+html[data-theme="lite"] .process-card summary { min-height: 40px; padding: 9px 14px; border: 1px solid var(--ng-line); border-radius: 8px; background: var(--ng-surface-soft); color: var(--ng-text-primary); }
+html[data-theme="lite"] .process-body { background: var(--ng-process-bg); }
+html[data-theme="lite"] .event { color: var(--ng-text-primary); border-color: var(--ng-line); }
+html[data-theme="lite"] .event.error,
+html[data-theme="lite"] .error { color: #a12f3a; }
+html[data-theme="lite"] .composer textarea { outline: none; box-shadow: none; }
+html[data-theme="lite"] .composer textarea:focus-visible { outline: 2px solid var(--ng-gold-bright); }
+
+html[data-theme="lite"] .home-shell { grid-template-rows: 70px minmax(0, 1fr) 120px; }
+html[data-theme="lite"] .home-theme { top: 16px; right: var(--ng-page-gutter); }
+html[data-theme="lite"] .home-hero-wrap { position: static; display: grid; grid-row: 2; place-items: center; }
+html[data-theme="lite"] .lite-home-copy { display: block; text-align: center; }
+html[data-theme="lite"] .lite-home-copy h1 { margin: 0 0 18px; font-size: clamp(28px, 6vw, 42px); font-weight: 500; }
+html[data-theme="lite"] .lite-home-copy p { color: var(--ng-text-secondary); }
+html[data-theme="lite"] .home-entries { gap: clamp(28px, 8vw, 70px); }
+html[data-theme="lite"] .home-entry { width: 100px; height: 52px; border: 1px solid var(--ng-line); border-radius: 10px; background: var(--ng-surface); color: var(--ng-text-primary); text-decoration: none; }
+
+html[data-theme="lite"] .library-scroll { margin-top: 0; padding: 20px 0 32px; }
+html[data-theme="lite"] .calendar-shell { width: 100%; min-height: 0; margin: 0 auto; }
+html[data-theme="lite"] .calendar-content { padding: 16px 8px; border: 1px solid var(--ng-line); border-radius: 10px; }
+html[data-theme="lite"] .calendar-heading { position: static; display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; height: auto; margin: 0; padding: 0; gap: 8px; }
+html[data-theme="lite"] .calendar-heading h1 { position: static; width: auto; margin: 0; font-size: 18px; transform: none; }
+html[data-theme="lite"] .calendar-heading button { position: static; width: 36px; height: 36px; transform: none; }
+html[data-theme="lite"] .calendar-heading button:first-child,
+html[data-theme="lite"] .calendar-heading button:last-child { transform: none; }
+html[data-theme="lite"] .weekday-row { color: var(--ng-text-secondary); }
+html[data-theme="lite"] .calendar-day { min-height: 38px; background: var(--ng-surface-soft); color: var(--ng-text-primary); }
+html[data-theme="lite"] .calendar-day.blank::before { color: var(--ng-text-faint); }
+html[data-theme="lite"] .calendar-day.has-diary { color: var(--ng-gold-bright); }
+html[data-theme="lite"] .calendar-day.has-diary::after { box-shadow: none; }
+html[data-theme="lite"] .app-grid { width: 100%; margin: 18px auto 0; gap: 12px; }
+html[data-theme="lite"] .app-entry { align-content: stretch; }
+html[data-theme="lite"] .app-entry > span:last-child { display: grid; width: 100%; min-height: 56px; place-items: center; padding: 12px 4px; border: 1px solid var(--ng-line); border-radius: 8px; background: var(--ng-surface); font-size: 14px; transform: none; }
+html[data-theme="lite"] .game-entry-page { min-height: 80px; }
