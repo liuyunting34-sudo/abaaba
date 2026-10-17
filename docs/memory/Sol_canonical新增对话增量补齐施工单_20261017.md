@@ -4,6 +4,79 @@
 >
 > 本单只处理 canonical NightG 正式主线新增对话的增量补齐。不是 M8 启动，不修改 NightG AGENTS，不处理安静书架，不补 diary span。
 
+## 0. 当前 blocker 的正式处理：先把既有 Codex 增量能力窄移植回 main
+
+栖迟已正确 STOP：当前 `main` 缺少既有 Codex rollout 增量导入工具及 `M2ProvisionalQueue.syncIncremental()` 等配套能力；实现仍在历史分支 `qichi/archive-ingress-v2-20260927`。**尚未读取或处理本轮新增正文。**
+
+本项不是重新设计，也不是授权整枝 merge。
+
+### 固定裁决
+
+**禁止把 `qichi/archive-ingress-v2-20260927` 整枝 merge / rebase 到当前 main。**
+
+该历史分支在 Codex ingress 之后继续承载了大量 M7 test-store、日记、M5、live recall 与历史状态施工，当前任务只需要其中已经实际使用过的 Codex 增量能力闭包。
+
+同时，**不要只 cherry-pick `a00ac46`**。该提交建立在前置队列 / 面板修复之上，当前 main 缺少这些前置变化；单独拿主提交会得到不完整实现。
+
+### 迁移方式
+
+从当前 `main` 建新的工作分支。旧分支只作为代码参考源。
+
+按下列提交顺序理解能力闭包，但**只移植相关代码 / 测试 hunk，不带这些提交里的历史状态文档，不覆盖当前 CURRENT_HANDOFF，不恢复旧阶段状态**：
+
+1. `dfa8fac` — M2 queue 支持可配置 `maxInFlight`，面板使用 4 个在途包；
+2. `c3350dd` — 已存在的模型资料文件内容未变化时复用，不重复覆盖；
+3. `0fb192d` — Windows 下资料文件被占用时使用内容指纹 fallback 文件，保持面板交付可用；
+4. `a00ac46` — Codex rollout baseline + delta ingress 主实现：
+   - 新增 `src/memory/codex-rollout-ingress.mjs`；
+   - 新增 `scripts/import-nightg-codex-history.mjs`；
+   - 新增 `tests/memory-codex-rollout-ingress.test.mjs`；
+   - 接入 `scripts/m2-preprocess-panel.mjs`；
+   - 恢复 `M2ProvisionalQueue.syncIncremental()` 所需的 incremental / complete-exchange 行为；
+   - 支持 Codex 实际存在的连续 user visible items 后再出现 assistant 的 `complete_exchange_multi_user` 边界；
+5. `e4729b` — 已在真实 Codex backlog 中发现并修复的自动补包问题：开放的 incremental 来源在旧包完成后也应补足空出的模型处理槽位。
+
+**不要移植 `43baf91` 及其后的历史分支提交。** `43baf91` 是显式诊断重跑覆盖，与本轮 canonical delta 导入无关；再往后已经进入其它阶段施工。
+
+### 重要：不要整文件覆盖当前 main
+
+当前 main 的 `public/m2-preprocess-panel.html` 已有后来独立进入 main 的错误展示修复（例如 `b6c24dd`）。因此：
+
+- 新增文件可按上述已验收实现恢复；
+- 已存在文件必须按 hunk / 行为窄移植；
+- 保留当前 main 后来的独立修复；
+- 遇到同一区域实质冲突时 STOP，不能用旧分支整文件覆盖。
+
+### 真实数据开始前的窄确认
+
+能力移植完成后，先只跑与本次能力直接相关的无模型检查：
+
+- `tests/memory-codex-rollout-ingress.test.mjs`；
+- `tests/memory-archive-incremental.test.mjs`；
+- `tests/memory-m2-provisional.test.mjs` 中受本次改动影响的现有测试；
+- `node --check scripts/m2-preprocess-panel.mjs`；
+- `git diff --check`。
+
+如果上述测试因当前 main 的后来接口变化需要**最小兼容调整**，只做兼容，不改变 Codex ingress / M2 语义。
+
+通过后再继续本施工单后面的真实增量同步。
+
+### 复用现有 high-water，禁止误建第二条 baseline
+
+开始真实同步前，先核对本机现有 Codex ingress 状态：
+
+- `source_object_id`；
+- canonical thread identity；
+- 已验证的 containers / prefix hash；
+- 现有 extracted / processed high-water；
+- 当前本体正式主线实际 thread 是否仍与这套 state 对应。
+
+如果已有已验收状态与当前正式主线 identity 一致，**继续从它的 verified high-water 增量追加，不重新建立 baseline、不重新编号旧历史**。
+
+如果本体正式 thread identity 已变化，或既有 state 无法机械证明与当前 canonical 连续：
+
+> STOP，把实际 identity / high-water 差异交 Sol；不要把新 thread 强塞进旧 source，也不要靠正文相似度拼接。
+
 ## 当前任务
 
 只做一件事：

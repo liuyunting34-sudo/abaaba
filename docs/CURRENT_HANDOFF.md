@@ -10,7 +10,8 @@
 - **明确不做**：M8 pilot store、安静书架、diary span、R2 改动、NightG AGENTS、M7 本地清理、R1/R3 改动。
 - 若进入需要青翎执行 Gemini / GLM 人工步骤的节点，只停在该人工节点并报告最小所需动作；不要为绕过人工步骤另造自动化。
 - 本施工单的 STOP 只约束本施工线；另有青翎 + Sol 的独立明确施工单且写入范围不冲突时，可以并行，但不得自行预做未授权事项。
-- next：栖迟按本施工单执行；完成或遇到真实 blocker 后更新本固定入口并 STOP。
+- blocker 已由 Sol 裁决：当前 main 确实缺少旧分支中的 Codex incremental ingress 闭包。**不整枝 merge，不单独 cherry-pick a00ac46**；按当前施工单第 0 节，从历史提交 `dfa8fac → c3350dd → 0fb192d → a00ac46 → e4729b` 窄移植相关代码/测试 hunk，并保留 main 后续独立修复。禁止带回旧阶段文档与后续 M7/M5/日记施工。
+- next：栖迟先完成上述能力闭包窄移植与无模型窄测试；通过后继续同一施工单的 canonical 新增对话增量补齐。若发生实质冲突或 source identity / high-water 不连续则 STOP。
 
 ## full-stack M7 与后续交接
 
