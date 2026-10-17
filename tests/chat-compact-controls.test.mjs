@@ -35,7 +35,7 @@ test("composer has no ornamental bottom gap and only empty chat errors collapse"
   const composerRules = [...css.matchAll(/(?:^|\n)\s*\.composer\s*\{([^}]+)\}/g)].map(match => match[1]);
   const paddingRules = composerRules.filter(rule => /(?:^|;)\s*padding:/.test(rule));
   assert.equal(paddingRules.length, 2, "desktop and phone retain their own spacing");
-  for (const rule of paddingRules) assert.match(rule, /padding:\s*\d+px var\(--ng-page-gutter\) env\(safe-area-inset-bottom, 0px\)/);
+  for (const rule of paddingRules) assert.match(rule, /padding:\s*\d+px var\(--ng-page-gutter\) calc\(4px \+ env\(safe-area-inset-bottom, 0px\)\)/);
   assert.match(css, /\.chat-shell\s*\{[^}]*height:\s*100dvh/);
   assert.match(html, /<p id="error" class="error" role="alert"><\/p>/);
   for (const id of ["composer", "message", "send", "add-menu-toggle"]) assert.match(html, new RegExp(`id="${id}"`));
