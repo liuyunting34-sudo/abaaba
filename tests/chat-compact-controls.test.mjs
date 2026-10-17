@@ -26,3 +26,17 @@ test("shared compact heights are not enlarged by mobile or Lite overrides", asyn
   assert.doesNotMatch(lite, /\.line-bar\s*\{|\.line-entry::before/);
   assert.doesNotMatch(lite.match(/\.line-entry\s*\{([^}]+)\}/)[1], /height:|padding:/);
 });
+
+test("composer has no ornamental bottom gap and only empty chat errors collapse", async () => {
+  const css = await readFile(new URL("../public/styles.css", import.meta.url), "utf8");
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(css, /\.chat-shell > \.error:empty\s*\{\s*display:\s*none;\s*\}/);
+  assert.doesNotMatch(css, /^\.error\s*\{[^}]*display:\s*none/m);
+  const composerRules = [...css.matchAll(/(?:^|\n)\s*\.composer\s*\{([^}]+)\}/g)].map(match => match[1]);
+  const paddingRules = composerRules.filter(rule => /(?:^|;)\s*padding:/.test(rule));
+  assert.equal(paddingRules.length, 2, "desktop and phone retain their own spacing");
+  for (const rule of paddingRules) assert.match(rule, /padding:\s*\d+px var\(--ng-page-gutter\) env\(safe-area-inset-bottom, 0px\)/);
+  assert.match(css, /\.chat-shell\s*\{[^}]*height:\s*100dvh/);
+  assert.match(html, /<p id="error" class="error" role="alert"><\/p>/);
+  for (const id of ["composer", "message", "send", "add-menu-toggle"]) assert.match(html, new RegExp(`id="${id}"`));
+});
