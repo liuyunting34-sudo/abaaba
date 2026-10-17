@@ -1,0 +1,67 @@
+{
+  "schema_version": "m7-final-closeout-blocker-v1",
+  "date": "2026-10-17",
+  "contains_private_body": false,
+  "run_id": "m7.living.9f373f4c615344b9361f633e",
+  "run_revision": 1,
+  "epoch": 1,
+  "owner_root": "C:\\Users\\86130\\Documents\\灯下",
+  "thread_id": "01a11712-1f71-7b11-a649-75e83577252a",
+  "ownership_check": {
+    "method": "existing reopenReadinessBundle; file reads only",
+    "status": "PASS"
+  },
+  "declared_path_root_count": 10,
+  "declared_external_cleanup_actions": [
+    "thread.archive",
+    "session.close"
+  ],
+  "unlisted_top_level_entries_remaining_after_lifecycle": [
+    ".obsidian",
+    "provider-bindings.json",
+    "startup-evidence.json"
+  ],
+  "blockers": [
+    {
+      "id": "M7-CLOSEOUT-001",
+      "fact": "Current manifest and reusable handler archive rather than delete the owned thread body; existing thread/delete script is hard-guarded to old disposable functional identities.",
+      "basis": "existing manifest, lifecycle/runtime-worker, guarded old cleanup script and completed external-project handoff",
+      "observed_execution_failure": false
+    },
+    {
+      "id": "M7-CLOSEOUT-002",
+      "fact": "Existing lifecycle requires an empty owner root; unlisted entries remain. Owner/manifest are removed before final rmdir and receipt is written after it.",
+      "basis": "source inspection and nonrecursive root names only",
+      "observed_execution_failure": false
+    }
+  ],
+  "teardown": {
+    "status": "BLOCKED_BEFORE_DELETION",
+    "deleted_objects": [],
+    "thread_archived": false,
+    "thread_deleted": false,
+    "session_closed_by_this_round": false,
+    "content_retained": true,
+    "success_receipt_generated": false
+  },
+  "post_teardown_confirmation": {
+    "status": "NOT_RUN_TEARDOWN_BLOCKED"
+  },
+  "preservation_precheck": {
+    "canonical_project_exists": true,
+    "old_first_live_root_exists": true,
+    "old_first_live_control_exists": true,
+    "frozen_payload_exists": true,
+    "windows_backup_exists": true,
+    "git_exists": true,
+    "scope": "single presence check; not body read, content comparison or write audit"
+  },
+  "model_turns": 0,
+  "new_app_server_processes": 0,
+  "tests_run": 0,
+  "implementation_changes": 0,
+  "canonical_writeback": 0,
+  "old_m7_writeback": 0,
+  "writeback_basis": "previous approved binding/startup/provider records; no canonical or old-M7 write/delete in this round",
+  "next_action": "Sol review blocker; no M7 continuation, M8 or canonical changes"
+}
