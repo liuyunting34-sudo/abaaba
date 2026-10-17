@@ -6,6 +6,15 @@
 
 ## full-stack M7（当前唯一跨线施工入口）
 
+### 当前任务：SKILL 独立空白 CLI 测试（2026-10-17，失败后清理 / STOP）
+
+- 青翎要求 embedding 先等待她与 Sol 讨论，继续第二项；第三项尚未提供。
+- 首读：`docs/full-stack-m7/青翎转交_SKILL独立空白CLI测试施工单_20261017.md` → `docs/full-stack-m7/栖迟_SKILL空白CLI下载落盘失败与停止记录_20261017.md`。
+- 青翎已批准仅本次临时 workspace-write + 终端联网 + on-request，沿用宿主 unelevated。实际启动一个空白 CLI，由它用官方 helper 下载安全测试 Skill；得到网络响应后，写临时 repo.zip 被拒绝。**失败阶段为下载缓存落盘，未安装、未开第二会话验证发现或使用，不是完整成功。**
+- 同时发现测试接线偏差：栖迟选择的非交互 `codex exec` 虽传 on-request，实际 turn_context 却为 never。不能声称按批准的完整权限形态已验证；此为具体证据，不据此否定所有 CLI 入口的审批 / 安装能力。
+- 临时项目 / CODEX_HOME / 登录缓存副本 / 会话 / 原始日志及部署 helper 已按完整绝对路径删除，存在检查均 false；仅保留无私人资料的工程记录。原 M7 / 本体 / 现有 Skill / 全局 config/auth 未修改，无权限绕过、Git fallback 或额外测试。
+- working branch：本地 `qichi/skill-cli-isolated-20261017`，承接本地 R1 缺口文档提交 `e36c073`，本条与结果记录随本地文档提交保存，不推送。next action：本项 STOP，等青翎 + Sol 决定；不换入口重跑，不提前施工后续。正式搬迁权限仍未决定。
+
 ### 当前任务：R1 受限 Embedding（2026-10-17，本地）
 
 - 当前状态：**M7 TEST PERIOD EXTENDED / R1 EMBEDDING BLOCKED: NO DIRECTLY REUSABLE PROJECT CAPABILITY / NOT IMPLEMENTED / STOP**。青翎明确延长测试期并逐项转交三项任务；目前只收到第一项，不推测其余两项。此前日常试用收尾是历史结果，不再作为当前任务已结束的状态。
@@ -72,4 +81,4 @@
 ---
 
 更新时间：2026-10-17
-更新者：栖迟（青翎延长测试期；第一项 R1 受限 Embedding 因无可直接复用能力按单 STOP；本地记录和提交，不推送；此前已交付结论保留为历史）
+更新者：栖迟（R1 Embedding 等待讨论；SKILL 空白 CLI 在下载落盘失败且实际审批不符后清理并 STOP；本地记录和提交、不推送；第三项尚未收到）
