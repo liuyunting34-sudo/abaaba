@@ -1,7 +1,7 @@
 {
   "schema": "canonical-delta-review-receipt-v1",
   "date": "2026-10-18",
-  "status": "MODEL_ANSWERS_SAVED_AWAITING_SOL_RESOLUTIONS",
+  "status": "SOL_RESOLUTIONS_APPLIED_DELTA_PREPROCESSING_COMPLETE",
   "source_object_id": "nightg-codex-era-visible-v1",
   "thread_id": "019e58e5-58f1-7622-896c-8aebfa63f2d2",
   "previous_verified_message_count": 17051,
@@ -12,7 +12,7 @@
   "high_water": {
     "canonical": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016ad38d09d59c81919121799172f5445b",
     "extracted": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016ad38d09d59c81919121799172f5445b",
-    "processed": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_005aa97512d0b233016ac0af70f37887d0b87bdf78148b85c5"
+    "processed": "codex:019e58e5-58f1-7622-896c-8aebfa63f2d2:msg_03a041cb0138bc16016ad38d09d59c81919121799172f5445b"
   },
   "ingress_processed_head": null,
   "pending_delta": {
@@ -22,13 +22,22 @@
   },
   "incomplete_tail": null,
   "ingress_synced_at": "2026-10-17T14:59:39.095Z",
-  "state_sha256": "85e293c6d6b10e803cb07e6ac27fe86e853b3d23864b22859374ab47e0ea45fc",
+  "state_sha256": "74cd14a0e3e97fa94a503dcd3779dd2b9eb12bbd3301dbf42274a4185bf6d9bc",
   "checks": {
     "package_ids_exact_delta": true,
     "unique_delta_ids": true,
     "expected_thread_only": true,
     "visible_mainline_only": true,
-    "package_edges_complete": true
+    "package_edges_complete": true,
+    "all_five_provisional_complete": true,
+    "processed_reaches_0077": true,
+    "expected_visible_mainline_thread_only": true,
+    "old_72_packages_unchanged": true,
+    "model_outputs_candidates_reviews_seams_unchanged": true,
+    "source_snapshot_unchanged": true,
+    "ingress_state_unchanged_no_sync": true,
+    "original_auto_merges_preserved": true,
+    "no_pending_delta_or_incomplete_tail": true
   },
   "packages": [
     {
@@ -113,8 +122,14 @@
         ]
       },
       "resolutions": {
-        "boundary": null,
-        "seam": null
+        "boundary": {
+          "resolution_id": "m2.boundary-resolution.1c6c2a5194657e7d975de9f77b1b9613",
+          "decision": "REPLACE_SEGMENTS"
+        },
+        "seam": {
+          "resolution_id": "m2.seam-resolution.d80c1d7b9afcb1942396e158916948fe",
+          "decision": "KEEP_SPLIT"
+        }
       },
       "attempts": [
         {
@@ -131,7 +146,10 @@
           "at": "2026-10-17T15:32:07.559Z",
           "sha256": "f3d844d5995dfa838d01d1e33158b15146727e295f4a23e3fb166619ac575dbd"
         }
-      ]
+      ],
+      "status": "provisional-complete",
+      "final_segment_count": 11,
+      "final_left_seam": "KEEP_SPLIT"
     },
     {
       "package_id": "PKG-0074",
@@ -185,7 +203,10 @@
         "conflicts": []
       },
       "resolutions": {
-        "boundary": null,
+        "boundary": {
+          "resolution_id": "m2.boundary-resolution.5eb7642b477355bb3cdb53c0b673adc2",
+          "decision": "REPLACE_SEGMENTS"
+        },
         "seam": null
       },
       "attempts": [
@@ -203,7 +224,10 @@
           "at": "2026-10-17T15:27:34.440Z",
           "sha256": "0e3ef1e331b8551d108a837db4495aba4b584bb23b8ca746ae8f32a82fc9f2e9"
         }
-      ]
+      ],
+      "status": "provisional-complete",
+      "final_segment_count": 4,
+      "final_left_seam": "MERGE_ACROSS_BLOCK"
     },
     {
       "package_id": "PKG-0075",
@@ -295,7 +319,10 @@
         "conflicts": []
       },
       "resolutions": {
-        "boundary": null,
+        "boundary": {
+          "resolution_id": "m2.boundary-resolution.e0d8880939ac36449798823589a18467",
+          "decision": "REPLACE_SEGMENTS"
+        },
         "seam": null
       },
       "attempts": [
@@ -320,7 +347,10 @@
           "at": "2026-10-17T16:01:20.322Z",
           "sha256": "2e0a1673198fca892f16eddad9181db1f8f31c5c7d30a7b13e25ba6a8baef718"
         }
-      ]
+      ],
+      "status": "provisional-complete",
+      "final_segment_count": 24,
+      "final_left_seam": "MERGE_ACROSS_BLOCK"
     },
     {
       "package_id": "PKG-0076",
@@ -383,8 +413,14 @@
         ]
       },
       "resolutions": {
-        "boundary": null,
-        "seam": null
+        "boundary": {
+          "resolution_id": "m2.boundary-resolution.60d9eff8905dea4468add0c916a849d0",
+          "decision": "REPLACE_SEGMENTS"
+        },
+        "seam": {
+          "resolution_id": "m2.seam-resolution.5feab59224992b59db2c438da8a720d3",
+          "decision": "KEEP_SPLIT"
+        }
       },
       "attempts": [
         {
@@ -401,7 +437,10 @@
           "at": "2026-10-17T15:30:53.821Z",
           "sha256": "b8ddcbd555739a9e8a0bcb434d564ad1f5806a467ad0f1bea68dc92d65f61881"
         }
-      ]
+      ],
+      "status": "provisional-complete",
+      "final_segment_count": 18,
+      "final_left_seam": "KEEP_SPLIT"
     },
     {
       "package_id": "PKG-0077",
@@ -438,7 +477,10 @@
       },
       "resolutions": {
         "boundary": null,
-        "seam": null
+        "seam": {
+          "resolution_id": "m2.seam-resolution.926b7f448ac02d92d75c79cb4e25799c",
+          "decision": "MERGE_ACROSS_BLOCK"
+        }
       },
       "attempts": [
         {
@@ -455,7 +497,13 @@
           "at": "2026-10-17T16:03:55.960Z",
           "sha256": "b5fd38dae801a999b4896f2be86641fc163ecad69ab7fdd4c1c7da9ff083ace1"
         }
-      ]
+      ],
+      "status": "provisional-complete",
+      "final_segment_count": 15,
+      "final_left_seam": "MERGE_ACROSS_BLOCK"
     }
-  ]
+  ],
+  "resolution_authority": "Sol decision relayed verbatim by Qingling on 2026-10-18; mechanically applied by Qichi",
+  "reviewed_state_sha256": "85e293c6d6b10e803cb07e6ac27fe86e853b3d23864b22859374ab47e0ea45fc",
+  "applied_at": "2026-10-17T16:31:37.860Z"
 }
