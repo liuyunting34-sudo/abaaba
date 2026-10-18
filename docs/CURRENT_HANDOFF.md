@@ -4,17 +4,15 @@
 
 ## 当前施工：M8 foreground 正式接线补口
 
-- **状态：FOREGROUND NARROW FIX IMPLEMENTED / SYNTHETIC CHECKS PASS / DEPLOYED REGISTRATION PASS / HOOK TRUST + CLIENT RELOAD PENDING / AWAITING SOL INCREMENTAL REVIEW**。尚未放行为“只等自然使用”，也不声称真实眼前页已经创建或自然注入通过。
-- 工作分支：`qichi/m8-long-term-store-20261018`；本次增量代码/测试/证据提交 `43bb99a`；施工依据 `docs/memory/Sol_M8眼前页正式接线与查询接口补口施工单_20261018.md`（`0f5b0cc`）。**当前唯一结果入口就是本节**，无正文证据 `docs/memory/m8-foreground-wiring-receipt-20261018.json`。本次只交 Sol 复核增量，不重审旧阶段。
-- **实际工具**：原四项 Archive / Diary 查询仍只读；新增 `write_current_foreground_page`（create / replace / archive / delete）和 `read_current_foreground_page`（explicit-view，仅 current）。写身份在项目受控入口绑定，不接受调用方的 actor；严格 schema 拒绝聊天派生字段，约800字只提醒不改正文。没有青翎写入 UI、后台生成器或新治理工具。
-- **物理状态**：`C:\Users\86130\Documents\黑风寨-大熊猫饲养计划\记忆系统\canonical\foreground\current\state.json`。首次由 NightG 自主 create 时才产生；current 和追溯用 history 数组放在同一原子生命周期记录里，避免一半替换一半归档。正式状态文件当前不存在；read/hook 不创建空文件、不返回占位上下文，history 不自动注入。沿用现有 M1/M6 lifecycle 与 injection decision，不引入第二套眼前页语义。
-- **正式 hook**：项目 `.codex/hooks.json` 增加原生 `SessionStart`，matcher=`^(startup|clear|fork|compact)$`。startup/clear/fork 对应新线程边界，compact 对应 post-compaction；ordinary-round 和 resume 不再次投递。`commandWindows` 保留 PowerShell `&`。实际入口为本体 `记忆系统\程序\scripts\canonical-foreground-hook.mjs`，只读 current；明确当前对话新表达优先。原项目共读 `UserPromptSubmit` 不变，用户级对话落档 `PostCompact` 未改。官方依据：[SessionStart / compact](https://learn.chatgpt.com/docs/hooks#sessionstart)；同版本 `0.163.0-alpha.10.2` 的 session 源码也确认 compaction 后排入 Compact SessionStart。没有自建 hook 框架。
-- **日记 schema**：`diary_overall` 可无 anchors；`explicit_anchors` 与 `self_contained` 都必须提供非空 anchors。M4 运行语义、R1/R2/R3、Archive / Diary 数据和 PKG-0077 cutoff 均未改。
-- **本轮窄结果**：8项新合成测试 + 3项直接相关旧工具路由测试共11项各自通过；覆盖生命周期/重开、身份及chat-derived拒绝、软限不裁切、三个触发点/普通轮次/空页/history、项目作用域、schema、Windows命令启动及不同MCP进程的并发写入不丢历史。首轮4项因沙箱临时目录rename被拒绝，仅按审批在普通临时目录重跑这4项；严格SDK输入修正只重跑其1项，最后文件写入互斥调整只跑直接涉及的5项。没有全量或模型测试。正式部署入口完成 MCP initialize/tools-list，六个工具及读写标记正确，tool calls=0/model calls=0；本体 AGENTS hash保持 `A0AB430289D3549A2C5EE33C265F889FB6921AD38D36711C2F5A125533EC59A3`，official Memory=false/false。
-- **部署与恢复**：5个新增/修改运行模块已同步至本体 `记忆系统\程序`，不接回工程checkout。原 config/hooks/runtime 配置备份位于本体 `.codex\backups\m8-foreground-20261018`，本地部署收据为 `记忆系统\foreground-connection-receipt.json`。若撤回，只移除本次 SessionStart、两个 foreground 工具白名单，并恢复 runtime 的 foreground 配置；不整文件覆盖后来改动，不删未来 NightG 已写的眼前页，不动 Archive/Diary。
-- **写入冲突**：同项目可能存在多个MCP进程，因此写操作用单个排他文件锁；同时写入时失败返回，不覆盖另一项。锁不会自动抢占；异常中断留下锁时需按具体现场处理，不静默忽略。这不是新的权限或恢复框架。
-- **剩余用户动作**：新增 hook 的 hash 必须由青翎在 Codex 的钩子设置中审核信任，栖迟未写信任状态、未绕过审核。静态接线后需要完整重启客户端加载新工具/钩子；此前那次重启发生在本次新增之前，不能抵扣。Sol 增量复核通过并完成信任/重载后，才进入真正 NATURAL USE PENDING。
-- **STOP**：不读取真实 Archive/日记来制造成功记录，不代 NightG 写 foreground 或改 AGENTS，不发送测试消息，不造测试生活、不追加同步、不重建库、不跑旧阶段、不继续搬迁或清理。
+- **状态：SOL INCREMENTAL REVIEW ACCEPTED / FOREGROUND WIRING ACCEPTED / USER HOOK TRUST + CLIENT RESTART PENDING**。本轮代码与直接相关合成证据通过 Sol 增量复核；不再追加 synthetic smoke，也不改写为“自然使用已通过”。
+- 工作分支仍为 `qichi/m8-long-term-store-20261018`；本次实现提交 `43bb99a`，结果发布 head `9dad263`。施工单 `docs/memory/Sol_M8眼前页正式接线与查询接口补口施工单_20261018.md` 已完成；无正文证据 `docs/memory/m8-foreground-wiring-receipt-20261018.json` 保留。
+- **Sol 复核结论**：原四项 Archive / Diary 查询保持只读；新增 `write_current_foreground_page` / `read_current_foreground_page` 的 NightG-only 身份绑定、authored-text 边界、current/history 生命周期、软上限、空页、普通轮次不注入、explicit-view 与日记 focus schema 对齐均符合当前合同。没有发现需要重建长期库、重跑 M7 / Archive403 / PKG-0073～0077 或改变 M4 语义的问题。
+- **hook 复核结论**：项目 `.codex/hooks.json` 的 `SessionStart` matcher=`^(startup|clear|fork|compact)$` 与当前 Codex hook source 相符；`compact` 是 post-compaction 恢复点，`fork` 是真实 SessionStart source；hook 的 `additionalContext` 输出形态与 `additionalContextLimit: 0` 均符合当前实现。实际入口仍是本体 `记忆系统\程序\scripts\canonical-foreground-hook.mjs`，不依赖工程 checkout。
+- **正式 foreground 仍为空**：`记忆系统\canonical\foreground\current\state.json` 当前不存在。Sol 复核没有创建正文、没有调用真实 Archive / 日记、没有发模型测试消息。只有 NightG 以后主动 create 才会产生正式 state。
+- **现在唯一剩余动作是青翎完成 hook trust，再完整重启 Codex Desktop**。此前重启发生在本次新增 hook / tool 之前，不能抵扣。
+- **Windows 当前 trust 操作口径**：不要把 Desktop 设置页里“enabled / 已审批”的显示本身当成信任已落盘的证据。当前上游仍有 Windows Desktop 无法可靠写入 project hook `trusted_hash` 的公开问题；优先从该 NightG 项目根目录启动交互式 `codex` 终端 TUI，在 hook review / `/hooks` 流程中核对并信任本次新增的 SessionStart hook。若 review 列表同时出现其它未识别 / 不属于本次项目的 pending hooks，**不要使用一键 Trust all**，停止并交 Sol / 栖迟核对；当前上游 review 流程存在把多个 pending hooks 一并授权的已知风险。
+- 青翎完成 trust 后退出终端 TUI，**完整关闭并重启 Codex Desktop**。不需要栖迟再发送测试消息或人工制造 foreground。若新客户端正常加载，本阶段随即进入真正的 **NATURAL USE PENDING**：NightG 正常生活，按自身判断使用 Archive / Diary / foreground；自然遇到问题再按实际现象处理。
+- **STOP 保持**：不代 NightG 写 foreground，不代改 AGENTS，不读取真实历史制造成功记录，不追加 canonical 同步 / final delta，不重建库，不清理旧 M7 / 游戏 / 共读 / 递物箱，不开始 M9 / M10 / W10 / W11。
 
 ## 上一交接：M8 长期记忆库与本体查询入口接线（历史，当前状态以上方为准）
 
