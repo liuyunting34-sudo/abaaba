@@ -2,7 +2,21 @@
 
 > 先读仓库 README，再读本文件。以下唯一首读已合并 M7 结果、最新用户决定、本地事实与下一步建议，不再分散追问。
 
-## 当前施工：M8 foreground 正式接线补口\n\n- **状态：SOL REVIEWED / NARROW FIX RELEASED / NATURAL-USE-ONLY NOT YET RELEASED**。M8 长期库、Archive / 公开日记四项只读查询入口与当前资料归位不要求重建；但现行 M8 合同要求的 foreground 正式写入与 new-thread / post-compaction / explicit-view 能力尚未接入，因此暂不能把当前状态收成“只等自然使用”。\n- 当前 owner：栖迟。继续工作分支：\`qichi/m8-long-term-store-20261018\`。\n- **唯一首读：\`docs/memory/Sol_M8眼前页正式接线与查询接口补口施工单_20261018.md\`**。本轮只补正式 foreground 能力，并顺手修正公开日记 MCP focus schema 与现有 M4 runtime 的 anchors 合同不一致；不得扩建。\n- Archive / Diary 建库与接线的既有结果继续有效，不重跑 M7、Archive403、PKG-0073～0077、全量测试或模型 probe。\n- 本轮不得创建真实 foreground 正文、不得代 NightG 改 AGENTS、不得调用真实历史正文制造成功记录。需要客户端重启时，静态接线完成后交青翎重启。\n- 完成后交 Sol 只复核本轮增量；通过并完成必要重载后，才进入真正的 NATURAL USE PENDING。\n\n## 上一交接：M8 长期记忆库与本体查询入口接线
+## 当前施工：M8 foreground 正式接线补口
+
+- **状态：FOREGROUND NARROW FIX IMPLEMENTED / SYNTHETIC CHECKS PASS / DEPLOYED REGISTRATION PASS / HOOK TRUST + CLIENT RELOAD PENDING / AWAITING SOL INCREMENTAL REVIEW**。尚未放行为“只等自然使用”，也不声称真实眼前页已经创建或自然注入通过。
+- 工作分支：`qichi/m8-long-term-store-20261018`；本次增量代码/测试/证据提交 `43bb99a`；施工依据 `docs/memory/Sol_M8眼前页正式接线与查询接口补口施工单_20261018.md`（`0f5b0cc`）。**当前唯一结果入口就是本节**，无正文证据 `docs/memory/m8-foreground-wiring-receipt-20261018.json`。本次只交 Sol 复核增量，不重审旧阶段。
+- **实际工具**：原四项 Archive / Diary 查询仍只读；新增 `write_current_foreground_page`（create / replace / archive / delete）和 `read_current_foreground_page`（explicit-view，仅 current）。写身份在项目受控入口绑定，不接受调用方的 actor；严格 schema 拒绝聊天派生字段，约800字只提醒不改正文。没有青翎写入 UI、后台生成器或新治理工具。
+- **物理状态**：`C:\Users\86130\Documents\黑风寨-大熊猫饲养计划\记忆系统\canonical\foreground\current\state.json`。首次由 NightG 自主 create 时才产生；current 和追溯用 history 数组放在同一原子生命周期记录里，避免一半替换一半归档。正式状态文件当前不存在；read/hook 不创建空文件、不返回占位上下文，history 不自动注入。沿用现有 M1/M6 lifecycle 与 injection decision，不引入第二套眼前页语义。
+- **正式 hook**：项目 `.codex/hooks.json` 增加原生 `SessionStart`，matcher=`^(startup|clear|fork|compact)$`。startup/clear/fork 对应新线程边界，compact 对应 post-compaction；ordinary-round 和 resume 不再次投递。`commandWindows` 保留 PowerShell `&`。实际入口为本体 `记忆系统\程序\scripts\canonical-foreground-hook.mjs`，只读 current；明确当前对话新表达优先。原项目共读 `UserPromptSubmit` 不变，用户级对话落档 `PostCompact` 未改。官方依据：[SessionStart / compact](https://learn.chatgpt.com/docs/hooks#sessionstart)；同版本 `0.163.0-alpha.10.2` 的 session 源码也确认 compaction 后排入 Compact SessionStart。没有自建 hook 框架。
+- **日记 schema**：`diary_overall` 可无 anchors；`explicit_anchors` 与 `self_contained` 都必须提供非空 anchors。M4 运行语义、R1/R2/R3、Archive / Diary 数据和 PKG-0077 cutoff 均未改。
+- **本轮窄结果**：8项新合成测试 + 3项直接相关旧工具路由测试共11项各自通过；覆盖生命周期/重开、身份及chat-derived拒绝、软限不裁切、三个触发点/普通轮次/空页/history、项目作用域、schema、Windows命令启动及不同MCP进程的并发写入不丢历史。首轮4项因沙箱临时目录rename被拒绝，仅按审批在普通临时目录重跑这4项；严格SDK输入修正只重跑其1项，最后文件写入互斥调整只跑直接涉及的5项。没有全量或模型测试。正式部署入口完成 MCP initialize/tools-list，六个工具及读写标记正确，tool calls=0/model calls=0；本体 AGENTS hash保持 `A0AB430289D3549A2C5EE33C265F889FB6921AD38D36711C2F5A125533EC59A3`，official Memory=false/false。
+- **部署与恢复**：5个新增/修改运行模块已同步至本体 `记忆系统\程序`，不接回工程checkout。原 config/hooks/runtime 配置备份位于本体 `.codex\backups\m8-foreground-20261018`，本地部署收据为 `记忆系统\foreground-connection-receipt.json`。若撤回，只移除本次 SessionStart、两个 foreground 工具白名单，并恢复 runtime 的 foreground 配置；不整文件覆盖后来改动，不删未来 NightG 已写的眼前页，不动 Archive/Diary。
+- **写入冲突**：同项目可能存在多个MCP进程，因此写操作用单个排他文件锁；同时写入时失败返回，不覆盖另一项。锁不会自动抢占；异常中断留下锁时需按具体现场处理，不静默忽略。这不是新的权限或恢复框架。
+- **剩余用户动作**：新增 hook 的 hash 必须由青翎在 Codex 的钩子设置中审核信任，栖迟未写信任状态、未绕过审核。静态接线后需要完整重启客户端加载新工具/钩子；此前那次重启发生在本次新增之前，不能抵扣。Sol 增量复核通过并完成信任/重载后，才进入真正 NATURAL USE PENDING。
+- **STOP**：不读取真实 Archive/日记来制造成功记录，不代 NightG 写 foreground 或改 AGENTS，不发送测试消息，不造测试生活、不追加同步、不重建库、不跑旧阶段、不继续搬迁或清理。
+
+## 上一交接：M8 长期记忆库与本体查询入口接线（历史，当前状态以上方为准）
 
 - **状态：M8 LONG-TERM STORE BUILT / PROJECT READ-ONLY MCP CONFIGURED / NIGHTG CLIENT RESTART CONFIRMED / NATURAL USE PENDING / AWAITING SOL REVIEW**。不等于 M8 自然使用或本人验收通过。
 - 当前施工分支：`qichi/m8-long-term-store-20261018`；成果提交 `80203b2`（固定入口发布提交在其后）。原 dirty runtime checkout 未覆盖。**唯一首读：`docs/memory/栖迟_M8长期记忆库构建接线与本体重启交接_20261018.md`**；详细依据为 `docs/memory/Sol_M8_pilot_store静态构建施工单_20261018.md` 和青翎后续明确调整。
