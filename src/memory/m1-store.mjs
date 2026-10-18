@@ -122,6 +122,40 @@ export class M1MemoryStore {
     if (incidentalBinding) { const stale = { ...incidentalBinding, status: "stale", stale_reason: `CORRECT:${correctionType}`, invalidated_at: this.now().toISOString() }; const { integrity: _incidentalIntegrity, ...incidentalBody } = stale; stale.integrity = integrityHash(incidentalBody); await atomicJson(this.#incidentalBinding(objectId), stale); }
     return structuredClone(next);
   }
+  async advancePublicDiaryCanonical({ objectId, expectedCurrentRevision, sourcePointer, content, provenance, metadata = {}, contentIntegrityStatus }) {
+    const index = await readJson(this.#index(objectId));
+    if (!index || index.state !== "active" || index.kind !== "public_diary") throw new Error("source advance requires an active public diary");
+    if (!Number.isInteger(expectedCurrentRevision) || expectedCurrentRevision < 1 || index.current_revision !== expectedCurrentRevision) throw new Error("public diary source advance revision CAS mismatch");
+    if (typeof sourcePointer !== "string" || !sourcePointer.trim()) throw new Error("public diary source advance requires an explicit source pointer");
+    if (typeof content !== "string") throw new Error("public diary source advance requires explicit content");
+    const validatedProvenance = validateProvenance(provenance);
+    const current = await this.readCanonical(objectId, expectedCurrentRevision);
+    const integrityStatus = contentIntegrityStatus ?? current.payload.content_integrity_status;
+    if (integrityStatus !== current.payload.content_integrity_status) throw new Error("public diary source advance cannot change content integrity status");
+    const revision = expectedCurrentRevision + 1;
+    const next = makeEnvelope({
+      objectId,
+      schemaVersion: current.schema_version,
+      revision,
+      sourcePointer,
+      effectiveAt: this.now().toISOString(),
+      payload: { content, provenance: validatedProvenance, metadata: structuredClone(metadata), content_integrity_status: integrityStatus },
+      parentRevision: expectedCurrentRevision,
+      supersedesRevision: expectedCurrentRevision,
+    });
+    next.source_advance = { change_kind: "source_advance" };
+    const { integrity: _old, ...body } = next; next.integrity = integrityHash(body);
+    await atomicJson(this.#rev(index.kind, objectId, revision), next);
+    await atomicJson(this.#index(objectId), { ...index, current_revision: revision });
+    await this.markDerivedForRebuild(objectId, "SOURCE_ADVANCE");
+    const binding = await readJson(this.#diaryBinding(objectId));
+    if (binding) {
+      const stale = { ...binding, status: "stale", stale_reason: "SOURCE_ADVANCE", invalidated_at: this.now().toISOString() };
+      const { integrity: _bindingIntegrity, ...bindingBody } = stale; stale.integrity = integrityHash(bindingBody);
+      await atomicJson(this.#diaryBinding(objectId), stale);
+    }
+    return structuredClone(next);
+  }
   async suppressCanonical({ objectId, allowExplicitR3 = false, allowExplicitDiaryRead = false, reason = null }) {
     if (!await this.readCanonical(objectId)) throw new Error("canonical object is not active");
     const lifecycle = { object_id: objectId, state: "suppressed", suppressed_at: this.now().toISOString(), scope: { r1_auto: false, r2_auto: false, r3_auto: false, incidental_auto: false, explicit_r3: allowExplicitR3 === true, explicit_diary_read: allowExplicitDiaryRead === true }, reason };

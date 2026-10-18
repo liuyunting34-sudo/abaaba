@@ -52,6 +52,7 @@ export const CURRENT_CONVERSATION_PRIORITY = "current_conversation_wins";
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/;
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]{7,127}$/;
 const HASH_RE = /^[a-f0-9]{64}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function assertPlainObject(value, label) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`${label} must be an object`);
@@ -97,11 +98,26 @@ export function validateProvenance(input) {
   assertText(value.source_era, "provenance source_era");
   assertText(value.source_type, "provenance source_type");
   assertText(value.source_range, "provenance source_range");
-  const hasDate = typeof value.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.date);
+  const hasDate = typeof value.date === "string" && DATE_RE.test(value.date);
+  const hasDateRange = value.date_range && typeof value.date_range === "object" &&
+    DATE_RE.test(String(value.date_range.start ?? "")) && DATE_RE.test(String(value.date_range.end ?? "")) &&
+    value.date_range.start <= value.date_range.end;
   const hasRange = value.time_range && typeof value.time_range === "object" &&
     typeof value.time_range.start === "string" && typeof value.time_range.end === "string";
-  if (!hasDate && !hasRange) throw new Error("provenance requires a date or time_range");
+  if (value.date !== undefined && !hasDate) throw new Error("provenance date must be YYYY-MM-DD");
+  if (value.date_range !== undefined && !hasDateRange) throw new Error("provenance date_range is invalid");
+  if (!hasDate && !hasDateRange && !hasRange) throw new Error("provenance requires a date, date_range, or time_range");
   return structuredClone(value);
+}
+
+export function validateDiaryDateScope(input, label = "diary date_scope") {
+  const value = assertPlainObject(input, label);
+  if (!new Set(["single_date", "source_date_range"]).has(value.kind)) throw new Error(`${label} kind is invalid`);
+  if (!DATE_RE.test(String(value.start ?? "")) || !DATE_RE.test(String(value.end ?? ""))) throw new Error(`${label} dates must be YYYY-MM-DD`);
+  if (value.kind === "single_date" && value.start !== value.end) throw new Error(`${label} single_date must have equal bounds`);
+  if (value.kind === "source_date_range" && value.start >= value.end) throw new Error(`${label} source_date_range must have increasing bounds`);
+  if (!new Set(["source_heading", "body_and_filename", "filename_only"]).has(value.basis)) throw new Error(`${label} basis is invalid`);
+  return { kind: value.kind, start: value.start, end: value.end, basis: value.basis };
 }
 
 export function makeEnvelope({

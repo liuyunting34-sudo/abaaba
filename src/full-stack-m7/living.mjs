@@ -101,7 +101,7 @@ async function projectLibrary(profile, store) {
   for (const [date, bodies] of byDate) await writeFile(path.join(root, "public-diaries", `${date}.md`), bodies.join("\n\n"), { encoding: "utf8", flag: "wx" });
   await json(path.join(root, "foreground-page/current.json"), null);
   // Preserve the real frozen ledger text; do not invent a numeric balance.
-  const sourceText = await readFile(path.join(profile.roots.workspace, "NightG记忆库/黑风寨小账本.md"), "utf8");
+  const sourceText = await readFile(path.join(profile.roots.workspace, "连续资料/黑风寨小账本.md"), "utf8");
   await json(path.join(root, "ledger/ledger.json"), { projectionOnly: true, sourceText, transactions: [], incomeRules: [] });
 }
 

@@ -1,4 +1,5 @@
 import { integrityHash, normalizeVisibleMainlineRecord, validateEnvelope, validateProvenance } from "./contracts.mjs";
+import { validateManualSemanticFinal, validateManualSemanticSeamFinal } from "./m2-manual-final.mjs";
 
 export const M2_DEFAULTS = Object.freeze({ target_body_chars: 40_000, halo_body_chars: 5_000, packing_version: "m2-packing-v1", boundary_mode: "message" });
 export const ATTACHMENT_PLACEHOLDERS = Object.freeze({ image: "[图片]", video: "[视频]", audio: "[音频]", file: "[文件]", unknown: "[附件]" });
@@ -180,6 +181,88 @@ export function validateMechanicalBlocks(source, blocks, options = {}) {
   return true;
 }
 
+function validateMechanicalCoverage(source, blocks) {
+  if (!Array.isArray(blocks) || !blocks.length) throw new Error("mechanical blocks are required");
+  const known = new Set(source.messages.map((message) => message.id));
+  const covered = new Set();
+  const flattened = [];
+  for (const block of blocks) {
+    for (const id of block?.core?.message_ids ?? []) {
+      if (!known.has(id)) throw new Error(`unknown message ID: ${id}`);
+      if (covered.has(id)) throw new Error(`illegal CORE overlap: ${id}`);
+      covered.add(id);
+      flattened.push(id);
+    }
+  }
+  if (covered.size !== known.size) throw new Error("CORE omission");
+  if (!equal(flattened, source.messages.map((message) => message.id))) throw new Error("CORE source order or range mismatch");
+}
+
+export function validateAppendStableMechanicalBlocks(source, blocks, candidates, evidence, options = {}, fingerprintMessages = source.messages) {
+  validateMechanicalCoverage(source, blocks);
+  if (!Array.isArray(fingerprintMessages) || fingerprintMessages.length !== source.messages.length) throw new Error("append-stable fingerprint source length mismatch");
+  const normalizedFingerprintMessages = fingerprintMessages.map((raw, index) => ({ id: requiredText(raw?.id, `fingerprint message ${index} ID`), ...normalizeVisibleMainlineRecord(raw) }));
+  if (!equal(normalizedFingerprintMessages, source.messages)) throw new Error("append-stable fingerprint source differs from canonical messages");
+  if (!Array.isArray(candidates) || candidates.length !== blocks.length) throw new Error("append-stable validation requires every candidate");
+  if (!Array.isArray(evidence) || evidence.length !== blocks.length) throw new Error("append-stable validation requires per-package evidence");
+  const positions = new Map(source.messages.map((message, index) => [message.id, index]));
+  const seenEpochFingerprints = new Set();
+  const epochs = [];
+  let priorFingerprint = null;
+  for (let index = 0; index < blocks.length; index++) {
+    const item = evidence[index];
+    const block = blocks[index];
+    const candidate = candidates[index];
+    if (!item || typeof item !== "object") throw new Error("append-stable package evidence is invalid");
+    requiredText(item.package_id, "append-stable package ID");
+    const fingerprint = requiredText(item.source_fingerprint, "append-stable source fingerprint");
+    if (!/^[a-f0-9]{64}$/.test(fingerprint)) throw new Error("append-stable source fingerprint is invalid");
+    if (item.ordinal !== index || block.ordinal !== index) throw new Error("append-stable package ordinal is not continuous");
+    if (item.block_id !== block.block_id || item.candidate_revision_id !== candidate?.revision_id) throw new Error("append-stable package identity binding mismatch");
+    if (item.source_object_id !== undefined && item.source_object_id !== source.object_id) throw new Error("append-stable source object identity mismatch");
+    if (fingerprint !== priorFingerprint) {
+      if (seenEpochFingerprints.has(fingerprint)) throw new Error("append-stable source fingerprint reappears non-contiguously");
+      seenEpochFingerprints.add(fingerprint);
+      epochs.push({ fingerprint, first: index, after: index + 1, sourceCount: item.source_message_count });
+      priorFingerprint = fingerprint;
+    } else {
+      if (epochs.at(-1).sourceCount !== item.source_message_count) throw new Error("append-stable epoch scan count is inconsistent");
+      epochs.at(-1).after = index + 1;
+    }
+  }
+  let nextStartIndex = 0, previousScanCount = 0;
+  for (const epoch of epochs) {
+    const epochBlocks = blocks.slice(epoch.first, epoch.after);
+    const firstId = epochBlocks[0].core.start_id;
+    const lastId = epochBlocks.at(-1).core.end_id;
+    const startIndex = positions.get(firstId);
+    const lastIndex = positions.get(lastId);
+    if (startIndex === undefined || lastIndex === undefined || lastIndex < startIndex) throw new Error("append-stable epoch CORE boundary is unknown");
+    const endIndex = lastIndex + 1;
+    if (startIndex !== nextStartIndex) throw new Error("append-stable epoch coverage is not continuous");
+    const scanCount = epoch.sourceCount === undefined ? endIndex : epoch.sourceCount;
+    if (!Number.isInteger(scanCount) || scanCount < endIndex || scanCount < previousScanCount || scanCount > source.messages.length) throw new Error("append-stable epoch scan count is invalid");
+    if (integrityHash(fingerprintMessages.slice(0, scanCount)) !== epoch.fingerprint) throw new Error("append-stable epoch source fingerprint mismatch");
+    const prefixSource = { ...source, messages: source.messages.slice(0, scanCount) };
+    const expected = packArchiveMessageRange(prefixSource, options, { start_index: startIndex, end_index: scanCount });
+    if (epochBlocks.length > expected.length || (scanCount === endIndex && expected.length !== epochBlocks.length)) throw new Error("append-stable epoch mechanical block count mismatch");
+    for (let local = 0; local < epochBlocks.length; local++) {
+      const actual = epochBlocks[local];
+      const target = { ...expected[local], ordinal: epoch.first + local };
+      if (!equal(actual.depends_on, target.depends_on)) throw new Error("stale canonical revision");
+      if (!equal(actual.core, target.core) || !equal(actual.source_range, target.source_range)) throw new Error("append-stable CORE source range mismatch");
+      if (!equal(actual.left_halo, target.left_halo) || !equal(actual.right_halo, target.right_halo)) throw new Error("append-stable halo boundary mismatch");
+      if (!equal(actual.processing, target.processing) || actual.block_id !== target.block_id || actual.ordinal !== target.ordinal || actual.core_body_chars !== target.core_body_chars) throw new Error("append-stable packing version or block identity mismatch");
+      if (!equal(validateProvenance(actual.provenance), source.provenance)) throw new Error("append-stable block provenance mismatch");
+    }
+    nextStartIndex = endIndex;
+    previousScanCount = scanCount;
+  }
+  if (nextStartIndex !== source.messages.length) throw new Error("append-stable final epoch does not reach current source head");
+  if (epochs.at(-1).fingerprint !== integrityHash(fingerprintMessages)) throw new Error("append-stable final epoch fingerprint is not current");
+  return true;
+}
+
 function contiguousSegments(coreIds, segments) {
   if (!Array.isArray(segments) || !segments.length) throw new Error("semantic segments are required");
   const positions = new Map(coreIds.map((id, i) => [id, i]));
@@ -290,20 +373,28 @@ export function createSeamArtifact(left, right, leftCandidate, rightCandidate, g
   };
 }
 
-export function assertSealable({ source, blocks, candidates, reviews, seams, operation, packingOptions = {}, resolutions = {} }) {
-  validateMechanicalBlocks(source, blocks, packingOptions);
+export function assertSealable({ source, blocks, candidates, reviews, seams, operation, packingOptions = {}, appendStableEvidence = null, appendStableSourceMessages = null, resolutions = {}, manualSemanticFinals = {}, manualSemanticSeamFinals = {}, manualFinalAllowlist = { packages: [], seams: [] } }) {
+  if (appendStableEvidence === null) validateMechanicalBlocks(source, blocks, packingOptions);
+  else validateAppendStableMechanicalBlocks(source, blocks, candidates, appendStableEvidence, packingOptions, appendStableSourceMessages ?? source.messages);
   if (operation?.status !== "completed") throw new Error("unfinished operation cannot SEALED archive");
   if (operation.result_ref !== source.object_id) throw new Error("completed operation does not belong to this canonical archive");
-  if (candidates?.length !== blocks.length || reviews?.length !== blocks.length) throw new Error("every block requires Gemini and GLM evidence");
-  if (seams?.length !== Math.max(0, blocks.length - 1)) throw new Error("every adjacent mechanical block requires seam review");
+  if (candidates?.length !== blocks.length || reviews?.length !== blocks.length) throw new Error("every block requires a candidate and a semantic evidence slot");
+  if (seams?.length !== Math.max(0, blocks.length - 1)) throw new Error("every adjacent mechanical block requires seam evidence slot");
   for (const id of Object.keys(resolutions.boundaries ?? {})) if (!candidates.some((candidate, i) => candidate.revision_id === id && ["PASS", "FLAGGED"].includes(reviews[i]?.boundary_review))) throw new Error("boundary resolution refers to an unrelated review");
-  for (const id of Object.keys(resolutions.seams ?? {})) if (!seams.some((seam) => seam.seam_id === id && ["FLAGGED", "NEEDS_REVIEW"].includes(seam.decision))) throw new Error("seam resolution refers to an unrelated or resolved seam");
+  for (const id of Object.keys(resolutions.seams ?? {})) if (!seams.some((seam) => seam?.seam_id === id && ["FLAGGED", "NEEDS_REVIEW"].includes(seam.decision))) throw new Error("seam resolution refers to an unrelated or resolved seam");
   for (let i = 0; i < blocks.length; i++) {
     const candidate = candidates[i]; const review = reviews[i]; const block = blocks[i];
     if (candidate?.block_id !== block.block_id || !equal(candidate.depends_on, block.depends_on) || !equal(candidate.core, block.core) || !equal(candidate.source_range, block.source_range) || !equal(candidate.halo, { left: block.left_halo, right: block.right_halo })) throw new Error("candidate revision or source range mismatch");
     if (candidate.state !== "CANDIDATE" || candidate.revision_id !== candidateRevisionId(block, candidate.processing)) throw new Error("candidate revision identity mismatch");
     if (!equal(validateProvenance(candidate.provenance), block.provenance)) throw new Error("candidate provenance mismatch");
     contiguousSegments(block.core.message_ids, candidate.segments);
+    const manual = manualSemanticFinals[candidate.revision_id];
+    if (manual) {
+      if (review || resolutions.boundaries?.[candidate.revision_id]) throw new Error("manual semantic final cannot masquerade as model review or boundary resolution");
+      const completeExchangeBoundaryAfterIds = source.messages.filter((message, index) => message.role === "assistant" && (index === source.messages.length - 1 || source.messages[index + 1].role === "user" || source.messages[index + 1].source_frame !== message.source_frame)).map((message) => message.id);
+      validateManualSemanticFinal(manual, candidate, manual, { allowlist: manualFinalAllowlist.packages, completeExchangeBoundaryAfterIds });
+      continue;
+    }
     if (review?.candidate_revision_id !== candidate.revision_id || review.review_id !== reviewArtifactId(candidate, review.processing) || !equal(review.depends_on, block.depends_on) || !["PASS", "FLAGGED"].includes(review.boundary_review) || !equal(validateProvenance(review.provenance), block.provenance) || !equal(review.source_range, block.source_range)) throw new Error("GLM boundary review is missing or invalid");
     if (review.labels.length !== candidate.segments.length) throw new Error("GLM labels are incomplete");
     for (let j = 0; j < review.labels.length; j++) {
@@ -319,6 +410,13 @@ export function assertSealable({ source, blocks, candidates, reviews, seams, ope
   }
   for (let i = 0; i < seams.length; i++) {
     const seam = seams[i];
+    const seamKey = `${candidates[i].revision_id}:${candidates[i + 1].revision_id}`;
+    const manual = manualSemanticSeamFinals[seamKey];
+    if (manual) {
+      if (seam) throw new Error("manual semantic seam final cannot masquerade as model seam evidence");
+      validateManualSemanticSeamFinal(manual, candidates[i], candidates[i + 1], manual, { allowlist: manualFinalAllowlist.seams });
+      continue;
+    }
     if (seam?.left_block !== blocks[i].block_id || seam?.right_block !== blocks[i + 1].block_id || seam.left_candidate_revision_id !== candidates[i].revision_id || seam.right_candidate_revision_id !== candidates[i + 1].revision_id || seam.seam_id !== seamArtifactId(blocks[i], blocks[i + 1], candidates[i], candidates[i + 1], seam.processing) || !equal(seam.depends_on, blocks[i].depends_on) || !equal(seam.canonical_ranges, { left: blocks[i].core, right: blocks[i + 1].core })) throw new Error("seam adjacency or revision mismatch");
     if (!SEAM_DECISIONS.has(seam.decision)) throw new Error("invalid seam decision");
     const resolution = resolutions.seams?.[seam.seam_id];
@@ -335,15 +433,18 @@ export function assertSealable({ source, blocks, candidates, reviews, seams, ope
   }
   const sealedSegments = [];
   for (let i = 0; i < candidates.length; i++) {
+    const manual = manualSemanticFinals[candidates[i].revision_id];
     const boundaryResolution = resolutions.boundaries?.[candidates[i].revision_id];
-    const finalSegments = boundaryResolution?.segments ?? candidates[i].segments;
-    const finalLabels = boundaryResolution?.labels ?? reviews[i].labels;
+    const finalSegments = manual?.final_segments ?? boundaryResolution?.segments ?? candidates[i].segments;
+    const finalLabels = manual?.navigation ?? boundaryResolution?.labels ?? reviews[i].labels;
     const pieces = finalSegments.map((segment, j) => ({
       start_id: segment.start_id, end_id: segment.end_id,
-      navigation_labels: [finalLabels[j].label],
+      navigation_labels: manual ? [...finalLabels[j].navigation_labels] : [finalLabels[j].label],
       component_ranges: [{ start_id: segment.start_id, end_id: segment.end_id, candidate_revision_id: candidates[i].revision_id }],
     }));
-    if (i > 0 && (resolutions.seams?.[seams[i - 1].seam_id]?.decision ?? seams[i - 1].decision) === "MERGE_ACROSS_BLOCK") {
+    const seamKey = i > 0 ? `${candidates[i - 1].revision_id}:${candidates[i].revision_id}` : null;
+    const finalSeamDecision = i > 0 ? manualSemanticSeamFinals[seamKey]?.decision ?? resolutions.seams?.[seams[i - 1]?.seam_id]?.decision ?? seams[i - 1]?.decision : null;
+    if (i > 0 && finalSeamDecision === "MERGE_ACROSS_BLOCK") {
       const prior = sealedSegments.pop();
       const next = pieces.shift();
       sealedSegments.push({
@@ -359,8 +460,10 @@ export function assertSealable({ source, blocks, candidates, reviews, seams, ope
     source_range: { canonical: source.provenance.source_range, start_id: source.messages[0].id, end_id: source.messages.at(-1).id },
     provenance: structuredClone(source.provenance),
     block_ids: blocks.map((block) => block.block_id), candidate_revision_ids: candidates.map((candidate) => candidate.revision_id),
-    seam_ids: seams.map((seam) => seam.seam_id),
+    seam_ids: seams.map((seam) => seam?.seam_id ?? null),
     resolution_ids: [...Object.values(resolutions.boundaries ?? {}), ...Object.values(resolutions.seams ?? {})].map((resolution) => resolution.resolution_id),
+    semantic_final_artifact_ids: Object.values(manualSemanticFinals).map((artifact) => artifact.artifact_id),
+    semantic_seam_final_artifact_ids: Object.values(manualSemanticSeamFinals).map((artifact) => artifact.artifact_id),
     segments: sealedSegments,
     state: "SEALED",
   };

@@ -1,5 +1,7 @@
 # Sol：M8 pilot store 静态构建施工单（2026-10-18）
 
+> 青翎2026-10-18最新明确决定：本库放在本体当前项目并长期沿用，后续不为M9另建同内容正式库。具体目标为 `C:\Users\86130\Documents\黑风寨-大熊猫饲养计划\记忆系统`，与V0.4、游戏、黑风寨递物箱并列；生活资料区先空置，不按旧文件名认定重要性或迁移价值。本体正式来源不动。本单其余静态构建、来源兼容性gate、未activation、NightG自改AGENTS及失败STOP边界保留。接入后才逐项迁移其它资料/工具，确认旧物无依赖再清理，本轮不删除。以下pilot仅表示尚在验收，不表示一次性可删除测试生活。
+
 > 状态：**RELEASED / M8 PRE-START / STORE BUILD ONLY / NO ACTIVATION**
 >
 > 本单只做一件事：
@@ -14,7 +16,7 @@ M8 不是继续 M7 测试生活，也不是把 M7 test store 原地扶正。
 
 1. 得到真实、稳定的 M8 pilot root 与相关候选接口地址；
 2. 让 NightG 在这些真实地址稳定后自行更新自己的 AGENTS；
-3. 在 activation 前再做一次短 final delta / cutover；
+3. 在activation前另做必要的短final delta / cutover，不为进入M9另建同内容库；
 4. 四水位汇合后才真正切入 M8 使用。
 
 **本轮结束时 NightG 仍未进入 M8 正式使用。**
@@ -34,7 +36,7 @@ M8 不是继续 M7 测试生活，也不是把 M7 test store 原地扶正。
 - 从 **current canonical source** 生成一套新的、独立的 `M8 pilot store`；
 - 只复用已经验收的代码、schema、规则、配置和生成流程；
 - 不复用 M7 的 database、cache、model session、opportunity state、测试聊天或其它测试生活内容性产物；
-- pilot store 是可重建派生层，不是新的 canonical source；
+- 本库是长期派生记忆层，不替代canonical生活来源，不整库丢弃回档；
 - M5 / 偶然浮现继续保持 RETIRED；
 - R0 / R1 / R2 / R3 语义不因进入 M8 而自行改写。
 
@@ -92,7 +94,7 @@ canonical 对话最新已验收的本批预处理状态：
 要求：
 
 - 与 M7 test root 明确分离；
-- 与 production root 明确分离；
+- 与本体原始资料文件分开存放；验收后同根沿用，不另造production root；
 - 不覆盖 canonical source；
 - 不搬动 NightG 当前正式资料；
 - 不借本轮整理散落资料；
@@ -239,7 +241,7 @@ M8 正式运行后等待 NightG 自然使用即可。
 
 至少确认：
 
-1. M8 root 与 M7 test root / production root / canonical source 不同；
+1. M8 root与M7 test root分离，不覆盖canonical原始资料；长期位置按青翎最新决定保留；
 2. pilot store 中没有 M7 test-life provenance；
 3. 已使用的 canonical 派生成果均通过当前兼容性 / integrity gate；
 4. PKG-0073～0077 的人工裁决没有被重写；
