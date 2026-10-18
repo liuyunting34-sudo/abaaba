@@ -6,6 +6,7 @@ import { M3Recall } from './m3-locator.mjs';
 import { M4DiaryRecall } from './m4-diary.mjs';
 import { M7ArchiveLiveRecall } from './m7-live-recall.mjs';
 import { parseOfficialMemoryConfig } from './official-memory.mjs';
+import { openCanonicalForeground } from './canonical-foreground.mjs';
 
 // Inactive engineering entry, not an MCP registration or an activation switch.
 // Reuses the accepted cross-era Archive pagination and the actual M3/M4 classes.
@@ -48,10 +49,11 @@ async function openConfiguredMemory(configFile, active) {
   const archive = new M7ArchiveLiveRecall({ projectRoot: project, memoryRoot: memory, byEra, byLocator, identityByEra });
   const diary = new M4DiaryRecall({ store, aliases: config.aliases });
   // An explicit absent foreground is not a fabricated page or an enabled hook.
-  if (config.foreground.state !== 'NOT_INSTANTIATED' || (await store.listCanonicalObjectIds('foreground_current')).length) throw Error('candidate foreground differs from its declared source state');
+  const foreground = active && config.foreground.state === 'READY_EMPTY_ALLOWED' ? await openCanonicalForeground(configFile, { cwd: process.cwd() }) : null;
+  if (!foreground && (config.foreground.state !== 'NOT_INSTANTIATED' || (await store.listCanonicalObjectIds('foreground_current')).length)) throw Error('candidate foreground differs from its declared source state');
   return {
-    config, store, archive, diary,
-    foregroundHook: reason => foregroundInjectionDecision(null, reason),
-    describeBinding: () => ({ active, memory_root: memory, archive_sources: byEra.size, archive_locators: byLocator.size, diary_interface: 'M4DiaryRecall', governance_interface: 'M1MemoryStore', foreground: 'NOT_INSTANTIATED', m5: 'RETIRED', fallback: null, model_calls: 0, mcp_registered: false }),
+    config, store, archive, diary, foreground,
+    foregroundHook: reason => foreground ? foreground.hook(reason) : foregroundInjectionDecision(null, reason),
+    describeBinding: () => ({ active, memory_root: memory, archive_sources: byEra.size, archive_locators: byLocator.size, diary_interface: 'M4DiaryRecall', governance_interface: 'M1MemoryStore', foreground: foreground ? 'READY_EMPTY_ALLOWED' : 'NOT_INSTANTIATED', m5: 'RETIRED', fallback: null, model_calls: 0, mcp_registered: false }),
   };
 }

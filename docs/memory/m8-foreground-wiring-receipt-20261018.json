@@ -1,0 +1,43 @@
+{
+  "schema": "m8-foreground-wiring-review-v1",
+  "date": "2026-10-18",
+  "branch": "qichi/m8-long-term-store-20261018",
+  "order_commit": "0f5b0cc",
+  "project": "C:/Users/86130/Documents/黑风寨-大熊猫饲养计划",
+  "runtime_entry": "记忆系统/程序/scripts/start-canonical-memory.mjs",
+  "foreground_hook": "记忆系统/程序/scripts/canonical-foreground-hook.mjs",
+  "state_file": "记忆系统/canonical/foreground/current/state.json",
+  "history": "history array in the same atomic lifecycle record; explicit trace only",
+  "state_file_exists": false,
+  "registered_tools": {
+    "search_archive_history": "read-only",
+    "read_archive_history_segment": "read-only",
+    "recall_public_diary": "read-only",
+    "read_public_diary": "read-only",
+    "write_current_foreground_page": "write; project NightG identity bound outside arguments",
+    "read_current_foreground_page": "read-only; current only"
+  },
+  "hook_event": "SessionStart",
+  "sources": ["startup", "clear", "fork", "compact"],
+  "existing_coreading_unchanged": true,
+  "existing_postcompact_capture_unchanged": true,
+  "hook_trust": "USER_REVIEW_PENDING",
+  "client_reload": "PENDING_FOR_THIS_INCREMENT",
+  "mcp_initialize_and_tools_list": "PASS_ON_DEPLOYED_ENTRY",
+  "distinct_focused_tests_passed": 11,
+  "test_commands": [
+    "node --test tests/canonical-foreground.test.mjs tests/canonical-memory-tools.test.mjs (6 pass; 4 sandbox-temp rename denied)",
+    "node --test --test-name-pattern='create/replace|only the bound|native SessionStart|foreground tools' tests/canonical-foreground.test.mjs (4/4 pass in normal temporary directory after approval)",
+    "node --test --test-name-pattern='foreground tools' tests/canonical-foreground.test.mjs (1/1 after strict SDK schema adjustment)",
+    "node --test --test-name-pattern='create/replace|only the bound|separate MCP|foreground tools|native SessionStart' tests/canonical-foreground.test.mjs (5/5 after cross-process writer exclusion)"
+  ],
+  "official_memory": { "use_memories": false, "generate_memories": false },
+  "agents_unchanged_sha256": "A0AB430289D3549A2C5EE33C265F889FB6921AD38D36711C2F5A125533EC59A3",
+  "archive_diary_config_unchanged": true,
+  "real_body_tool_calls": 0,
+  "real_foreground_writes": 0,
+  "model_calls": 0,
+  "full_suite": false,
+  "natural_injection": "NOT_TESTED",
+  "next_action": "Sol incremental review; Qingling hook trust and client restart; no further synthetic or real-life smoke"
+}
