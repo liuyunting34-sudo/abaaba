@@ -2,7 +2,7 @@
 
 > 先读仓库 README，再读本文件。以下唯一首读已合并 M7 结果、最新用户决定、本地事实与下一步建议，不再分散追问。
 
-## 当前施工：M8 长期记忆库与本体查询入口接线
+## 当前施工：M8 foreground 正式接线补口\n\n- **状态：SOL REVIEWED / NARROW FIX RELEASED / NATURAL-USE-ONLY NOT YET RELEASED**。M8 长期库、Archive / 公开日记四项只读查询入口与当前资料归位不要求重建；但现行 M8 合同要求的 foreground 正式写入与 new-thread / post-compaction / explicit-view 能力尚未接入，因此暂不能把当前状态收成“只等自然使用”。\n- 当前 owner：栖迟。继续工作分支：\`qichi/m8-long-term-store-20261018\`。\n- **唯一首读：\`docs/memory/Sol_M8眼前页正式接线与查询接口补口施工单_20261018.md\`**。本轮只补正式 foreground 能力，并顺手修正公开日记 MCP focus schema 与现有 M4 runtime 的 anchors 合同不一致；不得扩建。\n- Archive / Diary 建库与接线的既有结果继续有效，不重跑 M7、Archive403、PKG-0073～0077、全量测试或模型 probe。\n- 本轮不得创建真实 foreground 正文、不得代 NightG 改 AGENTS、不得调用真实历史正文制造成功记录。需要客户端重启时，静态接线完成后交青翎重启。\n- 完成后交 Sol 只复核本轮增量；通过并完成必要重载后，才进入真正的 NATURAL USE PENDING。\n\n## 上一交接：M8 长期记忆库与本体查询入口接线
 
 - **状态：M8 LONG-TERM STORE BUILT / PROJECT READ-ONLY MCP CONFIGURED / NIGHTG CLIENT RESTART CONFIRMED / NATURAL USE PENDING / AWAITING SOL REVIEW**。不等于 M8 自然使用或本人验收通过。
 - 当前施工分支：`qichi/m8-long-term-store-20261018`；成果提交 `80203b2`（固定入口发布提交在其后）。原 dirty runtime checkout 未覆盖。**唯一首读：`docs/memory/栖迟_M8长期记忆库构建接线与本体重启交接_20261018.md`**；详细依据为 `docs/memory/Sol_M8_pilot_store静态构建施工单_20261018.md` 和青翎后续明确调整。
